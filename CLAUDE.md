@@ -21,15 +21,16 @@
 
 1. `index.html` の `Ver x.y` を上げる（タイトル画面右下に表示。作者はこれで更新を確認する）。
 2. `sw.js` の `VERSION = 'senku-vNN'` を1つ上げる（上げ忘れると古い版が残る）。
-3. 構文チェック：`node --check chars.js`（ほかの .js も）、`index.html` 内のメインスクリプトも（`python3 -c` で `<script>` を抜き出して `node --check`）。
-4. `python3 tools/check_layout.py` … 全iPhone横画面サイズで「はじめる」が画面内に収まり、押せてゲームが始まるか。**ALL OK 必須**。
-5. `python3 tools/check_update.py` … GitHub Pagesの10分キャッシュを再現した状態で、開き直し1回で新しい版になり、オフラインでも起動するか。**ALL OK 必須**。
-6. 見た目や動きを変えたら `python3 tools/shot.py '<手順JSON>'` で実際の3D描画のスクリーンショットを撮って目で確認する。
-   本物の three.js で描画するので、THREEの使い方の誤りもここで見つかる（偽物のTHREEの試験では見つからない）。
-7. docs/changelog.md に版の項目を足す（何を・なぜ）。新しい案・やめた案は docs/ideas.md へ。このファイルは仕様が変わった所だけ書き換える（経緯は書かない）。
-8. 作者への報告は「何ができるようになったか」中心に。確認した内容も一言添える。
+3. 構文チェック：`node --check chars.js`（ほかの .js も）、`index.html` 内のメインスクリプトも（`python3 -c` で `<script>` を抜き出して `node --check`）。数秒。
+4. 起動の確認：`python3 tools/shot.py '[["click","#go"],["wait",800]]'` で最後に `error box: none`（約15秒。宣言前の `let` など、起動しなくなる誤りを拾う）。見た目や動きを変えたら、同じ shot.py でスクリーンショットを撮って目で確認する（本物の three.js で描画するので THREE の使い方の誤りも見つかる）。
+5. docs/changelog.md に版の項目を足す（何を・なぜ）。新しい案・やめた案は docs/ideas.md へ。このファイルは仕様が変わった所だけ書き換える（経緯は書かない）。
+6. 作者への報告は「何ができるようになったか」中心に。確認した内容も一言添える。
 
-md だけの変更は 1〜6 不要。
+**その部分を変えたときだけ**（時間がかかるので毎回はしない）：
+- `python3 tools/check_update.py`（約2分）… `sw.js` の中身（版の数字以外）・`manifest.webmanifest`・読み込むファイルの増減・更新や再読み込みの処理を変えたとき。GitHub Pagesの10分キャッシュを再現し、開き直し1回で新しい版になり、オフラインでも起動するか。**ALL OK 必須**。
+- `python3 tools/check_layout.py`（約1分半）… タイトル画面のHTML・CSSを変えたとき。全iPhone横画面サイズで「はじめる」が画面内に収まり押せるか。**ALL OK 必須**。
+
+md だけの変更は 1〜4 不要。
 
 ### 試験用の道具
 
