@@ -28,19 +28,21 @@
   }
 
   // ---- 頭（頭巾＋口布、目元だけ肌）／素顔（甲賀）
-  function headShape(hr) { const hp = []; for (let y = -.012; y <= .245; y += .006) { const t = (y - .115) / (y > .115 ? .13 : .127), r = hr * Math.sqrt(Math.max(0, 1 - t * t)) * (y < .08 ? .9 + (y + .012) / .092 * .1 : 1); hp.push([r, y]); } return lathe(hp, 30); }
+  function headShape(hr) { const hp = []; for (let y = -.012; y <= .245; y += .006) { const t = (y - .115) / (y > .115 ? .13 : .127), r = hr * Math.sqrt(Math.max(0, 1 - t * t)) * (y < .08 ? .9 + (y + .012) / .092 * .1 : 1); hp.push([r, y]); } const g = lathe(hp, 30), pa = g.attributes.position;   // 布ごしの鼻の高まり（別の部品にすると輪郭線が出て口ひげに見える）
+    for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); if (z > 0) pa.setZ(i, z + .011 * Math.exp(-(x * x) / (.02 * .02) - ((y - .094) ** 2) / (.02 * .02))); }
+    g.computeVertexNormals(); return g; }
   function eyes(H, C, brow = -.2, y = .127, z = .124) {
     for (const sg of [1, -1]) {
       H.add(blob(.0095, { det: 2, amp: 0 }), C.eye, { p: [sg * .041, y, z], s: [.85, 1.2, .45] });
-      H.add(blob(.0035, { det: 1, amp: 0 }), 0xffffff, { m: 'glow', p: [sg * .043, y + .004, z + .004] });
-      H.add(rbox(.042, .008, .008, .003, 1), C.eye, { p: [sg * .043, y + .015, z - .001], r: [0, sg * -.25, sg * brow] });
+      H.add(blob(.0032, { det: 1, amp: 0 }), 0xffffff, { m: 'glow', p: [sg * .041 + .0035, y + .0045, z + .004] });   // ハイライトは両目とも同じ側（左右対称にすると寄り目・離れ目に見える）
+      H.add(rbox(.04, .007, .008, .003, 1), C.eye, { p: [sg * .044, y + .019, z - .002], r: [0, sg * -.25, sg * brow] });
     }
   }
   function hood(H, C, o = {}) {
     const hr = .118, skin = K.lin(C.skin), sk2 = K.lin(C.skin).multiplyScalar(.8), maskC = K.lin(o.mask || C.gi);
-    H.add(headShape(hr), C.gi, { s: [.96, 1, 1.08], paint: (c, x, y, z) => { const a = Math.atan2(x, z); if (z > 0 && Math.abs(a) < 1.05 && Math.abs(y - .128) < .024) c.copy(Math.abs(y - .128) > .019 ? sk2 : skin); else if (y < .104 && z > -.02) c.copy(maskC); } });
+    H.add(headShape(hr), C.gi, { s: [.96, 1, 1.08], paint: (c, x, y, z) => { const a = Math.atan2(x, z); if (z > 0 && Math.abs(a) < 1.05 && Math.abs(y - .128) < .024) c.copy(y - .128 > .017 ? sk2 : skin); else if (y < .104 && z > -.02) c.copy(maskC); } });
     eyes(H, C, o.brow ?? -.2);
-    H.add(K.arcPlate(hr * 1.02, .008, PI * .3, PI * .7, .008, 10, .002), o.mask ? dk(o.mask, .75) : C.gi2, { p: [0, .1, 0], s: [1, 1, 1.07] });
+    
     if (o.knot !== false) { H.add(blob(.032, { seed: 5, amp: .12, det: 1 }), C.gi2, { p: [0, .13, -.12] });
       for (const sg of [1, -1]) H.add(ribbon([[sg * .015, .13, -.135], [sg * .04, .07, -.17], [sg * .05, -.02, -.19], [sg * .07, -.08, -.2]], .045, .01, 8, 0, [1, 0, 0]), C.gi2, { m: 'double' }); }
   }
@@ -104,7 +106,8 @@
       P.chest.add(lathe([[.12, .3], [.15, .32], [.1, .34]], 16), 0x6b4a2c, {});
     }
     // 首と襟巻き
-    P.neck.add(lathe([[.068, -.02], [.07, .04], [.066, .09]], 14), kuno ? C.skin : C.gi2);
+    if (kuno) P.chest.add(lathe([[.082, .24], [.076, .3], [.066, .318], [.06, .31]], 18), C.under, { s: [1.02, 1, .95] });   // 立ち襟（首が長く見えないように）
+    P.neck.add(kuno ? lathe([[.056, -.02], [.05, .03], [.047, .09]], 14) : lathe([[.068, -.02], [.07, .04], [.066, .09]], 14), kuno ? C.skin : C.gi2);
     if (style === 'iga' || style === 'kage' || heavy) {
       P.chest.add(lathe([[.085, .235], [.122, .25], [.112, .3], [.094, .345], [.075, .352], [.07, .3]], 18), C.scarf, { s: [1.05, 1, .95] });
       P.chest.add(arcPlate(.12, .01, -PI * .2, PI * .9, .012, 12), C.scarf2, { p: [0, .3, 0], s: [.95, 1, .9] });
@@ -120,23 +123,22 @@
     if (taka) { hood(H, C, { mask: C.wrap2, knot: false, brow: -.26 });
       // 笠（藁の放射の筋、縁、頂の飾り）と顎紐
       const kasa = (c, x, y, z) => { const a = Math.atan2(x, z); if (frac(a / (2 * PI) * 28) < .16) c.multiplyScalar(.75); if (frac(Math.hypot(x, z) * 22) < .1) c.multiplyScalar(.88); };
-      H.add(lathe([[.001, .17], [.05, .155], [.2, .085], [.33, .02], [.345, .005], [.33, -.004], [.2, .065], [.05, .13], [.001, .14]], 32), 0xc4a466, { p: [0, .2, 0], r: [-.08, 0, 0], paint: kasa });
+      H.add(lathe([[.001, .17], [.05, .155], [.2, .085], [.33, .02], [.345, .005], [.33, -.004], [.2, .065], [.05, .13], [.001, .14]], 32), 0xc4a466, { p: [0, .2, 0], r: [-.08, 0, 0], m: 'double', paint: kasa });
       H.add(lathe([[.001, 0], [.02, 0], [.016, .03], [.001, .035]], 8), 0x6b4a2c, { p: [0, .37, -.013] });
-      H.add(K.arcPlate(.115, .006, -PI * .05, PI * 1.05, .008, 12), 0x2a2520, { p: [0, .1, 0], r: [-PI / 2 + .1, 0, PI / 2], s: [1, 1, 1] });
+      H.add(tube([[-.116, .2, -.01], [-.108, .1, .02], [-.085, .03, .05], [-.04, -.008, .066], [0, -.014, .07], [.04, -.008, .066], [.085, .03, .05], [.108, .1, .02], [.116, .2, -.01]], [.0045, .0045], 5, 20), 0x2a2520);   // 顎紐（顎の下を通る）
     }
     if (koga) {
       const skin = K.lin(C.skin), maskC = K.lin(C.gi2), hairC = K.lin(C.hair);
       H.add(headShape(.118), C.skin, { s: [.96, 1, 1.08], paint: (c, x, y, z) => { if (y < .104 && z > -.03) c.copy(maskC); else if (y > .165 || (z < -.02 && y > .06)) c.copy(hairC); } });
-      eyes(H, C, -.32);
+      eyes(H, C, -.32, .12);
       // 逆立った髪
       const R = K.rng(9); for (let i = 0; i < 11; i++) { const a = -2.4 + i * .48, rr = .1, ux = Math.sin(a), uz = Math.cos(a) * .9 - .25;
         H.add(lathe([[.03, 0], [.022, .04], [.001, .1 + R() * .03]], 6), C.hair, { p: [ux * rr * .75, .19 + R() * .02, uz * rr * .75], r: [-.4 * Math.cos(a) - .25, 0, -.6 * ux] }); }
       // 鉢巻とゴーグル、額当て
       H.add(arcPlate(.124, .012, -PI, PI, .032, 24), C.scarf, { p: [0, .158, 0], s: [.97, 1, 1.09] });
-      H.add(rbox(.06, .028, .012, .004, 1), C.metal, { m: 'metal', p: [0, .158, .136] });
-      for (const sg of [1, -1]) { H.add(lathe([[.03, -.012], [.034, -.008], [.034, .008], [.028, .012]], 14), 0xd8a030, { m: 'metal', p: [sg * .045, .185, .118], r: [PI / 2 - .5, 0, 0] });
-        H.add(lathe([[.001, .002], [.028, .0], [.001, -.004]], 14), 0x8fd8f0, { m: 'glow', p: [sg * .045, .185, .118], r: [PI / 2 - .5, 0, 0] }); }
-      H.add(K.arcPlate(.118 * 1.02, .008, PI * .3, PI * .7, .008, 10, .002), dk(C.gi2, .75), { p: [0, .1, 0], s: [1, 1, 1.07] });
+      for (const sg of [1, -1]) { H.add(lathe([[.03, -.012], [.034, -.008], [.034, .008], [.028, .012]], 14), 0xd8a030, { m: 'metal', p: [sg * .047, .2, .108], r: [PI / 2 - .85, 0, 0] });
+        H.add(lathe([[.001, .002], [.028, .0], [.001, -.004]], 14), 0x8fd8f0, { m: 'glow', p: [sg * .047, .2, .108], r: [PI / 2 - .85, 0, 0] }); }
+      
     }
 
     // ---- 腕

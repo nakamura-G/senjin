@@ -26,7 +26,7 @@
     },
     kuno: {
       name: 'くノ一', tag: '宵藍。藍の上衣に紅の帯、高い結い髪にリボンと金のかんざし、二刀の小太刀',
-      scale: 0.95, build: 0.86, cloth: 0x2b3566, cloth2: 0x1d2140, accent: 0xd23c4a, skin: 0xf6d5c0,
+      scale: 0.95, build: 0.86, cloth: 0x2b3566, cloth2: 0x1d2140, accent: 0xd23c4a, skin: 0xf0c8ac,
       wrap: 0x1b1c26, metal: 0xe3e7ec, glove: 0xf6d5c0, head: 'hair', blade: 'kodachi', chain: 'tail', dual: true, hair: 0x2a1c22,
       trim: 0xe9c46a, orn: 'bead',
       // outfits (呉服屋 で着替え)
@@ -207,7 +207,7 @@
       M(new T.TorusGeometry(.27, .009, 5, 28), mt, J.pelvis, 0, -.285, 0, { r: [PI / 2, 0, 0], s: [1, .86, 1] });
       }
       // hair ornament
-      const kz = G(J.head, -.095, .17, -.05); kz.rotation.set(0, -.4, .5);
+      const kz = G(J.head, -.06, .2, -.075); kz.rotation.set(.3, -.6, .35);   // 髪の結び目に挿す
       M(cyl(.003, .003, .13, 5), std(0xd9a520, .35, .7), kz, 0, 0, 0, { r: [0, 0, 1.2] });
       if (d.orn === 'camellia') {
         for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; M(sph(.019, 8, 6), std(0xc4142a, .55), kz, Math.cos(a) * .017, Math.sin(a) * .017, .02, { s: [1, 1, .5] }); }
@@ -231,12 +231,12 @@
     for (const sg of [1, -1]) {
       if (d.male) {
         M(sph(.012, 10, 8), meye, J.head, sg * .037, .098, .101, { s: [1.15, .85, .45] });
-        M(sph(.0035, 6, 5), mwhite, J.head, sg * .033, .101, .106);
+        M(sph(.0035, 6, 5), mwhite, J.head, sg * .037 + .004, .101, .106);
         M(box(.04, .012, .012), std(0x1a1418, .6), J.head, sg * .04, .116, .101, { r: [0, 0, sg * .32] });          // heavy angled brow
       } else {
         const ey = G(J.head, sg * .037, .09, .098); ey.rotation.set(0, sg * .3, 0);                            // eye follows the curve of the face
         M(sph(.0148, 12, 10), std(0x2a1a1e, .3), ey, 0, 0, 0, { s: [1, 1.36, .32] });                             // dark-brown oval eye
-        M(sph(.0042, 6, 5), mwhite, ey, -sg * .004, .007, .005);                                               // one highlight
+        M(sph(.0042, 6, 5), mwhite, ey, .004, .007, .005);   // 両目とも同じ側                                               // one highlight
         M(new T.TorusGeometry(.0175, .0024, 4, 12, PI * .8), meye, ey, 0, .002, .003, { r: [0, 0, PI * .1], s: [1, 1.12, .5] });   // upper lid line
         M(box(.008, .0026, .004), meye, ey, sg * .019, .006, .001, { r: [0, 0, sg * .45] });                      // small outer flick
         M(new T.TorusGeometry(.02, .0019, 4, 10, PI * .5), mhair, J.head, sg * .037, .104, .098, { r: [0, sg * .3, PI * .25] });         // thin soft brow
@@ -271,8 +271,8 @@
       M(bangsGeo(), mhair, J.head, 0, .1, 0, { s: [.95, 1.05, 1.02] });
       // side locks framing the face
       for (const sg of [1, -1]) {
-        const lk = G(J.head, sg * .1, .13, .03); lk.rotation.set(-.12, 0, sg * .08);
-        M(strand, mhair, lk, 0, .02, 0, { s: [1.15, 1.75, .6], r: [0, 0, -sg * .06] });
+        const lk = G(J.head, sg * .088, .125, .045); lk.rotation.set(-.1, sg * .35, sg * .03);
+        M(strand, mhair, lk, 0, .02, 0, { s: [.95, 1.55, .5], r: [0, 0, -sg * .04] });
       }
       // high ponytail knot with a ribbon bow
       M(sph(.045, 12, 10), mhair, J.head, 0, .205, -.085);
