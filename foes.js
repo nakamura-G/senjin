@@ -1,7 +1,7 @@
 // 閃駆 — 敵（人型・空の敵・城主）. Light rigs: each body part is one mesh made by merging simple shapes with vertex colours,
 // so a soldier is about 6 draw calls. Foes.build(type) → { root, update(dt, st), mats, fall(t), dispose() }.
 //   root: placed at the feet, rotated by yaw. st = { mode, spd, t } with mode: idle / walk / run / wind / strike / aim / shoot /
-//   guard / stun / sleep / hang / fly / dive / cast / slam / spin.
+//   guard / stun / blind / sleep / hang / fly / dive / cast / slam / spin.
 (function () {
   const T3 = THREE, V = T3.Vector3, TAU = Math.PI * 2;
   const lin = c => new T3.Color(c).convertSRGBToLinear();
@@ -92,6 +92,7 @@
       if (md === 'horn') { aR = [-2.4, 0, .6]; aL = [.3, 0, -.2]; lt = -.25; }
       if (md === 'throw') { aR = [-2.8, 0, .3]; aL = [.6, 0, -.2]; lt = .2; }
       if (md === 'stun') { const w = Math.sin(t * 9) * .15; aL = [.2, 0, -.6]; aR = [.2, 0, .6]; lt = .3 + w; roll = w; }
+      if (md === 'blind') { const w = Math.sin(t * 14) * .35, sw2 = Math.sin(t * 2.3) * .18; aL = [-2.2 + w, 0, .55]; aR = [-2.2 - w, 0, -.55]; lt = .32 + Math.sin(t * 3.1) * .08; roll = sw2; hy = sw2 * 1.5; }
       if (md === 'sleep') { lt = .9; aL = [.5, 0, -.1]; aR = [.5, 0, .1]; gL = [-1.4, 0, -.1]; gR = [-1.4, 0, .1]; base = -.45; } else base = 0;
       if (md === 'hang') { aL = [-2.9, 0, -.2]; aR = [-2.9, 0, .2]; gL = [.2 + sw * .1, 0, 0]; gR = [.1 - sw * .1, 0, 0]; lt = 0; }
       if (md === 'look') { aL = [0, 0, -.1]; aR = [.2, 0, .1]; hy = Math.sin(t * 1.3) * .9; }
@@ -181,6 +182,7 @@
       if (md === 'spin') { aR = [1.5, 0, 1.3]; aL = [1.5, 0, -1.3]; }
       if (md === 'cast') { aR = [-2.9, 0, .4]; aL = [-2.9, 0, -.4]; lt = -.15; }
       if (md === 'stun') { lt = .4 + Math.sin(t * 8) * .1; aR = [.3, 0, .7]; aL = [.3, 0, -.7]; }
+      if (md === 'blind') { const w = Math.sin(t * 12) * .3; aR = [-2.3 - w, 0, -.5]; aL = [-2.3 + w, 0, .5]; lt = .35 + Math.sin(t * 2.6) * .1; }
       if (md === 'fly') { gL = [.4, 0, 0]; gR = [.2, 0, 0]; lt = .3; }
       if (B.float) y = .92 + Math.sin(t * 2) * .15;
       for (const [o, k] of [[arms[0].rotation, [-aL[0], aL[1], aL[2]]], [arms[1].rotation, [-aR[0], aR[1], aR[2]]], [legs[0].rotation, gL], [legs[1].rotation, gR]]) { o.x += (k[0] - o.x) * a; o.y += (k[1] - o.y) * a; o.z += (k[2] - o.z) * a; }
