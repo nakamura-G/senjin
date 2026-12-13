@@ -7,10 +7,10 @@
 (function () {
   const T = THREE;
   const KEY = 'senku-gfx';
-  let q = 'hi'; try { const s = localStorage.getItem(KEY); if (s === 'hi' || s === 'mid' || s === 'lo') q = s; } catch (e) { }
+  let q = 'mid'; try { const s = localStorage.getItem(KEY); if (s === 'hi' || s === 'mid' || s === 'lo') q = s; } catch (e) { }
   const Q = {
     hi: { pr: 1.75, post: true, msaa: true, shadow: 2048, line: true },
-    mid: { pr: 1.5, post: true, msaa: true, shadow: 1024, line: true },
+    mid: { pr: 1.4, post: true, msaa: true, shadow: 1024, line: true },
     lo: { pr: 1.25, post: false, msaa: false, shadow: 1024, line: false }
   };
 
@@ -143,7 +143,7 @@
   function perf(dt) {
     if (dt <= 0) return null; mAcc += dt; mN++; mMax = Math.max(mMax, dt);
     if (mAcc >= 1) { fps = mN / mAcc; fpsMin = 1 / mMax; mAcc = 0; mN = 0; mMax = 0; }
-    if (done || navigator.webdriver || q === 'lo') return null;
+    if (done || navigator.webdriver || q === 'lo' || G.capped) return null;
     acc += dt; n++; if (acc < 2) return null;
     const f = n / acc; acc = 0; n = 0; low = f < 40 ? low + 1 : 0;
     if (low >= 4) { done = true; setQ(q === 'hi' ? 'mid' : 'lo'); return G.q; }

@@ -87,7 +87,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）。共通の武器（クナイ／手裏剣：3枚が敵の方へ少し曲がって飛び貫通／鉤縄：刺さった所へ引っ張られる）と、キャラごとの専用武器から選ぶ。伊賀＝風魔手裏剣（前へ飛んで戻る、行きと帰りで当たる）・苦無連投（5本を扇に。飛ぶ先は画面の真ん中に近い1本）・飛び苦無（刺さった敵を打ち上げる）／甲賀＝爆符（ワープ不可。2枚まで仕掛け、3回目の投で一斉に起爆）・焙烙玉（転がってから爆ぜる）・撒菱（踏んだ敵が転ぶ）／くノ一＝吹き矢（気づかれずに眠らせる）・煙玉（煙の中は敵から見えない）・毒針（少しずつ体力が減り、仲間を呼ばない）／鷹匠＝半弓・投網（半径3mの敵を4秒止め、空の敵を落とす）・鏑矢（音で敵を呼ぶ。見張りも持ち場を離れる）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 0.56</p></div>
+</div><p id="ver">Ver 0.57</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -200,6 +200,8 @@ body.hiding #pad,body.hiding #joy,body.peeking #pad,body.donning #pad,body.donni
   <div class="main"><button id="mResume" type="button">ゲームに戻る</button><button id="mAbort" type="button">任務をやめて里へ</button><button id="mMaki" type="button">支度（巻物・武器）</button><button id="mMap" type="button">地図</button><button id="mTitle" type="button">タイトルへ</button></div>
   <h3>画質（重いと感じたら下げる）</h3>
   <div class="grp" id="mGfx" role="radiogroup" aria-label="画質"><button type="button" role="radio" data-q="hi">高</button><button type="button" role="radio" data-q="mid">中</button><button type="button" role="radio" data-q="lo">低（軽い）</button></div>
+  <h3>省電力（熱くなるときに）</h3>
+  <div class="grp" id="mEco" role="radiogroup" aria-label="省電力"><button type="button" role="radio" data-e="0">60fps</button><button type="button" role="radio" data-e="1">30fps（熱くなりにくい）</button></div>
   <h3>デバッグ</h3>
   <div class="grp"><button id="dGod" type="button" aria-pressed="false">無敵</button><button id="dHeal" type="button">体力全回復</button><button id="dWave" type="button">敵を全滅（次の波へ）</button><button id="dSkip" type="button">ステージを飛ばす</button><button id="dPick" type="button">術符の3択を出す</button><button id="dSeal" type="button">封印巻物を得る</button><button id="dCarry" type="button">巻物持ちを出す</button><button id="dKoban" type="button">小判+1000</button><button id="dLine" type="button">施設の人を並べる</button><button id="dFps" type="button" aria-pressed="false">fps表示</button><button id="dReset" type="button">セーブを消す</button></div>
   <p id="mSeed" style="margin:0;font-size:12px;opacity:.75;user-select:text;-webkit-user-select:text"></p>
@@ -1958,8 +1960,10 @@ const puffTex=(()=>{const c=document.createElement('canvas');c.width=c.height=12
 const fallTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=256;const g=c.getContext('2d'),r=makeRng(3);g.fillStyle='#b9d8ea';g.fillRect(0,0,64,256);
  for(let i=0;i<60;i++){const x=r()*64,w=1+r()*3;g.fillStyle=`rgba(255,255,255,${.35+r()*.5})`;g.fillRect(x,0,w,256)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;return t})();
 function goSora(){$('dlg').hidden=true;$('hud').hidden=true;state='load';$('loadT').textContent='天梯';
- $('loadP').textContent='頭領「雲の上の天守に、天下を乱す城主が籠もった。浮島と崖を伝って登り、天守の中を上へ上へと進んで討て」\n島の並びは登るたびに変わる。雲海に落ちると最後に立っていた所へ戻る（体力−1）。砦を落とすと札箱。天守は石垣の門（穴蔵）から入り、階段で四階の城主の間へ。';$('load').hidden=false;
+ $('loadP').textContent='頭領「雲の上の天守に、天下を乱す城主が籠もった。浮島と崖を伝って登り、天守の中を上へ上へと進んで討て」\n雲海に落ちると最後に立っていた所へ戻る（体力−1）。砦を落とすと札箱。天守は石垣の門（穴蔵）から入り、階段で四階の城主の間へ。';$('load').hidden=false;
  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{try{state='play';enterSora()}finally{state='load';setTimeout(()=>{$('load').hidden=true;$('hud').hidden=false;state='play';last=performance.now()},1800)}},30)))}
+// 天梯の島の並びは決まった1つ（Ver 0.57〜。季節だけ毎回変わる）
+const SORA_LAYOUT=1;
 function enterSora(seed){initAudio();if(!AW().includes(wi))setW(0);try{ac&&ac.resume()}catch(e){}
  const I=save.items;seed=seed||1+Math.floor(Math.random()*999999);leaveKuni();
  run={mode:'sora',seed,star:1,mult:(save.fortune||1)*(om('kin')?1.1:1),stages:['sora'],i:0,fuda:[],busy:[],fushi:false,hitStage:false,picks:0,kc:0,done:false,over:false,endT:0,koban:0,
@@ -1967,7 +1971,7 @@ function enterSora(seed){initAudio();if(!AW().includes(wi))setW(0);try{ac&&ac.re
  I.doll=I.copy=I.dango=0;save.onsen=false;save.fortune=1;save.st.runs++;saveNow();SC={};dojo=null;course=null;clearActors();
  applyTheme(THEMES.sora);scene.fog.near=110;scatterGrass(THEMES.sora,0);clearLevel();hasPool=false;water.visible=false;artList.length=0;
  const info=SoraMap.build({B:(x0,x1,y0,y1,z0,z1,k,o={})=>{if(o.hide){boxes.push({min:new V(x0,y0,z0),max:new V(x1,y1,z1),s:false,m:SKM[k]||HM.wood});return}addBox((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0,SKM[k]||HM.wood,true,true)},
-  geo:(g,k)=>specs.push({g,m:SKM[k]||HM.rock,sh:true,cx:0,cz:0}),art:window.ArtArch?artPut:(o)=>{}},{seed});
+  geo:(g,k)=>specs.push({g,m:SKM[k]||HM.rock,sh:true,cx:0,cz:0}),art:window.ArtArch?artPut:(o)=>{}},{seed:SORA_LAYOUT,season:seed%3});
  realize();artBake(200);
  // the sea of clouds: an opaque floor and a drifting layer above it; puffs of cloud between the islands
  const cl=[];for(const[y,op,rep]of[[SoraMap.CLOUD-2,1,9],[SoraMap.CLOUD+.6,.75,6]]){const t=cloudTex.clone();t.needsUpdate=true;t.repeat.set(rep,rep);const m=addDyn(new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),new THREE.MeshBasicMaterial({map:t,transparent:op<1,opacity:op,depthWrite:op>=1})));m.rotation.x=-Math.PI/2;m.position.y=y;cl.push(t)}
@@ -2294,6 +2298,12 @@ $('dGod').addEventListener('click',()=>{godMode=!godMode;$('dGod').setAttribute(
 // 画質（gfx.js）とfps表示
 function gfxUI(){for(const b of $('mGfx').children)b.setAttribute('aria-checked',b.dataset.q===Gfx.q)}gfxUI();
 for(const b of $('mGfx').children)b.addEventListener('click',()=>{Gfx.setQ(b.dataset.q);gfxUI();fitView()});
+// 省電力：30fpsに抑える（描くのを1回おきに）。senku-eco
+let eco=false;try{eco=localStorage.getItem('senku-eco')==='1'}catch(e){}
+function ecoUI(){Gfx.capped=eco;for(const b of $('mEco').children)b.setAttribute('aria-checked',(b.dataset.e==='1')===eco)}ecoUI();
+for(const b of $('mEco').children)b.addEventListener('click',()=>{eco=b.dataset.e==='1';try{localStorage.setItem('senku-eco',eco?'1':'0')}catch(e){}ecoUI()});
+// 影は1フレームおきに描き直す（静かな物が多いので見た目はほぼ同じで、描く量が減る）
+renderer.shadowMap.autoUpdate=false;let shN=0,ecoLast=0;
 let fpsOn=false,fpsT=0;$('dFps').addEventListener('click',()=>{fpsOn=!fpsOn;$('dFps').setAttribute('aria-pressed',fpsOn);$('fps').hidden=!fpsOn});
 $('dHeal').addEventListener('click',()=>{P.hp=P.hpMax});
 $('dWave').addEventListener('click',()=>{for(const e of enemies)if(!e.dead&&(!kuni||e.pos.distanceTo(P.pos)<90))kill(e)});
@@ -2310,13 +2320,13 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){state==='shop'?closeDlg():st
 {const box=$('chars');for(const k of NinjaRig.KEYS){const b=document.createElement('button');b.type='button';b.dataset.k=k;b.setAttribute('role','radio');b.textContent=NinjaRig.DEFS[k].name;b.addEventListener('click',()=>setChar(k));box.appendChild(b)}
  setChar(charKey);titleTexts();enterHub(false);$('helpBtn').addEventListener('click',()=>{const h=$('howto');h.hidden=!h.hidden;$('ov').classList.toggle('help',!h.hidden);$('helpBtn').textContent=h.hidden?'操作説明':'閉じる'})}
 let last=performance.now();
-function frame(now){requestAnimationFrame(frame);const rdt=Math.max(0,Math.min((now-last)/1000,.05));if((fitT-=rdt)<=0){fitT=.4;fitView()}last=Math.max(last,now);let dt=rdt;if(hitStop>0){hitStop-=rdt;dt*=.06}if(aim.id!==null&&state==='play'&&!scope)dt*=.3;if(scope&&carrying()&&state==='play')dt*=.3;
+function frame(now){requestAnimationFrame(frame);if(eco&&now-ecoLast<30)return;ecoLast=now;const rdt=Math.max(0,Math.min((now-last)/1000,.05));if((fitT-=rdt)<=0){fitT=.4;fitView()}last=Math.max(last,now);let dt=rdt;if(hitStop>0){hitStop-=rdt;dt*=.06}if(aim.id!==null&&state==='play'&&!scope)dt*=.3;if(scope&&carrying()&&state==='play')dt*=.3;
  if(portrait.matches||state==='pause'||state==='choose'||state==='shop'){}else if(state==='play')update(dt,rdt);else preview(rdt);
  if(state==='play')updateCamera(rdt);updAim();updFx(dt);if(TER){const cx=camera.position.x,cz=camera.position.z,L=fogFar+10;for(const m of levelObjs){const c=m.userData.cc;if(c)m.visible=Math.hypot(c[0]-cx,c[1]-cz)<L+c[2]}}updWeather(rdt);waterTex.offset.x+=rdt*.015;waterTex.offset.y+=rdt*.008;
  {const cu=inPool(camera.position)&&camera.position.y<WY;if(cu!==uwOn){uwOn=cu;scene.fog.color.setHex(cu?0x1d5670:FOG);scene.fog.near=cu?1:45;scene.fog.far=cu?38:fogFar;sky.visible=!cu;farM.visible=!cu&&!TER;$('uw').style.opacity=cu?1:0}}sky.position.copy(camera.position);farM.position.set(camera.position.x,0,camera.position.z);sky.material.uniforms.t.value+=rdt;
  sun.position.copy(P.pos).add(new V(35,70,22));sun.target.position.copy(P.pos);sun.target.updateMatrixWorld();
  if(state==='play'){const dq=Gfx.perf(rdt);if(dq){gfxUI();banner(`動きが重いので画質を「${dq==='mid'?'中':'低'}」にしました（メニューで変更可）`)}}if(fpsOn&&(fpsT-=rdt)<=0){fpsT=.5;$('fps').textContent=`${Gfx.fps.toFixed(0)}fps（最低${Gfx.fpsMin.toFixed(0)}） 画質:${Gfx.q} ${Gfx.calls}描画`}
- Gfx.render(renderer,scene,camera);if(state==='play')updMarkers();updPops(rdt)}
+ renderer.shadowMap.needsUpdate=eco||(shN++&1)===0;Gfx.render(renderer,scene,camera);if(state==='play')updMarkers();updPops(rdt)}
 requestAnimationFrame(frame);
 }catch(e){__err(e&&e.message||String(e))}
 </script>

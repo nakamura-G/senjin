@@ -41,8 +41,8 @@
   ];
 
   function build(ctx, o = {}) {
-    const seed = o.seed || 1, R = rngOf(seed * 7919 + 13), A = window.ArtArch, N = window.ArtNature, K = window.ArtKit, ART = !!(A && N && K);
-    const SS = SEASON[seed % 3];
+    const seed = o.seed || 1, R = rngOf(seed * 7919 + 13), sea = o.season != null ? o.season : seed % 3, A = window.ArtArch, N = window.ArtNature, K = window.ArtKit, ART = !!(A && N && K);
+    const SS = SEASON[sea];
     const info = { L, cloudY: CLOUD, islands: [], camps: [], air: [], fuda: [], falls: [], spawn: null, castle: null, home: null, route: [], season: SS.name };
     const B = ctx.B, put = (ob, x, y, z, ry = 0, s = 1) => ctx.art(ob, x, y, z, ry, s);
     const clear = []; // spots kept free of trees
@@ -66,11 +66,12 @@
     }
     const inside = (ol, x, z, inset) => Math.hypot(x, z) <= ol.rAt(Math.atan2(z, x)) - inset;
     // collision: strips (rows of ~3m) inside the outline, scaled by sc, from y0 to y1
-    function strips(cx, cz, ol, sc, y0, y1, mat, hide = true) {
-      const step = 3, R0 = ol.rmax * sc;
+    function strips(cx, cz, ol, sc, y0, y1, mat, hide = true, step = 3, inset = .35) {
+      const R0 = ol.rmax * sc;
       for (let z = -R0; z < R0; z += step) {
-        const z0 = z, z1 = Math.min(R0, z + step); let run = null;
-        const ok = x => { const a = Math.atan2(z0, x), b = Math.atan2(z1, x); return Math.hypot(x, z0) <= ol.rAt(a) * sc - .35 && Math.hypot(x, z1) <= ol.rAt(b) * sc - .35; };
+        const z0 = z, z1 = Math.min(R0, z + step), zm = (z0 + z1) / 2; let run = null;
+        // the middle of the row decides (a little over the edge is better than a hole in the floor)
+        const ok = x => [z0, zm, z1].some(zz => Math.hypot(x, zz) <= ol.rAt(Math.atan2(zz, x)) * sc - inset);
         for (let x = -R0; x <= R0 + .01; x += .5) {
           const inn = ok(x);
           if (inn && run === null) run = x; else if (!inn && run !== null) { if (x - .5 - run > .6) B(cx + run, cx + x - .5, y0, y1, cz + z0, cz + z1, mat, { hide }); run = null; }
@@ -78,6 +79,8 @@
         if (run !== null && R0 - run > .6) B(cx + run, cx + R0, y0, y1, cz + z0, cz + z1, mat, { hide });
       }
     }
+    // the island's rock under the top, as the look draws it (radius factor at depth y below the top)
+    const taperAt = (y, depth) => { if (y > -1.5) return .97; const t = Math.min(1, Math.pow((-y - 1.5) / depth, 1 / 1.08)); return Math.pow(1 - t, .85) * .93 + .04; };
     // the look of an island: grass cap, a soil lip, strata rock tapering down, moss on ledges, hanging roots
     function islandArt(ol, depth, o2 = {}) {
       const b = K.builder(), M = ol.M, sd = R() * 100;
@@ -132,8 +135,9 @@
       const ol = o2.ol || outline(s, o2.round || 0), depth = o2.depth || s * (.7 + R() * .6) + 4;
       const isl = { x, y, z, s, ol, r: ol.rmax }; info.islands.push(isl);
       if (ART) put(islandArt(ol, depth, o2), x, y, z, 0, 1);
-      strips(x, z, ol, 1, y - 2.6, y, 'grass', ART); if (!ART) B(x - .1, x + .1, y - 1, y, z - .1, z + .1, 'grass');
-      if (depth > 8) strips(x, z, ol, .78, y - Math.min(depth * .45, 9), y - 2.6, 'rock', true);
+      strips(x, z, ol, 1, y - 2.6, y, 'grass', ART, 1.5, .1); if (!ART) B(x - .1, x + .1, y - 1, y, z - .1, z + .1, 'grass');
+      // the rock below: layers that follow the taper, so a kunai sticks in the side you see and a warp there does not fall through
+      for (let y0 = -2.6, k = 0; y0 > -depth * .8 && k < 7; k++) { const y1 = y0 - (k < 3 ? 3 : 5), sc = (taperAt(y0, depth) + taperAt(y1, depth)) * .5; if (sc * ol.rmin < 1.2) break; strips(x, z, ol, sc, y + y1, y + y0, 'rock', true, 3, .2); y0 = y1; }
       if (ART) dress(isl, o2);
       return isl;
     }
@@ -150,7 +154,7 @@
         });
         put(b.build('cliff'), x, top, z, 0, 1);
       }
-      strips(x, z, ol, 1, CLOUD - 30, top, 'rock', ART);
+      strips(x, z, ol, 1, top - 2.6, top, 'rock', ART, 1.5, .1); strips(x, z, ol, 1.02, CLOUD - 30, top - 2.6, 'rock', true, 3, .2);
       if (ART) dress(isl, { trees: 1 + (R() * 2 | 0) });
       if (R() < .5) { const t = R() * TAU, r = ol.rAt(t) + .3; info.falls.push({ x: x + Math.cos(t) * r, z: z + Math.sin(t) * r, y: top - .4, h: top + 30, w: 3 + R() * 3, ry: -t + PI / 2 }); }
       return isl;
@@ -183,56 +187,40 @@
     const edgePt = (isl, tx, tz) => { const a = Math.atan2(tz - isl.z, tx - isl.x), r = isl.ol.rAt(a) * .9; return new T.Vector3(isl.x + Math.cos(a) * r, isl.y, isl.z + Math.sin(a) * r); };
     const free = (x, z, r) => Math.abs(x) < L - 20 - r && Math.abs(z) < L - 20 - r && !info.islands.some(q => Math.hypot(q.x - x, q.z - z) < q.r + r + 5);
 
-    // ---- the route: a random walk from the shrine island to the castle plateau (different every climb)
-    const a0 = R() * TAU, S = { x: Math.cos(a0) * 225, y: 14, z: Math.sin(a0) * 225 };
-    const a1 = a0 + PI + (R() - .5) * 1.3, C = { x: Math.cos(a1) * 165, y: 128 + R() * 20, z: Math.sin(a1) * 165 };
+    // ---- the route: one fixed winding climb (the first plan, Ver 0.47) from the shrine island in the south to the castle plateau in the north.
+    //      Fewer and bigger islands: each is placed along the curve as soon as it clears the one before.
+    const S = { x: 0, y: 14, z: 232 }, C = { x: 0, y: 116, z: -205 };
     const PR = 50; // plateau radius
     clear.push([S.x, S.z, 12]);
-    const start = island(S.x, S.y, S.z, 34, { trees: 3, round: .6 });
-    const toC = Math.atan2(C.z - S.z, C.x - S.x);
-    info.spawn = [S.x, S.y + .05, S.z]; info.home = [S.x - Math.cos(toC) * 6.5, S.y, S.z - Math.sin(toC) * 6.5];
-    { const hx = S.x - Math.cos(toC) * 9, hz = S.z - Math.sin(toC) * 9; B(hx - 2.6, hx + 2.6, S.y, S.y + 3.4, hz - 2.6, hz + 2.6, 'wood', { hide: true }); }
-    if (ART) { const ry = Math.atan2(Math.cos(toC), Math.sin(toC)); put(A.torii(3, { H: 5, Wd: 5 }), S.x + Math.cos(toC) * 6, S.y, S.z + Math.sin(toC) * 6, ry); put(A.shrine(seed), S.x - Math.cos(toC) * 9, S.y, S.z - Math.sin(toC) * 9, ry);
-      for (const sx of [-1, 1]) put(A.nobori('clothR', 3 + sx), S.x + Math.cos(toC) * 3 - Math.sin(toC) * sx * 4, S.y, S.z + Math.sin(toC) * 3 + Math.cos(toC) * sx * 4, ry); }
-    // pass 1: plan the path. It bends through a waypoint off to one side so the climb winds (about 16–20 islands).
-    const side0 = R() < .5 ? -1 : 1, perp = toC + PI / 2 * side0;
-    const Wp = { x: cl((S.x + C.x) / 2 + Math.cos(perp) * (125 + R() * 65), -L + 70, L - 70), z: cl((S.z + C.z) / 2 + Math.sin(perp) * (125 + R() * 65), -L + 70, L - 70) };
-    const plan = []; let q = { x: S.x, z: S.z, r: start.r }, head = Math.atan2(Wp.z - S.z, Wp.x - S.x), leg = 0;
-    for (let n = 0; n < 40; n++) {
-      if (leg === 0 && Math.hypot(Wp.x - q.x, Wp.z - q.z) < 45) leg = 1;
-      if (Math.hypot(C.x - q.x, C.z - q.z) < PR + 36) break;
-      const Tg = leg ? C : Wp, kind = n % 4 === 3 ? 'big' : R() < .15 ? 'cluster' : R() < .18 ? 'pillar' : 'plain';
-      const sz = kind === 'big' ? 26 + R() * 8 : kind === 'cluster' ? 7 : kind === 'pillar' ? 10 + R() * 5 : 10 + R() * 8;
-      const want = Math.atan2(Tg.z - q.z, Tg.x - q.x); head += (R() - .5) * 1.1 + Math.atan2(Math.sin(want - head), Math.cos(want - head)) * .5;
-      let x = 0, z = 0, ok = false;
-      for (let t = 0; t < 7 && !ok; t++) { const h = head + (t ? (t % 2 ? 1 : -1) * Math.ceil(t / 2) * .4 : 0), dist = q.r * .9 + sz * .5 + 4 + R() * 11;
-        x = cl(q.x + Math.cos(h) * dist, -L + 45, L - 45); z = cl(q.z + Math.sin(h) * dist, -L + 45, L - 45);
-        ok = plan.every((o, j) => j === plan.length - 1 || Math.hypot(o.x - x, o.z - z) > o.s * .55 + sz * .55 + 6) && (n === 0 || Math.hypot(S.x - x, S.z - z) > start.r + sz * .55 + 6);
-        if (ok) head = h; }
-      plan.push({ x, z, s: sz, kind, head }); q = { x, z, r: sz * .55 };
-    }
-    // pass 2: heights by the distance walked, so each hop climbs about the same
-    let walked = 0, lx = S.x, lz = S.z; for (const o of plan) { walked += Math.hypot(o.x - lx, o.z - lz); o.d = walked; lx = o.x; lz = o.z; }
-    const Dtot = walked + Math.max(1, Math.hypot(C.x - lx, C.z - lz) - PR);
-    let p = { x: S.x, y: S.y, z: S.z }, prev = start, i = 0, campK = 0;
+    const start = island(S.x, S.y, S.z, 36, { trees: 3, round: .6 });
+    const toC = -PI / 2; // the castle is to the north (−z)
+    info.spawn = [S.x, S.y + .05, S.z]; info.home = [S.x, S.y, S.z + 6.5];
+    { const hx = S.x, hz = S.z + 9; B(hx - 2.6, hx + 2.6, S.y, S.y + 3.4, hz - 2.6, hz + 2.6, 'wood', { hide: true }); }
+    if (ART) { const ry = PI; put(A.torii(3, { H: 5, Wd: 5 }), S.x, S.y, S.z - 6, ry); put(A.shrine(3), S.x, S.y, S.z + 9, ry);
+      for (const sx of [-1, 1]) put(A.nobori('clothR', 3 + sx), S.x + sx * 4, S.y, S.z - 3, ry); }
+    const ph = 1.9, amp = 95, Zend = C.z + PR + 18;
+    const curve = u => ({ x: S.x + Math.sin(u * PI * 2.6 + ph) * amp * Math.sin(PI * u), z: S.z + (Zend - S.z) * u });
+    // pass 1: walk the curve and drop an island when it clears the last one by a gap (camps every 3rd)
+    const plan = []; { let u = 0, lr = start.r, lx = S.x, lz = S.z, n = 0;
+      while (u < 1) {
+        n++; const camp = n % 3 === 0, sz = camp ? 40 + R() * 6 : 24 + R() * 7, gap = 5 + R() * 6, need = lr * .95 + sz * .5 + gap;
+        let q = null; while (u < 1) { u = Math.min(1, u + .004); const c = curve(u); if (Math.hypot(c.x - lx, c.z - lz) >= need) { q = c; break; } }
+        if (!q || Math.hypot(q.x - C.x, q.z - C.z) < PR + sz * .5 + 4) break;
+        plan.push({ x: q.x, z: q.z, s: sz, camp, u }); lx = q.x; lz = q.z; lr = sz * .5;
+      } }
+    // pass 2: heights along the curve (a hop into a camp is about level, with a rope bridge)
+    let wsum = 0; for (const o of plan) { o.w = o.camp ? .3 : 1; wsum += o.w; } wsum += 1;
+    let p = { x: S.x, y: S.y, z: S.z }, prev = start, i = 0, campK = 0, wacc = 0;
     const names = ['苔の砦', '紅葉の関', '滝見の陣', '雲隠れの砦'];
     for (const o of plan) {
-      i++;
-      const prog = o.d / Dtot, camp = o.kind === 'big' && campK < 4, kind = o.kind, s = o.s, head = o.head;
-      let nx = o.x, nz = o.z;
-      const ny = S.y + (C.y - 2 - S.y) * prog + (camp ? 0 : (R() - .5) * 5);
-      let isl;
-      if (kind === 'cluster') { // stepping stones: 3–4 small islands around the node
-        const n = 3 + (R() * 2 | 0);
-        for (let k = 0; k < n; k++) { const al = (k - (n - 1)) * 9, lat = (k % 2 ? 1 : -1) * 6, x = nx + Math.cos(head) * al + Math.cos(head + PI / 2) * lat, z = nz + Math.sin(head) * al + Math.sin(head + PI / 2) * lat;
-          isl = island(x, ny + (k - n + 1) * 2.2, z, 6 + R() * 4, { trees: R() < .3 ? 1 : 0, depth: 6 + R() * 6 }); }
-        nx = isl.x; nz = isl.z;
-      } else if (kind === 'pillar') isl = cliff(nx, nz, s, ny);
-      else isl = island(nx, ny, nz, s, { trees: camp ? 3 : undefined, round: kind === 'big' ? .5 : 0 });
+      i++; wacc += o.w;
+      const prog = wacc / wsum, camp = o.camp && campK < 4, s = o.s, nx = o.x, nz = o.z;
+      const ny = S.y + (C.y - S.y) * prog + (camp ? 0 : (R() - .5) * 3);
+      const head = Math.atan2(nz - p.z, nx - p.x);
+      const isl = island(nx, ny, nz, s, { trees: camp ? 3 : undefined, round: camp ? .5 : .2 });
       info.route.push({ x: nx, y: ny, z: nz });
-      // a rope bridge when the next island is near and about level
       const dh = Math.abs(ny - prev.y), gp = Math.hypot(nx - prev.x, nz - prev.z) - prev.r * .9 - isl.r * .9;
-      if (kind !== 'cluster' && dh < 4 && gp > 4 && gp < 30 && R() < .6) bridge(edgePt(prev, nx, nz), edgePt(isl, prev.x, prev.z));
+      if (dh < 4.5 && gp > 3) bridge(edgePt(prev, nx, nz), edgePt(isl, prev.x, prev.z));
       if (camp) {
         const k = campK++, ry = Math.round(Math.atan2(S.x - nx, S.z - nz) / (PI / 2)) * PI / 2;
         hut(nx - isl.r * .25, ny, nz - isl.r * .15, ry);
@@ -243,26 +231,25 @@
         g.push({ type: 'yumi', x: tx, y: ty, z: tz, yaw: ry, post: true });
         if (k >= 2) g.push({ type: 'mihari', x: nx - isl.r * .35, y: ny, z: nz + isl.r * .3, yaw: ry, post: true });
         info.camps.push({ name: names[k], x: nx, y: ny, z: nz, r: isl.r * .8, guards: g, k });
-      } else if (kind !== 'cluster' && R() < .4 && i > 1) {
+      } else if (i > 1 && R() < .5) {
         info.camps.push({ name: null, x: nx, y: ny, z: nz, r: isl.r * .5, guards: [{ type: R() < .3 && prog > .4 ? 'shino' : 'ashi', x: nx + 2, y: ny, z: nz, yaw: R() * TAU }], k: -1 });
       }
-      // a side branch: two islands off the route with a scroll box at the end
-      if (R() < .35 && i > 1) {
-        const side = R() < .5 ? -1 : 1, bh = head + side * (1.1 + R() * .6); let bx = nx, by = ny, bz = nz, br = isl;
-        for (let k = 0; k < 2; k++) { const s2 = 7 + R() * 5, d2 = br.r * .9 + s2 * .5 + 10 + R() * 12, x2 = bx + Math.cos(bh) * d2, z2 = bz + Math.sin(bh) * d2, y2 = by + 2 + R() * 8;
-          if (!free(x2, z2, s2 * .6)) break; br = island(x2, y2, z2, s2, { trees: k ? 0 : undefined }); bx = x2; by = y2; bz = z2; if (k) info.fuda.push([x2, y2 + .1, z2]); }
+      // a side island off the route with a scroll box (the outside of the bend)
+      if (i > 1 && i % 2 === 0) {
+        const side = Math.sin(o.u * PI * 2.6 + ph) > 0 ? 1 : -1, s2 = 14 + R() * 6, d2 = isl.r + s2 * .5 + 14 + R() * 10, x2 = nx + side * d2, z2 = nz + (R() - .5) * 16, y2 = ny + 3 + R() * 6;
+        if (free(x2, z2, s2 * .6)) { const b2 = island(x2, y2, z2, s2, { trees: 1 }); if (R() < .6) info.fuda.push([x2, y2 + .1, z2]); if (Math.abs(y2 - ny) < 4.5) bridge(edgePt(isl, x2, z2), edgePt(b2, nx, nz)); }
       }
-      // tall cliffs beside the route
-      if (i % 3 === 1) { const side = R() < .5 ? -1 : 1, d2 = 44 + R() * 22, cx = nx + Math.cos(head + side * PI / 2) * d2, cz = nz + Math.sin(head + side * PI / 2) * d2, cs = 14 + R() * 12, ct = ny + 4 + R() * 22;
-        if (free(cx, cz, cs * .6)) { const cf = cliff(cx, cz, cs, ct); if (R() < .5) { const ty = yagura(cx, ct, cz, 6); info.camps.push({ name: null, x: cx, y: ct, z: cz, r: 6, guards: [{ type: 'yumi', x: cx, y: ty, z: cz, yaw: Math.atan2(nx - cx, nz - cz), post: true }], k: -1 }); } else if (R() < .5) info.fuda.push([cx, ct + .1, cz]); } }
-      if (i > 2 && i % 3 === 0) info.air.push({ type: prog > .55 ? 'shiki' : 'tako', x: (nx + prev.x) / 2, y: Math.max(ny, prev.y) + 9, z: (nz + prev.z) / 2, R: 12, n: prog > .55 ? 3 : 1 });
+      // tall cliffs beside the route (a wall to cling to; some with a bowman's tower on top)
+      if (i % 3 === 1) { const side = i % 2 ? 1 : -1, d2 = isl.r + 30 + R() * 16, cx = nx + side * d2, cz = nz + (R() - .5) * 24, cs = 16 + R() * 10, ct = ny + 4 + R() * 18;
+        if (free(cx, cz, cs * .6)) { cliff(cx, cz, cs, ct); if (R() < .55) { const ty = yagura(cx, ct, cz, 6); info.camps.push({ name: null, x: cx, y: ct, z: cz, r: 6, guards: [{ type: 'yumi', x: cx, y: ty, z: cz, yaw: Math.atan2(nx - cx, nz - cz), post: true }], k: -1 }); } else info.fuda.push([cx, ct + .1, cz]); } }
+      if (i > 1 && i % 3 === 2) info.air.push({ type: prog > .55 ? 'shiki' : 'tako', x: (nx + prev.x) / 2, y: Math.max(ny, prev.y) + 9, z: (nz + prev.z) / 2, R: 14, n: prog > .55 ? 3 : 1 });
       p = { x: nx, y: ny, z: nz }; prev = isl;
     }
     // stepping islands from the last route island up to the plateau edge
-    { const a = Math.atan2(p.z - C.z, p.x - C.x), ex = C.x + Math.cos(a) * (PR - 4), ez = C.z + Math.sin(a) * (PR - 4), dd = Math.hypot(ex - p.x, ez - p.z), n = Math.max(1, Math.round(dd / 22));
-      for (let k = 1; k <= n; k++) { const u = k / (n + 1), x = p.x + (ex - p.x) * u, z = p.z + (ez - p.z) * u, y = p.y + (C.y - p.y) * u + (R() - .5) * 3; island(x, y, z, 8 + R() * 4, { trees: 0, depth: 7 }); } }
+    { const a = Math.atan2(p.z - C.z, p.x - C.x), gapE = Math.hypot(C.x - p.x, C.z - p.z) - PR - prev.r;
+      if (gapE > 24) { const d = PR + gapE * .5, x = C.x + Math.cos(a) * d, z = C.z + Math.sin(a) * d; island(x, (p.y + C.y) / 2, z, 16, { trees: 0, depth: 9 }); } }
     // distant islands and columns for the view (you can still go there)
-    for (let k = 0; k < 18; k++) { const a = R() * TAU, d = 120 + R() * 160, x = Math.cos(a) * d, z = Math.sin(a) * d, s = 10 + R() * 16;
+    for (let k = 0; k < 9; k++) { const a = R() * TAU, d = 150 + R() * 130, x = Math.cos(a) * d, z = Math.sin(a) * d, s = 10 + R() * 16;
       if (!free(x, z, s * .6 + 6)) continue;
       if (R() < .45) cliff(x, z, s + 6, 20 + R() * 100); else { const isl = island(x, 25 + R() * 120, z, s); if (R() < .3) info.fuda.push([x, isl.y + .1, z]); } }
 
