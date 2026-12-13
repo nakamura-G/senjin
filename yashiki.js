@@ -13,7 +13,8 @@
   'use strict';
   const TAU = Math.PI * 2, WT = .3;
   const makeRng = s => { s |= 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
-  const floorOf = y => y < -2 ? 0 : y < 5 ? 1 : y < 13.5 ? 2 : 3;
+  const mkFloorOf = T => y => { let f = 0; for (const t of T) if (y >= t) f++; return f; };
+  const floorOf = mkFloorOf([-2, 5, 13.5]);
   const ri = (a, b) => a.x0 < b.x1 - 1e-6 && b.x0 < a.x1 - 1e-6 && a.z0 < b.z1 - 1e-6 && b.z0 < a.z1 - 1e-6;
   const sub = (r, h) => {
     if (!ri(r, h)) return [r];
@@ -26,85 +27,26 @@
   };
   const subAll = (r, hs) => { let L = [{ x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1 }]; for (const h of hs) L = L.flatMap(q => sub(q, h)); return L.filter(q => q.x1 - q.x0 > .01 && q.z1 - q.z0 > .01); };
   const grow = (q, m) => ({ x0: q.x0 - m, x1: q.x1 + m, z0: q.z0 - m, z1: q.z1 + m });
-  const BOUND = { x0: -66, x1: 66, z0: -54, z1: 54 };
+  const BOUND = { x0: -66, x1: 66, z0: -54, z1: 54 }, SBOUND = { x0: -34, x1: 34, z0: -28, z1: 28 };
 
   function build(ctx, opt) {
     const seed = opt.seed | 0, kind = opt.kind || 'mitsu', lv = opt.lv || 0, R = makeRng(seed * 31 + 7), pick = a => a[Math.floor(R() * a.length)];
-    const FX = R() < .5 ? -1 : 1;                                   // the whole house is mirrored for half of the seeds
+    const SHIRO = opt.plan === 'shiro';                             // the castle keep (天守) instead of the mansion
+    const FX = R() < .5 && !SHIRO ? -1 : 1;
+    const floorOf = SHIRO ? mkFloorOf([-2, 5, 11, 17, 22.5]) : mkFloorOf([-2, 5, 13.5]);                                   // the whole house is mirrored for half of the seeds
     const gnd = [];                                                 // every solid box at walking height on the ground (for the garden walks)
     const B = (x0, x1, y0, y1, z0, z1, k, o) => { if (x1 - x0 < .005 || y1 - y0 < .005 || z1 - z0 < .005) return; if (!(o && o.nc) && y0 < 1.6 && y1 > .75 && y0 > -1) gnd.push({ x0, x1, z0, z1 }); if (FX > 0) ctx.B(x0, x1, y0, y1, z0, z1, k, o); else ctx.B(-x1, -x0, y0, y1, z0, z1, k, o); };
     const M = (x0, x1, y0, y1, z0, z1, k) => B(x0, x1, y0, y1, z0, z1, k, { nc: true });
     const NB = (x0, x1, y0, y1, z0, z1) => B(x0, x1, y0, y1, z0, z1, 'none');
     const TR = {};
     const tri = (k, ps, uvs) => { const t = TR[k] || (TR[k] = { p: [], uv: [] }); for (const p of ps) t.p.push(FX * p[0], p[1], p[2]); for (const u of uvs) t.uv.push(u[0], u[1]); };
-    const info = { hides: [], dons: [], fusuma: [], lamps: [], coins: [], guards: [], kind, uguisu: [], zones: [], bounds: BOUND };
+    const info = { hides: [], dons: [], fusuma: [], lamps: [], coins: [], guards: [], kind, uguisu: [], zones: [], bounds: SHIRO ? SBOUND : BOUND };
     const obst = [];                                                // footprints on the ground (for the garden walks)
 
     // =========================================================== the plan: rooms
     const rooms = [], RM = {};
     const room = (id, name, l, x0, x1, z0, z1, y, h, o = {}) => { const r = Object.assign({ id, name, lv: l, x0, x1, z0, z1, y, h, fl: 'tatami', ceil: 'sao', wall: 'plain', ext: {}, top: null }, o); rooms.push(r); RM[id] = r; return r; };
-    const A1 = 10.5, B1 = 7.8, C1 = 9.8, D1 = 8.2, D2 = 14.8, E1 = 11.4;
-    // 台所棟 (kitchen wing): the back door (勝手口) is here
-    room('doma', '土間', 1, -60, -45, 0, 36, 0, A1, { fl: 'doma', ceil: 'roof', wall: 'doma', top: A1, ext: { n: 'win', w: 'win', s: 'win' } });
-    room('ita', '板の間', 1, -45, -30, 15, 36, 1.2, 5.5, { fl: 'ita', ceil: 'beam', wall: 'ita', top: 7, ext: { s: 'win' } });
-    room('jochu', '女中部屋', 1, -45, -30, 0, 15, 1.2, 5.5, { wall: 'plain', top: 7, ext: { n: 'win', e: 'win' } });
-    room('zushi', '厨子二階', 2, -45, -30, 0, 36, 7, 2.5, { fl: 'ita', ceil: 'roof', wall: 'kura', top: A1, ext: { w: 'rail', n: 'wall', s: 'wall', e: 'wall' } });
-    // 表 (the public front): guards' hall, the formal entrance, the envoys' room
-    room('kroka', '表廊下', 1, -30, 6, 6, 10.5, 1.2, 5, { fl: 'ita', wall: 'roka', top: B1, ext: { n: 'win' } });
-    room('toza', '遠侍', 1, -30, -9, 10.5, 36, 1.2, 6, { wall: 'tora', top: B1, ext: { s: 'win' } });
-    room('shiki', '式台', 1, -9, 6, 24, 36, 1.2, 6, { fl: 'ita', wall: 'gold', top: B1, ext: { s: 'ooto' } });
-    room('shisha', '使者の間', 1, -9, 6, 10.5, 24, 1.2, 6, { ceil: 'gou', wall: 'gold', top: B1 });
-    // 大広間 (the great hall): three rooms in a row, the rank rising toward the 上段
-    room('nk', '北の入側', 1, 6, 30, 6, 10.5, 1.2, 5, { fl: 'ita', wall: 'roka', top: C1, ext: { n: 'open' } });
-    room('musha', '武者隠しの間', 1, 30, 45, 6, 10.5, 1.5, 4.2, { wall: 'dark', top: C1, ext: { n: 'wall' } });
-    room('h3', '三の間', 1, 6, 18, 10.5, 27, 1.2, 6.5, { wall: 'fusuma', top: C1 });
-    room('h2', '二の間', 1, 18, 30, 10.5, 27, 1.2, 7, { ceil: 'gou', wall: 'gold', top: C1 });
-    room('h1', '一の間（上段）', 1, 30, 45, 10.5, 27, 1.5, 7.7, { ceil: 'oriage', wall: 'gold', top: C1 });
-    room('iri1', '入側', 1, 6, 49.5, 27, 31.5, 1.2, 5, { wall: 'roka', top: 8 });
-    room('iri2', '東の入側', 1, 45, 49.5, 6, 27, 1.2, 5, { wall: 'roka', top: 8, ext: { n: 'wall' } });
-    room('en1', '縁側', 1, 6, 52.5, 31.5, 34.5, 1.2, 4.4, { fl: 'ita', ceil: 'none', wall: 'roka', top: 5.8, ext: { s: 'open', e: 'open' } });
-    room('en2', '東の縁側', 1, 49.5, 52.5, 6, 31.5, 1.2, 4.4, { fl: 'ita', ceil: 'none', wall: 'roka', top: 5.8, ext: { e: 'open', n: 'open' } });
-    room('wata', '渡り廊下', 1, 21, 25.5, -18, 6, 1.2, 4.2, { fl: 'ita', ceil: 'none', wall: 'roka', top: 5.4, ext: { e: 'rail', w: 'rail' } });
-    // 奥御殿 (the private inner palace), two storeys and a tower
-    room('oiri', '奥の入側', 1, -24, 30, -24, -18, 1.2, 5, { fl: 'ita', wall: 'roka', top: D1, ext: { s: 'open', w: 'win', e: 'win' } });
-    room('butsu', '仏間', 1, -24, -6, -37.5, -24, 1.2, 6, { wall: 'plain', top: D1, ext: { w: 'win' } });
-    room('shinjo', '寝所', 1, -6, 12, -37.5, -24, 1.2, 6, { ceil: 'gou', wall: 'fusuma', top: D1 });
-    room('shoin', '書院', 1, 12, 30, -37.5, -24, 1.2, 6.5, { ceil: 'gou', wall: 'shoin', top: D1, ext: { e: 'win' } });
-    room('kitakoro', '北廊下', 1, -24, 30, -43.5, -37.5, 1.2, 5.5, { fl: 'ita', wall: 'roka', top: D1, ext: { n: 'win', w: 'win' } });
-    room('yag1', '櫓の納戸', 1, 30, 42, -43.5, -30, 1.2, 6, { fl: 'ita', ceil: 'beam', wall: 'kura', top: D1, ext: { n: 'win', e: 'win', s: 'win' } });
-    room('kakushi', '隠し部屋', 2, -15, -6, -43.5, -18, 8.2, 5.5, { wall: 'secret', top: D2, ext: { n: 'wall', s: 'wall', w: 'wall' } });
-    room('roka2', '二階の廊下', 2, -6, 30, -24, -18, 8.2, 5.5, { fl: 'ita', wall: 'roka', top: D2, ext: { s: 'rail' } });
-    room('tsugi', '次の間', 2, -6, 12, -37.5, -24, 8.2, 5.5, { wall: 'fusuma', top: D2 });
-    room('kami', '上の御座敷', 2, 12, 30, -37.5, -24, 8.2, 6, { ceil: 'oriage', wall: 'gold', top: D2, ext: { e: 'win' } });
-    room('kita2', '二階の北廊下', 2, -6, 30, -43.5, -37.5, 8.2, 5.5, { fl: 'ita', wall: 'roka', top: D2, ext: { n: 'win' } });
-    room('yag2', '櫓の二階', 2, 30, 42, -43.5, -30, 8.2, 5.9, { fl: 'ita', ceil: 'beam', wall: 'kura', top: 14.7, ext: { n: 'win', e: 'win', s: 'win' } });
-    room('bourou', '望楼', 3, 30, 42, -43.5, -30, 14.7, 4.5, { fl: 'ita', ceil: 'roof', wall: 'roka', top: 19.2, ext: { n: 'rail', e: 'rail', s: 'rail', w: 'rail' } });
-    // 土蔵 (the storehouse), thick walls, with the 穴蔵 (pit cellar) used as a jail
-    room('ana', '穴蔵（牢）', 0, -57, -39, -42, -24, -5, 4.2, { fl: 'stone', ceil: 'stone', wall: 'stone', thick: .9 });
-    room('kura', '土蔵', 1, -57, -39, -42, -24, 1.2, 6, { fl: 'ita', ceil: 'beam', wall: 'kura', top: 7.8, thick: .9, ext: { n: 'wall', e: 'win', w: 'wall', s: 'wall' } });
-    room('kura2', '蔵の二階', 2, -57, -39, -42, -24, 7.8, 3.6, { fl: 'ita', ceil: 'roof', wall: 'kura', top: E1, thick: .9, ext: { n: 'wall', s: 'win', e: 'wall', w: 'wall' } });
-    const UG = ['iri1', 'iri2', 'en1', 'en2', 'wata', 'oiri', 'nk', 'roka2'];          // 鶯張り: these floors sing when you run
-    for (const id of UG) { const r = RM[id]; info.uguisu.push({ x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, y: r.y }); }
-
-    // ---- what joins the rooms (everything not listed is a wall)
     const CN = new Map(), conn = (a, b, ...ops) => CN.set([a, b].sort().join('|'), ops.map(o => typeof o === 'string' ? { t: o } : o));
-    conn('doma', 'ita', 'agari'); conn('doma', 'jochu', { t: 'itado', u: 9 }); conn('ita', 'jochu', 'fusuma'); conn('ita', 'toza', { t: 'itado', u: 32 });
-    conn('jochu', 'kroka', 'itado'); conn('toza', 'kroka', { t: 'fusuma', u: -24 }, { t: 'fusuma', u: -15 }); conn('toza', 'shiki', { t: 'fusuma', u: 30 });
-    conn('shiki', 'shisha', { t: 'gold', w: 5 }); conn('shisha', 'kroka', 'fusuma'); conn('shisha', 'h3', { t: 'gold', w: 5 });
-    conn('kroka', 'nk', 'open'); conn('shiki', 'iri1', 'open'); conn('h3', 'h2', 'ranma'); conn('h2', 'h1', 'ranma');
-    conn('h3', 'iri1', 'shoji'); conn('h2', 'iri1', 'shoji'); conn('h1', 'iri1', 'shoji'); conn('h1', 'iri2', 'shoji');
-    conn('h3', 'nk', 'fusuma'); conn('h2', 'nk', 'fusuma'); conn('h1', 'musha', 'chodai'); conn('nk', 'musha', 'donden');
-    for (const [a, b] of [['iri1', 'iri2'], ['iri1', 'en1'], ['iri1', 'en2'], ['iri2', 'en2'], ['en1', 'en2'], ['nk', 'wata'], ['wata', 'oiri']]) conn(a, b, 'open');
-    conn('oiri', 'butsu', 'fusuma'); conn('oiri', 'shinjo', 'shoji'); conn('oiri', 'shoin', 'shoji'); conn('butsu', 'shinjo', 'fusuma'); conn('shinjo', 'shoin', 'fusuma');
-    conn('butsu', 'kitakoro', 'itado'); conn('shinjo', 'kitakoro', 'fusuma'); conn('kitakoro', 'yag1', 'itado');
-    conn('tsugi', 'kami', { t: 'gold', w: 5 }); conn('tsugi', 'roka2', 'fusuma'); conn('kami', 'roka2', 'shoji'); conn('tsugi', 'kita2', 'fusuma'); conn('kita2', 'yag2', 'itado');
-    conn('kakushi', 'tsugi', 'donden');
-    // doors to the outside: [room, side, u, width, kind ('step' = 沓脱石 up to a raised floor, 'flat', 'none' = shut), look]
-    const portals = [['doma', 'n', -50, 3.6, 'flat', 'itado'], ['kura', 's', -50, 3, 'step', 'kannon'], ['doma', 's', -52, 3, 'none', 'katte'], ['shiki', 's', -1.5, 7, 'none', 'ooto'],
-      ['nk', 'n', 12, 2, 'step'], ['en1', 's', 16, 2, 'step'], ['en1', 's', 40, 2, 'step'], ['en2', 'e', 18, 2, 'step'], ['oiri', 's', -14, 2, 'step'], ['oiri', 's', 0, 2, 'step']]
-      .map(([r, side, u, w, k, look]) => ({ r: RM[r], side, u, w, k, look }));
-
-    // ---- stairs: x,z = the middle of the lower edge of the first step, dir = the way up
     const stairs = [];
     const stair = (lo, hi, x, z, dir, w, look) => {
       const a = RM[lo], b = RM[hi], rise = b.y - a.y, n = Math.round(rise / .5), run = n * .5, ex = x + dir[0] * run, ez = z + dir[1] * run, hw = w / 2;
@@ -113,22 +55,160 @@
       s.foot = [x - dir[0] * 1.2, a.y, z - dir[1] * 1.2]; s.top = [ex + dir[0] * 1.2, b.y, ez + dir[1] * 1.2];
       stairs.push(s); return s;
     };
-    stair('ita', 'zushi', -32.4, 22, [0, 1], 3.4, 'hako');           // 箱階段: a staircase that is also a chest of drawers
-    stair('ana', 'kura', -54.8, -39.5, [0, 1], 3.2, 'stone');
-    stair('kura', 'kura2', -41.2, -39.5, [0, 1], 3.2);
-    stair('kitakoro', 'kita2', -4, -41.7, [1, 0], 3.2);
-    stair('oiri', 'roka2', 13, -19.8, [-1, 0], 3.2);
-    stair('yag2', 'bourou', 33, -41.7, [1, 0], 3.2);
-
-    // =========================================================== furnishing bookkeeping (what must stay clear)
     const FU = new Map(), FK = r => FU.get(r.id) || (FU.set(r.id, { keep: [], used: [] }), FU.get(r.id));
     const keep = (r, q) => FK(r).keep.push(q);
     const sideRect = (r, side, u0, u1, d) => side === 'n' ? { x0: u0, x1: u1, z0: r.z0, z1: r.z0 + d } : side === 's' ? { x0: u0, x1: u1, z0: r.z1 - d, z1: r.z1 } : side === 'w' ? { x0: r.x0, x1: r.x0 + d, z0: u0, z1: u1 } : { x0: r.x1 - d, x1: r.x1, z0: u0, z1: u1 };
-    // where the objectives are this time (the 密書, the jail key, the man to strike)
-    const scrollIn = R() < .5 ? 'kura2' : 'kakushi', keyIn = R() < .5 ? 'toza' : 'bourou', lordIn = R() < .5 ? 'shoin' : 'kami';
-    keep(RM.kakushi, { x0: -12.5, x1: -8.5, z0: -32, z1: -28 }); keep(RM.kura2, { x0: -50, x1: -46, z0: -40, z1: -37 }); keep(RM.toza, { x0: -29, x1: -26, z0: 32.5, z1: 36 }); keep(RM.bourou, { x0: 34.5, x1: 37.5, z0: -35.5, z1: -32.5 });
-    keep(RM.kami, { x0: 14, x1: 28, z0: -36, z1: -29 }); keep(RM.shoin, { x0: 17, x1: 25, z0: -34, z1: -28 }); keep(RM.doma, { x0: -54.5, x1: -49.5, z0: 30, z1: 36 }); keep(RM.shiki, { x0: -6, x1: 3, z0: 25, z1: 27 });
-    RM.shinjo.spot = [3, 1.2, -26.5]; RM.roka2.spot = [20, 8.2, -21]; RM.kitakoro.spot = [12, 1.2, -39]; RM.shiki.spot = [-1.5, 1.2, 26.5];
+    // ---- 天守 (the castle keep, Ver 0.58): five floors, each smaller than the one below, like a real 望楼型 keep.
+    //      Every floor has a ring corridor (武者走り / 入側) along the outer wall and rooms inside it. One flight of stairs per floor,
+    //      in a different corner each time, so each floor is crossed on the way up. The lord waits on the 上段 of the fifth floor.
+    function planShiro() {
+      const ring = (p, lv, X, Z, w, y, h, names, o = {}) => {
+        const ext = o.ext || 'win', base = Object.assign({ fl: 'ita', wall: 'roka', ceil: 'sao' }, o.look || {});
+        room(p + 'n', names[0], lv, -X, X, -Z, -Z + w, y, h, Object.assign({}, base, { ext: { n: ext, w: ext, e: ext } }));
+        room(p + 's', names[1], lv, -X, X, Z - w, Z, y, h, Object.assign({}, base, { ext: { s: ext, w: ext, e: ext } }));
+        room(p + 'w', names[2], lv, -X, -X + w, -Z + w, Z - w, y, h, Object.assign({}, base, { ext: { w: ext } }));
+        room(p + 'e', names[3], lv, X - w, X, -Z + w, Z - w, y, h, Object.assign({}, base, { ext: { e: ext } }));
+        for (const [a, b] of [['n', 'w'], ['n', 'e'], ['s', 'w'], ['s', 'e']]) conn(p + a, p + b, 'open');
+      };
+      const MUSHA = ['北の武者走り', '南の武者走り', '西の武者走り', '東の武者走り'], IRI = ['北の入側', '南の入側', '西の入側', '東の入側'];
+      // 一階 (54×42): the stores and the guards' rooms
+      const y1 = 1.2, h1 = 5.6;
+      ring('a', 1, 27, 21, 3.5, y1, h1, MUSHA);
+      room('bugu', '武具蔵', 1, -23.5, -6, -17.5, -6, y1, h1, { fl: 'ita', ceil: 'beam', wall: 'kura' });
+      room('shosho', '煙硝蔵', 1, -6, 8, -17.5, -6, y1, h1, { fl: 'ita', ceil: 'beam', wall: 'kura' });
+      room('hyoro', '兵糧蔵', 1, 8, 23.5, -17.5, -6, y1, h1, { fl: 'ita', ceil: 'beam', wall: 'kura' });
+      room('ita1', '板の間', 1, -23.5, 10, -6, 7, y1, h1, { fl: 'ita', ceil: 'beam', wall: 'ita' });
+      room('ido', '井戸の間', 1, 10, 23.5, -6, 7, y1, h1, { fl: 'ita', ceil: 'beam', wall: 'ita' });
+      room('tsume', '詰所', 1, -23.5, -8, 7, 17.5, y1, h1, { wall: 'tora' });
+      room('iri', '入口の間', 1, -8, 8, 7, 17.5, y1, h1, { fl: 'ita', wall: 'ita' });
+      room('hikae1', '控えの間', 1, 8, 23.5, 7, 17.5, y1, h1, { wall: 'fusuma' });
+      conn('bugu', 'an', 'itado'); conn('bugu', 'aw', 'itado'); conn('bugu', 'ita1', { t: 'itado', u: -16 }); conn('shosho', 'ita1', 'itado'); conn('shosho', 'an', 'itado');
+      conn('hyoro', 'ido', 'itado'); conn('hyoro', 'ae', 'itado'); conn('ita1', 'aw', 'itado'); conn('ita1', 'tsume', { t: 'fusuma', u: -12 }); conn('ita1', 'iri', 'open'); conn('ita1', 'ido', 'fusuma');
+      conn('ido', 'ae', 'itado'); conn('ido', 'hikae1', 'fusuma'); conn('tsume', 'aw', 'fusuma'); conn('tsume', 'as', { t: 'fusuma', u: -16 }); conn('tsume', 'iri', 'fusuma');
+      conn('iri', 'as', 'open'); conn('hikae1', 'as', 'shoji'); conn('hikae1', 'ae', 'shoji');
+      // 二階 (46×36): the great hall, the study, the tea room; a turning wall between the store and the study
+      const y2 = 7.4, h2 = 5.4;
+      ring('b', 2, 23, 18, 3, y2, h2, IRI);
+      room('shoin2', '書院の間', 2, -20, -4, -15, -6, y2, h2, { ceil: 'gou', wall: 'shoin' });
+      room('nando', '納戸', 2, -4, 6, -15, -6, y2, h2, { fl: 'ita', wall: 'kura', ceil: 'beam' });
+      room('cha', '茶の間', 2, 6, 20, -15, -6, y2, h2, { wall: 'plain' });
+      room('ohiroma', '大広間', 2, -20, 8, -6, 15, y2, h2, { ceil: 'gou', wall: 'gold' });
+      room('tsugi2', '次の間', 2, 8, 20, -6, 4, y2, h2, { wall: 'fusuma' });
+      room('tsume2', '詰の間', 2, 8, 20, 4, 15, y2, h2, { wall: 'tora' });
+      conn('shoin2', 'bn', 'shoji'); conn('shoin2', 'bw', 'shoji'); conn('shoin2', 'ohiroma', 'fusuma'); conn('nando', 'shoin2', 'donden'); conn('nando', 'bn', 'itado');
+      conn('cha', 'bn', 'shoji'); conn('cha', 'be', 'shoji'); conn('cha', 'tsugi2', 'fusuma');
+      conn('ohiroma', 'bw', { t: 'shoji', u: 0 }, { t: 'shoji', u: 9 }); conn('ohiroma', 'bs', { t: 'shoji', u: -12 }, { t: 'shoji', u: 0 }); conn('ohiroma', 'tsugi2', 'ranma'); conn('ohiroma', 'tsume2', 'fusuma');
+      conn('tsugi2', 'be', 'fusuma'); conn('tsugi2', 'tsume2', 'fusuma'); conn('tsume2', 'be', 'itado'); conn('tsume2', 'bs', 'fusuma');
+      // 三階 (38×30): under the roofs: the attic, the gun room, the guard post
+      const y3 = 13.4, h3 = 5.2;
+      ring('c', 3, 19, 15, 2.5, y3, h3, IRI, { look: { fl: 'ita', wall: 'kura', ceil: 'beam' } });
+      room('yane', '屋根裏の間', 3, -16.5, 0, -12.5, 0, y3, h3, { fl: 'ita', ceil: 'beam', wall: 'kura' });
+      room('mono', '物置', 3, 0, 16.5, -12.5, 0, y3, h3, { fl: 'ita', ceil: 'beam', wall: 'kura' });
+      room('bansho', '番所', 3, -16.5, -2, 0, 12.5, y3, h3, { fl: 'ita', ceil: 'beam', wall: 'ita' });
+      room('teppo', '鉄砲の間', 3, -2, 16.5, 0, 12.5, y3, h3, { fl: 'ita', ceil: 'beam', wall: 'ita' });
+      conn('yane', 'cn', 'itado'); conn('yane', 'cw', 'itado'); conn('yane', 'mono', 'itado'); conn('yane', 'bansho', 'donden');
+      conn('mono', 'cn', 'itado'); conn('mono', 'ce', 'itado'); conn('mono', 'teppo', { t: 'itado', u: 12 });
+      conn('bansho', 'cw', 'fusuma'); conn('bansho', 'cs', 'fusuma'); conn('bansho', 'teppo', 'fusuma'); conn('teppo', 'ce', 'itado'); conn('teppo', 'cs', 'itado');
+      // 四階 (28×22): the lord's waiting room and audience room
+      const y4 = 19.2, h4 = 5;
+      ring('d', 4, 14, 11, 2.5, y4, h4, IRI);
+      room('hikae4', '御次の間', 4, -11.5, 0, -8.5, 8.5, y4, h4, { wall: 'fusuma', ceil: 'gou' });
+      room('goza', '御座の間', 4, 0, 11.5, -8.5, 8.5, y4, h4, { wall: 'gold', ceil: 'gou' });
+      conn('hikae4', 'dw', 'fusuma'); conn('hikae4', 'dn', 'fusuma'); conn('hikae4', 'ds', 'fusuma'); conn('hikae4', 'goza', { t: 'gold', w: 5 });
+      conn('goza', 'de', 'shoji'); conn('goza', 'dn', 'shoji'); conn('goza', 'ds', 'shoji');
+      // 五階 (18×14) 望楼: the lord's room, gold walls, a raised 上段
+      const y5 = 24.8, h5 = 5.6;
+      room('shu', '城主の間', 5, -9, 3, -7, 7, y5, h5, { wall: 'gold', ceil: 'oriage' });
+      room('jodan', '上段の間', 5, 3, 9, -7, 7, y5 + .3, h5 - .3, { wall: 'gold', ceil: 'oriage' });
+      conn('shu', 'jodan', 'ranma');
+      for (const id of ['bn', 'bs', 'bw', 'be']) { const r = RM[id]; info.uguisu.push({ x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, y: r.y }); }
+      // the way in: the great door in the south corridor of the first floor (shut behind you)
+      portals = [{ r: RM.as, side: 's', u: 0, w: 4, k: 'none', look: 'katte' }];
+      stair('ita1', 'ohiroma', -14, -4, [0, 1], 3.2);
+      stair('tsume2', 'teppo', 14, 12, [0, -1], 3.2);
+      stair('mono', 'goza', 6, -7.5, [0, 1], 3.2);
+      stair('hikae4', 'shu', -5, 5, [0, -1], 3.2);
+      keep(RM.as, { x0: -3, x1: 3, z0: 17.5, z1: 21 });
+      keep(RM.jodan, { x0: 4, x1: 9, z0: -3, z1: 3 });
+      RM.shu.spot = [-2, y5, 0]; RM.goza.spot = [8, y4, 4];
+    }
+    const A1 = 10.5, B1 = 7.8, C1 = 9.8, D1 = 8.2, D2 = 14.8, E1 = 11.4;   // the house's roof heights
+    let portals = [], scrollIn = null, keyIn = null, lordIn = null;
+    if (!SHIRO) {
+      // 台所棟 (kitchen wing): the back door (勝手口) is here
+      room('doma', '土間', 1, -60, -45, 0, 36, 0, A1, { fl: 'doma', ceil: 'roof', wall: 'doma', top: A1, ext: { n: 'win', w: 'win', s: 'win' } });
+      room('ita', '板の間', 1, -45, -30, 15, 36, 1.2, 5.5, { fl: 'ita', ceil: 'beam', wall: 'ita', top: 7, ext: { s: 'win' } });
+      room('jochu', '女中部屋', 1, -45, -30, 0, 15, 1.2, 5.5, { wall: 'plain', top: 7, ext: { n: 'win', e: 'win' } });
+      room('zushi', '厨子二階', 2, -45, -30, 0, 36, 7, 2.5, { fl: 'ita', ceil: 'roof', wall: 'kura', top: A1, ext: { w: 'rail', n: 'wall', s: 'wall', e: 'wall' } });
+      // 表 (the public front): guards' hall, the formal entrance, the envoys' room
+      room('kroka', '表廊下', 1, -30, 6, 6, 10.5, 1.2, 5, { fl: 'ita', wall: 'roka', top: B1, ext: { n: 'win' } });
+      room('toza', '遠侍', 1, -30, -9, 10.5, 36, 1.2, 6, { wall: 'tora', top: B1, ext: { s: 'win' } });
+      room('shiki', '式台', 1, -9, 6, 24, 36, 1.2, 6, { fl: 'ita', wall: 'gold', top: B1, ext: { s: 'ooto' } });
+      room('shisha', '使者の間', 1, -9, 6, 10.5, 24, 1.2, 6, { ceil: 'gou', wall: 'gold', top: B1 });
+      // 大広間 (the great hall): three rooms in a row, the rank rising toward the 上段
+      room('nk', '北の入側', 1, 6, 30, 6, 10.5, 1.2, 5, { fl: 'ita', wall: 'roka', top: C1, ext: { n: 'open' } });
+      room('musha', '武者隠しの間', 1, 30, 45, 6, 10.5, 1.5, 4.2, { wall: 'dark', top: C1, ext: { n: 'wall' } });
+      room('h3', '三の間', 1, 6, 18, 10.5, 27, 1.2, 6.5, { wall: 'fusuma', top: C1 });
+      room('h2', '二の間', 1, 18, 30, 10.5, 27, 1.2, 7, { ceil: 'gou', wall: 'gold', top: C1 });
+      room('h1', '一の間（上段）', 1, 30, 45, 10.5, 27, 1.5, 7.7, { ceil: 'oriage', wall: 'gold', top: C1 });
+      room('iri1', '入側', 1, 6, 49.5, 27, 31.5, 1.2, 5, { wall: 'roka', top: 8 });
+      room('iri2', '東の入側', 1, 45, 49.5, 6, 27, 1.2, 5, { wall: 'roka', top: 8, ext: { n: 'wall' } });
+      room('en1', '縁側', 1, 6, 52.5, 31.5, 34.5, 1.2, 4.4, { fl: 'ita', ceil: 'none', wall: 'roka', top: 5.8, ext: { s: 'open', e: 'open' } });
+      room('en2', '東の縁側', 1, 49.5, 52.5, 6, 31.5, 1.2, 4.4, { fl: 'ita', ceil: 'none', wall: 'roka', top: 5.8, ext: { e: 'open', n: 'open' } });
+      room('wata', '渡り廊下', 1, 21, 25.5, -18, 6, 1.2, 4.2, { fl: 'ita', ceil: 'none', wall: 'roka', top: 5.4, ext: { e: 'rail', w: 'rail' } });
+      // 奥御殿 (the private inner palace), two storeys and a tower
+      room('oiri', '奥の入側', 1, -24, 30, -24, -18, 1.2, 5, { fl: 'ita', wall: 'roka', top: D1, ext: { s: 'open', w: 'win', e: 'win' } });
+      room('butsu', '仏間', 1, -24, -6, -37.5, -24, 1.2, 6, { wall: 'plain', top: D1, ext: { w: 'win' } });
+      room('shinjo', '寝所', 1, -6, 12, -37.5, -24, 1.2, 6, { ceil: 'gou', wall: 'fusuma', top: D1 });
+      room('shoin', '書院', 1, 12, 30, -37.5, -24, 1.2, 6.5, { ceil: 'gou', wall: 'shoin', top: D1, ext: { e: 'win' } });
+      room('kitakoro', '北廊下', 1, -24, 30, -43.5, -37.5, 1.2, 5.5, { fl: 'ita', wall: 'roka', top: D1, ext: { n: 'win', w: 'win' } });
+      room('yag1', '櫓の納戸', 1, 30, 42, -43.5, -30, 1.2, 6, { fl: 'ita', ceil: 'beam', wall: 'kura', top: D1, ext: { n: 'win', e: 'win', s: 'win' } });
+      room('kakushi', '隠し部屋', 2, -15, -6, -43.5, -18, 8.2, 5.5, { wall: 'secret', top: D2, ext: { n: 'wall', s: 'wall', w: 'wall' } });
+      room('roka2', '二階の廊下', 2, -6, 30, -24, -18, 8.2, 5.5, { fl: 'ita', wall: 'roka', top: D2, ext: { s: 'rail' } });
+      room('tsugi', '次の間', 2, -6, 12, -37.5, -24, 8.2, 5.5, { wall: 'fusuma', top: D2 });
+      room('kami', '上の御座敷', 2, 12, 30, -37.5, -24, 8.2, 6, { ceil: 'oriage', wall: 'gold', top: D2, ext: { e: 'win' } });
+      room('kita2', '二階の北廊下', 2, -6, 30, -43.5, -37.5, 8.2, 5.5, { fl: 'ita', wall: 'roka', top: D2, ext: { n: 'win' } });
+      room('yag2', '櫓の二階', 2, 30, 42, -43.5, -30, 8.2, 5.9, { fl: 'ita', ceil: 'beam', wall: 'kura', top: 14.7, ext: { n: 'win', e: 'win', s: 'win' } });
+      room('bourou', '望楼', 3, 30, 42, -43.5, -30, 14.7, 4.5, { fl: 'ita', ceil: 'roof', wall: 'roka', top: 19.2, ext: { n: 'rail', e: 'rail', s: 'rail', w: 'rail' } });
+      // 土蔵 (the storehouse), thick walls, with the 穴蔵 (pit cellar) used as a jail
+      room('ana', '穴蔵（牢）', 0, -57, -39, -42, -24, -5, 4.2, { fl: 'stone', ceil: 'stone', wall: 'stone', thick: .9 });
+      room('kura', '土蔵', 1, -57, -39, -42, -24, 1.2, 6, { fl: 'ita', ceil: 'beam', wall: 'kura', top: 7.8, thick: .9, ext: { n: 'wall', e: 'win', w: 'wall', s: 'wall' } });
+      room('kura2', '蔵の二階', 2, -57, -39, -42, -24, 7.8, 3.6, { fl: 'ita', ceil: 'roof', wall: 'kura', top: E1, thick: .9, ext: { n: 'wall', s: 'win', e: 'wall', w: 'wall' } });
+      const UG = ['iri1', 'iri2', 'en1', 'en2', 'wata', 'oiri', 'nk', 'roka2'];          // 鶯張り: these floors sing when you run
+      for (const id of UG) { const r = RM[id]; info.uguisu.push({ x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, y: r.y }); }
+
+      // ---- what joins the rooms (everything not listed is a wall)
+      conn('doma', 'ita', 'agari'); conn('doma', 'jochu', { t: 'itado', u: 9 }); conn('ita', 'jochu', 'fusuma'); conn('ita', 'toza', { t: 'itado', u: 32 });
+      conn('jochu', 'kroka', 'itado'); conn('toza', 'kroka', { t: 'fusuma', u: -24 }, { t: 'fusuma', u: -15 }); conn('toza', 'shiki', { t: 'fusuma', u: 30 });
+      conn('shiki', 'shisha', { t: 'gold', w: 5 }); conn('shisha', 'kroka', 'fusuma'); conn('shisha', 'h3', { t: 'gold', w: 5 });
+      conn('kroka', 'nk', 'open'); conn('shiki', 'iri1', 'open'); conn('h3', 'h2', 'ranma'); conn('h2', 'h1', 'ranma');
+      conn('h3', 'iri1', 'shoji'); conn('h2', 'iri1', 'shoji'); conn('h1', 'iri1', 'shoji'); conn('h1', 'iri2', 'shoji');
+      conn('h3', 'nk', 'fusuma'); conn('h2', 'nk', 'fusuma'); conn('h1', 'musha', 'chodai'); conn('nk', 'musha', 'donden');
+      for (const [a, b] of [['iri1', 'iri2'], ['iri1', 'en1'], ['iri1', 'en2'], ['iri2', 'en2'], ['en1', 'en2'], ['nk', 'wata'], ['wata', 'oiri']]) conn(a, b, 'open');
+      conn('oiri', 'butsu', 'fusuma'); conn('oiri', 'shinjo', 'shoji'); conn('oiri', 'shoin', 'shoji'); conn('butsu', 'shinjo', 'fusuma'); conn('shinjo', 'shoin', 'fusuma');
+      conn('butsu', 'kitakoro', 'itado'); conn('shinjo', 'kitakoro', 'fusuma'); conn('kitakoro', 'yag1', 'itado');
+      conn('tsugi', 'kami', { t: 'gold', w: 5 }); conn('tsugi', 'roka2', 'fusuma'); conn('kami', 'roka2', 'shoji'); conn('tsugi', 'kita2', 'fusuma'); conn('kita2', 'yag2', 'itado');
+      conn('kakushi', 'tsugi', 'donden');
+      // doors to the outside: [room, side, u, width, kind ('step' = 沓脱石 up to a raised floor, 'flat', 'none' = shut), look]
+      portals = [['doma', 'n', -50, 3.6, 'flat', 'itado'], ['kura', 's', -50, 3, 'step', 'kannon'], ['doma', 's', -52, 3, 'none', 'katte'], ['shiki', 's', -1.5, 7, 'none', 'ooto'],
+        ['nk', 'n', 12, 2, 'step'], ['en1', 's', 16, 2, 'step'], ['en1', 's', 40, 2, 'step'], ['en2', 'e', 18, 2, 'step'], ['oiri', 's', -14, 2, 'step'], ['oiri', 's', 0, 2, 'step']]
+        .map(([r, side, u, w, k, look]) => ({ r: RM[r], side, u, w, k, look }));
+
+      // ---- stairs: x,z = the middle of the lower edge of the first step, dir = the way up
+      stair('ita', 'zushi', -32.4, 22, [0, 1], 3.4, 'hako');           // 箱階段: a staircase that is also a chest of drawers
+      stair('ana', 'kura', -54.8, -39.5, [0, 1], 3.2, 'stone');
+      stair('kura', 'kura2', -41.2, -39.5, [0, 1], 3.2);
+      stair('kitakoro', 'kita2', -4, -41.7, [1, 0], 3.2);
+      stair('oiri', 'roka2', 13, -19.8, [-1, 0], 3.2);
+      stair('yag2', 'bourou', 33, -41.7, [1, 0], 3.2);
+
+      // =========================================================== furnishing bookkeeping (what must stay clear)
+      // where the objectives are this time (the 密書, the jail key, the man to strike)
+      scrollIn = R() < .5 ? 'kura2' : 'kakushi'; keyIn = R() < .5 ? 'toza' : 'bourou'; lordIn = R() < .5 ? 'shoin' : 'kami';
+      keep(RM.kakushi, { x0: -12.5, x1: -8.5, z0: -32, z1: -28 }); keep(RM.kura2, { x0: -50, x1: -46, z0: -40, z1: -37 }); keep(RM.toza, { x0: -29, x1: -26, z0: 32.5, z1: 36 }); keep(RM.bourou, { x0: 34.5, x1: 37.5, z0: -35.5, z1: -32.5 });
+      keep(RM.kami, { x0: 14, x1: 28, z0: -36, z1: -29 }); keep(RM.shoin, { x0: 17, x1: 25, z0: -34, z1: -28 }); keep(RM.doma, { x0: -54.5, x1: -49.5, z0: 30, z1: 36 }); keep(RM.shiki, { x0: -6, x1: 3, z0: 25, z1: 27 });
+      RM.shinjo.spot = [3, 1.2, -26.5]; RM.roka2.spot = [20, 8.2, -21]; RM.kitakoro.spot = [12, 1.2, -39]; RM.shiki.spot = [-1.5, 1.2, 26.5];
+    } else planShiro();
     for (const s of stairs) { keep(RM[s.lo], grow(s.rect, .4)); keep(RM[s.lo], grow({ x0: s.foot[0], x1: s.foot[0], z0: s.foot[2], z1: s.foot[2] }, 1.2)); keep(RM[s.hi], grow(s.rect, .5)); keep(RM[s.hi], grow({ x0: s.top[0], x1: s.top[0], z0: s.top[2], z1: s.top[2] }, 1.2)); }
 
     // =========================================================== shared walls between rooms
@@ -356,8 +436,9 @@
         const u0 = k * .5, u1 = u0 + .5 + (k === s.n - 1 ? .01 : 0), yt = a.y + (k + 1) * s.rise / s.n;
         const [p0x, p0z] = [s.x + s.dir[0] * u0, s.z + s.dir[1] * u0], [p1x, p1z] = [s.x + s.dir[0] * u1, s.z + s.dir[1] * u1];
         const x0 = s.dir[0] ? Math.min(p0x, p1x) : s.x - hw, x1 = s.dir[0] ? Math.max(p0x, p1x) : s.x + hw, z0 = s.dir[1] ? Math.min(p0z, p1z) : s.z - hw, z1 = s.dir[1] ? Math.max(p0z, p1z) : s.z + hw;
-        if (yt - .5 > a.y) B(x0, x1, a.y, yt - .5, z0, z1, s.look === 'hako' ? 'ylacq' : s.look === 'stone' ? 'ystone' : 'ydark');   // the closed side (drawers on the 箱階段)
-        B(x0, x1, Math.max(a.y, yt - .5), yt, z0, z1, s.look === 'stone' ? 'ystone' : 'yfloor');
+        const yb = yt - .5 > a.y + .1 ? yt - .5 : a.y;              // no sliver under the first step (it stops the step-up)
+        if (yb > a.y) M(x0, x1, a.y, yb, z0, z1, s.look === 'hako' ? 'ylacq' : s.look === 'stone' ? 'ystone' : 'ydark');   // the closed side (drawers on the 箱階段)
+        M(x0, x1, yb, yt, z0, z1, s.look === 'stone' ? 'ystone' : 'yfloor'); NB(x0, x1, a.y, yt, z0, z1);   // one solid block per step to stand on (two would stop the step-up)
         if (s.look === 'hako' && k % 2 === 1 && yt > a.y + 1) { const o = s.dir[0] ? [ (x0 + x1) / 2, s.z - hw - .03] : [s.x - hw - .03, (z0 + z1) / 2]; M(o[0] - .2, o[0] + .2, yt - .9, yt - .75, o[1] - .2, o[1] + .2, 'ymetal'); }
       }
       // handrail on the open side (away from the wall)
@@ -427,66 +508,72 @@
       for (let i = 0; i < n; i++) { const d0 = L * i / n, d1 = L * (i + 1) / n, y = yh - (yh - yo) * (i + .4) / n;
         if (low === 's') slab(x0, x1, y, z0 + d0, z0 + d1); else if (low === 'n') slab(x0, x1, y, z1 - d1, z1 - d0); else if (low === 'e') slab(x0 + d0, x0 + d1, y, z0, z1); else slab(x1 - d1, x1 - d0, y, z0, z1); }
     };
-    const kitRidge = gable(-60, -30, 0, 36, A1, 6, 'z', 1.6);
-    { const y = kitRidge; B(-47, -43, y, y + 1.6, 12, 22, 'ydark'); gable(-47.5, -42.5, 11.5, 22.5, y + 1.6, 1.2, 'z', .5); }        // 煙出し (the smoke vent on the ridge)
-    const omoRidge = hip(-30, 6, 6, 36, B1, 5.5, [1.8, 1.8, 0, 0]);
-    gable(-7.5, 4.5, 36, 40.5, 6.4, 2.2, 'z', .9); for (const x of [-7, 4]) post(x, 40, 0, 6.4, .45);   // the porch over the formal entrance
-    const hallRidge = hip(6, 45, 6, 27, C1, 7, [2, 0, 1.2, 0]);
-    pent(6, 52.5, 27, 34.5, 's', 8.0, 5.8, 1.6); pent(45, 52.5, 6, 27, 'e', 8.0, 5.8, 1.6); pent(6, 45, 4, 6, 'n', 8.2, 7.6, .8);
-    gable(21, 25.5, -18, 6, 5.4, 1.6, 'z', .8);
-    const okuRidge = hip(-15, 30, -43.5, -18, D2, 5, [1.8, 1.8, 1.8, 0]);
-    pent(-24, -15, -43.5, -18, 'w', 9.4, 8.2, 1.6);
-    pent(-15, 30, -18, -16.2, 's', 8.1, 7.4, .2); pent(-15, 42, -45.3, -43.5, 'n', 8.1, 7.4, .2);
-    for (const yb of [8.1, 14.6]) { pent(42, 43.8, -43.5, -30, 'e', yb, yb - .7, .2); pent(30, 43.8, -30, -28.2, 's', yb, yb - .7, .2); }
-    pent(30, 42, -45.3, -43.5, 'n', 14.6, 13.9, .2);
-    const towerRidge = hip(30, 42, -43.5, -30, 19.2, 3.5, 1.8);
-    const kuraRidge = gable(-57, -39, -42, -24, E1, 4.5, 'x', 1.4);
-    gable(-52.5, -47.5, -24, 0, 4.0, 1.5, 'z', .6); for (let z = -22; z <= -1; z += 7) for (const x of [-52.2, -47.8]) post(x, z, 0, 4.0, .3);   // the covered passage to the storehouse
-    for (let z = -16; z < 6; z += 6) for (const x of [21.2, 25.3]) post(x, z, 0, 1.2, .3);
+    let kitRidge = 0, omoRidge = 0, hallRidge = 0, okuRidge = 0, towerRidge = 0, kuraRidge = 0;
+    if (!SHIRO) {
+      kitRidge = gable(-60, -30, 0, 36, A1, 6, 'z', 1.6);
+      { const y = kitRidge; B(-47, -43, y, y + 1.6, 12, 22, 'ydark'); gable(-47.5, -42.5, 11.5, 22.5, y + 1.6, 1.2, 'z', .5); }        // 煙出し (the smoke vent on the ridge)
+      omoRidge = hip(-30, 6, 6, 36, B1, 5.5, [1.8, 1.8, 0, 0]);
+      gable(-7.5, 4.5, 36, 40.5, 6.4, 2.2, 'z', .9); for (const x of [-7, 4]) post(x, 40, 0, 6.4, .45);   // the porch over the formal entrance
+      hallRidge = hip(6, 45, 6, 27, C1, 7, [2, 0, 1.2, 0]);
+      pent(6, 52.5, 27, 34.5, 's', 8.0, 5.8, 1.6); pent(45, 52.5, 6, 27, 'e', 8.0, 5.8, 1.6); pent(6, 45, 4, 6, 'n', 8.2, 7.6, .8);
+      gable(21, 25.5, -18, 6, 5.4, 1.6, 'z', .8);
+      okuRidge = hip(-15, 30, -43.5, -18, D2, 5, [1.8, 1.8, 1.8, 0]);
+      pent(-24, -15, -43.5, -18, 'w', 9.4, 8.2, 1.6);
+      pent(-15, 30, -18, -16.2, 's', 8.1, 7.4, .2); pent(-15, 42, -45.3, -43.5, 'n', 8.1, 7.4, .2);
+      for (const yb of [8.1, 14.6]) { pent(42, 43.8, -43.5, -30, 'e', yb, yb - .7, .2); pent(30, 43.8, -30, -28.2, 's', yb, yb - .7, .2); }
+      pent(30, 42, -45.3, -43.5, 'n', 14.6, 13.9, .2);
+      towerRidge = hip(30, 42, -43.5, -30, 19.2, 3.5, 1.8);
+      kuraRidge = gable(-57, -39, -42, -24, E1, 4.5, 'x', 1.4);
+      gable(-52.5, -47.5, -24, 0, 4.0, 1.5, 'z', .6); for (let z = -22; z <= -1; z += 7) for (const x of [-52.2, -47.8]) post(x, z, 0, 4.0, .3);   // the covered passage to the storehouse
+      for (let z = -16; z < 6; z += 6) for (const x of [21.2, 25.3]) post(x, z, 0, 1.2, .3);
+    }
 
     // =========================================================== grounds: the walls around, gardens, the gate, the pond
-    const pond = { x0: 22, x1: 46, z0: 39, z1: 49 };
-    for (const q of subAll(BOUND, [pond, RM.kura])) B(q.x0, q.x1, -2, 0, q.z0, q.z1, 'ydirt');
-    // a real pond: the water lies 1m below the garden (y −1, the game's water level) and is about 2.6m deep (swim, dive, breathe through a bamboo tube)
-    B(pond.x0 - .5, pond.x1 + .5, -5, -3.6, pond.z0 - .5, pond.z1 + .5, 'ymud');
-    B(pond.x0 - .5, pond.x0, -3.6, -2, pond.z0, pond.z1, 'ystone'); B(pond.x1, pond.x1 + .5, -3.6, -2, pond.z0, pond.z1, 'ystone');
-    B(pond.x0 - .5, pond.x1 + .5, -3.6, -2, pond.z0 - .5, pond.z0, 'ystone'); B(pond.x0 - .5, pond.x1 + .5, -3.6, -2, pond.z1, pond.z1 + .5, 'ystone');
-    for (const [x, z] of [[pond.x0 + 3, pond.z0 + 4], [pond.x1 - 4, pond.z1 - 3], [pond.x0 + 9, pond.z1 - 2.5], [pond.x1 - 9, pond.z0 + 2.5]]) B(x - .8, x + .8, -3.6, -2.6 + R() * .6, z - .7, z + .7, 'yrock');   // rocks on the bottom
-    obst.push(pond); info.pond = Object.assign({}, pond);
-    for (let t = 0; t < 26; t++) { const s = R() * 4, side = t % 4, w = 1 + R() * 1.4, h = .3 + R() * .7; const x = side < 2 ? pond.x0 + 1 + R() * (pond.x1 - pond.x0 - 2) : side === 2 ? pond.x0 : pond.x1, z = side >= 2 ? pond.z0 + 1 + R() * (pond.z1 - pond.z0 - 2) : side === 0 ? pond.z0 : pond.z1; void s; B(x - w / 2, x + w / 2, -.8, h, z - w * .4, z + w * .4, 'yrock'); }
-    B(33.5, 36.5, -.2, .3, pond.z0 - .5, pond.z1 + .5, 'ystone');                                    // a stone bridge
-    // ground cover: white sand in the inner court, moss in the gardens, gravel in front
-    M(-30, 21, 0, .02, -18, 6, 'ysand'); M(25.5, 66, 0, .02, -18, 6, 'ymoss'); for (const q of subAll({ x0: 6, x1: 66, z0: 34.5, z1: 54 }, [pond])) M(q.x0, q.x1, 0, .02, q.z0, q.z1, 'ymoss'); M(52.5, 66, 0, .02, -54, 34.5, 'ymoss'); M(-24, 52.5, 0, .02, -54, -43.5, 'ymoss'); M(-30, 6, 0, .02, 36, 48, 'ygravel');
-    for (const z of [-15, -12, -9, -6, -3, 0, 3]) M(-30, 21, .02, .03, z - .06, z + .06, 'ysandL');                        // raked lines
-    info.zones.push({ name: '中庭', x0: -30, x1: 21, z0: -18, z1: 6 }, { name: '庭園', x0: 6, x1: 66, z0: 34.5, z1: 54 }, { name: '東の庭', x0: 25.5, x1: 66, z0: -54, z1: 34.5 }, { name: '奥庭', x0: -24, x1: 25.5, z0: -54, z1: -43.5 },
-      { name: '蔵の前', x0: -66, x1: -24, z0: -54, z1: 0 }, { name: '前庭', x0: -30, x1: 6, z0: 36, z1: 54 }, { name: '勝手口の外', x0: -66, x1: -30, z0: 36, z1: 54 }, { name: '台所の脇', x0: -66, x1: -60, z0: 0, z1: 36 });
-    // the outer wall (塀) with a tiled cap; invisible above so the house stays the stage
-    for (const [x0, x1, z0, z1] of [[-66, 66, -54, -53], [-66, 66, 53, 54], [-66, -65, -54, 54], [65, 66, -54, 54]]) { B(x0, x1, 0, 4.4, z0, z1, 'yplasterO'); M(x0 - .5, x1 + .5, 4.4, 4.9, z0 - .5, z1 + .5, 'yroofD'); M(x0 - .02, x1 + .02, 0, 1.2, z0 - .02, z1 + .02, 'ywoodO'); NB(x0, x1, 4.4, 70, z0, z1); }
-    // 長屋門 (the gatehouse) in the south wall: a long building with the gate in the middle (barred at night)
-    B(-27, 3, 0, 5.6, 48.5, 54, 'yplasterO'); M(-27.02, 3.02, 0, 2.2, 48.48, 54.02, 'ynamako'); hip(-27, 3, 48.5, 54, 5.6, 2.6, 1.2); obst.push({ x0: -27, x1: 3, z0: 48.5, z1: 54 });
-    M(-15, -9, 0, 4.6, 48.4, 48.5, 'yitado'); M(-15.4, -8.6, 4.6, 5.0, 48.3, 48.5, 'ydark'); for (let k = 0; k < 6; k++) M(-14.8 + k, -14.7 + k, 0, 4.6, 48.35, 48.42, 'ydark');
-    for (let x = -24; x < 1; x += 6) { if (x > -17 && x < -7) continue; M(x - .9, x + .9, 2.6, 3.6, 48.42, 48.48, 'ywinO'); for (let q = -2; q <= 2; q++) M(x + q * .4 - .04, x + q * .4 + .04, 2.6, 3.6, 48.36, 48.42, 'ydark'); }
-    // bamboo fences (竹垣) between the front court, the service yard and the garden, each with a small gap
-    const fence = (x, z0, z1, gap) => { for (const [a, b] of [[z0, gap - 1.9], [gap + 1.9, z1]]) { B(x - .12, x + .12, 0, 2.3, a, b, 'ybamboo'); for (const yy of [.6, 1.5, 2.2]) M(x - .18, x + .18, yy, yy + .1, a, b, 'ydark'); obst.push({ x0: x - .2, x1: x + .2, z0: a, z1: b }); } };
-    fence(6, 34.5, 53, 44); fence(-30, 36, 53, 44);
-    // the tea house in the inner court: a thatched hut; you can squeeze in through the tiny 躙口
-    { const x0 = -28.5, x1 = -21.5, z0 = -16, z1 = -9; B(x0, x1, 0, 3.6, z0, z1, 'yjuraku'); M(x0 - .02, x1 + .02, 0, .7, z0 - .02, z1 + .02, 'ywoodO'); hip(x0, x1, z0, z1, 3.6, 2.8, 1.1, 'ythatch'); obst.push({ x0, x1, z0, z1 });
-      for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) M(x - .15, x + .15, 0, 3.6, z - .15, z + .15, 'ybark');
-      M(-25.6, -24.6, .45, 1.4, z1, z1 + .04, 'ydark'); M(-23.6, -22.4, 1.6, 2.6, z1, z1 + .04, 'ywinO'); for (const k of [0, 1, 2]) M(-23.5 + k * .45, -23.45 + k * .45, 1.6, 2.6, z1 + .04, z1 + .08, 'ybamboo');
-      B(-25.7, -24.5, 0, .3, z1, z1 + 1, 'yrock');
-      info.hides.push({ k: 'tansu', name: '茶室（躙口から）', p: [-25.1, 0, z1 - 1.2], eye: [-23, 1.6, z1 - .1], yaw: 0, out: [-25.1, 0, z1 + 1.8], f: 1 }); }
-    // trees, lanterns, a 手水鉢, the well
-    const pine = (x, z, s = 1) => { B(x - .35 * s, x + .35 * s, 0, 5 * s, z - .35 * s, z + .35 * s, 'ybark'); obst.push({ x0: x - .5, x1: x + .5, z0: z - .5, z1: z + .5 });
-      for (const [ox, oy, oz, r] of [[0, 5.2, 0, 2.6], [1.8, 4.0, .9, 1.8], [-1.6, 4.4, -.7, 1.7], [.5, 6.4, .3, 1.5], [-.8, 3.3, 1.2, 1.3]]) M(x + (ox - r) * s, x + (ox + r) * s, (oy - .5) * s, (oy + .5) * s, z + (oz - r * .8) * s, z + (oz + r * .8) * s, 'ypine'); };
-    const maple = (x, z, s = 1) => { B(x - .25 * s, x + .25 * s, 0, 3.6 * s, z - .25 * s, z + .25 * s, 'ybark'); obst.push({ x0: x - .4, x1: x + .4, z0: z - .4, z1: z + .4 }); for (const [ox, oy, oz, r] of [[0, 4.2, 0, 2.2], [1.2, 3.4, .6, 1.4], [-1.1, 3.6, -.5, 1.3]]) M(x + (ox - r) * s, x + (ox + r) * s, (oy - .7) * s, (oy + .7) * s, z + (oz - r) * s, z + (oz + r) * s, 'ymaple'); };
-    const toro = (x, z) => { B(x - .4, x + .4, 0, 1.4, z - .4, z + .4, 'yrock'); M(x - .55, x + .55, 1.4, 2.2, z - .55, z + .55, 'yrock'); M(x - .34, x + .34, 1.6, 2.05, z - .34, z + .34, 'ypaperL'); M(x - .85, x + .85, 2.2, 2.5, z - .85, z + .85, 'yrock'); M(x - .3, x + .3, 2.5, 2.8, z - .3, z + .3, 'yrock'); obst.push({ x0: x - .6, x1: x + .6, z0: z - .6, z1: z + .6 }); info.lamps.push({ p: [x, 1.85, z], andon: true, toro: true }); };
-    pine(-4, -8, 1.1); pine(13, -3, .9); maple(-12, 1); toro(-17, 3); toro(16, -14); B(-1.2, 1.2, 0, .9, -15.2, -13.8, 'yrock'); M(-.7, .7, .85, .92, -14.9, -14.1, 'ywater');
-    pine(14, 41, 1.2); pine(58, 46, 1.1); pine(56, 37); maple(28, 52); maple(52, 50, .9); maple(60, 24); pine(60, -4, 1.2); pine(58, -28); maple(48, -48); toro(20, 37); toro(47, 51); toro(57, 14); toro(56, -36); toro(-36, -48); toro(-14, 42);
-    for (let x = -20; x < 62; x += 1.6 + R() * 1.4) { const z = -52 + R() * 3, h = 7 + R() * 4; B(x - .14, x + .14, 0, h, z - .14, z + .14, 'ybamboo'); M(x - .7, x + .7, h - 1.6, h, z - .7, z + .7, 'ypine'); }   // bamboo along the back wall
-    obst.push({ x0: -20, x1: 62, z0: -53, z1: -48.5 });
-    { const x = -62, z = -8; B(x - 1, x + 1, 0, 1, z - 1, z + 1, 'ystone'); M(x - .8, x + .8, .9, 1.0, z - .8, z + .8, 'ywater'); for (const s2 of [-1, 1]) M(x + s2 * 1.1 - .1, x + s2 * 1.1 + .1, 0, 3.4, z - .1, z + .1, 'ydark'); M(x - 1.4, x + 1.4, 3.3, 3.5, z - .2, z + .2, 'ydark'); M(x - .25, x + .25, 2.6, 3.1, z - .25, z + .25, 'ydark'); obst.push({ x0: x - 1.3, x1: x + 1.3, z0: z - 1.3, z1: z + 1.3 }); }
-    for (let k = 0; k < 4; k++) B(-63.5, -60.5, 0, .9, 40 + k * 1.1, 40.9 + k * 1.1, 'ystraw');                   // firewood by the back door
-    obst.push({ x0: -63.6, x1: -60.4, z0: 39.9, z1: 44.5 });
+    if (SHIRO) { B(SBOUND.x0, SBOUND.x1, -2, 0, SBOUND.z0, SBOUND.z1, 'ystone'); info.zones.push({ name: '本丸', x0: SBOUND.x0, x1: SBOUND.x1, z0: SBOUND.z0, z1: SBOUND.z1 }); }
+    else {
+      const pond = { x0: 22, x1: 46, z0: 39, z1: 49 };
+      for (const q of subAll(BOUND, [pond, RM.kura])) B(q.x0, q.x1, -2, 0, q.z0, q.z1, 'ydirt');
+      // a real pond: the water lies 1m below the garden (y −1, the game's water level) and is about 2.6m deep (swim, dive, breathe through a bamboo tube)
+      B(pond.x0 - .5, pond.x1 + .5, -5, -3.6, pond.z0 - .5, pond.z1 + .5, 'ymud');
+      B(pond.x0 - .5, pond.x0, -3.6, -2, pond.z0, pond.z1, 'ystone'); B(pond.x1, pond.x1 + .5, -3.6, -2, pond.z0, pond.z1, 'ystone');
+      B(pond.x0 - .5, pond.x1 + .5, -3.6, -2, pond.z0 - .5, pond.z0, 'ystone'); B(pond.x0 - .5, pond.x1 + .5, -3.6, -2, pond.z1, pond.z1 + .5, 'ystone');
+      for (const [x, z] of [[pond.x0 + 3, pond.z0 + 4], [pond.x1 - 4, pond.z1 - 3], [pond.x0 + 9, pond.z1 - 2.5], [pond.x1 - 9, pond.z0 + 2.5]]) B(x - .8, x + .8, -3.6, -2.6 + R() * .6, z - .7, z + .7, 'yrock');   // rocks on the bottom
+      obst.push(pond); info.pond = Object.assign({}, pond);
+      for (let t = 0; t < 26; t++) { const s = R() * 4, side = t % 4, w = 1 + R() * 1.4, h = .3 + R() * .7; const x = side < 2 ? pond.x0 + 1 + R() * (pond.x1 - pond.x0 - 2) : side === 2 ? pond.x0 : pond.x1, z = side >= 2 ? pond.z0 + 1 + R() * (pond.z1 - pond.z0 - 2) : side === 0 ? pond.z0 : pond.z1; void s; B(x - w / 2, x + w / 2, -.8, h, z - w * .4, z + w * .4, 'yrock'); }
+      B(33.5, 36.5, -.2, .3, pond.z0 - .5, pond.z1 + .5, 'ystone');                                    // a stone bridge
+      // ground cover: white sand in the inner court, moss in the gardens, gravel in front
+      M(-30, 21, 0, .02, -18, 6, 'ysand'); M(25.5, 66, 0, .02, -18, 6, 'ymoss'); for (const q of subAll({ x0: 6, x1: 66, z0: 34.5, z1: 54 }, [pond])) M(q.x0, q.x1, 0, .02, q.z0, q.z1, 'ymoss'); M(52.5, 66, 0, .02, -54, 34.5, 'ymoss'); M(-24, 52.5, 0, .02, -54, -43.5, 'ymoss'); M(-30, 6, 0, .02, 36, 48, 'ygravel');
+      for (const z of [-15, -12, -9, -6, -3, 0, 3]) M(-30, 21, .02, .03, z - .06, z + .06, 'ysandL');                        // raked lines
+      info.zones.push({ name: '中庭', x0: -30, x1: 21, z0: -18, z1: 6 }, { name: '庭園', x0: 6, x1: 66, z0: 34.5, z1: 54 }, { name: '東の庭', x0: 25.5, x1: 66, z0: -54, z1: 34.5 }, { name: '奥庭', x0: -24, x1: 25.5, z0: -54, z1: -43.5 },
+        { name: '蔵の前', x0: -66, x1: -24, z0: -54, z1: 0 }, { name: '前庭', x0: -30, x1: 6, z0: 36, z1: 54 }, { name: '勝手口の外', x0: -66, x1: -30, z0: 36, z1: 54 }, { name: '台所の脇', x0: -66, x1: -60, z0: 0, z1: 36 });
+      // the outer wall (塀) with a tiled cap; invisible above so the house stays the stage
+      for (const [x0, x1, z0, z1] of [[-66, 66, -54, -53], [-66, 66, 53, 54], [-66, -65, -54, 54], [65, 66, -54, 54]]) { B(x0, x1, 0, 4.4, z0, z1, 'yplasterO'); M(x0 - .5, x1 + .5, 4.4, 4.9, z0 - .5, z1 + .5, 'yroofD'); M(x0 - .02, x1 + .02, 0, 1.2, z0 - .02, z1 + .02, 'ywoodO'); NB(x0, x1, 4.4, 70, z0, z1); }
+      // 長屋門 (the gatehouse) in the south wall: a long building with the gate in the middle (barred at night)
+      B(-27, 3, 0, 5.6, 48.5, 54, 'yplasterO'); M(-27.02, 3.02, 0, 2.2, 48.48, 54.02, 'ynamako'); hip(-27, 3, 48.5, 54, 5.6, 2.6, 1.2); obst.push({ x0: -27, x1: 3, z0: 48.5, z1: 54 });
+      M(-15, -9, 0, 4.6, 48.4, 48.5, 'yitado'); M(-15.4, -8.6, 4.6, 5.0, 48.3, 48.5, 'ydark'); for (let k = 0; k < 6; k++) M(-14.8 + k, -14.7 + k, 0, 4.6, 48.35, 48.42, 'ydark');
+      for (let x = -24; x < 1; x += 6) { if (x > -17 && x < -7) continue; M(x - .9, x + .9, 2.6, 3.6, 48.42, 48.48, 'ywinO'); for (let q = -2; q <= 2; q++) M(x + q * .4 - .04, x + q * .4 + .04, 2.6, 3.6, 48.36, 48.42, 'ydark'); }
+      // bamboo fences (竹垣) between the front court, the service yard and the garden, each with a small gap
+      const fence = (x, z0, z1, gap) => { for (const [a, b] of [[z0, gap - 1.9], [gap + 1.9, z1]]) { B(x - .12, x + .12, 0, 2.3, a, b, 'ybamboo'); for (const yy of [.6, 1.5, 2.2]) M(x - .18, x + .18, yy, yy + .1, a, b, 'ydark'); obst.push({ x0: x - .2, x1: x + .2, z0: a, z1: b }); } };
+      fence(6, 34.5, 53, 44); fence(-30, 36, 53, 44);
+      // the tea house in the inner court: a thatched hut; you can squeeze in through the tiny 躙口
+      { const x0 = -28.5, x1 = -21.5, z0 = -16, z1 = -9; B(x0, x1, 0, 3.6, z0, z1, 'yjuraku'); M(x0 - .02, x1 + .02, 0, .7, z0 - .02, z1 + .02, 'ywoodO'); hip(x0, x1, z0, z1, 3.6, 2.8, 1.1, 'ythatch'); obst.push({ x0, x1, z0, z1 });
+        for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) M(x - .15, x + .15, 0, 3.6, z - .15, z + .15, 'ybark');
+        M(-25.6, -24.6, .45, 1.4, z1, z1 + .04, 'ydark'); M(-23.6, -22.4, 1.6, 2.6, z1, z1 + .04, 'ywinO'); for (const k of [0, 1, 2]) M(-23.5 + k * .45, -23.45 + k * .45, 1.6, 2.6, z1 + .04, z1 + .08, 'ybamboo');
+        B(-25.7, -24.5, 0, .3, z1, z1 + 1, 'yrock');
+        info.hides.push({ k: 'tansu', name: '茶室（躙口から）', p: [-25.1, 0, z1 - 1.2], eye: [-23, 1.6, z1 - .1], yaw: 0, out: [-25.1, 0, z1 + 1.8], f: 1 }); }
+      // trees, lanterns, a 手水鉢, the well
+      const pine = (x, z, s = 1) => { B(x - .35 * s, x + .35 * s, 0, 5 * s, z - .35 * s, z + .35 * s, 'ybark'); obst.push({ x0: x - .5, x1: x + .5, z0: z - .5, z1: z + .5 });
+        for (const [ox, oy, oz, r] of [[0, 5.2, 0, 2.6], [1.8, 4.0, .9, 1.8], [-1.6, 4.4, -.7, 1.7], [.5, 6.4, .3, 1.5], [-.8, 3.3, 1.2, 1.3]]) M(x + (ox - r) * s, x + (ox + r) * s, (oy - .5) * s, (oy + .5) * s, z + (oz - r * .8) * s, z + (oz + r * .8) * s, 'ypine'); };
+      const maple = (x, z, s = 1) => { B(x - .25 * s, x + .25 * s, 0, 3.6 * s, z - .25 * s, z + .25 * s, 'ybark'); obst.push({ x0: x - .4, x1: x + .4, z0: z - .4, z1: z + .4 }); for (const [ox, oy, oz, r] of [[0, 4.2, 0, 2.2], [1.2, 3.4, .6, 1.4], [-1.1, 3.6, -.5, 1.3]]) M(x + (ox - r) * s, x + (ox + r) * s, (oy - .7) * s, (oy + .7) * s, z + (oz - r) * s, z + (oz + r) * s, 'ymaple'); };
+      const toro = (x, z) => { B(x - .4, x + .4, 0, 1.4, z - .4, z + .4, 'yrock'); M(x - .55, x + .55, 1.4, 2.2, z - .55, z + .55, 'yrock'); M(x - .34, x + .34, 1.6, 2.05, z - .34, z + .34, 'ypaperL'); M(x - .85, x + .85, 2.2, 2.5, z - .85, z + .85, 'yrock'); M(x - .3, x + .3, 2.5, 2.8, z - .3, z + .3, 'yrock'); obst.push({ x0: x - .6, x1: x + .6, z0: z - .6, z1: z + .6 }); info.lamps.push({ p: [x, 1.85, z], andon: true, toro: true }); };
+      pine(-4, -8, 1.1); pine(13, -3, .9); maple(-12, 1); toro(-17, 3); toro(16, -14); B(-1.2, 1.2, 0, .9, -15.2, -13.8, 'yrock'); M(-.7, .7, .85, .92, -14.9, -14.1, 'ywater');
+      pine(14, 41, 1.2); pine(58, 46, 1.1); pine(56, 37); maple(28, 52); maple(52, 50, .9); maple(60, 24); pine(60, -4, 1.2); pine(58, -28); maple(48, -48); toro(20, 37); toro(47, 51); toro(57, 14); toro(56, -36); toro(-36, -48); toro(-14, 42);
+      for (let x = -20; x < 62; x += 1.6 + R() * 1.4) { const z = -52 + R() * 3, h = 7 + R() * 4; B(x - .14, x + .14, 0, h, z - .14, z + .14, 'ybamboo'); M(x - .7, x + .7, h - 1.6, h, z - .7, z + .7, 'ypine'); }   // bamboo along the back wall
+      obst.push({ x0: -20, x1: 62, z0: -53, z1: -48.5 });
+      { const x = -62, z = -8; B(x - 1, x + 1, 0, 1, z - 1, z + 1, 'ystone'); M(x - .8, x + .8, .9, 1.0, z - .8, z + .8, 'ywater'); for (const s2 of [-1, 1]) M(x + s2 * 1.1 - .1, x + s2 * 1.1 + .1, 0, 3.4, z - .1, z + .1, 'ydark'); M(x - 1.4, x + 1.4, 3.3, 3.5, z - .2, z + .2, 'ydark'); M(x - .25, x + .25, 2.6, 3.1, z - .25, z + .25, 'ydark'); obst.push({ x0: x - 1.3, x1: x + 1.3, z0: z - 1.3, z1: z + 1.3 }); }
+      for (let k = 0; k < 4; k++) B(-63.5, -60.5, 0, .9, 40 + k * 1.1, 40.9 + k * 1.1, 'ystraw');                   // firewood by the back door
+      obst.push({ x0: -63.6, x1: -60.4, z0: 39.9, z1: 44.5 });
+    }
 
     // =========================================================== furniture, hiding places, lamps
     const rot = (s, u, v) => { const fx = Math.sin(s.yaw), fz = Math.cos(s.yaw); return [s.x + fx * v + fz * u, s.z + fz * v - fx * u]; };
@@ -557,83 +644,119 @@
     const yukas = {};
     const yuka = (id, name) => { const h = place(id, 'yuka'); if (h && h.k) { if (name) h.name = name; (yukas[id] = h); } return h; };
 
-    // 台所: kamado, water jars, the sink, firewood, rice bales; the hearth in the 板の間 with an escape hole beside it
-    place('doma', 'kamado', { side: 'w' }); place('doma', 'kame'); place('doma', 'kame'); place('doma', 'nagashi', { side: 'n' }); place('doma', 'tawara'); place('doma', 'barrel');
-    { const x = -55, z = 8; B(x - 1, x + 1, 0, 1, z - 1, z + 1, 'ystone'); M(x - .8, x + .8, .9, 1, z - .8, z + .8, 'ywater'); for (const s2 of [-1, 1]) M(x + s2 * 1.1 - .1, x + s2 * 1.1 + .1, 0, 3.2, z - .1, z + .1, 'ydark'); M(x - 1.3, x + 1.3, 3.1, 3.3, z - .15, z + .15, 'ydark'); keep(RM.doma, { x0: x - 1.6, x1: x + 1.6, z0: z - 1.6, z1: z + 1.6 }); }   // the inner well
-    for (let z = 6; z < 36; z += 6) B(-60, -45, 6.7, 7.2, z - .3, z + .3, 'ydark');                   // the great beams over the 土間 (you can stand on them)
-    hang(-52.5, 5.2, 24); hang(-52.5, 5.2, 12);
-    { const [x, z] = [-38.5, 26], y = 1.2; M(x - 1.2, x + 1.2, y, y + .06, z - 1.2, z + 1.2, 'ydark'); M(x - 1, x + 1, y + .02, y + .07, z - 1, z + 1, 'yash'); M(x - .3, x + .3, y + .07, y + .3, z - .3, z + .3, 'yfire'); M(x - .03, x + .03, y + .3, 7, z - .03, z + .03, 'ydark'); M(x - .35, x + .35, y + 1.1, y + 1.6, z - .35, z + .35, 'ymetal');
-      info.lamps.push({ p: [x, y + .5, z], fire: true }); keep(RM.ita, { x0: x - 1.4, x1: x + 1.4, z0: z - 1.4, z1: z + 1.4 });
-      M(x - .55, x + .55, y + .02, y + .045, z + 2.2, z + 4.0, 'yhatch'); yukas.irori = hide({ k: 'yuka', name: '炉端の床下（抜け穴）', p: [x, y - .2, z + 3.1], eye: [x, y + .12, z + 3.1], yaw: 0, out: [x, y, z + 5], f: 1 }); keep(RM.ita, { x0: x - 1, x1: x + 1, z0: z + 2, z1: z + 6 }); }
-    place('ita', 'mizuya'); place('ita', 'zen'); lampIn('ita');
-    place('jochu', 'oshiire'); place('jochu', 'tansu'); lampIn('jochu');
-    place('zushi', 'tawara'); place('zushi', 'chest'); place('zushi', 'barrel'); place('zushi', 'nagamochi');
-    // 表
-    lampIn('kroka');
-    place('toza', 'yari', { side: 'w' }); place('toza', 'yari'); place('toza', 'katana'); place('toza', 'armor'); place('toza', 'oshiire'); place('toza', 'zen'); lampIn('toza', 2);
-    { const [x, z] = center(RM.toza); for (const dx of [-4, 4]) { const s = { x: x + dx, z: z - .5, yaw: 0, ax: 'z', y: 1.2 }; ITEMS.hibachi[2](RM.toza, s); keep(RM.toza, { x0: x + dx - .8, x1: x + dx + .8, z0: z - .8, z1: z + .8 }); } }
-    { const r = RM.shiki, x = -1.5, z = 30, y = r.y; B(x - 2.4, x + 2.4, y, y + 2.6, z - .15, z + .15, 'ygold'); M(x - 2.5, x + 2.5, y, y + .2, z - .45, z + .45, 'ylacq'); M(x - 2.5, x + 2.5, y + 2.55, y + 2.7, z - .2, z + .2, 'ylacq');   // 衝立 (a painted standing screen)
-      hide({ k: 'byobu', name: '衝立の陰', p: [x, y, z - 1], eye: [x + 2.6, y + 1.1, z - .7], yaw: Math.PI, out: [x + 3.6, y, z - 1.4], f: 1, exp: 2.6 }); keep(r, { x0: x - 3, x1: x + 3, z0: z - 2, z1: z + 1 }); }
-    for (const x of [-6, 3]) candle(x, 1.2, 25.5);
-    place('shisha', 'toko', { side: 'n' }); place('shisha', 'byobu'); lampIn('shisha');
-    // 大広間: 座敷飾り on the 上段 (床の間・違い棚・付書院・帳台構え), candle stands, folding screens
-    place('h1', 'toko', { side: 'n', u: 32.6 }); place('h1', 'tana', { side: 'n', u: 42.4 }); place('h1', 'shoin', { side: 'e', u: 13 });
-    { const y = 1.5; M(36.4, 38.6, y, y + .1, 13.2, 15.6, 'ycloth'); M(37, 38, y + .1, y + .7, 12.4, 12.8, 'ylacq'); }   // the lord's cushion and armrest
-    candle(32, 1.5, 25); candle(43, 1.5, 25); candle(32, 1.5, 19); candle(43, 1.5, 19);
-    place('h2', 'byobu'); candle(20, 1.2, 25); candle(28, 1.2, 25); place('h3', 'byobu'); place('h3', 'tsukue'); lampIn('h3');
-    place('musha', 'armor', { side: 'n' }); place('musha', 'armor', { side: 'n' }); place('musha', 'katana'); lampIn('musha');
-    lampIn('iri1'); lampIn('iri2'); lampIn('oiri', 2); lampIn('nk');
-    // 奥
-    place('butsu', 'butsudan', { side: 'n', u: -20 }); place('butsu', 'oshiire'); place('butsu', 'tansu');
-    { const r = RM.shinjo, [x, z] = center(r), y = r.y; B(x - 2.6, x + 2.6, y, y + .3, z - 3.2, z + 1.2, 'ylacq'); M(x - 2, x + 2, y + .3, y + .55, z - 2.8, z + .8, 'yfuton'); M(x - .6, x + .6, y + .55, y + .75, z - 2.6, z - 1.9, 'ypaper');
-      for (const [px, pz] of [[x - 2.6, z - 3.2], [x + 2.6, z - 3.2], [x - 2.6, z + 1.2], [x + 2.6, z + 1.2]]) M(px - .1, px + .1, y, y + 3.6, pz - .1, pz + .1, 'ylacq');
-      M(x - 2.7, x + 2.7, y + 3.5, y + 3.7, z - 3.3, z + 1.3, 'ylacq'); for (const s2 of [-1, 1]) M(x + s2 * 2.6 - .02, x + s2 * 2.6 + .02, y + 1.6, y + 3.5, z - 3.2, z + 1.2, 'ycloth');   // 御帳台 (a curtained bed)
-      keep(r, { x0: x - 3.2, x1: x + 3.2, z0: z - 3.8, z1: z + 1.8 }); }
-    place('shinjo', 'byobu'); place('shinjo', 'katana'); place('shinjo', 'tansu'); lampIn('shinjo');
-    place('shoin', 'toko', { side: 'n' }); place('shoin', 'tana', { side: 'n' }); place('shoin', 'shoin', { side: 'e', u: -27 }); place('shoin', 'tsukue'); place('shoin', 'shelf'); lampIn('shoin');
-    place('kitakoro', 'tansu'); lampIn('kitakoro', 2);
-    place('yag1', 'nagamochi'); place('yag1', 'shelf'); place('yag1', 'armor'); place('yag1', 'tawara'); lampIn('yag1');
-    place('tsugi', 'oshiire'); place('tsugi', 'byobu'); lampIn('tsugi'); lampIn('roka2'); place('kita2', 'tansu'); lampIn('kita2');
-    place('kami', 'toko', { side: 'n' }); place('kami', 'tana', { side: 'n' }); place('kami', 'byobu'); candle(14, 8.2, -26); candle(28, 8.2, -26);
-    place('yag2', 'nagamochi'); place('yag2', 'armor'); lampIn('yag2');
-    place('kakushi', 'katana'); place('kakushi', 'chest'); place('kakushi', 'shelf'); lampIn('kakushi');
-    hang(36, 17.4, -36.75);
-    // 土蔵
-    place('kura', 'nagamochi'); place('kura', 'shelf'); place('kura', 'shelf'); place('kura', 'tawara'); place('kura', 'barrel'); hang(-48, 5.2, -33);
-    place('kura2', 'nagamochi'); place('kura2', 'chest'); place('kura2', 'shelf'); place('kura2', 'armor'); hang(-48, 10, -36);
-    // the floor hatches (床下): pairs you can crawl between, and the escape tunnel from the hearth to the storehouse pit
-    for (const [p, q] of [['toza', 'shisha'], ['butsu', 'shinjo'], ['h3', 'jochu']]) { const a = yuka(p), b = yuka(q); if (a && a.k && b && b.k) { a.link = b; b.link = a; } }
-    yuka('tsugi', '床下（天井裏）');
-    yukas.ana = hide({ k: 'yuka', name: '穴蔵の抜け穴', p: [-55, -5.2, -27], eye: [-55, -4.88, -27], yaw: Math.PI, out: [-55, -5, -29.2], f: 0 }); M(-55.55, -54.45, -4.98, -4.95, -27.95, -26.05, 'yhatch');
-    yukas.irori.link = yukas.ana; yukas.ana.link = yukas.irori;
+    // ---- 天守の中の調度（Ver 0.58）: stores below, halls in the middle, the lord's gold rooms on top
+    function furnishShiro() {
+      for (const id of ['an', 'as', 'aw', 'ae', 'bn', 'bs', 'bw', 'be', 'cn', 'cs', 'cw', 'ce', 'dn', 'ds', 'dw', 'de']) lampIn(id);
+      place('aw', 'yari', { side: 'w' }); place('ae', 'yari', { side: 'e' }); place('an', 'katana'); place('ae', 'barrel'); place('aw', 'tawara');
+      place('bugu', 'armor', { side: 'n' }); place('bugu', 'armor', { side: 'n' }); place('bugu', 'armor'); place('bugu', 'yari'); place('bugu', 'katana'); place('bugu', 'nagamochi'); lampIn('bugu');
+      place('shosho', 'barrel'); place('shosho', 'barrel'); place('shosho', 'chest'); place('shosho', 'nagamochi'); hang(1, 5.2, -12);
+      place('hyoro', 'tawara'); place('hyoro', 'tawara'); place('hyoro', 'barrel'); place('hyoro', 'kame'); hang(16, 5.2, -12);
+      place('ita1', 'zen'); place('ita1', 'mizuya'); place('ita1', 'chest'); lampIn('ita1', 2);
+      { const x = 17, z = 1; B(x - 1, x + 1, 1.2, 2.2, z - 1, z + 1, 'ystone'); M(x - .8, x + .8, 2.1, 2.2, z - .8, z + .8, 'ywater'); for (const s2 of [-1, 1]) M(x + s2 * 1.1 - .1, x + s2 * 1.1 + .1, 1.2, 4.4, z - .1, z + .1, 'ydark'); M(x - 1.3, x + 1.3, 4.3, 4.5, z - .15, z + .15, 'ydark'); keep(RM.ido, { x0: x - 1.6, x1: x + 1.6, z0: z - 1.6, z1: z + 1.6 }); }   // the well inside the keep
+      place('ido', 'kame'); place('ido', 'nagashi'); lampIn('ido');
+      place('tsume', 'oshiire'); place('tsume', 'tansu'); place('tsume', 'katana'); place('tsume', 'zen'); lampIn('tsume');
+      for (const x of [-5, 5]) candle(x, 1.2, 8); place('iri', 'byobu');
+      place('hikae1', 'oshiire'); place('hikae1', 'byobu'); place('hikae1', 'tsukue'); lampIn('hikae1');
+      place('shoin2', 'toko', { side: 'n' }); place('shoin2', 'tana', { side: 'n' }); place('shoin2', 'tsukue'); lampIn('shoin2');
+      place('nando', 'tansu'); place('nando', 'tansu'); place('nando', 'nagamochi'); place('nando', 'chest'); lampIn('nando');
+      place('cha', 'mizuya'); place('cha', 'byobu'); { const [x, z] = center(RM.cha); ITEMS.hibachi[2](RM.cha, { x, z, yaw: 0, ax: 'z', y: RM.cha.y }); keep(RM.cha, { x0: x - .8, x1: x + .8, z0: z - .8, z1: z + .8 }); } lampIn('cha');
+      place('ohiroma', 'byobu'); place('ohiroma', 'byobu'); place('ohiroma', 'toko'); for (const [x, z] of [[-17, -3], [5, -3], [-17, 12], [5, 12]]) candle(x, 7.4, z);
+      place('tsugi2', 'oshiire'); place('tsugi2', 'byobu'); lampIn('tsugi2');
+      place('tsume2', 'yari'); place('tsume2', 'katana'); place('tsume2', 'armor'); place('tsume2', 'oshiire'); lampIn('tsume2');
+      place('yane', 'nagamochi'); place('yane', 'nagamochi'); place('yane', 'chest'); place('yane', 'shelf'); hang(-8, 16.8, -6);
+      place('mono', 'shelf'); place('mono', 'shelf'); place('mono', 'barrel'); place('mono', 'tawara'); hang(11, 16.8, -9);
+      place('bansho', 'armor'); place('bansho', 'katana'); place('bansho', 'tansu'); place('bansho', 'zen'); lampIn('bansho');
+      place('teppo', 'shelf'); place('teppo', 'yari'); place('teppo', 'katana'); place('teppo', 'chest'); lampIn('teppo');
+      place('hikae4', 'oshiire'); place('hikae4', 'byobu'); place('hikae4', 'tansu'); lampIn('hikae4', 2);
+      place('goza', 'toko', { side: 'e' }); place('goza', 'tana', { side: 'n' }); place('goza', 'byobu'); candle(2, 19.2, -6); candle(10, 19.2, 6);
+      place('shu', 'byobu', { side: 'w' }); for (const [x, z] of [[-7.5, -5.5], [-7.5, 5.5], [1.5, -5.5], [1.5, 5.5]]) candle(x, 24.8, z);
+      place('jodan', 'toko', { side: 'e', u: -3.5 }); place('jodan', 'tana', { side: 'e', u: 3.5 });
+      { const y = 25.1; M(6.6, 8.4, y, y + .1, -1, 1, 'ycloth'); M(8.1, 8.5, y + .1, y + .7, -.6, .6, 'ylacq'); }   // the lord's cushion and armrest
+      for (const [p, q] of [['tsume', 'hikae1'], ['nando', 'cha'], ['bansho', 'teppo']]) { const a = yuka(p), b = yuka(q); if (a && a.k && b && b.k) { a.link = b; b.link = a; } }
+      yuka('hikae4', '床下（天井裏）');
+      info.lordP = [6.5, 25.1, 0]; info.where = { lord: '五階 上段の間' };
+      info.coins.push([-20, 2.4, -14], [20, 8.6, -12]);
+    }
+    if (SHIRO) furnishShiro();
+    else {
+      // 台所: kamado, water jars, the sink, firewood, rice bales; the hearth in the 板の間 with an escape hole beside it
+      place('doma', 'kamado', { side: 'w' }); place('doma', 'kame'); place('doma', 'kame'); place('doma', 'nagashi', { side: 'n' }); place('doma', 'tawara'); place('doma', 'barrel');
+      { const x = -55, z = 8; B(x - 1, x + 1, 0, 1, z - 1, z + 1, 'ystone'); M(x - .8, x + .8, .9, 1, z - .8, z + .8, 'ywater'); for (const s2 of [-1, 1]) M(x + s2 * 1.1 - .1, x + s2 * 1.1 + .1, 0, 3.2, z - .1, z + .1, 'ydark'); M(x - 1.3, x + 1.3, 3.1, 3.3, z - .15, z + .15, 'ydark'); keep(RM.doma, { x0: x - 1.6, x1: x + 1.6, z0: z - 1.6, z1: z + 1.6 }); }   // the inner well
+      for (let z = 6; z < 36; z += 6) B(-60, -45, 6.7, 7.2, z - .3, z + .3, 'ydark');                   // the great beams over the 土間 (you can stand on them)
+      hang(-52.5, 5.2, 24); hang(-52.5, 5.2, 12);
+      { const [x, z] = [-38.5, 26], y = 1.2; M(x - 1.2, x + 1.2, y, y + .06, z - 1.2, z + 1.2, 'ydark'); M(x - 1, x + 1, y + .02, y + .07, z - 1, z + 1, 'yash'); M(x - .3, x + .3, y + .07, y + .3, z - .3, z + .3, 'yfire'); M(x - .03, x + .03, y + .3, 7, z - .03, z + .03, 'ydark'); M(x - .35, x + .35, y + 1.1, y + 1.6, z - .35, z + .35, 'ymetal');
+        info.lamps.push({ p: [x, y + .5, z], fire: true }); keep(RM.ita, { x0: x - 1.4, x1: x + 1.4, z0: z - 1.4, z1: z + 1.4 });
+        M(x - .55, x + .55, y + .02, y + .045, z + 2.2, z + 4.0, 'yhatch'); yukas.irori = hide({ k: 'yuka', name: '炉端の床下（抜け穴）', p: [x, y - .2, z + 3.1], eye: [x, y + .12, z + 3.1], yaw: 0, out: [x, y, z + 5], f: 1 }); keep(RM.ita, { x0: x - 1, x1: x + 1, z0: z + 2, z1: z + 6 }); }
+      place('ita', 'mizuya'); place('ita', 'zen'); lampIn('ita');
+      place('jochu', 'oshiire'); place('jochu', 'tansu'); lampIn('jochu');
+      place('zushi', 'tawara'); place('zushi', 'chest'); place('zushi', 'barrel'); place('zushi', 'nagamochi');
+      // 表
+      lampIn('kroka');
+      place('toza', 'yari', { side: 'w' }); place('toza', 'yari'); place('toza', 'katana'); place('toza', 'armor'); place('toza', 'oshiire'); place('toza', 'zen'); lampIn('toza', 2);
+      { const [x, z] = center(RM.toza); for (const dx of [-4, 4]) { const s = { x: x + dx, z: z - .5, yaw: 0, ax: 'z', y: 1.2 }; ITEMS.hibachi[2](RM.toza, s); keep(RM.toza, { x0: x + dx - .8, x1: x + dx + .8, z0: z - .8, z1: z + .8 }); } }
+      { const r = RM.shiki, x = -1.5, z = 30, y = r.y; B(x - 2.4, x + 2.4, y, y + 2.6, z - .15, z + .15, 'ygold'); M(x - 2.5, x + 2.5, y, y + .2, z - .45, z + .45, 'ylacq'); M(x - 2.5, x + 2.5, y + 2.55, y + 2.7, z - .2, z + .2, 'ylacq');   // 衝立 (a painted standing screen)
+        hide({ k: 'byobu', name: '衝立の陰', p: [x, y, z - 1], eye: [x + 2.6, y + 1.1, z - .7], yaw: Math.PI, out: [x + 3.6, y, z - 1.4], f: 1, exp: 2.6 }); keep(r, { x0: x - 3, x1: x + 3, z0: z - 2, z1: z + 1 }); }
+      for (const x of [-6, 3]) candle(x, 1.2, 25.5);
+      place('shisha', 'toko', { side: 'n' }); place('shisha', 'byobu'); lampIn('shisha');
+      // 大広間: 座敷飾り on the 上段 (床の間・違い棚・付書院・帳台構え), candle stands, folding screens
+      place('h1', 'toko', { side: 'n', u: 32.6 }); place('h1', 'tana', { side: 'n', u: 42.4 }); place('h1', 'shoin', { side: 'e', u: 13 });
+      { const y = 1.5; M(36.4, 38.6, y, y + .1, 13.2, 15.6, 'ycloth'); M(37, 38, y + .1, y + .7, 12.4, 12.8, 'ylacq'); }   // the lord's cushion and armrest
+      candle(32, 1.5, 25); candle(43, 1.5, 25); candle(32, 1.5, 19); candle(43, 1.5, 19);
+      place('h2', 'byobu'); candle(20, 1.2, 25); candle(28, 1.2, 25); place('h3', 'byobu'); place('h3', 'tsukue'); lampIn('h3');
+      place('musha', 'armor', { side: 'n' }); place('musha', 'armor', { side: 'n' }); place('musha', 'katana'); lampIn('musha');
+      lampIn('iri1'); lampIn('iri2'); lampIn('oiri', 2); lampIn('nk');
+      // 奥
+      place('butsu', 'butsudan', { side: 'n', u: -20 }); place('butsu', 'oshiire'); place('butsu', 'tansu');
+      { const r = RM.shinjo, [x, z] = center(r), y = r.y; B(x - 2.6, x + 2.6, y, y + .3, z - 3.2, z + 1.2, 'ylacq'); M(x - 2, x + 2, y + .3, y + .55, z - 2.8, z + .8, 'yfuton'); M(x - .6, x + .6, y + .55, y + .75, z - 2.6, z - 1.9, 'ypaper');
+        for (const [px, pz] of [[x - 2.6, z - 3.2], [x + 2.6, z - 3.2], [x - 2.6, z + 1.2], [x + 2.6, z + 1.2]]) M(px - .1, px + .1, y, y + 3.6, pz - .1, pz + .1, 'ylacq');
+        M(x - 2.7, x + 2.7, y + 3.5, y + 3.7, z - 3.3, z + 1.3, 'ylacq'); for (const s2 of [-1, 1]) M(x + s2 * 2.6 - .02, x + s2 * 2.6 + .02, y + 1.6, y + 3.5, z - 3.2, z + 1.2, 'ycloth');   // 御帳台 (a curtained bed)
+        keep(r, { x0: x - 3.2, x1: x + 3.2, z0: z - 3.8, z1: z + 1.8 }); }
+      place('shinjo', 'byobu'); place('shinjo', 'katana'); place('shinjo', 'tansu'); lampIn('shinjo');
+      place('shoin', 'toko', { side: 'n' }); place('shoin', 'tana', { side: 'n' }); place('shoin', 'shoin', { side: 'e', u: -27 }); place('shoin', 'tsukue'); place('shoin', 'shelf'); lampIn('shoin');
+      place('kitakoro', 'tansu'); lampIn('kitakoro', 2);
+      place('yag1', 'nagamochi'); place('yag1', 'shelf'); place('yag1', 'armor'); place('yag1', 'tawara'); lampIn('yag1');
+      place('tsugi', 'oshiire'); place('tsugi', 'byobu'); lampIn('tsugi'); lampIn('roka2'); place('kita2', 'tansu'); lampIn('kita2');
+      place('kami', 'toko', { side: 'n' }); place('kami', 'tana', { side: 'n' }); place('kami', 'byobu'); candle(14, 8.2, -26); candle(28, 8.2, -26);
+      place('yag2', 'nagamochi'); place('yag2', 'armor'); lampIn('yag2');
+      place('kakushi', 'katana'); place('kakushi', 'chest'); place('kakushi', 'shelf'); lampIn('kakushi');
+      hang(36, 17.4, -36.75);
+      // 土蔵
+      place('kura', 'nagamochi'); place('kura', 'shelf'); place('kura', 'shelf'); place('kura', 'tawara'); place('kura', 'barrel'); hang(-48, 5.2, -33);
+      place('kura2', 'nagamochi'); place('kura2', 'chest'); place('kura2', 'shelf'); place('kura2', 'armor'); hang(-48, 10, -36);
+      // the floor hatches (床下): pairs you can crawl between, and the escape tunnel from the hearth to the storehouse pit
+      for (const [p, q] of [['toza', 'shisha'], ['butsu', 'shinjo'], ['h3', 'jochu']]) { const a = yuka(p), b = yuka(q); if (a && a.k && b && b.k) { a.link = b; b.link = a; } }
+      yuka('tsugi', '床下（天井裏）');
+      yukas.ana = hide({ k: 'yuka', name: '穴蔵の抜け穴', p: [-55, -5.2, -27], eye: [-55, -4.88, -27], yaw: Math.PI, out: [-55, -5, -29.2], f: 0 }); M(-55.55, -54.45, -4.98, -4.95, -27.95, -26.05, 'yhatch');
+      yukas.irori.link = yukas.ana; yukas.ana.link = yukas.irori;
 
-    // =========================================================== the objectives (by the seed and the mission)
-    const coin = (x, y, z) => info.coins.push([x, y, z]);
-    if (scrollIn === 'kakushi') { B(-11.6, -9.4, 8.2, 9.1, -31, -29, 'ylacqr'); info.scroll = [-10.5, 9.45, -30]; coin(-48, 9.2, -38.5); }
-    else { B(-49.3, -46.7, 7.8, 8.8, -39.4, -38, 'ylacqr'); info.scroll = [-48, 9.15, -38.7]; coin(-10.5, 9.4, -30); }
-    if (keyIn === 'bourou') { B(35.5, 36.5, 14.7, 15.6, -34.5, -33.5, 'ylacq'); info.key = [36, 15.95, -34]; }
-    else { B(-28.4, -27.2, 1.2, 2.3, 33.6, 34.8, 'ylacq'); M(-28.5, -27.1, 2.3, 3.2, 34.75, 34.85, 'ydark'); info.key = [-27.8, 2.65, 34.2]; }
-    if (lordIn === 'kami') { B(14.5, 27.5, 8.2, 8.5, -35.6, -31, 'ytatami'); M(14.4, 27.6, 8.2, 8.52, -31.1, -30.9, 'ydark'); info.lordP = [21, 8.5, -33.4]; } else info.lordP = [21, 1.2, -31.5];
-    info.where = { scroll: RM[scrollIn].name, key: RM[keyIn].name, lord: RM[lordIn].name };
-    // the jail in the pit (地下牢): wooden bars across a corner, the prisoner inside
-    { const y = -5, X = -47, Z = -31, x1 = -39.45, z0 = -41.55;
-      for (let u = z0; u <= Z; u += .42) M(X - .07, X + .07, y, y + 4.2, u - .07, u + .07, 'ydark');
-      for (let u = X; u <= x1; u += .42) M(u - .07, u + .07, y, y + 4.2, Z - .07, Z + .07, 'ydark');
-      B(X - .1, X + .1, y, y + 4.2, z0, Z, 'none'); const dc = -43.2;
-      B(X, dc - .8, y, y + 4.2, Z - .1, Z + .1, 'none'); B(dc + .8, x1, y, y + 4.2, Z - .1, Z + .1, 'none'); B(dc - .8, dc + .8, y + 2.5, y + 4.2, Z - .1, Z + .1, 'none');
-      M(X, x1, y + 2.5, y + 2.7, Z - .12, Z + .12, 'ydark'); M(X - .12, X + .12, y + 2.5, y + 2.7, z0, Z, 'ydark');
-      info.cage = { p: [dc, y, -36.5], door: [dc, y, Z + 1.2] }; info.cageBox = [dc - .8, dc + .8, y, y + 2.5, Z - .1, Z + .1]; M(dc - 1, dc + 1, y, y + .15, -37, -36, 'ystraw');
-      keep(RM.ana, { x0: X - 1, x1: x1, z0: z0, z1: Z + 2.4 }); hang(-50, -2.4, -28); }
-    place('ana', 'barrel');
-    // koban hidden around the house (on beams, roofs, in corners)
-    coin(-52.5, 8.2, 30); coin(-42, 8, 3); coin(36, towerRidge + 1.4, -36.75); coin(-45, kitRidge + 1.3, 30); coin(35, 1.3, 44); coin(42, 2.6, 8.2); coin(-4, 7.6, -8);
-    coin(25.5, hallRidge + 1.3, 16.5); coin(-42, -4, -26); coin(-25, 7.6, -12.5); coin(3, okuRidge + 1.3, -30.75); coin(-48, kuraRidge + 1.3, -33); void omoRidge;
+      // =========================================================== the objectives (by the seed and the mission)
+      const coin = (x, y, z) => info.coins.push([x, y, z]);
+      if (scrollIn === 'kakushi') { B(-11.6, -9.4, 8.2, 9.1, -31, -29, 'ylacqr'); info.scroll = [-10.5, 9.45, -30]; coin(-48, 9.2, -38.5); }
+      else { B(-49.3, -46.7, 7.8, 8.8, -39.4, -38, 'ylacqr'); info.scroll = [-48, 9.15, -38.7]; coin(-10.5, 9.4, -30); }
+      if (keyIn === 'bourou') { B(35.5, 36.5, 14.7, 15.6, -34.5, -33.5, 'ylacq'); info.key = [36, 15.95, -34]; }
+      else { B(-28.4, -27.2, 1.2, 2.3, 33.6, 34.8, 'ylacq'); M(-28.5, -27.1, 2.3, 3.2, 34.75, 34.85, 'ydark'); info.key = [-27.8, 2.65, 34.2]; }
+      if (lordIn === 'kami') { B(14.5, 27.5, 8.2, 8.5, -35.6, -31, 'ytatami'); M(14.4, 27.6, 8.2, 8.52, -31.1, -30.9, 'ydark'); info.lordP = [21, 8.5, -33.4]; } else info.lordP = [21, 1.2, -31.5];
+      info.where = { scroll: RM[scrollIn].name, key: RM[keyIn].name, lord: RM[lordIn].name };
+      // the jail in the pit (地下牢): wooden bars across a corner, the prisoner inside
+      { const y = -5, X = -47, Z = -31, x1 = -39.45, z0 = -41.55;
+        for (let u = z0; u <= Z; u += .42) M(X - .07, X + .07, y, y + 4.2, u - .07, u + .07, 'ydark');
+        for (let u = X; u <= x1; u += .42) M(u - .07, u + .07, y, y + 4.2, Z - .07, Z + .07, 'ydark');
+        B(X - .1, X + .1, y, y + 4.2, z0, Z, 'none'); const dc = -43.2;
+        B(X, dc - .8, y, y + 4.2, Z - .1, Z + .1, 'none'); B(dc + .8, x1, y, y + 4.2, Z - .1, Z + .1, 'none'); B(dc - .8, dc + .8, y + 2.5, y + 4.2, Z - .1, Z + .1, 'none');
+        M(X, x1, y + 2.5, y + 2.7, Z - .12, Z + .12, 'ydark'); M(X - .12, X + .12, y + 2.5, y + 2.7, z0, Z, 'ydark');
+        info.cage = { p: [dc, y, -36.5], door: [dc, y, Z + 1.2] }; info.cageBox = [dc - .8, dc + .8, y, y + 2.5, Z - .1, Z + .1]; M(dc - 1, dc + 1, y, y + .15, -37, -36, 'ystraw');
+        keep(RM.ana, { x0: X - 1, x1: x1, z0: z0, z1: Z + 2.4 }); hang(-50, -2.4, -28); }
+      place('ana', 'barrel');
+      // koban hidden around the house (on beams, roofs, in corners)
+      coin(-52.5, 8.2, 30); coin(-42, 8, 3); coin(36, towerRidge + 1.4, -36.75); coin(-45, kitRidge + 1.3, 30); coin(35, 1.3, 44); coin(42, 2.6, 8.2); coin(-4, 7.6, -8);
+      coin(25.5, hallRidge + 1.3, 16.5); coin(-42, -4, -26); coin(-25, 7.6, -12.5); coin(3, okuRidge + 1.3, -30.75); coin(-48, kuraRidge + 1.3, -33); void omoRidge;
+    }
 
     // =========================================================== the walking graph: rooms + garden areas, doors, stairs, steps
     const nodes = [];
     for (const r of rooms) nodes.push(r.nd = { id: r.id, name: r.name, lv: r.lv, x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, y: r.y, h: r.ceil === 'roof' || r.ceil === 'none' ? (r.top || r.y + r.h) - r.y + 4 : r.h, room: true, L: [] });
     // the gardens: free 1.5m cells merged into rectangles
-    { const S = 1.5, X0 = -64.5, Z0 = -52.5, nx = 86, nz = 70, free = new Uint8Array(nx * nz), id = new Int32Array(nx * nz).fill(-1);
+    if (!SHIRO) { const S = 1.5, X0 = -64.5, Z0 = -52.5, nx = 86, nz = 70, free = new Uint8Array(nx * nz), id = new Int32Array(nx * nz).fill(-1);
       const blk = rooms.filter(r => r.lv <= 1).map(r => grow(r, .9)).concat(obst.map(q => grow(q, .7)), gnd.map(q => grow(q, .3)), [grow({ x0: -52.5, x1: -47.5, z0: -24, z1: 0 }, -1.2)].filter(() => false));
       for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const c = { x0: X0 + i * S, x1: X0 + (i + 1) * S, z0: Z0 + j * S, z1: Z0 + (j + 1) * S }; free[i * nz + j] = blk.some(q => ri(q, c)) ? 0 : 1; }
       let n = 0;
@@ -739,24 +862,37 @@
     const TYP = () => { const u = R(); return lv >= 4 && u < .18 ? 'jonin' : lv >= 1 && u < .32 ? 'shino' : u < .55 + lv * .05 ? 'samu' : 'ashi'; };
     const patrol = (ids, type, pts) => { const P = pts || ids.map(spot), k0 = Math.floor(R() * P.length); info.guards.push({ type: type || TYP(), x: P[k0][0], y: P[k0][1], z: P[k0][2], path: P, pi: k0 }); };
     const postAt = (x, y, z, yaw, type) => info.guards.push({ type: type || TYP(), x, y, z, yaw, post: true });
-    patrol(['toza', 'shiki', 'shisha']); patrol(['h3', 'h2', 'h1']); patrol(['oiri', 'wata', 'nk']); patrol(['ita', 'jochu'], 'ashi'); patrol(['roka2', 'tsugi', 'kita2']);
-    patrol(null, 'ashi', [[-8, 0, -12], [14, 0, 1], [-14, 0, -2]]);
-    postAt(-22, 1.2, 20, 0); postAt(-15, 1.2, 28, -Math.PI / 2); postAt(34, 1.5, 8.2, 0, 'samu'); postAt(36, 14.7, -31.5, Math.PI / 4, 'mihari'); postAt(-48, -5, -27, Math.atan2(4.8, -4), 'ashi');
-    if (lv >= 1) { patrol(['iri1', 'iri2', 'en2']); patrol(['kitakoro', 'butsu', 'oiri']); postAt(6, 8.2, -40, -Math.PI / 2); }
-    if (lv >= 2) { patrol(null, 'ashi', [[-62, 0, -30], [-34, 0, -48], [-34, 0, -20]]); patrol(['kura', 'kura2']); postAt(40, 1.5, 8.2, 0, 'samu'); }
-    if (lv >= 3) { patrol(['kita2', 'yag2']); patrol(['shoin', 'shinjo', 'butsu']); }
-    if (lv >= 4) { patrol(null, 'shino', [[12, 0, 49], [58, 0, 30], [58, 0, -10]]); postAt(-1.5, 1.2, 33, Math.PI, 'samu'); }
-    if (kind === 'ansatsu') {
-      const p = info.lordP; info.guards.push({ type: 'yaku', x: p[0], y: p[1], z: p[2], yaw: 0, post: true, target: true });
-      info.guards.push({ type: lv >= 3 ? 'jonin' : 'samu', x: p[0] - 4.5, y: RM[lordIn].y, z: p[2] + 4, yaw: 0, post: true }); info.guards.push({ type: 'samu', x: p[0] + 4.5, y: RM[lordIn].y, z: p[2] + 4, yaw: 0, post: true });
+    function guardsShiro() {
+      const L = Math.max(2, lv);
+      patrol(['ita1', 'tsume', 'hikae1', 'ido']); patrol(['bugu', 'ita1', 'shosho']); patrol(['an', 'aw', 'ae'], 'ashi');
+      postAt(-16, 1.2, 12, Math.PI / 2, 'samu'); postAt(16, 1.2, -10, 0, 'ashi');
+      patrol(['ohiroma', 'tsugi2', 'tsume2']); patrol(['bn', 'bw', 'bs', 'be']); postAt(-12, 7.4, -10, -Math.PI / 2); postAt(13, 7.4, -10, Math.PI);
+      patrol(['yane', 'mono', 'teppo', 'bansho']); postAt(6, 13.4, 6, 0, 'yumi'); postAt(-14, 13.4, 9, Math.PI / 2, 'samu'); patrol(['cn', 'ce', 'cs', 'cw'], 'shino');
+      patrol(['hikae4', 'dn', 'goza', 'ds']); postAt(9, 19.2, -6, -Math.PI / 2, 'samu'); postAt(-9, 19.2, -6, Math.PI / 2, L >= 3 ? 'jonin' : 'shino');
+      postAt(-6, 24.8, -5, Math.PI / 2, 'samu'); postAt(-6, 24.8, 5, Math.PI / 2, 'shino');
     }
-    if (kind === 'kyushutsu' && keyIn === 'toza') postAt(-25, 1.2, 31, Math.PI * .8, 'samu');
+    if (SHIRO) guardsShiro();
+    else {
+      patrol(['toza', 'shiki', 'shisha']); patrol(['h3', 'h2', 'h1']); patrol(['oiri', 'wata', 'nk']); patrol(['ita', 'jochu'], 'ashi'); patrol(['roka2', 'tsugi', 'kita2']);
+      patrol(null, 'ashi', [[-8, 0, -12], [14, 0, 1], [-14, 0, -2]]);
+      postAt(-22, 1.2, 20, 0); postAt(-15, 1.2, 28, -Math.PI / 2); postAt(34, 1.5, 8.2, 0, 'samu'); postAt(36, 14.7, -31.5, Math.PI / 4, 'mihari'); postAt(-48, -5, -27, Math.atan2(4.8, -4), 'ashi');
+      if (lv >= 1) { patrol(['iri1', 'iri2', 'en2']); patrol(['kitakoro', 'butsu', 'oiri']); postAt(6, 8.2, -40, -Math.PI / 2); }
+      if (lv >= 2) { patrol(null, 'ashi', [[-62, 0, -30], [-34, 0, -48], [-34, 0, -20]]); patrol(['kura', 'kura2']); postAt(40, 1.5, 8.2, 0, 'samu'); }
+      if (lv >= 3) { patrol(['kita2', 'yag2']); patrol(['shoin', 'shinjo', 'butsu']); }
+      if (lv >= 4) { patrol(null, 'shino', [[12, 0, 49], [58, 0, 30], [58, 0, -10]]); postAt(-1.5, 1.2, 33, Math.PI, 'samu'); }
+      if (kind === 'ansatsu') {
+        const p = info.lordP; info.guards.push({ type: 'yaku', x: p[0], y: p[1], z: p[2], yaw: 0, post: true, target: true });
+        info.guards.push({ type: lv >= 3 ? 'jonin' : 'samu', x: p[0] - 4.5, y: RM[lordIn].y, z: p[2] + 4, yaw: 0, post: true }); info.guards.push({ type: 'samu', x: p[0] + 4.5, y: RM[lordIn].y, z: p[2] + 4, yaw: 0, post: true });
+      }
+      if (kind === 'kyushutsu' && keyIn === 'toza') postAt(-25, 1.2, 31, Math.PI * .8, 'samu');
+    }
 
     // =========================================================== the way in (and out): the back door of the kitchen
-    info.spawn = [-52, .05, 33]; info.spawnYaw = Math.PI; info.exit = [-52, 0, 34.4];
+    if (SHIRO) { info.spawn = [0, 1.25, 19]; info.spawnYaw = Math.PI; info.exit = [0, 1.2, 20.4]; }
+    else { info.spawn = [-52, .05, 33]; info.spawnYaw = Math.PI; info.exit = [-52, 0, 34.4]; }
     info.rooms = rooms.map(r => ({ id: r.id, name: r.name, lv: r.lv, x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, y: r.y }));
     info.stairsMap = stairs.map(s => ({ lv: RM[s.lo].lv, x0: s.rect.x0, x1: s.rect.x1, z0: s.rect.z0, z1: s.rect.z1 }));
-    info.floorOf = floorOf; info.FL = ['地下', '一階', '二階', '三階'];
+    info.floorOf = floorOf; info.FL = SHIRO ? ['地下', '一階', '二階', '三階', '四階', '五階'] : ['地下', '一階', '二階', '三階']; info.floors = SHIRO ? [1, 2, 3, 4, 5] : [0, 1, 2, 3]; info.shiro = SHIRO;
     info.nav = {
       roomAt: (x, y, z) => roomAt(FX * x, y, z),
       step: (e, fx, fy, fz, gx, gy, gz) => { const r = step(e, FX * fx, fy, fz, FX * gx, gy, gz); return r && [FX * r[0], r[1], r[2]]; },

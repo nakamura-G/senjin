@@ -37,7 +37,7 @@ md だけの変更は 1〜4 不要。
 `window.__P`＝プレイヤー、`window.__cam([yaw,pitch])`＝視点、`window.__G`＝中身（試験用コピーにだけ付く）。`__G.ev('式')` でメインスクリプトの中の何でも読める・呼べる（例 `__G.ev("setChar('taka')")`）。主なもの：
 `enterHub()`、`startRun(任務)`、`talk()`、`hurt()`、`save`、`hub`、`talkSpot`、`renderer`、`stageClear()`、`openPick()`、`kill(e)`、`runEnd(win)`、`run`、`stageInfo`、`enemies`、`SC`（術符のLv）、`sealGet()`、`makeCarrier(e,id)`、`panelMaki()`、`panelShop()`、`damage`、`stunE`、`sealO`、`sealEv`、
 国：`enterKuni(key)`、`kuni`、`step(n,dt)`（更新だけをn回）、`spawnFoe`、`spawnLord`、`siteDone`、`objDone`、`panelMap`、`panelBoard`、`fieldEnd`、`TH`、
-天梯：`enterSora(種)`、`sora`（`.K`＝天守の情報、`.lord`＝城主）、`soraFloor(p)`（天守の何階か、外は−1）、`skyEnd(how)`、`pl`・`rig`（撮影でプレイヤーを隠すとき）。
+天梯：`enterSora(種)`、`sora`（`.K`＝天守の外の情報、`.door`＝門）、`enterYashiki(null,true)`＝天守の中（`ysk.lord`＝城主）、`skyEnd(how)`、`pl`・`rig`（撮影でプレイヤーを隠すとき）。
 屋敷：`enterYashiki(key)`、`ysk`、`yskHide(h)`、`yskUnhide()`、`yskPeekDoor(d)`、`yskTalk`、`yskEnd`、`panelYMap`、`yskDon`、`wallNear`、`kakureOn`、`toggleProne`、`cast`、`fbox`、`yFaces`、`Pk`（＝P.kakure）。
 shot.py では「はじめの話」は出ない。
 
@@ -54,8 +54,8 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `index.html` … ゲーム本体（HTML/CSS/メインスクリプトが1ファイル）。メインスクリプトは `try{...}catch` で包まれ、エラーはタイトル画面の赤枠に出る。
 - `sato.js` … 閃の里（拠点）の地図。`window.SatoMap.build(ctx)` が箱（当たり判定つき）と飾りを置き、施設の位置・村人の道・的当ての的を返す（隠し小判の場所 `coins` も返すが今は使わない）。
 - `kuni.js` … 国の生成。`KuniMap.build(ctx,key)`：高さマップ（4m格子、`TH(x,z)`）、川・湖、道、拠点、本城、木・岩（`coins` は今は使わない）。6つの国（`DEFS`、`ORDER`）。
-- `sora.js` … 天梯の生成。`SoraMap.build(ctx,{seed})`：種ごとに違う配置の浮島（でこぼこの輪郭 `outline`、芝・土・地層の岩・苔・垂れた根を頂点色で、当たりは輪郭の内側の帯 `strips`）、雲海から立つ岩の柱（`cliff`）、吊り橋、櫓、小屋、頂上の台地と**天守**（`tenshu`＝当たりと各階、`keepArt`＝外観）。道筋 `route`、砦 `camps`、空の敵 `air`、札箱 `fuda`、滝 `falls`、季節 `season` を返す。
-- `yashiki.js` … 屋敷の生成。`YashikiMap.build(ctx,{seed,kind,lv})`。部屋・階段・屋根（`ctx.R`）・庭・塀・門、襖・どんでん返し・隠れ場所・行灯・見張り・道（`nav`）を返す。調査は docs/plan-yashiki.md。
+- `sora.js` … 天梯の生成。`SoraMap.build(ctx,{seed,season})`：決まった並びの浮島（でこぼこの輪郭 `outline`、芝・土・地層の岩・苔・垂れた根を頂点色で、当たりは輪郭の内側の帯 `strips`）、雲海から立つ岩の柱（`cliff`）、吊り橋、櫓、小屋、頂上の台地と**天守**（`tenshu`＝当たりと各階、`keepArt`＝外観）。道筋 `route`、砦 `camps`、空の敵 `air`、札箱 `fuda`、滝 `falls`、季節 `season` を返す。
+- `yashiki.js` … 屋敷の生成。`YashikiMap.build(ctx,{seed,kind,lv,plan})`。部屋・階段・屋根（`ctx.R`）・庭・塀・門、襖・どんでん返し・隠れ場所・行灯・見張り・道（`nav`）を返す。`plan:'shiro'` は天梯の天守の中（5階、`info.floorOf` の段の高さも別）。階段の段は1つの当たりの箱（`NB`）。調査は docs/plan-yashiki.md。
 - `foes.js` … 人型の敵（足軽・侍・役人・弓兵・見張り・敵の忍・上忍）、空の敵（凧忍・式神・鬼火）、城主（6種）。部位ごとに頂点色で1メッシュ。`Foes.build(type)`。
 - `chars.js` … 4キャラの関節つき3Dモデルと手続き的アニメーション。`window.NinjaRig.build(key, look)` → `rig.update(dt, state)` / `rig.play(action)`。
 - `gfx.js` … 見た目の仕上げ（`three.min.js` の直後に読む）。`Gfx.toonize(mat)`（キャラ・敵の2段の陰影＋縁の光、`SENKU_TOON`）、`Gfx.outline(root)`（輪郭線＝裏返しの殻）、`Gfx.render`（後処理：ブルーム・色調整・周辺減光、MSAA）、画質 `Gfx.q`／`Gfx.setQ`（`senku-gfx`）、`Gfx.perf`（自動で画質を下げる）。
@@ -68,7 +68,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `docs/` … 資料（一覧は docs/README.md）。`docs/concept-for-ai.md` は他のAIに相談するための説明で、仕様が大きく変わったら更新する。プレイ動画 `docs/media/gameplay.mp4` は `tools/record.py`（1/30秒ずつ時計を進めて撮る。台本はJSON）。
 - `tools/` … チェック用スクリプト（Playwright＋ヘッドレスChrome。`/usr/bin/google-chrome` がなければPlaywright同梱のChromium）。`No module named playwright` と出たら `pip install playwright`（ブラウザは入れ直さない）。
 
-## 操作と仕様（現在 Ver 0.57）
+## 操作と仕様（現在 Ver 0.58）
 
 画面：左側ドラッグ＝移動スティック（倒し具合で歩き／走り）、右側ドラッグ＝視点。右下にボタン群（右上の端が固有の技 `#bHawk`、甲賀だけ「替」の上に起爆 `#bBoom`）、左に隠密の構えの列（`#lpad`：伏・隠）、右上「≡」でメニュー。
 登場直後の無敵（`P.inv`）は点滅しない。点滅するのは攻撃を受けたあとの無敵だけ（`P.blink`）。
@@ -208,12 +208,17 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - 浮島の見た目（里と同じ方針、頂点色）：でこぼこの輪郭、芝の上面（斑）、土の縁、地層の岩（下ほど暗い、上向きの面に苔）、垂れた根と苔、岩の出っぱり、草の株・花の植え込み・岩・木。
 - 雲海に落ちる（y<−4）と最後に立っていた所へ戻り、体力−1（`oob`）。地図に小判は置かない。
 - 戦い：砦4つ（小屋・櫓・幟。足軽→侍・敵の忍・見張りと強くなる）、ところどころに見回り、島のあいだに凧忍・式神。地上の敵は島の縁から落ちない（`foeBlocked`）。名前つきの砦を全滅させると札箱・小判・体力+3。台地は「天守の前庭」（門・櫓2つ・侍・役人・忍・弓兵・式神・石灯籠）。
-- **天守**（場面転換なし。来た方向へ正面を向ける＝90°単位で回す）：安土桃山の望楼型。
+- **天守の外**（来た方向へ正面を向ける＝90°単位で回す）：安土桃山の望楼型。
   外観（`keepArt`）：扇の勾配の石垣（隅は明るい石）、一階は下見板（黒）の多い壁と石落とし、二階・三階は白漆喰、四階は黒漆に金の華頭窓と朱の高欄の廻縁。層ごとに反った瓦の腰屋根（隅棟・白い軒先）、
   一階の屋根に千鳥破風（左右・後ろ）と正面の唐破風、二階の屋根に千鳥破風（前後）、最上は入母屋（寄棟の下段＋破風板と懸魚の切妻）、金の鯱。格子窓。屋根の上にも立てる。
-  中（`tenshu`）：石垣の正面の門 → **穴蔵**（y0、柱・土間）→ 階段 → **一階**（y7、24×20：武者走りの回廊、武具蔵・板の間）→ **二階**（y12、大広間＝畳・柱4本・床の間、控えの間＝障子）→ **三階**（y16.6、屋根裏＝低い天井・梁・板壁・長持）→ **四階 望楼**（y20.4、城主の間＝金の壁・畳・格天井・上段）。
-  階段は急な段（1段0.47m以下）で、上の階の床に穴と手すり。中は灯り（`yLights` に2つ：自分の近くと階の真ん中）。各階に見張り（持ち場）。HUDに「天守 ○階・部屋名」、印は次の階段の上り口（「上」）、四階では城主（「主」）。
-  **城主**は四階の上段（上忍の体、1.3倍、体力40、`boss` なので**暗殺で一撃にならない**。背後・眠りの不意打ち×2は効く）。体力半分で手下3人。討つと4.5秒後に結果へ。
+  石垣の門は閉じていて、門の前で「天守に入る」（`goShiro`）→ **場面転換して天守の中へ**。（sora.js の `tenshu` には前の狭い中が残っているが、門を閉じたので入れない。）
+- **天守の中**（Ver 0.58〜、`enterYashiki(null,true)`、`ysk.shiro`、`run.shiro`、`run.mode='yashiki'`）：屋敷の仕組み（yashiki.js の `plan:'shiro'`＝`planShiro`/`furnishShiro`/`guardsShiro`）で作る**5階の城**。
+  体力・術符・稼ぎは天梯から引き継ぐ。各階は下より小さく、外周に**武者走り／入側**（窓のある廊下の輪）、その内側に部屋。階段は各階に1本、毎回ちがう隅にあるので各階を横切って登る。
+  一階（54×42、y1.2）：武具蔵・煙硝蔵・兵糧蔵・板の間・井戸の間・詰所・入口の間・控えの間／二階（46×36、y7.4）：大広間（金）・書院の間・納戸・茶の間・次の間・詰の間、入側は鶯張り、納戸と書院の間にどんでん返し／
+  三階（38×30、y13.4）：屋根裏の間・物置・番所・鉄砲の間（屋根裏と番所にどんでん返し）／四階（28×22、y19.2）：御次の間・御座の間／五階（18×14、y24.8）：城主の間と**上段の間**（城主）。
+  隠れ場所・襖・床下・行灯・見張りの巡回（階をまたいで追う）は屋敷と同じ。**見つかっても失敗にならない**（発見の数えなし）。入口は一階の南の大戸（閉じている）。
+  印は今の階の上り階段（「上」）、城主のいる階では城主（「主」）。HUDに「天守 ○階・部屋名」。見取り図は5階分（`info.floors`、`info.FL`）。
+  **城主**（上忍の体、1.3倍、体力40、`boss` なので**暗殺で一撃にならない**。背後・眠りの不意打ち×2は効く）。体力半分で手下3人。討つと4.5秒後に結果（`skyEnd('win')`）。倒れる・メニューで里へも `skyEnd`。
 - 終わり（`skyEnd`）：城主を討つ（+400）／倒れる／祠かメニューで里へ。`save.sora={clears,best}`。
 
 ### ビルド

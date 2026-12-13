@@ -314,7 +314,7 @@
       for (let j = 0; j < 4; j++) {
         const y0 = j * BH / 4, y1 = (j + 1) * BH / 4, ins = 3 * Math.pow((j + .7) / 4, 1.4), ox = 18 - ins, oz = 16 - ins;
         CB(-ox, ox, y0, y1, -oz, -HZ, 'stone', { hide: ART }); CB(-ox, -HX, y0, y1, -HZ, HZ, 'stone', { hide: ART }); CB(HX, ox, y0, y1, -HZ, HZ, 'stone', { hide: ART });
-        if (y0 < 3.6) { CB(-ox, -1.8, y0, y1, HZ, oz, 'stone', { hide: ART }); CB(1.8, ox, y0, y1, HZ, oz, 'stone', { hide: ART }); if (y1 > 3.6) CB(-1.8, 1.8, 3.6, y1, HZ, oz, 'stone', { hide: ART }); }
+        if (y0 < 3.6) { CB(-ox, -1.8, y0, y1, HZ, oz, 'stone', { hide: ART }); CB(1.8, ox, y0, y1, HZ, oz, 'stone', { hide: ART }); if (y1 > 3.6) CB(-1.8, 1.8, 3.6, y1, HZ, oz, 'stone', { hide: ART }); CB(-1.8, 1.8, y0, Math.min(y1, 3.6), oz - .4, oz, 'wood'); }   // the gate is shut: 「天守に入る」 takes you inside (Ver 0.58)
         else CB(-ox, ox, y0, y1, HZ, oz, 'stone', { hide: ART });
       }
       // the inside faces of the 穴蔵 and the door passage (seen from inside)
