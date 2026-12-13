@@ -85,7 +85,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）：クナイ／爆符（ワープ不可。2枚まで仕掛け、3回目の投で一斉に起爆）／鉤縄（刺さった所へ引っ張られる）／手裏剣（3枚、敵の方へ少し曲がって飛び、貫通。1枚2ダメージ）／鎖鎌（鎌は手に持ったまま、鎖の先の分銅を投げる。当たった敵に鎖を巻きつけて引き寄せ、鎌で斬る。投を押している間は分銅を頭上で振り回し、近くの敵を打つ）／吹き矢（気づかれずに眠らせる）／煙玉（煙の中は敵から見えない）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 0.49</p></div>
+</div><p id="ver">Ver 0.50</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -517,8 +517,8 @@ const slashTex=(()=>{const W=256,H=64,c=document.createElement('canvas');c.width
  g.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
 const sm=(c,o)=>{const m=bm(c,o);m.map=slashTex;return m};
 const arcG=arcGeo(.9,2.85,32,-Math.PI/2-1,2),torG=new THREE.TorusGeometry(1,.09,6,48),partG=new THREE.BoxGeometry(.06,.06,.6);
-function slashFX(c,at,face){const g=new THREE.Group(),pv=new THREE.Group(),col=c===2?0xffc66a:0x7fd0ff,m=new THREE.Mesh(arcG,sm(col,.9)),w=new THREE.Mesh(arcG,sm(0xffffff,1));
- m.rotation.x=w.rotation.x=-Math.PI/2;m.scale.set(1.08,1.08,1);w.position.y=.01;pv.rotation.z=[.5,-.5,0][c];pv.add(m,w);g.add(pv);if(c===2)g.scale.setScalar(1.2);
+function slashFX(c,at,face,o){o=o||{};const g=new THREE.Group(),pv=new THREE.Group(),col=o.col||(c===2?0xffc66a:0x7fd0ff),m=new THREE.Mesh(arcG,sm(col,.9)),w=new THREE.Mesh(arcG,sm(0xffffff,1));
+ m.rotation.x=w.rotation.x=-Math.PI/2;m.scale.set(1.08,1.08,1);w.position.y=.01;pv.rotation.z=[.5,-.5,0][c];pv.add(m,w);g.add(pv);if(c===2)g.scale.setScalar(1.2);if(o.s)g.scale.multiplyScalar(o.s);
  g.position.copy(at||P.pos).add(new V(0,1.05,0));g.rotation.y=face!=null?face:P.facing;const s0=g.scale.x;addFx(g,.2,(o,k)=>{o.scale.setScalar(s0*(.85+Math.sqrt(k)*.45));m.material.opacity=.9*(1-k);w.material.opacity=.8*(1-k)*(1-k)})}
 function ringFX(p,r,col=0xff7a4a){const m=new THREE.Mesh(torG,bm(col));m.rotation.x=Math.PI/2;m.position.copy(p);addFx(m,.35,(o,k)=>{o.scale.setScalar(.3+k*r);o.material.opacity=1-k})}
 function trailFX(a,b){const d=b.clone().sub(a),l=d.length();if(l<.5)return;const m=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,l,6,1,true),bm(0xff8a5a));
@@ -730,7 +730,7 @@ function throwK(fd,bomb){if(throwCd>0)return;throwCd=.16;{const same=kunais.filt
  kunais.push({drop,shd,g,sp,mk,bomb:!!bomb,pos:o,dir,state:'fly',spd:K_V0,dist:0,n:null,enemy:null,off:null,sx:-999,sy:-999});if(SC.kage&&!bomb){const n=[0,2,4,6][lv('kage')];for(let j=0;j<n;j++){const a=(Math.floor(j/2)+1)*.09*(j%2?1:-1);spawnBlade(o,dir.clone().applyAxisAngle(new V(0,1,0),a),0xb48cff,{dmg:lv('kage')>=3?3:2,home:true})}};P.facing=Math.atan2(dir.x,dir.z);rig.play('throw',.02);sfx('throw')}
 const dropRingG=new THREE.RingGeometry(.35,.55,20).rotateX(-Math.PI/2),tagG=new THREE.PlaneGeometry(.16,.3),tagM=new THREE.MeshBasicMaterial({color:0xffe3a0,side:THREE.DoubleSide});
 const WEAP=[{id:'kunai',d:'投げた所へ「飛」でワープできる。必ず持つ',name:'クナイ',ic:'苦',range:50,col:0xff7a4a},{id:'bomb',d:'2枚まで仕掛け、3回目の投で一斉に爆発。ワープ不可',name:'爆符',ic:'爆',range:50,col:0xffd23a},{id:'hook',d:'刺さった所へ高速で引っ張られる。敵なら引き寄せて斬る',name:'鉤縄',ic:'鉤',range:45,col:0xd9c39a},{id:'shuri',d:'3枚が敵の方へ曲がって飛び、貫通する',name:'手裏剣',ic:'手',range:58,col:0xbfe3ff},
- {id:'kama',d:'分銅で敵を巻きつけて引き寄せ、鎌で斬る。押している間は振り回す',name:'鎖鎌',ic:'鎌',range:22,col:0xc9d1da},{id:'fuki',d:'気づかれずに敵を眠らせる（眠った敵は不意打ちできる）',name:'吹き矢',ic:'吹',range:70,col:0x9fd8ff},{id:'smoke',d:'煙の中では敵に見つからない',name:'煙玉',ic:'煙',range:22,col:0xcfcfcf}];
+ {id:'fuki',d:'気づかれずに敵を眠らせる（眠った敵は不意打ちできる）',name:'吹き矢',ic:'吹',range:70,col:0x9fd8ff},{id:'smoke',d:'煙の中では敵に見つからない',name:'煙玉',ic:'煙',range:22,col:0xcfcfcf}];
 let wi=0;
 const bombsOut=()=>kunais.filter(k=>k.bomb),lastWarp=()=>{for(let i=kunais.length-1;i>=0;i--)if(!kunais[i].bomb)return kunais[i];return null};
 function detonate(){const bs=bombsOut();if(!bs.length)return false;for(const k of bs){explode(k.pos.clone(),7+upg('bomb')*1.2);removeK(k)}hitStop=Math.max(hitStop,.08);return true}
@@ -762,7 +762,6 @@ function throwW(fd){const w=WEAP[wi];
  if(w.id==='kunai')throwK(fd);
  else if(w.id==='bomb')throwK(fd,true);
  else if(w.id==='hook')throwHook(fd);
- else if(w.id==='kama')throwKama(fd);
  else if(w.id==='fuki')throwDart(fd);
  else if(w.id==='smoke')throwSmoke(fd);
  else throwShuri(fd)}
@@ -788,7 +787,7 @@ function hookArrive(){const e=hook.enemy,n=hook.n;P.cling=null;P.vel.set(0,0,0);
  if(e){lookToward(e.pos);P.facing=Math.atan2(e.pos.x-P.pos.x,e.pos.z-P.pos.z);damage(e,2,true);slashFX(1)}fovKick=10;removeHook()}
 // 鎖鎌 (as it was really used): the sickle stays in the hand. Holding 投 swings the iron weight (分銅) round overhead, hitting anyone close.
 // Releasing throws the weight on its chain (22m): it wraps round the first enemy, drags it in front of you, and the sickle finishes it (stunned → 不意打ち).
-let kama=null,kSpin=null;const chainM=new THREE.MeshBasicMaterial({color:0x3a3f48});
+let kama=null,kSpin=null;const KHOLD=.32;const chainM=new THREE.MeshBasicMaterial({color:0x3a3f48});
 const fundoG=(()=>{const g=new THREE.Group(),b=new THREE.Mesh(new THREE.SphereGeometry(.24,10,8),new THREE.MeshStandardMaterial({color:0x3b3f46,metalness:.6,roughness:.4}));g.add(b);return g})();
 const sickleG=(()=>{const g=new THREE.Group(),bl=new THREE.Mesh(new THREE.TorusGeometry(.3,.045,5,14,Math.PI*.95),mMetal),hd=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.5,6),new THREE.MeshStandardMaterial({color:0x5a3c24}));
  bl.position.set(0,.5,0);bl.rotation.z=Math.PI*.05;hd.position.y=.25;g.add(bl,hd);return g})();
@@ -797,7 +796,7 @@ function kamaChain(ch,a,b){const c=b.clone().sub(a),l=c.length();ch.position.cop
 function throwKama(fd){if(throwCd>0||kama)return;throwCd=.3;endKSpin();const o=handPos(),dir=fd?fd.clone().normalize():aimTarget().sub(o).normalize(),g=fundoG.clone(),ch=new THREE.Mesh(lnG,chainM);ch.frustumCulled=false;
  scene.add(g,ch);kama={g,ch,pos:o.clone(),dir,dist:0,st:'out',t:0,grab:null,wr:null,sk:null};P.facing=Math.atan2(dir.x,dir.z);rig.play('throw',.02);sfx('swish')}
 function endKSpin(){if(kSpin){scene.remove(kSpin.g,kSpin.ch);kSpin=null}}
-function updKSpin(dt){const on=state==='play'&&aim.id!==null&&WEAP[wi].id==='kama'&&!kama;if(!on){endKSpin();return}
+function updKSpin(dt){const on=state==='play'&&charKey==='koga'&&atkHold>=KHOLD&&!kama&&!P.hide;if(!on){endKSpin();return}
  if(!kSpin){kSpin={g:fundoG.clone(),ch:new THREE.Mesh(lnG,chainM),a:0,cd:0,hit:new Map()};kSpin.ch.frustumCulled=false;scene.add(kSpin.g,kSpin.ch)}
  const k=kSpin;k.a+=dt*15;k.cd-=dt;const c=P.pos.clone().add(new V(0,2.1,0)),R=3.2,w=c.clone().add(new V(Math.cos(k.a)*R,.25*Math.sin(k.a*2),Math.sin(k.a)*R));
  k.g.position.copy(w);kamaChain(k.ch,handPos(),w);if(k.cd<=0){k.cd=.2;sfx('swish')}
@@ -887,13 +886,23 @@ function warpTo(k){if(!k||k.bomb||state!=='play')return;warpT=playT;const from=P
 
 // ---- actions
 let atkCd=0,combo=0,comboT=0,pend=-1,skCd=0;
-function attack(){if(atkCd>0||state!=='play')return;atkCd=.24;combo=comboT>0?(combo+1)%3:0;comboT=.65;rig.play('slash'+combo);
- const c=P.pos.clone().add(new V(0,.9,0));let t=null,bd=8.5;for(const e of enemies){if(e.dead)continue;const d=e.pos.distanceTo(c)-e.r+1.05;if(d<bd&&clr(c,e)){bd=d;t=e}}
- if(t){lookToward(t.pos);P.facing=Math.atan2(t.pos.x-c.x,t.pos.z-c.z);if(bd>2.4){if(hook)removeHook();if(carrying())releaseHawk();P.cling=null;P.lunge=.12;P.hang=0;P.lv.copy(t.pos).sub(c).normalize().multiplyScalar(Math.min(60,(bd-1.7)/.12));pend=.12}else pend=.01}
+// 斬の武器（キャラごと）：伊賀＝忍刀の3段／甲賀＝鎖鎌（鎌を横に薙ぐ・遅いが長く広い、長押しで分銅を振り回す）／くノ一＝小太刀の二刀（速い4連、締めは交差斬り。気づいていない敵へは遠くから踏み込む）／鷹匠＝山刀（短く弱い）
+// n＝連撃の数、cd＝振りの間、reach＝踏み込む距離、sneak＝気づいていない敵へ踏み込める距離、fwd/r＝当たりの中心（前へ）と半径、dmg＝段ごと、sc＝斬撃の大きさ、anim＝段ごとの動き、fx＝段ごとの斬撃の形
+const SLASH={iga:{name:'忍刀',n:3,cd:.24,reach:8.5,fwd:1.3,r:2.7,dmg:[1,1,2],sc:1,anim:['slash0','slash1','slash2'],fx:[0,1,2]},
+ koga:{name:'鎖鎌',n:3,cd:.42,reach:9,fwd:2.1,r:3.9,dmg:[1,1,2],sc:1.55,anim:['slash0','slash1','slash0'],fx:[0,1,2]},
+ kuno:{name:'小太刀の二刀',n:4,cd:.15,reach:8.5,sneak:13,fwd:1.2,r:2.4,dmg:[1,1,1,2],sc:.88,anim:['slash0','slash1','slash0','slash2'],fx:[0,1,0,2]},
+ taka:{name:'山刀',n:3,cd:.26,reach:6,fwd:1.1,r:2.1,dmg:[1,1,1],sc:.8,anim:['slash0','slash1','slash2'],fx:[0,1,0]}};
+const SL=()=>SLASH[charKey]||SLASH.iga;
+let atkHold=0;
+function attack(){if(atkCd>0||state!=='play')return;const S=SL();atkCd=S.cd;combo=comboT>0?(combo+1)%S.n:0;comboT=S.cd+.42;rig.play(S.anim[combo]);
+ const c=P.pos.clone().add(new V(0,.9,0));let t=null,bd=1e9;for(const e of enemies){if(e.dead)continue;const d=e.pos.distanceTo(c)-e.r+1.05,lim=S.sneak&&!e.aware&&!e.boss?S.sneak:S.reach;if(d<lim&&d<bd&&clr(c,e)){bd=d;t=e}}
+ if(t){lookToward(t.pos);P.facing=Math.atan2(t.pos.x-c.x,t.pos.z-c.z);if(bd>2.4){if(hook)removeHook();if(carrying())releaseHawk();P.cling=null;const lt=Math.max(.12,(bd-1.7)/60);P.lunge=lt;P.hang=0;P.lv.copy(t.pos).sub(c).normalize().multiplyScalar((bd-1.7)/lt);pend=lt}else pend=.01}
  else{P.facing=yaw;pend=.01}if(!P.onGround)P.vel.y=Math.max(P.vel.y,3);sfx('swish')}
-function doSlash(){const f=new V(Math.sin(P.facing),0,Math.cos(P.facing)),c=P.pos.clone().add(new V(0,1,0)).addScaledVector(f,1.3);
- slashFX(combo);potHit(c,2.7);for(let i=orbs.length-1;i>=0;i--)if(orbs[i].m.position.distanceTo(c)<2.8){burst(orbs[i].m.position,5,6);scene.remove(orbs[i].m);orbs.splice(i,1);popText(c,'弾',0xdde6ee)}const bl=upg('blade'),ch=P.pos.clone().add(new V(0,.9,0));for(const e of enemies)if(!e.dead&&e.pos.distanceTo(c)<2.7+bl*.4+(om('hissho')?.4:0)+e.r&&clr(ch,e))damage(e,(combo===2?2:1)+(bl>=3?1:0)+(bl>=2&&combo<2?1:0)+Math.max(0,bl-3),true);
- for(let i=orbs.length-1;i>=0;i--)if(orbs[i].m.position.distanceTo(c)<3){burst(orbs[i].m.position,5,6);scene.remove(orbs[i].m);orbs.splice(i,1)}}
+function doSlash(){const S=SL(),f=new V(Math.sin(P.facing),0,Math.cos(P.facing)),c=P.pos.clone().add(new V(0,1,0)).addScaledVector(f,S.fwd),R=S.r,fin=combo===S.n-1;
+ slashFX(S.fx[combo],null,null,{s:S.sc,col:slashCol()});potHit(c,R);for(let i=orbs.length-1;i>=0;i--)if(orbs[i].m.position.distanceTo(c)<R+.1){burst(orbs[i].m.position,5,6);scene.remove(orbs[i].m);orbs.splice(i,1);popText(c,'弾',0xdde6ee)}const bl=upg('blade'),ch=P.pos.clone().add(new V(0,.9,0));for(const e of enemies)if(!e.dead&&e.pos.distanceTo(c)<R+bl*.4+(om('hissho')?.4:0)+e.r&&clr(ch,e))damage(e,S.dmg[combo]+(bl>=3?1:0)+(bl>=2&&!fin?1:0)+Math.max(0,bl-3),true);
+ for(let i=orbs.length-1;i>=0;i--)if(orbs[i].m.position.distanceTo(c)<R+.3){burst(orbs[i].m.position,5,6);scene.remove(orbs[i].m);orbs.splice(i,1)}}
+// 斬撃の色（伊賀の「飛び込み」の間は変わる）
+function slashCol(){return null}
 function skill(){if(state==='play'&&P.water==='swim'){if(skCd>0)return;skCd=1.1;P.dash=.38;P.dashHit=new Set();P.dashV=camDir().multiplyScalar(26);ringFX(P.pos.clone().add(new V(0,.9,0)),2.2,0xd8f4ff);sfx('warp');return}if(skCd>0||state!=='play')return;skCd=2.2;
  if(P.onGround){rig.play('spin');const c=P.pos.clone().add(new V(0,.9,0));ringFX(c,5.5,0xffffff);ringFX(c,4);sfx('swish');potHit(c,5.5);for(const e of enemies)if(!e.dead&&e.pos.distanceTo(c)<5.5+e.r&&clr(c,e))damage(e,2,true)}
  else{if(carrying())releaseHawk();P.cling=null;P.slam=true;P.lunge=0;P.hang=0;P.vel.set(0,-50,0);sfx('warp')}}
@@ -1958,7 +1967,7 @@ function fastTo(p){if(carrying())releaseHawk();if(hook)removeHook();Object.assig
 
 function update(dt,rdt){if(P.hide||P.peek||P.don){playT+=rdt;P.inv-=dt;chainT-=dt;P.vel.set(0,0,0);if(P.hide){P.pos.set(...P.hide.p);pl.visible=false}if(P.don)yskDonTick(dt);updEnemies(dt);updK(dt);if(ysk)yskTick(dt,rdt);if(state==='play'&&run){$('hp').style.width=P.hp/P.hpMax*100+'%'}return}
  playT+=rdt;if(P.onGround)airK=0;dashCd-=dt;$('bDash').style.setProperty('--c',Math.max(0,dashCd/dashWait()));atkCd-=dt;skCd-=dt;throwCd-=dt*[1,2,3,5][lv('ren')]*(mk('renda')?1.67:1);comboT-=dt;P.inv-=dt;chainT-=dt;if(chainT<=0)chain=0;
- if(holds.atk)attack();
+ {const held=holds.atk||keys.has('j');if(charKey==='koga'){if(held){atkHold+=rdt;if(atkHold<KHOLD)attack()}else{if(atkHold>=KHOLD&&!kama){throwCd=0;throwKama()}atkHold=0}}else{atkHold=0;if(holds.atk)attack()}}
  let jx=joy.x,jy=joy.y;if(joy.id===null){jx=(keys.has('d')?1:0)-(keys.has('a')?1:0);jy=(keys.has('s')?1:0)-(keys.has('w')?1:0)}
  if(keys.has('arrowleft'))yaw+=rdt*2.6;if(keys.has('arrowright'))yaw-=rdt*2.6;if(keys.has('arrowup'))pitch=Math.min(1.15,pitch+rdt*1.8);if(keys.has('arrowdown'))pitch=Math.max(-1.25,pitch-rdt*1.8);
  const w=fwd().multiplyScalar(-jy).add(rgt().multiplyScalar(jx)),wl=Math.min(1,w.length()),sp=14.5*(P.water==='run'?1-P.sink*.45:1);P.leap-=dt;
