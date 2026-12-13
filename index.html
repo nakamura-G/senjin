@@ -47,7 +47,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
 #stats b{color:var(--acc);font-weight:900}#stats small{display:block;font-size:13px;opacity:.8;margin-top:2px}
 #note{font-size:12px;opacity:.6;margin-top:12px}
 #stats{font-size:18px;margin:0 0 14px}
-#ver{position:fixed;right:12px;bottom:8px;font-size:12px;opacity:.6;margin:0}
+#ver{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));font-size:12px;opacity:.6;margin:0}
 #err{background:#3a0d0d;border:1px solid #ff5a36;border-radius:8px;padding:8px 12px;font-size:13px;margin:0 0 12px;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
 </style>
 <div id="ov"><div class="in">
@@ -87,7 +87,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）。共通の武器（クナイ／手裏剣：3枚が敵の方へ少し曲がって飛び貫通／鉤縄：刺さった所へ引っ張られる）と、キャラごとの専用武器から選ぶ。伊賀＝風魔手裏剣（前へ飛んで戻る、行きと帰りで当たる）・千本（「投」を押している間、細い針を連射。3秒撃てて、撃ち切ると2秒待つ）・目潰し（約10m先で割れ、半径4mの敵が5秒目が見えない。仲間を呼べず、どこから斬っても不意打ち。10秒待ち）／甲賀＝爆符（ワープ不可。3枚まで仕掛け、敵に当たるか「起」で爆発）・焙烙玉（転がって待ち、敵が触れるか「起」で爆ぜる）・撒菱（踏んだ敵が転ぶ）／くノ一＝吹き矢（気づかれずに眠らせる）・煙玉（煙の中は敵から見えない）・毒針（少しずつ体力が減り、仲間を呼ばない）／鷹匠＝半弓・投網（半径3mの敵を4秒止め、空の敵を落とす）・鏑矢（音で敵を呼ぶ。見張りも持ち場を離れる）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 0.59</p></div>
+</div><p id="ver">Ver 0.60</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -580,7 +580,7 @@ function damage(e,n,melee,col,kind){if(e.dead)return;let dc=col||0xffffff,big=fa
  if(melee&&!e.tgt){if(!e.aware&&!e.boss){n=Math.max(n,e.hp);popText(e.pos,'暗殺',0xff3a2a,true);sil=true;logBack();hitStop=Math.max(hitStop,.16);flash('fl',.6);score+=300;dc=0xff3a2a;big=true;if(e.carry)steal(e);sealEv('ansatsu')}
   else if(behind(e)||e.stun>0||e.blind>0){n*=2;popText(e.pos,'不意打ち',0xffd24a,true);logBack();hitStop=Math.max(hitStop,.11);score+=100;dc=0xffd24a;big=true;if(e.carry)steal(e);sealEv('fui')}}
  const pz=kind==='poison',pn=kind==='pin';if(e.foe&&!sil&&!pz)noiseAt(e.pos,13);dmgNum(e.pos,n,dc,big);e.hp-=n;e.fl=1;if(!pz&&!pn){hitStop=Math.max(hitStop,.055);shake=Math.max(shake,.22)}sfx(pn?'pinhit':'hit');burst(e.pos,pz||pn?3:6,pz?4:pn?5:9);if(e.hp<=0)kill(e);else if(!pz){if(e.sleep){e.stun=0;e.sleep=false}alertE(e)}}
-function kill(e){e.dead=true;lastKill=(e.pos||e.feet).clone();if(e.lord){e.rig.fall();corpses.push({e,t:-3.2,vy:0})}else if(e.foe)foeDie(e);else scene.remove(e.g);if(e.foe&&e.F.air&&!P.onGround){P.air=Math.max(P.air,airMax());popText(P.pos.clone().add(new V(0,1.3,0)),'跳+',0x9fe0ff)}if(e.carry){popText(e.pos,'巻物が燃えた…',0xff8a3a,true);e.carry=null}if(run&&!e.tgt&&!P.onGround){airK++;sealEv('air')}burst(e.pos,e.boss?60:22,e.boss?30:18);ringFX(e.pos,e.boss?12:4);chain=chainT>0?chain+1:1;chainT=3;if(chain===4)sealEv('chain');score+=(e.boss?3000:100)*chain;
+function kill(e){e.dead=true;lastKill=(e.pos||e.feet).clone();if(e.lord){e.rig.fall();corpses.push({e,t:-3.2,vy:0})}else if(e.foe)foeDie(e);else scene.remove(e.g);if(e.carry){popText(e.pos,'巻物が燃えた…',0xff8a3a,true);e.carry=null}if(run&&!e.tgt&&!P.onGround){airK++;sealEv('air')}burst(e.pos,e.boss?60:22,e.boss?30:18);ringFX(e.pos,e.boss?12:4);chain=chainT>0?chain+1:1;chainT=3;if(chain===4)sealEv('chain');score+=(e.boss?3000:100)*chain;
  if(run&&!e.tgt&&!e.lord)run.koban+=e.boss?150:e.foe?3+(kuni?kuni.lv:0):3+run.star;
  if(SC.kyu&&run&&++run.kc%[3,3,2,1][lv('kyu')]===0&&P.hp<P.hpMax){P.hp++;ringFX(P.pos.clone().add(new V(0,1,0)),1.8,0x7dff9a)}
  if(e.boss){shake=1;if(e.lord)lordDown(e);else if(!sora){banner('城主を討ち取った！');for(const o of enemies)if(!o.dead)kill(o)}}
@@ -653,7 +653,7 @@ function jutsu(){if(state!=='play'||jutsuCd>0)return;const J=JUTSU[charKey];if(!
  popText(P.pos.clone().add(new V(0,1.3,0)),J.name,J.col,true);rig.play('throw',.02);const o=P.pos.clone().add(new V(0,1.2,0)),aimP=aimTarget(),dir=aimP.clone().sub(o).normalize();P.facing=Math.atan2(dir.x,dir.z);
  if(charKey==='iga'){const m=new THREE.Mesh(new THREE.SphereGeometry(1.1,16,12),new THREE.MeshBasicMaterial({color:0xffa040}));const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xff5a10,blending:add,depthWrite:false,transparent:true}));sp.scale.setScalar(5);m.add(sp);
   m.position.copy(o).addScaledVector(dir,1.5);scene.add(m);jballs.push({m,dir,dist:0});sfx('boom')}
- else if(charKey==='koga'){const f=new V(dir.x,0,dir.z).normalize();for(let i=0;i<9;i++)setTimeout(()=>{if(state!=='play'&&state!=='pause')return;const p=P.pos.clone().addScaledVector(f,3+i*2.6);p.y=groundY(p);rockSpike(p,i)},i*55);sfx('boom');shake=.5}
+ else if(charKey==='koga'){const f=new V(dir.x,0,dir.z).normalize();const o0=P.pos.clone().add(new V(0,1.2,0)),wh=cast(o0,f,3+8*2.6+1,false),lim=wh?wh.t-.8:1e9,y0=P.pos.y;for(let i=0;i<9;i++){if(3+i*2.6>lim)break;setTimeout(()=>{if(state!=='play'&&state!=='pause')return;const p=o0.clone().addScaledVector(f,3+i*2.6);p.y=y0;p.y=groundY(p,2.4);rockSpike(p,i)},i*55)}sfx('boom');shake=.5}
  else if(charKey==='kuno'){for(let a=-2;a<=2;a++)spawnBlade(o,dir.clone().applyAxisAngle(new V(0,1,0),a*.16),0x9fffd0);for(let a=-2;a<=2;a++)spawnBlade(o.clone().add(new V(0,.5,0)),dir.clone().applyAxisAngle(new V(0,1,0),a*.16+.08),0x9fffd0);
   const hf=new V(dir.x,0,dir.z).normalize(),hits=enemies.filter(e=>{if(e.dead)return false;const v=e.pos.clone().sub(P.pos),d=v.length();if(d>34)return false;v.y=0;return v.normalize().dot(hf)>.86&&Math.abs(e.pos.y-P.pos.y)<14&&clr(o,e)});
   const nb=shuris.length;for(let i=shuris.length-10;i<nb;i++)if(shuris[i])hits.forEach(e=>shuris[i].hit.add(e));
@@ -661,7 +661,8 @@ function jutsu(){if(state!=='play'||jutsuCd>0)return;const J=JUTSU[charKey];if(!
   const p=o.clone().addScaledVector(dir,2);ringFX(p,4,0x9fffd0);sfx('swish')}
  else{const ts=enemies.filter(e=>!e.dead&&e.pos.distanceTo(P.pos)<45&&clr(P.pos.clone().add(new V(0,1.4,0)),e)).sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos)).slice(0,4);
   for(const e of ts){bolt(e.pos);damage(e,3*jm(),false,0xbfd8ff);if(!e.dead){e.stun=Math.max(e.stun,1.6)}}if(!ts.length)bolt(aimP);flash('fl',.4);sfx('boom');shake=.4}}
-function groundY(p){const h=cast(p.clone().add(new V(0,30,0)),new V(0,-1,0),80,false);return Math.max(h?p.y+30-h.t:TER||sora?-1e9:0,TH(p.x,p.z))}
+function groundY(p,up=1.5){   // 物のすぐ上から下へ探す（上から探すと天守の上の階・小屋の屋根に乗ってしまう）
+const h=cast(p.clone().add(new V(0,up,0)),new V(0,-1,0),up+50,false);return Math.max(h?p.y+up-h.t:TER||sora?-1e9:0,TH(p.x,p.z))}
 const spikeG=new THREE.ConeGeometry(1,1,6);let spikeM=null;
 function rockSpike(p,i){spikeM=spikeM||MSM(0x8a7458,{roughness:.9});const m=new THREE.Mesh(spikeG,spikeM);m.position.copy(p);m.rotation.set((Math.random()-.5)*.4,Math.random()*3,(Math.random()-.5)*.4);m.castShadow=true;scene.add(m);burst(p.clone().add(new V(0,.5,0)),5,6);
  addFx(m,1.6,(o,k)=>{const u=k<.12?k/.12:k>.8?(1-k)/.2:1;o.scale.set(1.1*u+.01,(4.5+i%3)*u+.01,1.1*u+.01);o.position.y=p.y+(4.5+i%3)*u*.5});
@@ -1093,14 +1094,14 @@ function updGear(dt){updFuma(dt);updLobs(dt);updHoroku(dt);updMaki(dt);updArrows
 const shuris=[],shG=new THREE.CylinderGeometry(.42,.42,.04,4);
 function spawnBlade(o,d,col=0xbfe3ff,opt){const m=new THREE.Group(),s1=new THREE.Mesh(shG,mMetal),s2=new THREE.Mesh(shG,mMetal);s2.rotation.y=Math.PI/4;m.add(s1,s2);
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:col,blending:add,depthWrite:false,transparent:true}));sp.scale.setScalar(.7);m.add(sp);
- m.position.copy(o);scene.add(m);shuris.push({m,pos:o.clone(),d:d.clone().normalize(),life:58/70,hit:new Set(),dmg:opt&&opt.dmg||1,home:!!(opt&&opt.home)})}
+ m.position.copy(o);scene.add(m);shuris.push({m,pos:o.clone(),d:d.clone().normalize(),life:58/70,hit:new Set(),dmg:opt&&opt.dmg||1,home:!!(opt&&opt.home),quiet:!!(opt&&opt.quiet)})}
 function throwShuri(fd){if(throwCd>0)return;throwCd=.28;const o=handPos(),dir=fd?fd.clone().normalize():aimTarget().sub(o).normalize();
  for(const a of[-.07,0,.07])spawnBlade(o,dir.clone().applyAxisAngle(new V(0,1,0),a),0xbfe3ff,{dmg:2,home:true});
  P.facing=Math.atan2(dir.x,dir.z);rig.play('throw',.02);sfx('swish')}
 function updShuri(dt){for(let i=shuris.length-1;i>=0;i--){const s=shuris[i],st=70*dt,pv=s.pos.clone();s.life-=dt;
- if(s.home){let best=null,bd=.93;for(const e of enemies){if(e.dead||s.hit.has(e))continue;const v=e.pos.clone().sub(s.pos),l=v.length();if(l>40)continue;const dd=v.divideScalar(l).dot(s.d);if(dd>bd){bd=dd;best=v}}
+ if(s.home){let best=null,bd=.93;for(const e of enemies){if(e.dead||s.hit.has(e)||s.quiet&&e.foe&&!e.aware)continue;const v=e.pos.clone().sub(s.pos),l=v.length();if(l>40)continue;const dd=v.divideScalar(l).dot(s.d);if(dd>bd){bd=dd;best=v}}
   if(best){s.d.lerp(best,Math.min(1,dt*7)).normalize()}}
- for(const e of enemies){if(e.dead||s.hit.has(e))continue;const t=raySph(s.pos,s.d,e.pos,e.r+(s.home?.9:.2),st);if(t!==null){s.hit.add(e);damage(e,s.dmg)}}
+ for(const e of enemies){if(e.dead||s.hit.has(e)||s.quiet&&e.foe&&!e.aware)continue;const t=raySph(s.pos,s.d,e.pos,e.r+(s.home?.9:.2),st);if(t!==null){s.hit.add(e);damage(e,s.dmg)}}
  const h=cast(s.pos,s.d,st,false);if(h||s.life<=0){if(h){s.pos.addScaledVector(s.d,h.t);burst(s.pos,4,6)}scene.remove(s.m);shuris.splice(i,1);continue}
  s.pos.addScaledVector(s.d,st);s.m.position.copy(s.pos);s.m.rotation.y+=dt*28;kTrail(pv,s.pos)}}
 function stopK(){if(['bomb','senbon','metsu'].includes(WEAP[wi].id))return false;for(let i=kunais.length-1;i>=0;i--){const k=kunais[i];if(k.state==='fly'&&!k.bomb){k.state='hover';ringFX(k.pos.clone(),1.4,0xffffff);sfx('throw');return true}}return false}
@@ -1176,6 +1177,10 @@ function up(e){if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;$('joy').style
  const c=cams.get(e.pointerId);if(!c)return;cams.delete(e.pointerId);
 }
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
+function aimEnd(thr){if(aim.id===null)return;$('bThrow').classList.remove('on');if(scope){endScope(thr&&state==='play');return}aim.id=null;if(SB.on){SB.on=false;return}if(thr&&state==='play')throwW(aimDir())}
+// 指を全部離したら、押しっぱなし扱いの物（投げの狙い・スティック・長押し）を必ず解く（重いときに離した合図を取りこぼして固まるのを防ぐ）
+document.addEventListener('touchend',e=>{if(e.touches.length)return;if(aim.id!==null)aimEnd(true);if(joy.id!==null){joy.id=null;joy.x=joy.y=0;$('joy').style.display='none'}holds.atk=holds.jump=false;cams.clear();document.querySelectorAll('.btn.on').forEach(b=>b.classList.remove('on'))},true);
+document.addEventListener('touchcancel',e=>{if(!e.touches.length)releaseInputs()},true);
 function bindBtn(id,fn,hk){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}if(hk)holds[hk]=true;fn()});
  const off=()=>{b.classList.remove('on');if(hk)holds[hk]=false};b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off)}
 bindBtn('bAtk',attack,'atk');bindBtn('bDash',dash);bindBtn('bProne',toggleProne);bindBtn('bKakure',toggleKakure);
@@ -1185,8 +1190,8 @@ bindBtn('bAtk',attack,'atk');bindBtn('bDash',dash);bindBtn('bProne',toggleProne)
   wh.textContent='';const aw=AW();sw.aw=aw;aw.forEach((wj,i)=>{const w=WEAP[wj],a=i/aw.length*TAU,el=document.createElement('div');el.innerHTML=`<b>${w.ic}</b>${w.name}`;el.style.transform=`translate(${Math.sin(a)*92}px,${-Math.cos(a)*92}px)`;if(wj===wi)el.classList.add('cur');wh.appendChild(el)});wh.hidden=false});
  b.addEventListener('pointermove',e=>{if(!sw||e.pointerId!==sw.id)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.hypot(dx,dy)<22)sw.sel=-1;else{const n=sw.aw.length;sw.sel=((Math.round(Math.atan2(dx,-dy)/(TAU/n))%n)+n)%n}hl(sw.sel)});
  const end=e=>{if(!sw||e.pointerId!==sw.id)return;b.classList.remove('on');wh.hidden=true;const s=sw.sel,sw_aw=sw.aw;sw=null;if(e.type==='pointerup'&&state==='play')setW(s<0?nextW():sw_aw[s])};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end)}{const b=$('bHawk');b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}uqDown()});const off=e=>{b.classList.remove('on');uqUp(e.type==='pointerup')};b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off)}bindBtn('bJump',jump,'jump');
-{const b=$('bThrow');b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state!=='play'||aim.id!==null)return;if(stopK()){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),120);return}b.classList.add('on');if(isBow()){startScope(e.pointerId,e.clientX,e.clientY);try{b.setPointerCapture(e.pointerId)}catch(_){}return}aim.id=e.pointerId;aim.mv=false;if(WEAP[wi].id==='senbon')SB.on=true;aim.x=e.clientX;aim.y=e.clientY;{const d0=aimTarget().sub(handPos()).normalize();aim.yaw=Math.atan2(d0.x,d0.z);aim.pitch=Math.asin(Math.max(-1,Math.min(1,d0.y)))}try{b.setPointerCapture(e.pointerId)}catch(_){}});
- const rel=e=>{if(e.pointerId!==aim.id)return;b.classList.remove('on');if(scope){endScope(state==='play'&&e.type==='pointerup');return}aim.id=null;if(SB.on){SB.on=false;return}if(state==='play'&&e.type==='pointerup')throwW(aimDir())};b.addEventListener('pointerup',rel);b.addEventListener('pointercancel',rel)}bindBtn('bSkill',skill);bindBtn('bBoom',()=>{if(state==='play')detonate()});bindBtn('bJutsu',jutsu);bindBtn('bClone',bunshin);bindBtn('bWarp',()=>warpTo(lastWarp()));
+{const b=$('bThrow');b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state!=='play')return;if(aim.id!==null){aimEnd(true);return}if(stopK()){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),120);return}b.classList.add('on');if(isBow()){startScope(e.pointerId,e.clientX,e.clientY);try{b.setPointerCapture(e.pointerId)}catch(_){}return}aim.id=e.pointerId;aim.mv=false;if(WEAP[wi].id==='senbon')SB.on=true;aim.x=e.clientX;aim.y=e.clientY;{const d0=aimTarget().sub(handPos()).normalize();aim.yaw=Math.atan2(d0.x,d0.z);aim.pitch=Math.asin(Math.max(-1,Math.min(1,d0.y)))}try{b.setPointerCapture(e.pointerId)}catch(_){}});
+ const rel=e=>{if(e.pointerId!==aim.id)return;aimEnd(e.type==='pointerup')};b.addEventListener('pointerup',rel);b.addEventListener('pointercancel',rel);addEventListener('pointerup',rel,true);addEventListener('pointercancel',rel,true);b.addEventListener('lostpointercapture',e=>{if(e.pointerId===aim.id)setTimeout(()=>{if(aim.id===e.pointerId)aimEnd(true)},250)})}bindBtn('bSkill',skill);bindBtn('bBoom',()=>{if(state==='play')detonate()});bindBtn('bJutsu',jutsu);bindBtn('bClone',bunshin);bindBtn('bWarp',()=>warpTo(lastWarp()));
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(keys.has(k))return;keys.add(k);if(k===' ')jump();if(k==='shift')dash();if(k==='j')attack();if(k==='k'){if(isBow()){if(state==='play'&&aim.id===null)startScope('key',0,0)}else if(WEAP[wi].id==='senbon')SB.on=true;else if(!stopK())throwW()}if(k==='q')swapW();if(k==='h')uqDown();if(k==='b')detonate();if(k==='l')warpTo(lastWarp());if(k==='u')skill();if(k==='f')jutsu();if(k==='g')bunshin();if(k==='c')toggleProne();if(k==='z')toggleKakure()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='k'&&scope&&aim.id==='key')endScope(state==='play');if(k==='k')SB.on=false;if(k==='h')uqUp(true)});
 document.addEventListener('touchmove',e=>{if(!(e.target.closest&&e.target.closest('#howto,#menu .panel,#pick .panel,#dlg .panel')))e.preventDefault()},{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
@@ -1318,7 +1323,7 @@ try{const o=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(o)for(const k 
 // Ver 0.52：キャラごとの専用武器ができた。空きがあれば各キャラに専用武器を足しておく（入っている武器は消さない）
 if(!save.wv){save.wv=1;const has=c=>1+save.weap.filter(id=>{const w=WEAP.find(x=>x.id===id);return w&&id!=='kunai'&&(w.ch==='all'||w.ch===c)}).length;
  for(const c of['iga','koga','kuno','taka'])for(const w of WEAP)if(w.ch===c&&has(c)<WMAX&&!save.weap.includes(w.id))save.weap.push(w.id)}
-// Ver 0.59：伊賀の苦無連投・飛び苦無をやめて千本・目潰しに（持っていたら置き換える）
+// Ver 0.60：伊賀の苦無連投・飛び苦無をやめて千本・目潰しに（持っていたら置き換える）
 if(save.wv<2){save.wv=2;save.weap=save.weap.map(id=>id==='ren'?'senbon':id==='tobi'?'metsu':id).filter((id,i,a)=>a.indexOf(id)===i&&(id==='kunai'||WEAP.some(w=>w.id===id)))}
 function saveNow(){if(run&&run.mode==='field'&&!run.ended)save.pend=Math.round(run.koban*run.mult);try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(_){}}
 // a trip cut short (the app was closed in a land): what you had earned there is kept and handed over next time
@@ -1671,9 +1676,9 @@ function spawnFoe(type,x,y,z,o={}){const F=FOE[type],rig=Foes.build(type),g=rig.
  e.yaw0=o.yaw;g.position.copy(e.feet);g.rotation.y=e.yaw;enemies.push(e);return e}
 const eyeOf=e=>e.pos.clone().add(new V(0,.65,0));
 function foeGround(x,z,y){let g=TER?TH(x,z):ysk||sora?-60:0;for(const b of nearB(x,z,x,z))if(x>b.min.x&&x<b.max.x&&z>b.min.z&&z<b.max.z&&b.max.y<=y+.7&&b.max.y>g)g=b.max.y;return g}
-function foeBlocked(x,z,y,wet){if(sora&&foeGround(x,z,y)<y-1.3)return true;if(TER){const g=TH(x,z);if(g>y+.9)return true;if(!wet&&g<WY-1.2)return true;if(Math.abs(x)>KuniMap.PLAY||Math.abs(z)>KuniMap.PLAY)return true}
+function foeBlk(x,z,y,wet){if(sora&&foeGround(x,z,y)<y-1.3)return true;if(TER){const g=TH(x,z);if(g>y+.9)return true;if(!wet&&g<WY-1.2)return true;if(Math.abs(x)>KuniMap.PLAY||Math.abs(z)>KuniMap.PLAY)return true}
  for(const b of nearB(x-.5,z-.5,x+.5,z+.5))if(b.max.y>y+.7&&b.min.y<y+1.7&&x+.35>b.min.x&&x-.35<b.max.x&&z+.35>b.min.z&&z-.35<b.max.z)return true;return false}
-function foeMove(e,dx,dz){const f=e.feet,wet=TER&&TH(f.x,f.z)<WY-1.2,Y=(x,z)=>ysk?Math.max(f.y,foeGround(x,z,f.y)):f.y;if(!foeBlocked(f.x+dx,f.z+dz,Y(f.x+dx,f.z+dz),wet)){f.x+=dx;f.z+=dz;return true}if(dx&&!foeBlocked(f.x+dx,f.z,Y(f.x+dx,f.z),wet)){f.x+=dx;return false}if(dz&&!foeBlocked(f.x,f.z+dz,Y(f.x,f.z+dz),wet)){f.z+=dz;return false}return false}
+function foeMove(e,dx,dz){const f=e.feet,wet=TER&&TH(f.x,f.z)<WY-1.2,Y=(x,z)=>ysk?Math.max(f.y,foeGround(x,z,f.y)):f.y,kb=e.keepY!=null?(x,z)=>foeGround(x,z,f.y+.5)<e.keepY-.6:null,foeBlocked=kb?(x,z,y,w)=>kb(x,z)||foeBlk(x,z,y,w):foeBlk;if(!foeBlocked(f.x+dx,f.z+dz,Y(f.x+dx,f.z+dz),wet)){f.x+=dx;f.z+=dz;return true}if(dx&&!foeBlocked(f.x+dx,f.z,Y(f.x+dx,f.z),wet)){f.x+=dx;return false}if(dz&&!foeBlocked(f.x,f.z+dz,Y(f.x,f.z+dz),wet)){f.z+=dz;return false}return false}
 function nearFire(p){if(ysk){for(const l of ysk.lamps)if(!l.out&&Math.abs(l.v.x-p.x)<5.5&&Math.abs(l.v.z-p.z)<5.5&&Math.abs(l.v.y-p.y)<3)return true;return false}if(!kuni)return false;for(const f of kuni.info.fires)if(!f.out&&Math.abs(f[0]-p.x)<9&&Math.abs(f[2]-p.z)<9&&Math.abs(f[1]-p.y)<6)return true;return false}
 // noise (a fight, an explosion): unaware foes nearby turn and come to look
 function noiseAt(p,r){for(const e of enemies){if(e.dead||!e.foe||e.aware||e.stun>0)continue;const d=e.pos.distanceTo(p);if(d>r)continue;const was=e.sus;e.sus=Math.min(1.2,e.sus+.75*(1-d/r)+.35);e.look=p.clone();if(e.sus>=1)alertE(e);else if(was<.3)popText(e.pos,'？',0xffe08a)}}
@@ -1711,13 +1716,13 @@ function updFoe(e,dt,pc,sm){const dx=e.pos.x-P.pos.x,dz=e.pos.z-P.pos.z,d2=Math.
  else if(e.st==='shot'){mode='shoot';if(e.at<=0){e.st='idle';e.cd=2.2+Math.random()*1.4}}
  else if(e.st==='horn'){mode='horn';if(e.at<=0){e.st='idle';siteAlarm(e.site,'見張りが法螺貝を吹いた！')}else if(Math.random()<dt*3)ringFX(e.pos.clone().add(new V(0,.8,0)),1.5+Math.random(),0xffe08a)}
  else if(e.st==='throw'){mode='throw';face=hz;if(e.at<=0){e.st='idle';const fr=e.pos.clone().add(new V(0,.6,0));if(F.ninja){const n=e.type==='jonin'?3:1;for(let k=0;k<n;k++)shoot(fr,pc.clone().add(new V((k-(n-1)/2)*1.6,0,0)),'shuri',30,0)}else shoot(fr,pc,'stone',20,10);sfx('throw');e.cd=F.ninja?2+Math.random()*1.5:4}}
- else if(e.aware){face=hz;
-  const reach=dy<2.4&&dy>-5||tg!==pc;
+ else if(e.aware&&e.keepY!=null&&P.pos.y<e.keepY-1.5){mode='look';if(Math.hypot(e.home.x-e.feet.x,e.home.z-e.feet.z)>1.5){goal=e.home;spd=F.spd*.7}}   // 最上階の城主・側近は下の階まで追わない
+ else if(e.aware){face=hz;  const reach=dy<2.4&&dy>-5||tg!==pc;
   if(F.horn&&e.site&&!e.site.alarm&&!(e.poison>0)){e.st='horn';e.at=2.3;popText(e.pos,'法螺貝！',0xffe08a,true)}
   else if(F.horn){goal=e.feet.clone().addScaledVector(hz,-6);spd=5}
   else if(F.bow){if(e.los&&dP<78&&e.cd<=0){e.st='aim';e.at=e.type==='yumi'?1.05:1}else if(!e.post&&(!e.los||dP>70)){goal=tg.clone();spd=F.spd*.8}else if(!e.post&&dP<6){goal=e.feet.clone().addScaledVector(hz,-4);spd=3}}
   else if(F.ninja&&e.cd<=0&&dP>7&&dP<30&&e.los){e.st='throw';e.at=.3}
-  else if(F.ninja&&!reach&&e.jcd<=0&&hd<22&&dy>2&&e.vy===0){e.jcd=3.5+Math.random()*2;const t=.9,vx=(tg.x-e.feet.x)/t,vz=(tg.z-e.feet.z)/t;e.vy=(dy+1.5)/t+.5*28*t;e.jv=new V(vx*.92,0,vz*.92);burst(e.feet.clone().add(new V(0,.3,0)),8,5);sfx('swish')}
+  else if(F.ninja&&!reach&&e.keepY==null&&e.jcd<=0&&hd<22&&dy>2&&e.vy===0){e.jcd=3.5+Math.random()*2;const t=.9,vx=(tg.x-e.feet.x)/t,vz=(tg.z-e.feet.z)/t;e.vy=(dy+1.5)/t+.5*28*t;e.jv=new V(vx*.92,0,vz*.92);burst(e.feet.clone().add(new V(0,.3,0)),8,5);sfx('swish')}
   else if(reach){if(hd>F.reach*.85){goal=tg.clone();spd=F.spd}else if(e.cd<=0){e.st='wind';e.at=F.wind*(kuni&&kuni.lv>2?.85:1);e.cd=(F.guard?1.1:1.5)+Math.random()*1.3;if(!e.F.ninja)popText(e.pos.clone().add(new V(0,.3,0)),'！',0xff7a4a)}}
   else{mode='look';if(hd>4||ysk){goal=ysk?tg.clone():new V(tg.x,0,tg.z);spd=F.spd*(ysk?1:.6)}if(e.cd<=0&&hd<20&&!F.ninja&&!F.guard&&(!ysk||e.los)){e.st='throw';e.at=.45}}}
  else if(e.lureT>0){e.lureT-=dt;mode='look';e.sus=Math.max(e.sus,.4);if(e.feet.distanceTo(e.lure)>2.2){goal=e.lure;spd=2.8}else e.lureT=Math.min(e.lureT,2.5);if(e.lureT<=0){e.lure=null;e.lured=true}}
@@ -1756,7 +1761,7 @@ function updCorpses(dt){for(let i=corpses.length-1;i>=0;i--){const c=corpses[i],
 // 変わり身: an enemy ninja leaves a log behind and appears behind you
 const logG=new THREE.CylinderGeometry(.3,.3,1.4,8),logM=MSM(0x8a6a44);
 function kawarimi(e){const p=e.pos.clone();const m=new THREE.Mesh(logG,logM);m.position.copy(p);m.rotation.z=.4;scene.add(m);addFx(m,.9,(o,k)=>{o.position.y=p.y-k*.8;o.rotation.z=.4+k*1.2});for(let i=0;i<5;i++)burst(p,3,4);ringFX(p,2,0xffffff);
- const b=new V(Math.sin(P.facing),0,Math.cos(P.facing)).multiplyScalar(-4.5);let nx=P.pos.x+b.x,nz=P.pos.z+b.z;if(foeBlocked(nx,nz,P.pos.y,true)){nx=P.pos.x-b.x;nz=P.pos.z-b.z}
+ const b=new V(Math.sin(P.facing),0,Math.cos(P.facing)).multiplyScalar(-4.5);let nx=P.pos.x+b.x,nz=P.pos.z+b.z;if(foeBlk(nx,nz,P.pos.y,true)){nx=P.pos.x-b.x;nz=P.pos.z-b.z}
  e.feet.set(nx,foeGround(nx,nz,P.pos.y+1),nz);e.pos.set(e.feet.x,e.feet.y+1,e.feet.z);e.yaw=Math.atan2(P.pos.x-nx,P.pos.z-nz);e.cd=Math.min(e.cd,.5);e.st='idle';popText(e.pos,'変わり身',0xd8d8ff,true);sfx('warp');
  for(const k of kunais)if(k.enemy===e){k.state='hover';k.enemy=null}}
 
@@ -2023,7 +2028,7 @@ function soraTick(dt,rdt){const S=sora;if(!S)return;S.t+=dt;updCorpses(dt);
    if(!c.yard)dropFuda(P.pos.clone().add(new V(Math.sin(P.facing)*2,0,Math.cos(P.facing)*2)),`${c.name}を落とした`);banner(c.yard?'前庭の守りを破った。石垣の門から天守へ':`${c.name}を落とした！　札箱が出た（体力+3）`)}}
  // the lord: calls for help at half health; down = the climb is won
  if(lord&&!lord.dead&&!S.ph2&&lord.hp<lord.max*.5){S.ph2=true;banner('城主が本気を出した！　手下を呼んだ');shake=.6;ringFX(lord.pos,8,0xff4a2a);
-  for(let k=0;k<3;k++){const a=k*2.1,x=lord.feet.x+Math.cos(a)*2.5,z=lord.feet.z+Math.sin(a)*2.5,e=spawnFoe(k?'shino':'samu',x,foeGround(x,z,lord.feet.y+1),z,{});e.aware=true;e.sus=1;burst(e.pos,10,8)}}
+  for(let k=0;k<3;k++){const a=k*2.1,x=lord.feet.x+Math.cos(a)*2.5,z=lord.feet.z+Math.sin(a)*2.5,e=spawnFoe(k?'shino':'samu',x,foeGround(x,z,lord.feet.y+1),z,{});e.keepY=lord.keepY;e.aware=true;e.sus=1;burst(e.pos,10,8)}}
  if(lord&&lord.dead&&!run.done){run.done=true;run.endT=4.5;banner('天守の城主を討ち取った！')}
  // inside the keep: lamplight, the floor's name, a mark on the way up
  const fl=soraFloor(P.pos);
@@ -2084,9 +2089,9 @@ function enterYashiki(key,SH){initAudio();if(!AW().includes(wi))setW(0);try{ac&&
  for(let i=0;i<4;i++){const L=new THREE.PointLight(0xffb468,0,17,2);L.position.set(0,-50,0);scene.add(L);yLights.push(L)}
  info.coins.slice(-2).forEach(c=>dropFuda(new V(c[0],c[1]-.6,c[2]),'',true));
  // guards
- for(const g of info.guards){const e=spawnFoe(g.type,g.x,g.y,g.z,{yaw:g.yaw,post:g.post,path:g.path,target:g.target});e.pi=g.pi||0;if(g.target)Y.target=e}
+ for(const g of info.guards){const e=spawnFoe(g.type,g.x,g.y,g.z,{yaw:g.yaw,post:g.post,path:g.path,target:g.target});e.pi=g.pi||0;if(g.target)Y.target=e;if(SH&&g.y>24)e.keepY=24.8}
  // 天守の城主：上忍の体で1.3倍、体力40、暗殺で一撃にならない（boss）
- if(SH){const l=info.lordP,e=spawnFoe('jonin',l[0],l[1]+.05,l[2],{yaw:-Math.PI/2,post:true});e.boss=true;e.F=Object.assign({},FOE.jonin,{dodge:.15,name:'城主'});e.hp=e.max=40;e.r=1.2;e.g.scale.setScalar(1.3);Y.lord=e}
+ if(SH){const l=info.lordP,e=spawnFoe('jonin',l[0],l[1]+.05,l[2],{yaw:-Math.PI/2,post:true});e.boss=true;e.F=Object.assign({},FOE.jonin,{dodge:.15,name:'城主'});e.hp=e.max=40;e.r=1.2;e.g.scale.setScalar(1.3);e.keepY=24.8;Y.lord=e}
 
  // the objective
  if(kind==='mitsu'){const g=addDyn(scrollG.clone());g.position.set(...info.scroll);g.scale.setScalar(1.1);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd24a,blending:add,depthWrite:false,transparent:true}));sp.scale.setScalar(2.2);g.add(sp);Y.scroll={g,p:new V(...info.scroll)}}
@@ -2170,7 +2175,7 @@ function yskTick(dt,rdt){const Y=ysk;if(!Y)return;Y.t+=dt;updCorpses(dt);
  if(Y.keyO&&!Y.hasKey){Y.keyO.g.rotation.y+=dt*2;if(pc.distanceTo(Y.keyO.p)<2.2&&!P.hide){scene.remove(Y.keyO.g);Y.hasKey=true;sfx('warp');banner('牢の鍵を手に入れた！　地下牢へ')}}
  if(Y.shiro){const l=Y.lord;
   if(l&&!l.dead&&!Y.ph2&&l.hp<l.max*.5){Y.ph2=true;banner('城主が本気を出した！　手下を呼んだ');shake=.6;ringFX(l.pos,8,0xff4a2a);
-   for(let k=0;k<3;k++){const a=k*2.1,x=l.feet.x+Math.cos(a)*2.5,z=l.feet.z+Math.sin(a)*2.5,e=spawnFoe(k?'shino':'samu',x,foeGround(x,z,l.feet.y+1),z,{});e.aware=true;e.sus=1;burst(e.pos,10,8)}}
+   for(let k=0;k<3;k++){const a=k*2.1,x=l.feet.x+Math.cos(a)*2.5,z=l.feet.z+Math.sin(a)*2.5,e=spawnFoe(k?'shino':'samu',x,foeGround(x,z,l.feet.y+1),z,{});e.keepY=l.keepY;e.aware=true;e.sus=1;burst(e.pos,10,8)}}
   if(l&&l.dead&&!run.done&&!run.over){run.done=true;run.endT=4.5;banner('天守の城主を討ち取った！')}}
  if(Y.kind==='ansatsu'&&!Y.objDone&&Y.target&&Y.target.dead){Y.objDone=true;banner('標的を討ち取った！　勝手口（「出」の印）へ戻って脱出せよ')}
  if(Y.objDone&&!run.done&&!run.over&&P.pos.distanceTo(Y.exit)<3&&!P.hide){run.done=true;run.endT=1.4;sfx('warp');flash('fl',.6);banner(Y.found?'屋敷を抜け出した！':'誰にも気づかれずに抜け出した！')}
@@ -2331,7 +2336,7 @@ function preview(dt){showT+=dt;if(showT>2.1){showT=0;rig.play(SHOW[showI++%SHOW.
  const left=new V(-Math.cos(a),0,Math.sin(a)),tg=P.pos.clone().add(new V(0,.95,0)).addScaledVector(left,wide?-.85:0);camera.lookAt(tg);
  if(camera.fov!==42){camera.fov=42;camera.updateProjectionMatrix()}camPos.copy(camera.position)}
 {const mc=$('mChars');for(const k of NinjaRig.KEYS){const b=document.createElement('button');b.type='button';b.dataset.k=k;b.setAttribute('role','radio');b.textContent=NinjaRig.DEFS[k].name;b.addEventListener('click',()=>setChar(k));mc.appendChild(b)}}
-$('menuBtn').addEventListener('pointerdown',e=>{e.stopPropagation()});$('menuBtn').addEventListener('click',openMenu);$('mResume').addEventListener('click',closeMenu);$('cmp').addEventListener('pointerdown',e=>{e.stopPropagation();if(kuni&&state==='play'){releaseInputs();panelMap()}});$('mMap').addEventListener('click',()=>{if(!kuni&&!ysk)return;$('menu').hidden=true;state='play';ysk?panelYMap():panelMap()});$('mTitle').addEventListener('click',toTitle);
+$('menuBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();openMenu()});$('menuBtn').addEventListener('click',openMenu);$('mResume').addEventListener('click',closeMenu);$('cmp').addEventListener('pointerdown',e=>{e.stopPropagation();if(kuni&&state==='play'){releaseInputs();panelMap()}});$('mMap').addEventListener('click',()=>{if(!kuni&&!ysk)return;$('menu').hidden=true;state='play';ysk?panelYMap():panelMap()});$('mTitle').addEventListener('click',toTitle);
 $('menu').addEventListener('click',e=>{if(e.target.id==='menu')closeMenu()});
 $('dGod').addEventListener('click',()=>{godMode=!godMode;$('dGod').setAttribute('aria-pressed',godMode)});
 // 画質（gfx.js）とfps表示
