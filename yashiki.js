@@ -116,10 +116,10 @@
       room('goza', '御座の間', 4, 0, 11.5, -8.5, 8.5, y4, h4, { wall: 'gold', ceil: 'gou' });
       conn('hikae4', 'dw', 'fusuma'); conn('hikae4', 'dn', 'fusuma'); conn('hikae4', 'ds', 'fusuma'); conn('hikae4', 'goza', { t: 'gold', w: 5 });
       conn('goza', 'de', 'shoji'); conn('goza', 'dn', 'shoji'); conn('goza', 'ds', 'shoji');
-      // 五階 (18×14) 望楼: the lord's room, gold walls, a raised 上段
+      // 五階 (26×20) 望楼: the lord's room, gold walls, a raised 上段。城主と戦える広さ（前は18×14）
       const y5 = 24.8, h5 = 5.6;
-      room('shu', '城主の間', 5, -9, 3, -7, 7, y5, h5, { wall: 'gold', ceil: 'oriage' });
-      room('jodan', '上段の間', 5, 3, 9, -7, 7, y5 + .3, h5 - .3, { wall: 'gold', ceil: 'oriage' });
+      room('shu', '城主の間', 5, -13, 5, -10, 10, y5, h5, { wall: 'gold', ceil: 'oriage' });
+      room('jodan', '上段の間', 5, 5, 13, -10, 10, y5 + .3, h5 - .3, { wall: 'gold', ceil: 'oriage' });
       conn('shu', 'jodan', 'ranma');
       for (const id of ['bn', 'bs', 'bw', 'be']) { const r = RM[id]; info.uguisu.push({ x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, y: r.y }); }
       // the way in: the great door in the south corridor of the first floor (shut behind you)
@@ -129,7 +129,7 @@
       stair('mono', 'goza', 6, -7.5, [0, 1], 3.2);
       stair('hikae4', 'shu', -5, 5, [0, -1], 3.2);
       keep(RM.as, { x0: -3, x1: 3, z0: 17.5, z1: 21 });
-      keep(RM.jodan, { x0: 4, x1: 9, z0: -3, z1: 3 });
+      keep(RM.jodan, { x0: 6, x1: 13, z0: -3, z1: 3 });
       RM.shu.spot = [-2, y5, 0]; RM.goza.spot = [8, y4, 4];
     }
     const A1 = 10.5, B1 = 7.8, C1 = 9.8, D1 = 8.2, D2 = 14.8, E1 = 11.4;   // the house's roof heights
@@ -669,12 +669,12 @@
       place('teppo', 'shelf'); place('teppo', 'yari'); place('teppo', 'katana'); place('teppo', 'chest'); lampIn('teppo');
       place('hikae4', 'oshiire'); place('hikae4', 'byobu'); place('hikae4', 'tansu'); lampIn('hikae4', 2);
       place('goza', 'toko', { side: 'e' }); place('goza', 'tana', { side: 'n' }); place('goza', 'byobu'); candle(2, 19.2, -6); candle(10, 19.2, 6);
-      place('shu', 'byobu', { side: 'w' }); for (const [x, z] of [[-7.5, -5.5], [-7.5, 5.5], [1.5, -5.5], [1.5, 5.5]]) candle(x, 24.8, z);
+      place('shu', 'byobu', { side: 'w' }); for (const [x, z] of [[-11.5, -8.5], [-11.5, 8.5], [3.5, -8.5], [3.5, 8.5], [-4, -8.5], [-4, 8.5]]) candle(x, 24.8, z);
       place('jodan', 'toko', { side: 'e', u: -3.5 }); place('jodan', 'tana', { side: 'e', u: 3.5 });
-      { const y = 25.1; M(6.6, 8.4, y, y + .1, -1, 1, 'ycloth'); M(8.1, 8.5, y + .1, y + .7, -.6, .6, 'ylacq'); }   // the lord's cushion and armrest
+      { const y = 25.1; M(9.6, 11.4, y, y + .1, -1, 1, 'ycloth'); M(11.1, 11.5, y + .1, y + .7, -.6, .6, 'ylacq'); }   // the lord's cushion and armrest
       for (const [p, q] of [['tsume', 'hikae1'], ['nando', 'cha'], ['bansho', 'teppo']]) { const a = yuka(p), b = yuka(q); if (a && a.k && b && b.k) { a.link = b; b.link = a; } }
       yuka('hikae4', '床下（天井裏）');
-      info.lordP = [6.5, 25.1, 0]; info.where = { lord: '五階 上段の間' };
+      info.lordP = [9.5, 25.1, 0]; info.where = { lord: '五階 上段の間' };
       info.coins.push([-20, 2.4, -14], [20, 8.6, -12]);
     }
     if (SHIRO) furnishShiro();
@@ -869,7 +869,7 @@
       patrol(['ohiroma', 'tsugi2', 'tsume2']); patrol(['bn', 'bw', 'bs', 'be']); postAt(-12, 7.4, -10, -Math.PI / 2); postAt(13, 7.4, -10, Math.PI);
       patrol(['yane', 'mono', 'teppo', 'bansho']); postAt(6, 13.4, 6, 0, 'yumi'); postAt(-14, 13.4, 9, Math.PI / 2, 'samu'); patrol(['cn', 'ce', 'cs', 'cw'], 'shino');
       patrol(['hikae4', 'dn', 'goza', 'ds']); postAt(9, 19.2, -6, -Math.PI / 2, 'samu'); postAt(-9, 19.2, -6, Math.PI / 2, L >= 3 ? 'jonin' : 'shino');
-      postAt(-6, 24.8, -5, Math.PI / 2, 'samu'); postAt(-6, 24.8, 5, Math.PI / 2, 'shino');
+      postAt(-8, 24.8, -6, Math.PI / 2, 'samu'); postAt(-8, 24.8, 6, Math.PI / 2, 'shino'); postAt(1, 24.8, -7, Math.PI / 2, 'samu');   // 側近（五階から降りない）
     }
     if (SHIRO) guardsShiro();
     else {

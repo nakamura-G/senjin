@@ -44,7 +44,7 @@
     const seed = o.seed || 1, R = rngOf(seed * 7919 + 13), sea = o.season != null ? o.season : seed % 3, A = window.ArtArch, N = window.ArtNature, K = window.ArtKit, ART = !!(A && N && K);
     const SS = SEASON[sea];
     const info = { L, cloudY: CLOUD, islands: [], camps: [], air: [], fuda: [], falls: [], spawn: null, castle: null, home: null, route: [], season: SS.name };
-    const B = ctx.B, put = (ob, x, y, z, ry = 0, s = 1) => ctx.art(ob, x, y, z, ry, s);
+    const solid = [], B = (x0, x1, y0, y1, z0, z1, m, o) => { solid.push([x0, x1, y0, y1, z0, z1]); return ctx.B(x0, x1, y0, y1, z0, z1, m, o); }, put = (ob, x, y, z, ry = 0, s = 1) => ctx.art(ob, x, y, z, ry, s);
     const clear = []; // spots kept free of trees
     const used = (x, z, r) => clear.some(c => Math.hypot(c[0] - x, c[1] - z) < c[2] + r);
     const lin = c => new T.Color(c).convertSRGBToLinear();
@@ -160,13 +160,16 @@
       return isl;
     }
     // watchtower (櫓): four legs, a floor at h, a little roof. Returns the floor height.
-    function yagura(x, y, z, h = 8) {
-      for (const sx of [-1.6, 1.6]) for (const sz of [-1.6, 1.6]) B(x + sx - .2, x + sx + .2, y, y + h + 2.6, z + sz - .2, z + sz + .2, 'wood');
-      B(x - 2.2, x + 2.2, y + h - .3, y + h, z - 2.2, z + 2.2, 'wood');
-      for (const s of [-1, 1]) { B(x - 2.2, x + 2.2, y + h, y + h + 1, z + s * 2.1 - .08, z + s * 2.1 + .08, 'wood'); B(x + s * 2.1 - .08, x + s * 2.1 + .08, y + h, y + h + 1, z - 2.2, z + 2.2, 'wood'); }
-      B(x - 2.8, x + 2.8, y + h + 2.6, y + h + 3, z - 2.8, z + 2.8, 'roof');
-      for (let k = 1; k < 4; k++) B(x - 1.85, x - 1.35, y + k * h / 4 - .12, y + k * h / 4 + .12, z - 1.6, z + 1.6, 'wood');
-      clear.push([x, z, 3]); return y + h;
+    function yagura(x, y, z, h = 8) {   // 広め（床6m四方・屋根まで3.2m）、はしご側（-x）の手すりは切ってある
+      const S = 3, Lg = S - .6;
+      for (const sx of [-Lg, Lg]) for (const sz of [-Lg, Lg]) B(x + sx - .22, x + sx + .22, y, y + h + 3.2, z + sz - .22, z + sz + .22, 'wood');
+      B(x - S, x + S, y + h - .3, y + h, z - S, z + S, 'wood');
+      for (const s of [-1, 1]) B(x - S, x + S, y + h, y + h + .9, z + s * (S - .1) - .08, z + s * (S - .1) + .08, 'wood');
+      B(x + S - .18, x + S - .02, y + h, y + h + .9, z - S, z + S, 'wood');
+      for (const s of [-1, 1]) B(x - S + .02, x - S + .18, y + h, y + h + .9, s > 0 ? z + 1.1 : z - S, s > 0 ? z + S : z - 1.1, 'wood');
+      B(x - S - .8, x + S + .8, y + h + 3.2, y + h + 3.6, z - S - .8, z + S + .8, 'roof');
+      for (let k = 1; k < Math.ceil(h / 1.2); k++) B(x - S - .55, x - S - .05, y + k * 1.2 - .1, y + k * 1.2 + .1, z - .9, z + .9, 'wood');   // はしご（外側）
+      clear.push([x, z, S + 1]); return y + h;
     }
     function hut(x, y, z, ry) {
       const W = 9, D = 7, H = 4.2; clear.push([x, z, 7]);
@@ -278,6 +281,14 @@
         const nt = 60; for (let k = 0; k < nt; k++) { const a = R() * TAU, d = Math.sqrt(R()) * pol.rAt(a) * .9, x = C.x + Math.cos(a) * d, z = C.z + Math.sin(a) * d; if (Math.hypot(x - KX, z - KZ) < 24) continue; put(N.tuft(k, { h: 1 }), x, C.y + .02, z, R() * TAU, 1.2); }
       }
       for (const t of [Math.atan2(pz, px) - fz * 0 + .35, Math.atan2(-pz, -px) - .4]) { const r = pol.rAt(t) + .3; info.falls.push({ x: C.x + Math.cos(t) * r, z: C.z + Math.sin(t) * r, y: C.y - .5, h: C.y + 30, w: 6, ry: -t + PI / 2 }); }
+    }
+    // guards must not stand inside a hut, a tower leg or a wall: push each one out to the nearest free spot on its island
+    const insideB = (x, y, z, m = .7) => solid.some(b => b[2] < y + 1.7 && b[3] > y + .25 && x > b[0] - m && x < b[1] + m && z > b[4] - m && z < b[5] + m);
+    for (const c of info.camps) for (const g of c.guards) {
+      if (!insideB(g.x, g.y, g.z)) continue;
+      const lim = Math.max(c.r * .95, Math.hypot(g.x - c.x, g.z - c.z) + 1); let ok = false;
+      for (let r = 1; r < 14 && !ok; r += .75) for (let k = 0; k < 16 && !ok; k++) { const a = k / 16 * TAU + r, x = g.x + Math.cos(a) * r, z = g.z + Math.sin(a) * r;
+        if (Math.hypot(x - c.x, z - c.z) > lim || insideB(x, g.y, z)) continue; g.x = x; g.z = z; ok = true; }
     }
     return info;
 
