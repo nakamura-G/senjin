@@ -31,6 +31,9 @@
     shino: { cloth: 0x2c2638, cloth2: 0x221d2c, armor: 0x2c2638, trim: 0x6a5a8a, hat: 'hood', hatC: 0x2c2638, wep: 'tanto', h: .96, slim: 1 },
     kane: { cloth: 0x5a4a3a, cloth2: 0x3e3228, armor: 0x4a3a2a, trim: 0xd8a83a, hat: 'hachi', hatC: 0xd8d0c0, wep: 'shumoku', h: 1, bell: 1 },   // 鐘番：背中に大きな金の鐘
     tate: { cloth: 0x3a3a46, cloth2: 0x2a2a34, armor: 0x2c2420, trim: 0x8a8e96, hat: 'jingasa', hatC: 0x1e2024, wep: 'yari', h: 1.04, shield: 1 },   // 大盾：体より大きな木の盾（鉄の縁）
+    horo: { cloth: 0x6a4a2a, cloth2: 0x4a3420, armor: 0x3b2c24, trim: 0xd86a2a, hat: 'hachi', hatC: 0xd8d0c0, wep: 'none', h: 1, pots: 1 },   // 焙烙担ぎ：背中に焙烙の束、導火線が火花
+    teppo: { cloth: 0x2e3a2e, cloth2: 0x222c22, armor: 0x3b2c24, trim: 0xb8392a, hat: 'jingasa', hatC: 0x30281e, wep: 'gun', h: 1 },   // 鉄砲足軽：火縄銃、火縄の赤い火
+    denrei: { cloth: 0xe8e0d0, cloth2: 0x8a2a22, armor: 0x3b2c24, trim: 0xc8202a, hat: 'hachi', hatC: 0xf0ece0, wep: 'none', h: .98, horo: 1, kyahan: 0xe8e0d0 },   // 伝令：背中に大きな母衣と旗
     jonin: { cloth: 0x15161a, cloth2: 0x101114, armor: 0x15161a, trim: 0xc8202a, hat: 'hood', hatC: 0x15161a, wep: 'tanto2', h: 1.02, slim: 1, scarf: 1 }
   };
 
@@ -56,7 +59,16 @@
     else if (L.hat === 'hood') { P(b, BALL, L.hatC, 0, .82, -.015, .31, .34, .31); P(b, BOX, SKIN, 0, .83, .13, .2, .08, .06); P(b, BALL, DARK, -.055, .835, .158, .04, .04, .02); P(b, BALL, DARK, .055, .835, .158, .04, .04, .02); P(b, BOX, L.hatC, 0, .74, .12, .22, .12, .08); }
     if (L.scarf) { P(b, CYL, L.trim, 0, .64, 0, .2, .08, .2); P(b, BOX, L.trim, .05, .5, -.16, .08, .3, .03, .3); }
     const body = new T3.Mesh(merge(b), mat); body.castShadow = true; hips.add(body);
-    let bellM = null, shield = null;
+    let bellM = null, shield = null, fuseM = null, horoM = null;
+    if (L.pots) { // 背負った焙烙の束（黒い素焼きの玉）と導火線の火
+      const f = []; P(f, BOX, WOOD, -.18, .25, -.22, .05, .8, .05); P(f, BOX, WOOD, .18, .25, -.22, .05, .8, .05); P(f, BOX, WOOD, 0, .62, -.28, .5, .05, .05);
+      for (const [x, y] of [[-.16, .15], [.16, .15], [0, .3], [-.16, .45], [.16, .45]]) { P(f, BALL, 0x2a2622, x, y, -.4, .26, .26, .26); P(f, CYL, 0xc8a870, x, y + .14, -.4, .05, .06, .05); }
+      const fm = new T3.Mesh(merge(f), mat); fm.castShadow = true; hips.add(fm);
+      fuseM = new T3.MeshBasicMaterial({ color: 0xffb030 }); const fz = new T3.Mesh(new T3.SphereGeometry(.07, 6, 5), fuseM); fz.position.set(0, .62, -.42); hips.add(fz); }
+    if (L.horo) { // 母衣（ほろ）：背中にふくらんだ大きな布の袋と、小さな旗
+      horoM = new T3.MeshStandardMaterial({ color: 0xc8202a, roughness: .8 }); const hb = new T3.Mesh(new T3.SphereGeometry(.5, 12, 9), horoM); hb.scale.set(1.05, .95, .8); hb.position.set(0, .55, -.5); hb.castShadow = true; hips.add(hb);
+      const f = []; P(f, CYL, WOOD, 0, .95, -.3, .03, 1.3, .03); P(f, BOX, WHITE, .16, 1.38, -.3, .3, .44, .02); P(f, BALL, 0xc8202a, .16, 1.38, -.285, .12, .12, .02);
+      const fm = new T3.Mesh(merge(f), mat); fm.castShadow = true; hips.add(fm); }
     if (L.bell) { // 背負った鐘（金色に光る）と背負い枠
       const f = []; P(f, BOX, WOOD, -.18, .25, -.22, .05, .9, .05); P(f, BOX, WOOD, .18, .25, -.22, .05, .9, .05); P(f, BOX, WOOD, 0, .66, -.3, .5, .05, .05);
       const fm = new T3.Mesh(merge(f), mat); fm.castShadow = true; hips.add(fm);
@@ -81,15 +93,17 @@
     if (L.wep === 'yari') { P(w, CYL, WOOD, 0, .45, 0, .05, 2.7, .05); P(w, CONE, METAL, 0, 1.97, 0, .09, .36, .05); P(w, BALL, L.trim, 0, 1.72, 0, .09, .09, .09); }
     else if (L.wep === 'katana' || L.wep === 'tanto' || L.wep === 'tanto2') { const ln = L.wep === 'katana' ? .95 : .45; P(w, CYL, DARK, 0, .03, 0, .045, .28, .045); P(w, BOX, L.trim, 0, .18, 0, .13, .03, .13); P(w, BOX, METAL, 0, .2 + ln / 2, 0, .03, ln, .07); }
     else if (L.wep === 'lantern') { P(w, CYL, WOOD, 0, .35, 0, .035, .8, .035); }
+    else if (L.wep === 'gun') { P(w, BOX, 0x4a2e1a, 0, .25, 0, .07, .55, .09); P(w, CYL, 0x26262a, 0, .85, 0, .04, .9, .04); P(w, BOX, 0x8a7a50, 0, .42, .05, .03, .08, .03); }
     else if (L.wep === 'shumoku') { P(w, CYL, WOOD, 0, .3, 0, .035, .6, .035); P(w, CYL, WOOD, 0, .62, 0, .11, .28, .11, 0, 0, Math.PI / 2); }
     if (w.length) { const m = new T3.Mesh(merge(w), mat); m.castShadow = true; hand.add(m); }
     const handL = new T3.Group(); handL.position.y = -.6; arms[0].add(handL);
     if (L.wep === 'bow') { P(wl, BOW, 0x5a2a1a, 0, 0, .05, 1, 1, 1, 0, -Math.PI / 2, -Math.PI / 2); P(wl, CYL, WHITE, 0, 0, -.39, .012, 1.43, .012); }
     if (L.wep === 'tanto2') { P(wl, BOX, METAL, 0, .4, 0, .03, .45, .07); }
     if (wl.length) { const m = new T3.Mesh(merge(wl), mat); m.castShadow = true; handL.add(m); }
-    let lamp = null;
+    let lamp = null, match = null;
+    if (L.wep === 'gun') { match = new T3.Mesh(new T3.SphereGeometry(.05, 6, 5), new T3.MeshBasicMaterial({ color: 0xff3a1a })); match.position.set(0, .4, .09); hand.add(match); }
     if (L.wep === 'lantern') { lamp = new T3.Mesh(new T3.CylinderGeometry(.16, .16, .36, 8), new T3.MeshBasicMaterial({ color: 0xffc070 })); lamp.position.set(0, .62, .12); hand.add(lamp); }
-    const WA = { shumoku: { idle: .6, horn: -.6, walk: .6, run: .8, strike: 1.6, wind: -.4 }, yari: { idle: .15, wind: 1.25, strike: 1.57, run: .5, walk: .2 }, katana: { idle: 2.3, wind: -.35, strike: 1.9, guard: .55, run: 2.4, walk: 2.3 }, lantern: { idle: .8, walk: .8, run: .9 } };
+    const WA = { shumoku: { idle: .6, horn: -.6, walk: .6, run: .8, strike: 1.6, wind: -.4 }, yari: { idle: .15, wind: 1.25, strike: 1.57, run: .5, walk: .2 }, katana: { idle: 2.3, wind: -.35, strike: 1.9, guard: .55, run: 2.4, walk: 2.3 }, lantern: { idle: .8, walk: .8, run: .9 }, gun: { idle: 2.6, walk: 2.6, run: 2.7, aim: 1.57, shoot: 1.75, look: 2.6, reload: .6 } };
     WA.tanto = WA.tanto2 = { idle: 2.6, wind: -.2, strike: 1.7, throw: -.4, run: 2.8, walk: 2.6 };
     let ph = Math.random() * 6, t = 0, fallT = -1, base = 0;
     const lerpA = (o, k, a) => { o.x += (k[0] - o.x) * a; o.y += (k[1] - o.y) * a; o.z += (k[2] - o.z) * a; };
@@ -110,6 +124,7 @@
       if (md === 'blind') { const w = Math.sin(t * 14) * .35, sw2 = Math.sin(t * 2.3) * .18; aL = [-2.2 + w, 0, .55]; aR = [-2.2 - w, 0, -.55]; lt = .32 + Math.sin(t * 3.1) * .08; roll = sw2; hy = sw2 * 1.5; }
       if (md === 'sleep') { lt = .9; aL = [.5, 0, -.1]; aR = [.5, 0, .1]; gL = [-1.4, 0, -.1]; gR = [-1.4, 0, .1]; base = -.45; } else base = 0;
       if (md === 'hang') { aL = [-2.9, 0, -.2]; aR = [-2.9, 0, .2]; gL = [.2 + sw * .1, 0, 0]; gR = [.1 - sw * .1, 0, 0]; lt = 0; }
+      if (md === 'reload') { aL = [.9, 0, -.2]; aR = [.7, 0, .2]; lt = .25; hy = 0; }
       if (md === 'look') { aL = [0, 0, -.1]; aR = [.2, 0, .1]; hy = Math.sin(t * 1.3) * .9; }
       lerpA(arms[0].rotation, [-aL[0], aL[1], aL[2] - .08], a); lerpA(arms[1].rotation, [-aR[0], aR[1], aR[2] + .08], a);
       { const wa = WA[L.wep]; if (wa) { const tg = wa[md] != null ? wa[md] : wa[sp > 3 ? 'run' : sp > .3 ? 'walk' : 'idle'] != null ? wa[sp > 3 ? 'run' : sp > .3 ? 'walk' : 'idle'] : wa.idle; hand.rotation.x += (tg - arms[1].rotation.x - hand.rotation.x) * a; } }
@@ -119,6 +134,9 @@
       hips.position.y = .92 * s + bob + base;
       if (lamp) lamp.material.color.setHSL(.09, 1, .62 + Math.sin(t * 13) * .05);
       if (bellM) { const k = md === 'horn' ? .7 + Math.abs(Math.sin(t * 9)) * .6 : .35 + Math.sin(t * 2) * .1; bellM.emissive.setRGB(.42 * k, .26 * k, 0); }
+      if (fuseM) { const k = .7 + Math.random() * .3; fuseM.color.setRGB(1, .55 * k, .15 * k); }
+      if (match) { const k = .6 + Math.sin(t * 17) * .2 + Math.random() * .2; match.material.color.setRGB(1, .25 * k, .1 * k); }
+      if (horoM) { hips.children.forEach(o => { if (o.material === horoM) o.scale.set(1.05 + Math.sin(t * 7) * .06 * mv, .95, .8); }); }
       if (shield) { const g = md === 'wind' || md === 'strike' ? .25 : 0; shield.rotation.y += (g - shield.rotation.y) * a; }
     }
     return { root, update, mats: bellM ? [mat, bellM] : [mat], fall() { fallT = 0; }, dispose() { root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); } }); mat.dispose(); }, h: 1.75 * s };
@@ -155,6 +173,7 @@
     sui: { cloth: 0x1a3050, cloth2: 0x142440, armor: 0x2a4a7a, trim: 0xe0c060, skin: SKIN, wep: 'naginata', scale: 2.1, kabuto: 1 },
     tengu: { cloth: 0xe8e0d0, cloth2: 0x3a3a46, armor: 0x7a2a2a, trim: 0xe0c060, skin: 0xd04030, nose: 1, wings: 1, wep: 'fan', scale: 2 },
     yuki: { cloth: 0xf0f4fa, cloth2: 0xd8e4f0, armor: 0xb8d0e8, trim: 0x7ab8e8, skin: 0xf4f0f0, hairW: 1, wep: 'ice', scale: 1.9, float: 1 },
+    akakuma: { cloth: 0x4a1612, cloth2: 0x2a100c, armor: 0xb0201a, trim: 0xe8b030, skin: 0xc88a6a, wep: 'oodachi', scale: 1.75, kabuto: 1, beard: 1 },   // 侍大将・赤熊：赤い鎧と大太刀
     maou: { cloth: 0x1a1420, cloth2: 0x100c14, armor: 0x202020, trim: 0xe8b020, skin: SKIN, horns: 1, cape: 1, wep: 'katana2', scale: 2.2, kabuto: 1 }
   };
   function boss(key) {
@@ -172,6 +191,7 @@
     if (B.hair) { P(b, BALLH, 0x15151a, 0, .86, -.02, .36, .3, .36); P(b, BOX, 0x15151a, 0, .82, -.2, .12, .4, .08); }
     if (B.hairW) { P(b, BALLH, WHITE, 0, .86, -.02, .38, .34, .38); P(b, BOX, WHITE, 0, .45, -.2, .5, .9, .1); }
     if (B.nose) { P(b, CONE, B.skin, 0, .8, .25, .1, .3, .1, Math.PI / 2); P(b, CYL, 0x1a1418, 0, 1.0, 0, .18, .12, .18); }
+    if (B.beard) { P(b, BALL, 0x2a1a14, 0, .68, .1, .26, .2, .16); P(b, BOX, 0x2a1a14, 0, .78, .02, .4, .14, .3); }
     if (B.cape) P(b, BOX, 0x7a1020, 0, .15, -.25, .7, 1.1, .04, .15);
     const body = new T3.Mesh(merge(b), mat); body.castShadow = true; hips.add(body);
     let wing = null; if (B.wings) { const w = []; for (const sg of [-1, 1]) { P(w, BOX, 0x2a2a30, sg * .6, .5, -.25, 1, .7, .03, 0, sg * .3, sg * .2); P(w, BOX, 0x1a1a20, sg * 1.0, .35, -.3, .7, .5, .03, 0, sg * .4, sg * .5); } wing = new T3.Mesh(merge(w), mat); hips.add(wing); }
@@ -183,6 +203,7 @@
       if (sg > 0) {
         if (B.wep === 'kanabo') { P(a, CYL, 0x2a2220, 0, -.66, .7, .16, 1.6, .16, Math.PI / 2); for (let k = 0; k < 6; k++) P(a, BOX, METAL, 0, -.66 + (k % 2 ? .12 : -.12), .4 + k * .2, .05, .05, .05); }
         else if (B.wep === 'nodachi' || B.wep === 'katana2') { P(a, CYL, DARK, 0, -.66, .15, .05, .35, .05, Math.PI / 2); P(a, BOX, METAL, 0, -.66, .95, .03, 1.5, .09, Math.PI / 2); }
+        else if (B.wep === 'oodachi') { P(a, CYL, DARK, 0, -.66, .2, .06, .45, .06, Math.PI / 2); P(a, BOX, B.trim, 0, -.66, .44, .16, .03, .16, Math.PI / 2); P(a, BOX, METAL, 0, -.66, 1.45, .035, 2.05, .12, Math.PI / 2); }
         else if (B.wep === 'naginata') { P(a, CYL, WOOD, 0, -.66, .4, .05, 2.4, .05, Math.PI / 2); P(a, BOX, METAL, 0, -.66, 1.75, .03, .6, .12, Math.PI / 2); }
         else if (B.wep === 'fan') { P(a, CYL, 0x3a6a3a, 0, -.66, .45, .5, .04, .7, 0, 0, Math.PI / 2); }
         else if (B.wep === 'ice') { P(a, CONE, 0xbfe6ff, 0, -.66, .6, .18, .9, .18, Math.PI / 2); }

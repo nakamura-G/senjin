@@ -307,6 +307,9 @@
           box(kx - kw / 2, kx - 1.3, y - .5, y + kh, kz - kd / 2, kz - kd / 2 + .6, 'plaster'); box(kx + 1.3, kx + kw / 2, y - .5, y + kh, kz - kd / 2, kz - kd / 2 + .6, 'plaster'); box(kx - 1.3, kx + 1.3, y + 3, y + kh, kz - kd / 2, kz - kd / 2 + .6, 'plaster');
           D(G.box, M.wood, kx, y + .04, kz, 0, kw - 1, .08, kd - 1); D(G.box, M.wood, kx, y + .45, kz + 1, 0, 1.4, .9, .9); roof(kx, y + kh, kz, kw, kd, 2, 'roof');
           si.scroll = [kx, y + 1.25, kz + 1]; }
+        if (def.core) { // 甲賀が捕らわれている牢（侍大将・赤熊が鍵を持つ）
+          const cx = x + 12, cz = z - 13; for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; B(cx + Math.cos(a) * 1.9 - .12, cx + Math.cos(a) * 1.9 + .12, y, y + 3, cz + Math.sin(a) * 1.9 - .12, cz + Math.sin(a) * 1.9 + .12, 'wood'); }
+          D(G.cyl, M.wood, cx, y + 3.1, cz, 0, 4.4, .3, 4.4); occ.push([cx - 2.4, cx + 2.4, cz - 2.4, cz + 2.4, y + 3]); si.koga = [cx, y, cz]; si.boss = [x - 2, y, z + 4]; }
         fire(x + 2, y, z - 4); nobori(x - 4, y, z - hs + 2); nobori(x + 4, y, z - hs + 2); for (let k = 0; k < 4; k++) { const [bx, bz] = spot(1.6, R * .6); barrels(bx, y, bz); }
         for (let k = 0; k < 6; k++) { const [gx, gz] = spot(); addG('ashi', gx, gz); }
         { const [gx, gz] = spot(); addG('samu', gx, gz, { leader: true }); }

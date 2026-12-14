@@ -190,7 +190,7 @@
     house(48, 17, 16, 12, 6, 's', { noren: 'red' }); 
     for (const x of [44, 52]) { if (ART) { put(A.props.bench(x), x, 0, 9, 0, 1.6); continue; } D(G.cyl, M.wood, x, 1.6, 8.5, 0, .15, 3.2, .15); D(G.cone, M.red, x, 3.4, 8.5, 0, 4, .8, 4); D(G.box, M.red, x, .5, 8.5, 0, 3, .4, 1, false); }
     house(68, 17, 14, 12, 6, 's'); house(86, 18, 16, 12, 7, 's', { second: true }); house(104, 17, 14, 12, 6, 's');
-    house(49, -17, 18, 12, 6, 'n', { noren: 'noren' }); if (!BURNT) spot(49, 0, -9, 'shop', '道具屋', 'n');
+    house(49, -17, 18, 12, 6, 'n', { noren: 'noren', keep: BUILT.saiku }); if (!BURNT) spot(49, 0, -9, 'shop', '道具屋', 'n'); else if (BUILT.saikuOk) spot(49, 0, -9, 'saiku', BUILT.saiku ? '細工所' : '大工（細工所の跡）', 'n');   // 細工所：甲賀を救い出すと建てられる
     house(70, -17, 16, 12, 6, 'n', { noren: 'purple' }); if (!BURNT) spot(70, 0, -9, 'cloth', '呉服屋', 'n');
     house(90, -18, 16, 12, 7, 'n'); house(108, -17, 14, 12, 6, 'n');
     // blacksmith at the end of the street: open forge, tall chimney (coin on top)

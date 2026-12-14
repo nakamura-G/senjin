@@ -55,10 +55,10 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 
 - `index.html` … ゲーム本体（HTML/CSS/メインスクリプトが1ファイル）。メインスクリプトは `try{...}catch` で包まれ、エラーはタイトル画面の赤枠に出る。
 - `sato.js` … 閃の里（拠点）の地図。`window.SatoMap.build(ctx)` が箱（当たり判定つき）と飾りを置き、施設の位置・村人の道・的当ての的を返す（隠し小判の場所 `coins` も返すが今は使わない）。
-- `kuni.js` … 国の生成。`KuniMap.build(ctx,key)`：高さマップ（4m格子、`TH(x,z)`）、川・湖、道、拠点、本城、木・岩（`coins` は今は使わない）。6つの国（`DEFS`、`ORDER`）＋メインの霞野（`DEFS.kasumi`、`core:1`、`fixed`＝隠れ家・城・川・6拠点・台地 `mesas` の位置が固定。`ORDER` には入れない）。霞野では奥義の巻 `info.okugi`、宝箱 `info.chests`、祠の岩の柱 `info.steps`、物見櫓 `monomi`、見張り→鐘番・足軽の一部→大盾。
+- `kuni.js` … 国の生成。`KuniMap.build(ctx,key)`：高さマップ（4m格子、`TH(x,z)`）、川・湖、道、拠点、本城、木・岩（`coins` は今は使わない）。6つの国（`DEFS`、`ORDER`）＋メインの霞野（`DEFS.kasumi`、`core:1`、`fixed`＝隠れ家・城・川・6拠点・台地 `mesas` の位置が固定。`ORDER` には入れない）。霞野では奥義の巻 `info.okugi`、宝箱 `info.chests`、祠の岩の柱 `info.steps`、物見櫓 `monomi`、見張り→鐘番・足軽の一部→大盾、赤柵砦に甲賀の牢（`si.koga`）と赤熊の場所（`si.boss`）。
 - `sora.js` … 天梯の生成。`SoraMap.build(ctx,{seed,season})`：決まった並びの浮島（でこぼこの輪郭 `outline`、芝・土・地層の岩・苔・垂れた根を頂点色で、当たりは輪郭の内側の帯 `strips`）、雲海から立つ岩の柱（`cliff`）、吊り橋、櫓、小屋、頂上の台地と**天守**（`tenshu`＝当たりと各階、`keepArt`＝外観）。道筋 `route`、砦 `camps`、空の敵 `air`、札箱 `fuda`、滝 `falls`、季節 `season` を返す。
 - `yashiki.js` … 屋敷の生成。`YashikiMap.build(ctx,{seed,kind,lv,plan})`。部屋・階段・屋根（`ctx.R`）・庭・塀・門、襖・どんでん返し・隠れ場所・行灯・見張り・道（`nav`）を返す。`plan:'shiro'` は天梯の天守の中（5階、`info.floorOf` の段の高さも別）。階段の段は1つの当たりの箱（`NB`）。調査は docs/plan-yashiki.md。
-- `foes.js` … 人型の敵（足軽・侍・役人・弓兵・見張り・鐘番（光る鐘と撞木）・大盾（大きな木の盾）・敵の忍・上忍）、空の敵（凧忍・式神・鬼火）、城主（6種）。部位ごとに頂点色で1メッシュ。`Foes.build(type)`。
+- `foes.js` … 人型の敵（足軽・侍・役人・弓兵・見張り・鐘番（光る鐘と撞木）・大盾（大きな木の盾）・焙烙担ぎ（背中の壺）・鉄砲足軽（火縄銃）・伝令（母衣）・敵の忍・上忍）、空の敵（凧忍・式神・鬼火）、城主（6種）・侍大将の赤熊（`akakuma`）。部位ごとに頂点色で1メッシュ。`Foes.build(type)`。
 - `chars.js` … 4キャラの関節つき3Dモデルと手続き的アニメーション。`window.NinjaRig.build(key, look)` → `rig.update(dt, state)` / `rig.play(action)`。
 - `gfx.js` … 見た目の仕上げ（`three.min.js` の直後に読む）。`Gfx.toonize(mat)`（キャラ・敵の2段の陰影＋縁の光、`SENKU_TOON`）、`Gfx.outline(root)`（輪郭線＝裏返しの殻）、`Gfx.render`（後処理：ブルーム・色調整・周辺減光、MSAA）、画質 `Gfx.q`／`Gfx.setQ`（`senku-gfx`）、`Gfx.perf`（自動で画質を下げる）。
   背景の陰影は `lights_physical_pars_fragment` を差し替えて全体に効かせている。計画は docs/plan-graphics.md。
@@ -70,7 +70,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `docs/` … 資料（一覧は docs/README.md）。`docs/concept-for-ai.md` は他のAIに相談するための説明で、仕様が大きく変わったら更新する。プレイ動画 `docs/media/gameplay.mp4` は `tools/record.py`（1/30秒ずつ時計を進めて撮る。台本はJSON）。
 - `tools/` … チェック用スクリプト（Playwright＋ヘッドレスChrome。`/usr/bin/google-chrome` がなければPlaywright同梱のChromium）。`No module named playwright` と出たら `pip install playwright`（ブラウザは入れ直さない）。
 
-## 操作と仕様（現在 Ver 0.71）
+## 操作と仕様（現在 Ver 0.72）
 
 画面：左側ドラッグ＝移動スティック（倒し具合で歩き／走り）、右側ドラッグ＝視点。右下にボタン群（右上の端が固有の技 `#bHawk`、甲賀だけ「替」の上に起爆 `#bBoom`）、左に隠密の構えの列（`#lpad`：伏・隠）、右上「≡」でメニュー。
 登場直後の無敵（`P.inv`）は点滅しない。点滅するのは攻撃を受けたあとの無敵だけ（`P.blink`）。
@@ -157,7 +157,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - **宝箱**（`info.chests`→`makeChest`/`openChest`、上の帯に「宝」）：各拠点に1つ＋台地（峠・滝・鷹の峰×2）は豪華。小判・素材・経験、珍品「鬼灯の赤漆」（豪華は必ず、ふつうは30%）。
 - **荷**（`run.haul`、`haulAdd`/`haulBank`/`haulLose`）：珍品は荷。隠れ家の「荷を預ける」か、隠れ家から「里へ帰る」と自分の物（`save.core.chin`）。倒れる・メニューの「里へ帰る」（`fieldEnd('quit')`）で失う。国にいる間は `save.core.haul` に写し、アプリを閉じたら次に里へ入ったとき納める。
 - 霞野では城の結界は無く、城にいつでも挑める（中身は前の城主戦のまま）。
-- 作者の想定：奥義の巻は**複数のステージを進むにつれて少しずつ増える**。今は試作として霞野1つに5つ置いている。
+- 作者の想定：奥義の巻は**複数のステージを進むにつれて少しずつ増える**。今は試作として霞野1つに5つ置いている。本番は霞野とは別のステージを作り、大きさも大幅に広げる（霞野の使い回しは試作の省エネだけ）。
 
 ### 武器の個体と巻物（Ver 0.71〜、段2。設計は docs/core/loot.md）
 
@@ -174,6 +174,27 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - **里の再建**（`FAC`、`save.core.fac={smith,lib}`、`facLv`、`buildFac`→ `enterHub(false)` で里を作り直す。sato.js の `built`）：焼け跡に大工（`panelPlot`）。本陣からも建てられる。
   鍛冶屋（`panelSmith2`）：段1＝強化+3まで・★2以下をまとめて分解、段2＝強化+6・`save.core.kr`+1（射程+6m）。書庫（`panelLib`）：段1＝分解（和紙）、段2＝合わせ（`panelMerge`：段の高い方が残り1/4で1段上、上→極は1/10）。費用は `FAC[].cost`（素材・赤漆・小判）。
   鍛冶屋の場所は里の東の端（x124）、書庫は任務所の場所（z35）。
+
+### 拠点の役・任務・甲賀・細工所（Ver 0.72〜、段3）
+
+- **拠点の役**（`ROLE`、`ROLE_OF`＝拠点の種類→役、`roleUp(r)`＝`save.core.fallen` に入っていなければ立っている）：犬小屋の陣＝兵糧蔵（足軽+2、城+3）／赤柵砦＝火薬庫（焙烙担ぎ1・砦と城は2）／霞の関＝関所（伝令1）／物見櫓＝物見（`kuni.seeMul`×1.15）／別邸＝鍛冶場（侍・役人の体力×1.5、大盾。落ちると大盾→足軽 `coreType`）。鉄砲足軽は村以外に1（砦と城は2）。足すのは `coreSpawn`。
+  落とすと（`coreSiteDone`）`save.core.fallen` に入り、次から出ても敵はいない。城主を討つと `fallen` は空に戻る。HUDの拠点名に【役】【任務】。
+- **中継の隠れ家**（`coreHome`、`s.hide`、`kuni.homes`）：落とした拠点の宝箱の横の焚き火。休む・預ける・里へ帰る。地図から早駆け。
+- **警戒**（`kuni.alert` 0〜3＝静・疑・騒・乱、`alertUp`）：伝令（`denrei`）が気づくと物見櫓へ走り（`denreiDest`）、着くと拠点が騒いで1段上がる。目の届く距離×(1＋0.12×段)。隠れ家で休むと1段下がる。
+- **任務板**（`panelMis`、`misList`、`MISK`、`save.core.mis`、`misCheck`）：本陣に最大3件。甲賀の救出（話の任務）が先頭。果たすと小判80・経験・落ちる物。地図で任務の拠点は青。
+- **赤熊**（赤柵砦の侍大将、foes.js の BOSS `akakuma`、`BOSSA.akakuma`、`coreFort`、`mid:true`）：体力34、`boss` なので暗殺で一撃にならない。17m以内・斬られる・砦が騒ぐと起きる（`midWake`）。大太刀（`oodachi`）は前へ火の線（`fireAt`→`kuni.hz`、触れると痛い）、振ったあと2.2秒動けない。倒す（`midDown`）と牢の鍵・豪華な落とし物2つ。
+- **甲賀の救出**：砦の牢（kuni.js、`si.koga`、`s.kcage`）。鍵を持って近づくと出て付いてくる（`freeKoga`・`kogaNpc`・`kogaTick`）。砦を落とすと仲間（`rescueKoga`：`save.core.chars` に `koga`、鎖鎌★1・爆符★1、`save.core.eq.koga`）。砦の目標は救出前 `koga`、後 `ansatsu`。
+- **新しい敵**（foes.js の LOOK `horo`・`teppo`・`denrei`、`FOE` 表）：
+  - 焙烙担ぎ（`horo`）：焙烙玉を弧で投げる（状態 `lob`、`shoot` の `pot`→`potBoom`）。背中の壺は爆発（`kind 'boom'`）・飛び道具・気づかれていない時の攻撃で誘爆（`horoBlast`、半径7.5m・6ダメ、甲賀の誘爆の連鎖にも入る）。
+  - 鉄砲足軽（`teppo`）：赤い線（`e.gl`）で1.3秒狙う（空中の相手には1.0秒）、最後の0.3秒は向きが固まる。当たると2ダメ（`gunFire`）、そのあと3秒弾込め（`reload`）。
+  - 伝令（`denrei`）：背中に母衣。上の「警戒」。
+- **甲賀の武器と巻物**：`GW` に爆符・焙烙玉・撒菱、`BLADE.koga`＝鎖鎌。巻物 `ABIL`：鎖鎌（刃の冴え・大回し `kspin`・重い分銅 `fundo`）／爆符・焙烙玉（大火薬 `dai`・強火薬 `sae`・数 `kazu`）／撒菱（長い痺れ `naga`・広撒き `hiro`・数）。
+- **細工所と忍具の部品**（案A、`FAC.saiku`、`panelSaiku`・`panelGad`・`pickPart`・`panelPartDis`）：甲賀を助けると里の道具屋の焼け跡（49,−17）に大工（sato.js の `saikuOk`）。段1〜2。
+  部品（`save.core.parts`：`{u,ch,g,k,id,t,r}`、`PART_MAX`40）は3つの忍具 `g`＝`jutsu`（術）・`bun`（分身）・`uq`（固有の技）に、芯 `k:'shin'` 1つ（`SHIN`：形が変わる）と添え `k:'soe'`（`SOE`：威力 `pow`・待ち `cd`・広がり `big`・数・時間。枠は細工所の段 `soeMax`）。はめる所はキャラごと `peqOf(キャラ)`。`partApply()`（`gearApply` の中）が `PQ` を作り、使うときは `pq(g,id)`・`shinIs(g,id)`。
+  落ちる（`dropItem`）：甲賀を助けた後、雑兵15%・ほか30%。荷の `{t:'part',p}`。
+  - 伊賀：術＝三つ火 `mitsu`・追い火 `oi`・置き火 `oki`（`okis`）／連影＝八つ影 `yatsu`・止め `todome`・癒し影 `iyashi`。
+  - 甲賀：術＝輪槍 `wa`・長槍 `naga`・跳ね槍 `hane`／寄せ＝眠り寄せ `nemuri`（`e.lureSleep`）・遠寄せ `hiro`・騙し寄せ `tame`。
+  - 分身（共通）：霞 `haze`（消えると爆ぜる）・囮 `otori`（敵が分身を狙う・分身は攻撃しない）・影縫い身 `kage`（斬った敵が1.2秒止まる）。
 
 ### 閃の里（拠点、前の遊び）
 
@@ -320,6 +341,6 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - **案はすべて docs/ideas.md に書き残す**（作者の指示）：作者の案・Claudeの案・思いつき・やめた案。新しい案が会話に出たらその回のうちに追記。やめた案は消さずに「やめた」へ移し理由を書く。作ったら ✅。
 - 作者の方向性：**ビルドで極端に強くなる**のを楽しみの中心の一つに。ただし今はまだ極端に強くする要素は作らない。
 - 言葉：効果つきの手裏剣・属性の刀などは**武器**。**装備**は防具・身につける物で、**一旦なし**。巻物棚（パズル）はやらない。
-- **まだやらない（作者の指示待ち）**：位、任務の種類の追加、装備。
+- **まだやらない（作者の指示待ち）**：装備。
 - **メインの設計は docs/plan-core.md**（作者が方針と骨組みを決定、2026-12-14。詳細のたたき台は docs/core/）。今の国・天下絵図・屋敷の密命・腕試しの旅・天梯などのクエストはデバッグ扱いで、削除してこの設計で1から作る予定。日替わりの仕組みは入れない。
 - 作者の返事待ちの案（くわしくは docs/README.md と ideas.md）：武器のドロップと育ち（plan-gear / plan-build）、続けたくなる仕組み（plan-motivation）、無限に遊べる設計（ideas.md 1k：遠征・乱世の格・天梯）、ワープを活かした戦闘（瞬身連斬・位置交換・変わり身）。
