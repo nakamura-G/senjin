@@ -86,7 +86,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）。共通の武器（クナイ／手裏剣：3枚が敵の方へ少し曲がって飛び貫通／鉤縄：刺さった所へ引っ張られる）と、キャラごとの専用武器から選ぶ。伊賀＝風魔手裏剣（前へ飛んで戻る、行きと帰りで当たる）・千本（「投」を押している間、細い針を連射。3秒撃てて、撃ち切ると2秒待つ）・目潰し（約10m先で割れ、半径4mの敵が5秒目が見えない。仲間を呼べず、どこから斬っても不意打ち。10秒待ち）／甲賀＝爆符（ワープ不可。3枚まで仕掛け、敵に当たるか「起」で爆発）・焙烙玉（転がって待ち、敵が触れるか「起」で爆ぜる）・撒菱（踏んだ敵が転ぶ）／くノ一＝吹き矢（気づかれずに眠らせる）・煙玉（煙の中は敵から見えない）・毒針（少しずつ体力が減り、仲間を呼ばない）／鷹匠＝半弓・投網（半径3mの敵を4秒止め、空の敵を落とす）・鏑矢（音で敵を呼ぶ。見張りも持ち場を離れる）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 0.70</p></div>
+</div><p id="ver">Ver 0.71</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -188,7 +188,7 @@ body.hiding #pad,body.hiding #joy,body.peeking #pad,body.donning #pad,body.donni
 #dlg button.hot{background:var(--acc);border-color:var(--acc);color:#fff}#dlg button:disabled{opacity:.45}
 #dlgN{margin:4px 0 8px;font-size:13px;opacity:.85}#dlgF{margin:8px 0 0;font-size:12px;opacity:.65}
 .tabs{display:flex;gap:8px;margin:4px 0 2px}.tabs button{flex:1}
-.row2{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1)}.row2>div{flex:1;min-width:0}.row2 b{display:block;font-size:15px}.row2 span{display:block;font-size:12px;opacity:.78;line-height:1.45}
+.row2{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1)}.row2>div{flex:1;min-width:0}.row2 b{display:block;font-size:15px}.row2>div>span{display:block;font-size:12px;opacity:.78;line-height:1.45}.row2 b span,.row2>div>span span{display:inline}
 </style>
 <div id="pick" hidden><div class="panel" role="dialog" aria-label="術符を選ぶ"><h2>術符を1つ選ぶ</h2><p id="pkS"></p><div id="pkC"></div></div></div>
 <div id="load" hidden><div><b id="loadT"></b><p id="loadP"></p><i>忍び込んでいる…</i></div></div>
@@ -584,8 +584,8 @@ function damage(e,n,melee,col,kind){if(e.dead)return;let dc=col||0xffffff,big=fa
    if(melee){const v=P.pos.clone().sub(e.pos);v.y=0;v.normalize();P.vel.addScaledVector(v,7)}e.cd=Math.min(e.cd,.35);if(e.blocks>=3){e.blocks=0;stunE(e,1.6);popText(e.pos.clone().add(new V(0,.5,0)),'崩し',0xffd24a,true)}return}
   if(e.F.dodge&&Math.random()<e.F.dodge&&e.hp>n&&kind!=='poison'){kawarimi(e);return}}
  if(e.foe&&e.F.air&&melee&&!P.onGround)P.air=Math.max(P.air,1);
- if(melee&&!e.tgt)n+=[0,1,2,4][lv('gou')];n=kind==='pin'?n*dmgMul():Math.max(1,Math.round(n*dmgMul()));n=ruleMul(e,n,melee,kind);
- if(melee&&!e.tgt){if(!e.aware&&!e.boss){n=Math.max(n,e.hp);popText(e.pos,'暗殺',0xff3a2a,true);sil=true;logBack();hitStop=Math.max(hitStop,.16);flash('fl',.6);score+=300;dc=0xff3a2a;big=true;if(e.carry)steal(e);sealEv('ansatsu')}
+ if(melee&&!e.tgt)n+=[0,1,2,4][lv('gou')];if(!e.tgt){n*=gearMul(melee,kind);if(melee&&!kind&&iaiOn){n*=ab('blade','iai',1);iaiOn=false;popText(e.pos.clone().add(new V(0,.9,0)),'居合',0xffe0a0,true)}}n=kind==='pin'?n*dmgMul():Math.max(1,Math.round(n*dmgMul()));n=ruleMul(e,n,melee,kind);
+ if(melee&&!e.tgt){if(!e.aware&&!e.boss){n=Math.max(n,e.hp);popText(e.pos,'暗殺',0xff3a2a,true);sil=true;renzT=playT;logBack();hitStop=Math.max(hitStop,.16);flash('fl',.6);score+=300;dc=0xff3a2a;big=true;if(e.carry)steal(e);sealEv('ansatsu')}
   else if(behind(e)||e.stun>0||e.blind>0){n*=2;popText(e.pos,'不意打ち',0xffd24a,true);logBack();hitStop=Math.max(hitStop,.11);score+=100;dc=0xffd24a;big=true;if(e.carry)steal(e);sealEv('fui')}}
  const pz=kind==='poison',pn=kind==='pin';if(e.foe&&!sil&&!pz)noiseAt(e.pos,13);dmgNum(e.pos,n,dc,big);e.hp-=n;e.fl=1;if(!pz&&!pn){hitStop=Math.max(hitStop,.055);shake=Math.max(shake,.22)}sfx(pn?'pinhit':'hit');burst(e.pos,pz||pn?3:6,pz?4:pn?5:9);if(e.hp<=0)kill(e);else if(!pz){if(e.sleep){e.stun=0;e.sleep=false}alertE(e)}}
 function kill(e){e.dead=true;lastKill=(e.pos||e.feet).clone();if(e.F&&e.F.shield){shake=Math.max(shake,.5);sfx('boom');popText(e.pos.clone().add(new V(0,.6,0)),'盾が倒れた！',0xffd24a,true);for(const o of enemies)if(o!==e&&!o.dead&&o.foe&&!o.boss&&o.pos.distanceTo(e.pos)<10){stunE(o,1.1);popText(o.pos,'すくみ',0xbfd0e0)}}if(e.lord){e.rig.fall();corpses.push({e,t:-3.2,vy:0})}else if(e.foe)foeDie(e);else scene.remove(e.g);if(e.carry){popText(e.pos,'巻物が燃えた…',0xff8a3a,true);e.carry=null}if(run&&!e.tgt&&!P.onGround){airK++;sealEv('air')}burst(e.pos,e.boss?60:22,e.boss?30:18);ringFX(e.pos,e.boss?12:4);chain=chainT>0?chain+1:1;chainT=3;if(chain===4)sealEv('chain');score+=(e.boss?3000:100)*chain;
@@ -635,6 +635,8 @@ function decoyFor(e,pc){let best=pc,bd=pc.distanceTo(e.pos);for(const c of clone
 function poofClone(c){if(c.gone)return;c.gone=true;const p=c.pos.clone().add(new V(0,1,0));for(let i=0;i<6;i++)burst(p,3,4);ringFX(p,2.2,0xf2f2f2);
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffffff,transparent:true,opacity:.8,depthWrite:false}));sp.position.copy(p);scene.add(sp);addFx(sp,.5,(o,k)=>{o.scale.setScalar(2+k*4);o.material.opacity=.8*(1-k)});
  c.rig.root.traverse(o=>{if(o.isMesh){o.geometry.dispose()}});c.rig.dispose();scene.remove(c.g);sfx('swish')}
+// 朧月（★5クナイの銘）：飛んだ元の場所に残像（分身1体・3秒）。敵の目を引く
+function oboro(p){if(clones.length>=4)return;const g=new THREE.Group(),rg=NinjaRig.build(charKey,charLook);g.add(rg.root);scene.add(g,rg.chainGroup);const c={g,rig:rg,pos:p.clone(),vel:new V(),life:3,cd:9,combo:0,face:P.facing,side:0,gone:false};g.position.copy(c.pos);clones.push(c)}
 function bunshin(){if(state!=='play'||cloneCd>0||P.water==='swim')return;cloneCd=CLONE_CD;for(const c of clones)poofClone(c);clones.length=0;
  const f=new V(Math.sin(P.facing),0,Math.cos(P.facing)),r=new V(f.z,0,-f.x);
  for(const sg of mk('bunka')?[-1,1,0]:[-1,1]){const g=new THREE.Group(),rg=NinjaRig.build(charKey,charLook);g.add(rg.root);scene.add(g,rg.chainGroup);
@@ -751,7 +753,7 @@ function throwK(fd,bomb,opt){opt=opt||{};if(throwCd>0)return;throwCd=.16;{const 
  b.position.y=.25;hd.position.y=-.14;rg.position.y=-.32;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:bomb?0xffd23a:0xff8a5a,blending:add,depthWrite:false,transparent:true}));sp.scale.setScalar(.75);if(bomb){const tag=new THREE.Mesh(tagG,tagM);tag.position.set(0,-.12,.05);g.add(tag)}g.add(b,hd,rg,gl,sp);g.scale.setScalar(.8);g.position.copy(o);g.quaternion.setFromUnitVectors(new V(0,1,0),dir);scene.add(g);
  const mk=document.createElement('div');mk.className=bomb?'mk bomb':'mk';mk.innerHTML=KICON;$('mks').appendChild(mk);
  const drop=new THREE.Mesh(lnG,bm(bomb?0xffd23a:0xffb07a,.35)),shd=new THREE.Mesh(dropRingG,bm(bomb?0xffd23a:0xffb07a,.7));drop.frustumCulled=false;drop.visible=shd.visible=false;scene.add(drop,shd);
- kunais.push({drop,shd,g,sp,mk,bomb:!!bomb,pos:o,dir,state:'fly',spd:K_V0,dist:0,n:null,enemy:null,off:null,sx:-999,sy:-999});if(SC.kage&&!bomb&&!opt.noKage){const n=[0,2,4,6][lv('kage')];for(let j=0;j<n;j++){const a=(Math.floor(j/2)+1)*.09*(j%2?1:-1);spawnBlade(o,dir.clone().applyAxisAngle(new V(0,1,0),a),0xb48cff,{dmg:lv('kage')>=3?3:2,home:true})}};P.facing=Math.atan2(dir.x,dir.z);rig.play('throw',.02);sfx('throw')}
+ kunais.push({drop,shd,g,sp,mk,bomb:!!bomb,pos:o,dir,state:'fly',spd:K_V0*(1+ab('kunai','hayate')),dist:0,n:null,enemy:null,off:null,sx:-999,sy:-999});if(SC.kage&&!bomb&&!opt.noKage){const n=[0,2,4,6][lv('kage')];for(let j=0;j<n;j++){const a=(Math.floor(j/2)+1)*.09*(j%2?1:-1);spawnBlade(o,dir.clone().applyAxisAngle(new V(0,1,0),a),0xb48cff,{dmg:lv('kage')>=3?3:2,home:true})}};P.facing=Math.atan2(dir.x,dir.z);rig.play('throw',.02);sfx('throw')}
 const dropRingG=new THREE.RingGeometry(.35,.55,20).rotateX(-Math.PI/2),tagG=new THREE.PlaneGeometry(.16,.3),tagM=new THREE.MeshBasicMaterial({color:0xffe3a0,side:THREE.DoubleSide});
 const WEAP=[{id:'kunai',ch:'all',d:'投げた所へ「飛」でワープできる。必ず持つ',name:'クナイ',ic:'苦',range:50,col:0xff7a4a},{id:'bomb',ch:'koga',d:'3枚まで仕掛け、敵に当たるか「起」ボタンで爆発。ワープ不可',name:'爆符',ic:'爆',range:50,col:0xffd23a},{id:'hook',ch:'all',d:'刺さった所へ高速で引っ張られる。敵なら引き寄せて斬る',name:'鉤縄',ic:'鉤',range:45,col:0xd9c39a},{id:'shuri',ch:'all',d:'3枚が敵の方へ曲がって飛び、貫通する',name:'手裏剣',ic:'手',range:58,col:0xbfe3ff},
  {id:'fuki',ch:'kuno',d:'気づかれずに敵を眠らせる（眠った敵は不意打ちできる）',name:'吹き矢',ic:'吹',range:70,col:0x9fd8ff},{id:'smoke',ch:'kuno',d:'煙の中では敵に見つからない',name:'煙玉',ic:'煙',range:22,col:0xcfcfcf},
@@ -876,21 +878,21 @@ function firePin(){let p=pins.find(q=>!q.live);if(!p){const m=new THREE.Mesh(pin
  p.live=true;p.pos.copy(o);p.d.copy(d);p.dist=0;p.m.visible=true;p.m.position.copy(o);p.m.lookAt(o.clone().add(d));P.facing=Math.atan2(d.x,d.z);if(SB.n++%3===0)rig.play('throw',.02);sfx('pin')}
 function updSenbon(dt){
  if(SB.cd>0){SB.cd-=dt;if(SB.cd<=0){SB.cd=0;SB.use=0;sfx('tick')}}
- else if(SB.on&&WEAP[wi].id==='senbon'&&state==='play'){SB.use+=dt;SB.acc+=dt*SB_RATE;while(SB.acc>=1){SB.acc-=1;firePin()}if(SB.use>=SB_MAX){SB.cd=SB_WAIT;SB.acc=1;popText(P.pos.clone().add(new V(0,1.6,0)),'撃ち切った',0xdfe8f0)}}
+ else if(SB.on&&WEAP[wi].id==='senbon'&&state==='play'){SB.use+=dt;SB.acc+=dt*SB_RATE*(1+ab('senbon','ren'));while(SB.acc>=1){SB.acc-=1;firePin()}if(SB.use>=SB_MAX+ab('senbon','naga')){SB.cd=SB_WAIT;SB.acc=1;popText(P.pos.clone().add(new V(0,1.6,0)),'撃ち切った',0xdfe8f0)}}
  else{SB.use=Math.max(0,SB.use-dt*SB_MAX/SB_WAIT);SB.acc=1}
  for(const p of pins){if(!p.live)continue;const st=PIN_V*dt,h=cast(p.pos,p.d,st,true);let done=p.dist+st>=PIN_R;
-  if(h&&h.enemy){done=true;damage(h.enemy,.5,false,0xdfe8f0,'pin')}else if(h)done=true;
+  if(h&&h.enemy){done=true;damage(h.enemy,.5,false,0xdfe8f0,'pin');{const c=ab('senbon','shibire');if(c&&!h.enemy.dead&&Math.random()<c){stunE(h.enemy,1);popText(h.enemy.pos,'痺れ',0xfff07a)}}}else if(h)done=true;
   p.pos.addScaledVector(p.d,h?h.t:st);p.dist+=st;p.m.position.copy(p.pos);if(done){p.live=false;p.m.visible=false}}}
 // 目潰し：灰と唐辛子の玉。弧を描いて約10m、何かに当たると割れ、半径4mの敵が5秒（城主・上忍は2.5秒）目が見えない（blindE）。待ち10秒
 let metsuCd=0;const METSU_CD=10,metsuB=[],ashes=[],metsuM=new THREE.MeshStandardMaterial({color:0x8a7f70,roughness:.9}),
  blindMkM=new THREE.SpriteMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='rgba(70,64,58,.85)';g.beginPath();g.ellipse(32,32,29,21,0,0,7);g.fill();
   g.strokeStyle='#fff';g.lineWidth=5;g.lineCap='round';for(const x of[21,43]){g.beginPath();g.moveTo(x-6,26);g.lineTo(x+6,38);g.moveTo(x+6,26);g.lineTo(x-6,38);g.stroke()}return new THREE.CanvasTexture(c)})(),transparent:true,depthWrite:false});
-function throwMetsu(fd){if(metsuCd>0){popText(P.pos.clone().add(new V(0,1.6,0)),'目潰しはまだ',0xbfb8ae);return}if(throwCd>0)return;throwCd=.4;metsuCd=METSU_CD;const o=handPos(),d=aimFrom(o,fd),m=new THREE.Mesh(orbG,metsuM);m.position.copy(o);m.scale.setScalar(.42);scene.add(m);
+function throwMetsu(fd){if(metsuCd>0){popText(P.pos.clone().add(new V(0,1.6,0)),'目潰しはまだ',0xbfb8ae);return}if(throwCd>0)return;throwCd=.4;metsuCd=Math.max(2,METSU_CD-ab('metsu','haya'));const o=handPos(),d=aimFrom(o,fd),m=new THREE.Mesh(orbG,metsuM);m.position.copy(o);m.scale.setScalar(.42);scene.add(m);
  metsuB.push({m,o:o.clone(),v:d.multiplyScalar(16).add(new V(0,5,0)),life:2});P.facing=Math.atan2(d.x,d.z);rig.play('throw',.02);sfx('throw')}
 function metsuPop(p){const sp=[];for(let i=0;i<4;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,color:0x9a948c,transparent:true,depthWrite:false,opacity:.75}));s.position.copy(p).add(new V((Math.random()-.5)*2.4,Math.random()*1.2,(Math.random()-.5)*2.4));s.scale.setScalar(2.2+Math.random()*1.2);scene.add(s);sp.push(s)}
- ashes.push({sp,t:2});ringFX(p,4,0xb8b0a4);burst(p,10,5);sfx('swish');const c=p.clone().add(new V(0,.4,0));
- for(const e of enemies){if(e.dead||e.tgt)continue;const q=e.pos;if(Math.hypot(q.x-p.x,q.z-p.z)>4||Math.abs(q.y-p.y)>3.5||!clr(c,e))continue;blindE(e)}}
-function blindE(e){const t=e.boss||e.lord||e.type==='jonin'?2.5:5;e.blind=Math.max(e.blind||0,t);e.st='idle';e.lunge=0;e.at=0;
+ ashes.push({sp,t:2});ringFX(p,4+ab('metsu','hiro'),0xb8b0a4);burst(p,10,5);sfx('swish');const c=p.clone().add(new V(0,.4,0));
+ for(const e of enemies){if(e.dead||e.tgt)continue;const q=e.pos;if(Math.hypot(q.x-p.x,q.z-p.z)>4+ab('metsu','hiro')||Math.abs(q.y-p.y)>3.5||!clr(c,e))continue;blindE(e)}}
+function blindE(e){const t=(e.boss||e.lord||e.type==='jonin'?2.5:5)+ab('metsu','naga')*(e.boss||e.lord||e.type==='jonin'?.5:1);e.blind=Math.max(e.blind||0,t);e.st='idle';e.lunge=0;e.at=0;
  if(e.lord){e.fired=false;e.act=0;e.dash=null;if(e.fly){e.fly=0;e.vy=-1}}if(!e.foe&&!e.lord)stunE(e,t);
  popText(e.pos.clone().add(new V(0,.4,0)),'目潰し',0xc8c0b4,true);
  if(!e.bmk){e.bmk=new THREE.Sprite(blindMkM);e.bmk.scale.setScalar(1.25);e.bmkY=e.foe||e.lord?(e.rig&&e.rig.h||1.8)+.45:1.5;e.g.add(e.bmk)}e.bmk.visible=true}
@@ -915,12 +917,12 @@ const aimFrom=(o,fd)=>fd?fd.clone().normalize():aimTarget().sub(o).normalize();
 // 風魔手裏剣：前へ約25m→戻る。行き・帰りで1回ずつ当たる
 const fumas=[];
 function throwFuma(fd){if(throwCd>0||fumas.length)return;throwCd=.35;const o=handPos(),d=aimFrom(o,fd),m=new THREE.Group(),s1=new THREE.Mesh(shG,mMetal),s2=new THREE.Mesh(shG,mMetal);s2.rotation.y=Math.PI/4;m.add(s1,s2);
- const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xbfe3ff,blending:add,depthWrite:false,transparent:true}));sp.scale.setScalar(.5);m.add(sp);m.scale.setScalar(2.6);m.position.copy(o);scene.add(m);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xbfe3ff,blending:add,depthWrite:false,transparent:true}));sp.scale.setScalar(.5);m.add(sp);m.scale.setScalar(2.6+ab('fuma','dai')*1.6);m.position.copy(o);scene.add(m);
  fumas.push({m,pos:o.clone(),d,st:'out',dist:0,t:0,hit:new Set()});P.facing=Math.atan2(d.x,d.z);rig.play('throw',.02);sfx('swish')}
 function updFuma(dt){for(let i=fumas.length-1;i>=0;i--){const f=fumas[i];f.t+=dt;const pv=f.pos.clone();
- if(f.st==='out'){const st=42*dt,h=cast(f.pos,f.d,st,false);if(h){f.pos.addScaledVector(f.d,Math.max(0,h.t-.2));burst(f.pos,4,6);sfx('hit')}else{f.pos.addScaledVector(f.d,st);f.dist+=st}if(h||f.dist>=25){f.st='back';f.hit.clear()}}
+ if(f.st==='out'){const st=42*dt,h=cast(f.pos,f.d,st,false);if(h){f.pos.addScaledVector(f.d,Math.max(0,h.t-.2));burst(f.pos,4,6);sfx('hit')}else{f.pos.addScaledVector(f.d,st);f.dist+=st}if(h||f.dist>=25+ab('fuma','tooi')){f.st='back';f.hit.clear()}}
  else{const to=handPos().sub(f.pos),l=to.length();if(l<1.4||f.t>4){scene.remove(f.m);fumas.splice(i,1);continue}f.d.copy(to.divideScalar(l));f.pos.addScaledVector(f.d,Math.min(l,46*dt))}
- const sg=f.pos.clone().sub(pv),sl=sg.length();if(sl>1e-4){sg.divideScalar(sl);for(const e of enemies){if(e.dead||f.hit.has(e))continue;const t=raySph(pv,sg,e.pos,e.r+1.1,sl);if(t!==null&&clr(pv,e)){f.hit.add(e);damage(e,2,false,0xbfe3ff);burst(e.pos,5,6)}}}
+ const sg=f.pos.clone().sub(pv),sl=sg.length();if(sl>1e-4){sg.divideScalar(sl);for(const e of enemies){if(e.dead||f.hit.has(e))continue;const t=raySph(pv,sg,e.pos,e.r+1.1+ab('fuma','dai'),sl);if(t!==null&&clr(pv,e)){f.hit.add(e);damage(e,2+ab('fuma','sae'),false,0xbfe3ff,'fuma');burst(e.pos,5,6)}}}
  f.m.position.copy(f.pos);f.m.rotation.y+=dt*30;kTrail(pv,f.pos)}}
 // 放物線で投げる物（撒菱・投網）：地面か箱か敵に当たると land(位置, 敵)
 const lobs=[];
@@ -1000,7 +1002,7 @@ const seeM=new THREE.MeshBasicMaterial({color:new THREE.Color(0x7fe0ff).convertS
 seeM.onBeforeCompile=scopeGlowM.onBeforeCompile;
 // ---- 4つのルール
 // 伊賀「飛び込み」：ワープしてから1.0秒以内の斬りは2倍・侍の正面の弾きも崩す（刀の軌跡の色が変わる）
-let lastDive=-9;const diveOn=()=>charKey==='iga'&&warpT>0&&playT-warpT<1;
+let lastDive=-9;const diveOn=()=>charKey==='iga'&&warpT>0&&playT-warpT<(ab('blade','tobikomi')?1+(ab('blade','tobikomi')-2)*.8:1);
 // くノ一「気配」：どの敵にも見つかっていない間は攻撃がすべて2倍。見つかっても、煙玉・隠れ身（・隠れ場所）で3秒見えなければ戻る
 let kehai=true,kehaiT=0;
 function kehaiLost(){if(!kehai)return;kehai=false;kehaiT=0}
@@ -1009,7 +1011,7 @@ function updKehai(dt){const on=charKey==='kuno'&&!!run,el=$('khi');el.hidden=!on
  el.textContent=kehai?'気配 消（攻撃2倍）':kehaiT>0?`気配 露　${(3-kehaiT).toFixed(1)}`:'気配 露';el.classList.toggle('ro',!kehai)}
 // 鷹匠「挟み撃ち」：鷹がつついてから3秒以内の敵には弓と斬が2倍。野では鷹がいつも上空を飛び、近くの敵をつつく
 function ruleMul(e,n,melee,kind){if(e.tgt)return n;let m=1;
- if(charKey==='iga'&&melee&&diveOn()){m*=2;if(lastDive!==warpT){lastDive=warpT;popText(e.pos.clone().add(new V(0,.9,0)),'飛び込み',0xff5a9a,true)}}
+ if(charKey==='iga'&&melee&&diveOn()){m*=ab('blade','tobikomi',2);if(lastDive!==warpT){lastDive=warpT;popText(e.pos.clone().add(new V(0,.9,0)),'飛び込み',0xff5a9a,true)}}
  if(charKey==='kuno'&&kehai)m*=2;
  if(charKey==='taka'&&(melee||kind==='arrow')&&e.peckT!=null&&playT-e.peckT<3){m*=2;popText(e.pos.clone().add(new V(0,.9,0)),'挟み撃ち',0xffd27a,true)}
  return n*m}
@@ -1106,8 +1108,8 @@ const shuris=[],shG=new THREE.CylinderGeometry(.42,.42,.04,4);
 function spawnBlade(o,d,col=0xbfe3ff,opt){const m=new THREE.Group(),s1=new THREE.Mesh(shG,mMetal),s2=new THREE.Mesh(shG,mMetal);s2.rotation.y=Math.PI/4;m.add(s1,s2);
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:col,blending:add,depthWrite:false,transparent:true}));sp.scale.setScalar(.7);m.add(sp);
  m.position.copy(o);scene.add(m);shuris.push({m,pos:o.clone(),d:d.clone().normalize(),life:58/70,hit:new Set(),dmg:opt&&opt.dmg||1,home:!!(opt&&opt.home),quiet:!!(opt&&opt.quiet)})}
-function throwShuri(fd){if(throwCd>0)return;throwCd=.28;const o=handPos(),dir=fd?fd.clone().normalize():aimTarget().sub(o).normalize();
- for(const a of[-.07,0,.07])spawnBlade(o,dir.clone().applyAxisAngle(new V(0,1,0),a),0xbfe3ff,{dmg:2,home:true});
+function throwShuri(fd){if(throwCd>0)return;throwCd=.28*(1-ab('shuri','ren'));const o=handPos(),dir=fd?fd.clone().normalize():aimTarget().sub(o).normalize();
+ {const n=ab('shuri','mai',3);for(let i=0;i<n;i++){const a=(i-(n-1)/2)*.07;spawnBlade(o,dir.clone().applyAxisAngle(new V(0,1,0),a),0xbfe3ff,{dmg:2+ab('shuri','sae'),home:true})}}
  P.facing=Math.atan2(dir.x,dir.z);rig.play('throw',.02);sfx('swish')}
 function updShuri(dt){for(let i=shuris.length-1;i>=0;i--){const s=shuris[i],st=70*dt,pv=s.pos.clone();s.life-=dt;
  if(s.home){let best=null,bd=.93;for(const e of enemies){if(e.dead||s.hit.has(e)||s.quiet&&e.foe&&!e.aware)continue;const v=e.pos.clone().sub(s.pos),l=v.length();if(l>40)continue;const dd=v.divideScalar(l).dot(s.d);if(dd>bd){bd=dd;best=v}}
@@ -1150,8 +1152,13 @@ function warpTo(k){if(!k||k.bomb||state!=='play'||k.state==='drop')return;if(k.s
  else if(k.state==='box'){const n=k.n;if(n.y>.5){P.pos.copy(p);P.vel.set(k.dir.x*6,2,k.dir.z*6)}else if(n.y<-.5){P.pos.copy(p).add(new V(0,-H-.05,0));P.vel.set(0,-2,0)}
   else{P.pos.copy(p).addScaledVector(n,.45).add(new V(0,-.9,0));P.vel.copy(n).multiplyScalar(4).add(new V(0,9,0))}}
  else{P.pos.copy(p).add(new V(0,-.9,0));P.vel.copy(k.dir).multiplyScalar(11).add(new V(0,4,0))}
- depen();P.air=airMax();P.onGround=false;P.cling=null;if(carrying())releaseHawk();P.hangV.copy(P.vel).multiplyScalar(k.state==="hover"?.45:1);P.vel.set(0,0,0);P.hang=.38;P.glide=false;trailFX(from.add(new V(0,1,0)),P.pos.clone().add(new V(0,1,0)));fovKick=16;flash('fl',.55);sfx('warp');removeK(k);hitStop=Math.max(hitStop,.035);
- if(tgt){lookToward(tgt.pos);P.facing=Math.atan2(tgt.pos.x-P.pos.x,tgt.pos.z-P.pos.z);damage(tgt,2,true);slashFX(2,null,null,{col:slashCol()})}
+ depen();P.air=airMax();P.onGround=false;P.cling=null;if(carrying())releaseHawk();P.hangV.copy(P.vel).multiplyScalar(k.state==="hover"?.45:1);P.vel.set(0,0,0);P.hang=ab('kunai','chudome',.38);P.glide=false;trailFX(from.add(new V(0,1,0)),P.pos.clone().add(new V(0,1,0)));fovKick=16;flash('fl',.55);sfx('warp');removeK(k);hitStop=Math.max(hitStop,.035);
+ if(tgt){lookToward(tgt.pos);P.facing=Math.atan2(tgt.pos.x-P.pos.x,tgt.pos.z-P.pos.z);damage(tgt,2,true,null,'warp');slashFX(2,null,null,{col:slashCol()});
+  // 連瞬：瞬身斬りが当たると、近くの敵へクナイが自動で刺さる（着地で回数が戻る）
+  const tn=ab('kunai','tsura');if(tn&&tsuraN<tn){let nb=null,bd=26;const c=P.pos.clone().add(new V(0,1,0));for(const e of enemies){if(e.dead||e===tgt||e.tgt)continue;const d=e.pos.distanceTo(c);if(d<bd&&clr(c,e)){bd=d;nb=e}}
+   if(nb){tsuraN++;setTimeout(()=>{if(nb.dead||state!=='play')return;throwCd=0;throwK(nb.pos.clone().sub(handPos()).normalize(),false,{cap:kCap()+1,noKage:true});popText(P.pos.clone().add(new V(0,1.8,0)),'連瞬',0xffb07a)},90)}}}
+ {const r=ab('kunai','makiage');if(r){let n=0;for(const e of enemies){if(e.dead||e.tgt||!e.foe||e.boss||e.F.air)continue;if(e.pos.distanceTo(P.pos)<r+e.r){stunE(e,1.2);e.vy=9;e.jv=e.jv||new V();e.jv.set(0,0,0);n++}}if(n){ringFX(P.pos.clone().add(new V(0,.4,0)),r,0xffd0a0);popText(P.pos.clone().add(new V(0,2,0)),'巻き上げ',0xffd0a0,true)}}}
+ if(CORE&&ABC.mei&&ABC.mei.kunai){const fr=from.clone().add(new V(0,-1,0));for(const e of enemies)if(!e.dead&&e.foe&&e.aware&&e.pos.distanceTo(fr)<25)e.look=fr.clone();ringFX(fr.clone().add(new V(0,1,0)),2,0xbfd0ff);oboro(fr)}
  if(SC.baku)explode(P.pos.clone().add(new V(0,.9,0)),[0,6,8,10][lv('baku')],[0,2,3,5][lv('baku')])}
 
 // ---- actions
@@ -1164,12 +1171,13 @@ const SLASH={iga:{name:'忍刀',n:3,cd:.24,reach:8.5,fwd:1.3,r:2.7,dmg:[1,1,2],s
  taka:{name:'山刀',n:3,cd:.26,reach:6,fwd:1.1,r:2.1,dmg:[1,1,1],sc:.8,anim:['slash0','slash1','slash2'],fx:[0,1,0]}};
 const SL=()=>SLASH[charKey]||SLASH.iga;
 let atkHold=0;
-function attack(){if(atkCd>0||state!=='play')return;const S=SL();atkCd=S.cd;combo=comboT>0?(combo+1)%S.n:0;comboT=S.cd+.42;rig.play(S.anim[combo]);
- const c=P.pos.clone().add(new V(0,.9,0));let t=null,bd=1e9;for(const e of enemies){if(e.dead)continue;const d=e.pos.distanceTo(c)-e.r+1.05,lim=S.sneak&&!e.aware&&!e.boss?S.sneak:S.reach;if(d<lim&&d<bd&&clr(c,e)){bd=d;t=e}}
+function attack(){if(atkCd>0||state!=='play')return;const S=SL();if(CORE&&stillT>=.5&&ab('blade','iai')){iaiOn=true;stillT=0}atkCd=S.cd;combo=comboT>0?(combo+1)%S.n:0;comboT=S.cd+.42;rig.play(S.anim[combo]);
+ const c=P.pos.clone().add(new V(0,.9,0));let t=null,bd=1e9;for(const e of enemies){if(e.dead)continue;const d=e.pos.distanceTo(c)-e.r+1.05,lim=!e.aware&&!e.boss&&(S.sneak||playT-renzT<.8&&ab('blade','renzatsu'))?Math.max(S.sneak||0,playT-renzT<.8?ab('blade','renzatsu'):0,S.reach):S.reach;if(d<lim&&d<bd&&clr(c,e)){bd=d;t=e}}
  if(t){lookToward(t.pos);P.facing=Math.atan2(t.pos.x-c.x,t.pos.z-c.z);if(bd>2.4){if(hook)removeHook();if(carrying())releaseHawk();P.cling=null;const lt=Math.max(.12,(bd-1.7)/60);P.lunge=lt;P.hang=0;P.lv.copy(t.pos).sub(c).normalize().multiplyScalar((bd-1.7)/lt);pend=lt}else pend=.01}
  else{P.facing=yaw;pend=.01}if(!P.onGround)P.vel.y=Math.max(P.vel.y,3);sfx('swish')}
 function doSlash(){const S=SL(),f=new V(Math.sin(P.facing),0,Math.cos(P.facing)),c=P.pos.clone().add(new V(0,1,0)).addScaledVector(f,S.fwd),R=S.r,fin=combo===S.n-1;
- slashFX(S.fx[combo],null,null,{s:S.sc,col:slashCol()});potHit(c,R);for(let i=orbs.length-1;i>=0;i--)if(orbs[i].m.position.distanceTo(c)<R+.1){burst(orbs[i].m.position,5,6);scene.remove(orbs[i].m);orbs.splice(i,1);popText(c,'弾',0xdde6ee)}const bl=upg('blade'),ch=P.pos.clone().add(new V(0,.9,0));for(const e of enemies)if(!e.dead&&e.pos.distanceTo(c)<R+bl*.4+e.r&&clr(ch,e))damage(e,S.dmg[combo]+(bl>=3?1:0)+(bl>=2&&!fin?1:0)+Math.max(0,bl-3),true);
+ slashFX(S.fx[combo],null,null,{s:S.sc,col:slashCol()});potHit(c,R);for(let i=orbs.length-1;i>=0;i--)if(orbs[i].m.position.distanceTo(c)<R+.1){burst(orbs[i].m.position,5,6);scene.remove(orbs[i].m);orbs.splice(i,1);popText(c,'弾',0xdde6ee)}const bl=CORE?0:upg('blade'),ch=P.pos.clone().add(new V(0,.9,0)),ua=fin&&ab('blade','uchiage');for(const e of enemies)if(!e.dead&&e.pos.distanceTo(c)<R+bl*.4+e.r&&clr(ch,e)){damage(e,S.dmg[combo]+(bl>=3?1:0)+(bl>=2&&!fin?1:0)+Math.max(0,bl-3),true);if(ua&&!e.dead&&e.foe&&!e.boss&&!e.F.air){stunE(e,ua);e.vy=10;e.jv=e.jv||new V();e.jv.set(0,0,0);popText(e.pos,'打ち上げ',0xffd0a0)}}
+ if(fin&&CORE&&ABC.mei&&ABC.mei.katana&&charKey==='iga'){for(const a of[-.12,0,.12])spawnBlade(P.pos.clone().add(new V(0,1.1,0)),f.clone().applyAxisAngle(new V(0,1,0),a),0xff6a2a,{dmg:2,home:true})}
  for(let i=orbs.length-1;i>=0;i--)if(orbs[i].m.position.distanceTo(c)<R+.3){burst(orbs[i].m.position,5,6);scene.remove(orbs[i].m);orbs.splice(i,1)}}
 // 斬撃の色（伊賀の「飛び込み」の間は変わる）
 function slashCol(){return diveOn()?0xff3a7a:null}
@@ -1346,7 +1354,7 @@ function saveNow(){if(run&&run.mode==='field'&&!run.ended){save.pend=Math.round(
 // a trip cut short (the app was closed in a land): what you had earned there is kept and handed over next time
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&run&&run.mode==='field')saveNow()});
 function upg(k){return save.up[k]||0}
-function applyUpgrades(){K_RANGE=CORE?30+save.core.kr*6:50+upg('kunai')*6;WEAP[0].range=WEAP[1].range=K_RANGE;P.hpMax=(CORE?6+Math.floor(save.core.lv/3):10+upg('armor')*2)+(run&&run.onsen?2:0)+(mk('gouken')?3:0)}
+function applyUpgrades(){K_RANGE=CORE?(30+save.core.kr*6)*(1+ab('kunai','hayate')):50+upg('kunai')*6;WEAP[0].range=WEAP[1].range=K_RANGE;P.hpMax=(CORE?6+Math.floor(save.core.lv/3):10+upg('armor')*2)+(run&&run.onsen?2:0)+(mk('gouken')?3:0)}
 const fmtK=n=>Math.round(n).toLocaleString();
 
 // ==== メイン（焼けた里から霞野へ）：位と経験、素材、荷と預ける、奥義の巻、宝箱 ====
@@ -1359,18 +1367,19 @@ const OKUGI={kabe:['壁の巻','壁に張り付き、「跳」で壁を蹴って
 const XPN=l=>40+l*25,FOE_XP={ashi:3,yumi:3,samu:6,yaku:5,mihari:4,kane:6,tate:8,shino:8,jonin:16,tako:5,shiki:2,onibi:3};
 const FOE_MAT={ashi:['wood','herb'],yumi:['wood','paper'],samu:['iron'],yaku:['paper','iron'],kane:['iron','powder'],tate:['wood','iron'],shino:['powder','paper'],jonin:['powder'],mihari:['paper']};
 const MATK=Object.keys(MATS);
-function updCoreHud(){const el=$('clv');el.hidden=!CORE;if(!CORE)return;const c=save.core,h=run&&run.haul?run.haul.length:0,t=`位${c.lv}`+(h?`<i>荷${'●'.repeat(Math.min(5,h))}${h>5?'+':''}</i>`:'');if(el._t!==t){el.innerHTML=t;el._t=t}}
+function updCoreHud(){if(!$('clv'))return;const el=$('clv');el.hidden=!CORE;if(!CORE)return;const c=save.core,h=run&&run.haul?run.haul.length:0,t=`位${c.lv}`+(h?`<i>荷${'●'.repeat(Math.min(5,h))}${h>5?'+':''}</i>`:'');if(el._t!==t){el.innerHTML=t;el._t=t}}
 function gainXP(n){if(!CORE||n<=0)return;const c=save.core;if(c.lv>=30)return;c.xp+=Math.round(n);let up=false;while(c.lv<30&&c.xp>=XPN(c.lv)){c.xp-=XPN(c.lv);c.lv++;up=true}if(c.lv>=30)c.xp=0;
  if(run)run.xp=(run.xp||0)+Math.round(n);
  if(up){const h0=P.hpMax;applyUpgrades();P.hp=Math.min(P.hpMax,P.hp+Math.max(0,P.hpMax-h0)+1);setTimeout(()=>banner(`位が上がった！　位 ${c.lv}`+(P.hpMax>h0?'　体力の上限 +1':'')),300);sfx('warp');ringFX(P.pos.clone().add(new V(0,1,0)),3.5,0xffd24a)}updCoreHud()}
 function gainMat(k,n=1,at){if(!CORE)return;save.core.mats[k]=(save.core.mats[k]||0)+n;if(run){run.mats=run.mats||{};run.mats[k]=(run.mats[k]||0)+n}if(at)popText(at.clone().add(new V(0,1.2,0)),`${MATS[k]}+${n}`,0xc8e6a0)}
-function coreKill(e){gainXP(e.lord?150:e.boss?60:FOE_XP[e.type]||3);const m=FOE_MAT[e.type];if(m&&Math.random()<.45)gainMat(m[(Math.random()*m.length)|0],1,e.pos)}
+function coreKill(e){gainXP(e.lord?150:e.boss?60:FOE_XP[e.type]||3);if(!e.boss&&e.foe){const tk=['kane','tate','shino','jonin'].includes(e.type);if(Math.random()<(tk?.25:.06))dropItem(tk?'toku':'zako',e.pos)}const m=FOE_MAT[e.type];if(m&&Math.random()<.45)gainMat(m[(Math.random()*m.length)|0],1,e.pos)}
 const matText=o=>MATK.filter(k=>o&&o[k]).map(k=>`${MATS[k]}${o[k]}`).join('・')||'なし';
 // 荷：珍品（のちに武器・巻物も）は、隠れ家で預けるか無事に里へ帰るまで自分の物ではない。倒れると失う
-function haulAdd(id,at){run.haul.push(id);if(at)popText(at.clone().add(new V(0,1.6,0)),`荷：${CHIN[id]}`,0xffb07a,true);saveNow();updCoreHud()}
-function haulBank(){const L=run&&run.haul?run.haul:save.core.haul;const n=L.length;for(const id of L)save.core.chin[id]=(save.core.chin[id]||0)+1;if(run)run.haul=[];save.core.haul=[];saveNow();updCoreHud();return n}
+function haulAdd(it,at){run.haul.push(it);if(at)popText(at.clone().add(new V(0,1.6,0)),`荷：${itemText(it)}`,it.t==='gear'?0xffd24a:it.t==='scr'?0x9fd8ff:0xffb07a,true);saveNow();updCoreHud()}
+function haulBank(){const L=run&&run.haul?run.haul:save.core.haul;const n=L.length,S=save.core;for(const it of L){if(typeof it==='string')S.chin[it]=(S.chin[it]||0)+1;else if(it.t==='gear'){if(S.gear.length<GEAR_MAX)S.gear.push(it.g);else{S.gear.push(it.g);dismantleG(it.g)}}else if(it.t==='scr'){if(S.scr.length<SCR_MAX)S.scr.push(it.s);else{S.scr.push(it.s);dismantleS(it.s)}}}if(run)run.haul=[];save.core.haul=[];saveNow();updCoreHud();return n}
 function haulLose(){const n=run&&run.haul?run.haul.length:0;if(run)run.haul=[];save.core.haul=[];saveNow();return n}
-function haulText(L){const c={};for(const id of L)c[id]=(c[id]||0)+1;return Object.keys(c).map(k=>`${CHIN[k]}×${c[k]}`).join('・')||'なし'}
+function haulText(L){const c={};let g=0,sc=0;for(const it of L){if(typeof it==='string')c[it]=(c[it]||0)+1;else if(it.t==='gear')g++;else sc++}return[...(g?[`武器${g}`]:[]),...(sc?[`巻物${sc}`]:[]),...Object.keys(c).map(k=>`${CHIN[k]}×${c[k]}`)].join('・')||'なし'}
+function haulList(L){return L.filter(it=>typeof it!=='string').map(it=>itemText(it,true)).join('<br>')}
 // 奥義の巻（金の光の柱）と宝箱
 let chestM=null;const chestG=new THREE.BoxGeometry(1,1,1);chestG.userData.keep=true;sealBeamG.userData.keep=true;
 function makeChest(p,rich){if(!chestM)chestM=[MSM(0x2a1a12,{roughness:.35}),MSM(0xb8862a,{metalness:.6,roughness:.3}),MSM(0x8a2a1e,{roughness:.5})];const g=new THREE.Group(),bx=(m,sx,sy,sz,x,y,z)=>{const b=new THREE.Mesh(chestG,chestM[m]);b.scale.set(sx,sy,sz);b.position.set(x,y,z);b.castShadow=true;g.add(b);return b};
@@ -1390,11 +1399,134 @@ function learnOkugi(id){if(save.core.sk[id])return;save.core.sk[id]=true;save.co
 function openChest(c){c.open=true;sfx('warp');ringFX(c.p.clone().add(new V(0,.6,0)),3,0xffd24a);burst(c.p.clone().add(new V(0,.8,0)),20,8);c.gl.material.opacity=.25;
  const k=c.rich?60+((Math.random()*40)|0):15+((Math.random()*20)|0);run.koban+=k;gainXP(c.rich?20:6);const at=c.p.clone();popText(at.clone().add(new V(0,2.2,0)),`小判+${k}`,0xffd24a,true);
  const n=c.rich?3:1+((Math.random()*2)|0);for(let i=0;i<n;i++)setTimeout(()=>gainMat(MATK[(Math.random()*MATK.length)|0],1,at.clone().add(new V(0,.4+i*.5,0))),200+i*250);
- if(c.rich||Math.random()<.3)setTimeout(()=>haulAdd('urushi',at),900)}
+ const ni=c.rich?2:Math.random()<.5?2:1;for(let i=0;i<ni;i++)setTimeout(()=>dropItem(c.rich?'rich':'chest',at.clone().add(new V(0,.6*i,0))),600+i*500);
+ if(c.rich||Math.random()<.3)setTimeout(()=>haulAdd('urushi',at),1700)}
 function coreFieldTick(dt){const K=kuni;if(!K||!K.okugi)return;const pc=P.pos.clone().add(new V(0,.9,0));
  for(const o of K.okugi){o.g.rotation.y+=dt*1.6;o.g.position.y=Math.sin(K.t*2)*.15;if(pc.distanceTo(o.p)<2.1){learnOkugi(o.id);break}}
  for(const c of K.chests){if(c.open){c.lid.rotation.x+=(-1.6-c.lid.rotation.x)*Math.min(1,dt*6);continue}if(Math.hypot(P.pos.x-c.p.x,P.pos.z-c.p.z)<1.7&&Math.abs(P.pos.y-c.p.y)<2.2)openChest(c)}
  updCoreHud()}
+
+// ==== 段2：武器の個体（★・強さ・枠・強化）と巻物（アビリティ）。落ちる物は荷になり、預けるか帰ると蔵へ ====
+// 武器の種類。blade＝斬（キャラに1つ）、ほかは投げる武器（WEAP の id と同じ）。今は伊賀の分だけ巻物の一覧がある
+const GW={katana:{n:'忍刀',ch:'iga',blade:1},kama:{n:'鎖鎌',ch:'koga',blade:1},kodachi:{n:'小太刀',ch:'kuno',blade:1},nata:{n:'山刀',ch:'taka',blade:1},
+ kunai:{n:'クナイ',ch:'all'},shuri:{n:'手裏剣',ch:'all'},fuma:{n:'風魔手裏剣',ch:'iga'},senbon:{n:'千本',ch:'iga'},metsu:{n:'目潰し',ch:'iga'}};
+const BLADE={iga:'katana',koga:'kama',kuno:'kodachi',taka:'nata'},STARN=['並','良','業物','名物','大業物'],STARB=[1,1.1,1.2,1.3,1.4],STARS=[1,1,2,3,3],TIER=['下','中','上','極'],TIERC=['#c9d1da','#7fd0ff','#ffb14a','#ff5a9a'];
+const GEAR_MAX=40,SCR_MAX=60;
+// 巻物（アビリティ）。v＝段ごとの効きの幅 [下,中,上,極]（段の中で少し幅がある）、f＝説明
+const pct=v=>`+${Math.round(v*100)}%`,sec=v=>`${v.toFixed(1)}秒`,mul=v=>`×${v.toFixed(1)}`;
+const ABIL={
+ kunai:[{id:'shunzan',n:'瞬身斬り',f:v=>`刺さった敵へ飛んだときの斬り ${mul(v)}`,v:[[1.3,1.4],[1.6,1.7],[2,2.2],[2.5,3]]},
+  {id:'tsura',n:'連瞬',f:v=>`瞬身斬りが当たると、近くの敵へクナイが自動で刺さる（続けて「飛」）。${Math.round(v)}回まで`,v:[[1,1],[2,2],[3,3],[4,5]],int:1},
+  {id:'chudome',n:'宙止め',f:v=>`ワープの後に空中で止まる時間 ${sec(v)}`,v:[[.6,.65],[.8,.85],[1,1.05],[1.2,1.5]]},
+  {id:'makiage',n:'巻き上げ',f:v=>`飛んで着いた瞬間、半径${v.toFixed(1)}mの敵を宙へ浮かせる`,v:[[3,3.3],[4.5,4.8],[6,6.5],[8,9]]},
+  {id:'hayate',n:'疾苦無',f:v=>`クナイの速さと射程 ${pct(v)}`,v:[[.05,.06],[.1,.11],[.15,.16],[.2,.25]]}],
+ katana:[{id:'sae',n:'刃の冴え',f:v=>`斬の威力 ${pct(v)}`,v:[[.1,.13],[.2,.24],[.3,.35],[.45,.55]]},
+  {id:'tobikomi',n:'飛び込み',f:v=>`ワープ後の斬りの倍率 ${mul(v)}・${(1+(v-2)*.8).toFixed(1)}秒`,v:[[2.3,2.35],[2.5,2.55],[2.7,2.75],[2.85,3]]},
+  {id:'iai',n:'居合',f:v=>`止まって0.5秒溜めた次の一撃 ${mul(v)}`,v:[[2,2.2],[2.5,2.7],[3,3.2],[3.5,4]]},
+  {id:'uchiage',n:'打ち上げ',f:v=>`連撃の締めで敵を宙へ（${sec(v)}動けない）`,v:[[.6,.7],[.9,1],[1.2,1.3],[1.5,1.8]]},
+  {id:'renzatsu',n:'連殺',f:v=>`暗殺のあと0.8秒、${Math.round(v)}m先の気づいていない敵へ踏み込める`,v:[[6,7],[8,9],[10,11],[12,14]]}],
+ shuri:[{id:'mai',n:'多刃',f:v=>`一度に投げる枚数 ${Math.round(v)}枚`,v:[[4,4],[5,5],[6,6],[7,7]],int:1},
+  {id:'sae',n:'鋭刃',f:v=>`1枚の威力 +${v.toFixed(1)}`,v:[[.5,.6],[1,1.1],[1.5,1.6],[2,2.5]]},
+  {id:'ren',n:'早投げ',f:v=>`投げの待ち −${Math.round(v*100)}%`,v:[[.15,.18],[.3,.33],[.45,.48],[.6,.65]]}],
+ senbon:[{id:'ren',n:'速射',f:v=>`連射の速さ ${pct(v)}`,v:[[.15,.18],[.3,.33],[.45,.5],[.6,.75]]},
+  {id:'naga',n:'長射',f:v=>`撃ち続けられる時間 +${sec(v)}`,v:[[1,1.2],[2,2.2],[3,3.3],[4,5]]},
+  {id:'shibire',n:'痺れ針',f:v=>`当たると${Math.round(v*100)}%で1秒しびれる`,v:[[.05,.06],[.1,.11],[.15,.16],[.2,.25]]}],
+ metsu:[{id:'hiro',n:'大玉',f:v=>`範囲 +${v.toFixed(1)}m`,v:[[1,1.2],[2,2.2],[3,3.3],[4,5]]},
+  {id:'naga',n:'濃い灰',f:v=>`目が見えない時間 +${sec(v)}`,v:[[1,1.2],[2,2.2],[3,3.3],[4,5]]},
+  {id:'haya',n:'早支度',f:v=>`待ち −${sec(v)}`,v:[[2,2.2],[3,3.2],[4,4.3],[5,6]]}],
+ fuma:[{id:'dai',n:'大風魔',f:v=>`当たりの大きさ +${v.toFixed(1)}m`,v:[[.4,.5],[.8,.9],[1.2,1.3],[1.6,2]]},
+  {id:'tooi',n:'遠風',f:v=>`飛ぶ距離 +${Math.round(v)}m`,v:[[5,6],[10,11],[15,16],[20,25]]},
+  {id:'sae',n:'鋭刃',f:v=>`威力 +${v.toFixed(1)}`,v:[[1,1.1],[1.5,1.6],[2,2.2],[3,3.5]]}]};
+// ★5の銘（鬼灯家）：忍刀「緋燕」＝連撃の締めで火の燕が前へ飛ぶ／クナイ「朧月」＝飛んだ元の場所に残像が残り、敵の目を引く
+const MEI={katana:{n:'緋燕',d:'連撃の締めで火の燕が前へ飛ぶ'},kunai:{n:'朧月',d:'飛んだ元の場所に残像が残り、敵の目を引く（3秒）'}};
+const uidN=()=>(save.core.uid=(save.core.uid||0)+1);
+function abDef(w,id){return(ABIL[w]||[]).find(a=>a.id===id)}
+function scrVal(s){const a=abDef(s.w,s.id);if(!a)return 0;const[lo,hi]=a.v[s.t];const v=lo+(hi-lo)*s.r;return a.int?Math.round(v):v}
+function gearName(g){return g.mei?`${MEI[g.w].n}（${GW[g.w].n}）`:`${STARN[g.s-1]}の${GW[g.w].n}`}
+const starH=s=>`<span style="color:#ffd24a">${'★'.repeat(s)}</span>`;
+function scrName(s,html){const a=abDef(s.w,s.id);return html?`<span style="color:${TIERC[s.t]}">${a.n}・${TIER[s.t]}</span>`:`${a.n}・${TIER[s.t]}`}
+function gearPow(g){return g.b*(1+.04*(g.p||0))}
+function gearOf(u){return save.core.gear.find(g=>g.u===u)}
+function scrOf(u){return save.core.scr.find(s=>s.u===u)}
+function makeGear(w,s,first){const g={u:uidN(),w,s,b:+(STARB[s-1]*(first?1:.9+Math.random()*.2)).toFixed(2),p:0,sc:[]};if(s===5&&MEI[w])g.mei=1;return g}
+function makeScr(w,t,id){const L=ABIL[w];return{u:uidN(),w,id:id||L[(Math.random()*L.length)|0].id,t,r:+Math.random().toFixed(2)}}
+// 持っている武器と、はめた巻物の効き（キャラごと）。装備や巻物を変えたら gearApply()
+function eqOf(ch=charKey){const c=save.core;c.eq=c.eq||{};if(!c.eq[ch])c.eq[ch]={blade:null,kunai:null,thr:[]};return c.eq[ch]}
+let WM={},ABC={};
+function gearApply(){WM={};ABC={};if(!CORE)return;const E=eqOf(),L=[E.blade,E.kunai,...E.thr].map(gearOf).filter(Boolean);
+ for(const g of L){WM[g.w]=gearPow(g);const a=ABC[g.w]={};for(const u of g.sc){const s=scrOf(u);if(s)a[s.id]=Math.max(a[s.id]||0,scrVal(s))}}
+ const bl=gearOf(E.blade);WM.blade=bl?gearPow(bl):1;ABC.blade=bl?ABC[bl.w]:{};ABC.mei={katana:!!(bl&&bl.mei),kunai:!!(gearOf(E.kunai)||{}).mei};
+ save.weap=['kunai',...E.thr.map(u=>(gearOf(u)||{}).w).filter(Boolean)];if(typeof AW==='function'&&!AW().includes(wi))setW(0);applyUpgrades()}
+const ab=(w,id,def=0)=>CORE&&ABC[w]&&ABC[w][id]?ABC[w][id]:def;
+const DMGW={k:'kunai',shuri:'shuri',pin:'senbon',fuma:'fuma'};
+function gearMul(melee,kind){if(!CORE)return 1;if(kind==='warp')return(WM.kunai||1)*ab('kunai','shunzan',1);if(melee&&!kind)return(WM.blade||1)*(1+ab('blade','sae'));const w=DMGW[kind];return w?WM[w]||1:1}
+function gearInit(){const c=save.core;if(c.gear)return;c.gear=[];c.scr=[];const k=makeGear('katana',1,1),q=makeGear('kunai',1,1),s=makeGear('shuri',1,1);c.gear.push(k,q,s);c.eq={iga:{blade:k.u,kunai:q.u,thr:[s.u]}}}
+// 落ち方：持っていった武器の種類は重み4、その忍者が持てるほかの種類は重み1（作者決定）
+const DROP_ST={zako:[70,30,0,0,0],toku:[0,60,40,0,0],chest:[0,50,35,15,0],rich:[0,0,60,40,0],lord:[0,0,0,70,30]},DROP_TI={zako:[60,28,10,2],toku:[45,38,14,3],chest:[40,38,18,4],rich:[25,40,28,7],lord:[10,35,40,15]};
+const pickWt=T=>{let r=Math.random()*T.reduce((a,b)=>a+b,0);for(let i=0;i<T.length;i++){r-=T[i];if(r<0)return i}return T.length-1};
+function dropW(){const E=eqOf(),had=new Set([E.blade,E.kunai,...E.thr].map(u=>(gearOf(u)||{}).w)),L=Object.keys(GW).filter(w=>(GW[w].ch==='all'||GW[w].ch===charKey)&&ABIL[w]),wt=L.map(w=>had.has(w)?4:1);return L[pickWt(wt)]}
+function dropItem(src,at){const w=dropW(),it=Math.random()<.45?{t:'gear',g:makeGear(w,pickWt(DROP_ST[src])+1)}:{t:'scr',s:makeScr(w,pickWt(DROP_TI[src]))};haulAdd(it,at);return it}
+function itemText(it,html){return it.t==='gear'?`${html?starH(it.g.s):'★'+it.g.s} ${gearName(it.g)}`:it.t==='scr'?`巻物「${scrName(it.s,html)}」（${GW[it.s.w].n}）`:CHIN[it]}
+
+// ---- 支度（蔵）：斬・クナイ・投げる武器3つを選び、武器の枠に巻物をはめる。里でだけ
+const SLOTN={blade:'斬',kunai:'クナイ'},THR_MAX=3;
+function gearDesc(g){const sc=g.sc.map(scrOf).filter(Boolean);return`強さ ×${gearPow(g).toFixed(2)}${g.p?`（+${g.p}）`:''}　枠 ${sc.length}/${STARS[g.s-1]}${sc.length?'：'+sc.map(s=>scrName(s,true)).join('・'):''}${g.mei?`　<span style="color:#ff8a5a">銘の力：${MEI[g.w].d}</span>`:''}`}
+const isEq=u=>Object.values(save.core.eq||{}).some(E=>E.blade===u||E.kunai===u||E.thr.includes(u));
+function panelGear(){gearApply();const E=eqOf(),c=save.core,row=(lab,u,slot,i)=>{const g=gearOf(u);return{name:g?`${lab}：${starH(g.s)} ${gearName(g)}`:`${lab}：<span style="opacity:.6">空き</span>`,desc:g?gearDesc(g):'投げる武器を選べる',btn:'替える',fn:()=>panelPickG(slot,i)}};
+ const rows=[row('斬',E.blade,'blade'),row('クナイ',E.kunai,'kunai')];for(let i=0;i<THR_MAX;i++)rows.push(row(`投げる武器${i+1}`,E.thr[i],'thr',i));
+ rows.push({name:'巻物をはめる',desc:'武器の枠に巻物をはめる（同じ種類の武器の巻物だけ）',btn:'選ぶ',hot:true,fn:panelScrW});
+ rows.push({name:`蔵　武器 ${c.gear.length}/${GEAR_MAX}　巻物 ${c.scr.length}/${SCR_MAX}`,desc:'いっぱいになると、新しく持ち帰った物は自動で分解して素材になる。分解は鍛冶屋・書庫で'});
+ openDlg('支度（武器と巻物）',`${NinjaRig.DEFS[charKey].name}　持っていく武器を選ぶ。拾った武器と巻物は、隠れ家で預けるか無事に帰ると蔵に入る`,rows)}
+function panelPickG(slot,i){const E=eqOf(),cur=slot==='thr'?E.thr[i]:E[slot],cg=gearOf(cur),other=slot==='thr'?E.thr.filter((u,j)=>j!==i).map(u=>(gearOf(u)||{}).w):[];
+ const ok=g=>slot==='blade'?g.w===BLADE[charKey]:slot==='kunai'?g.w==='kunai':!GW[g.w].blade&&g.w!=='kunai'&&(GW[g.w].ch==='all'||GW[g.w].ch===charKey)&&!other.includes(g.w);
+ const L=save.core.gear.filter(ok).sort((a,b)=>b.s-a.s||gearPow(b)-gearPow(a));
+ const rows=L.map(g=>{const cmp=cg&&cg.w===g.w?gearPow(g)-gearPow(cg):0,tag=g.u===cur?'<span style="opacity:.6">（今の物）</span>':cmp>0?`<span style="color:#7fe08a">▲${cmp.toFixed(2)}</span>`:cmp<0?`<span style="color:#ff7a6a">▼${(-cmp).toFixed(2)}</span>`:'';
+  return{name:`${starH(g.s)} ${gearName(g)} ${tag}`,desc:gearDesc(g),btn:g.u===cur?'今の物':'これにする',off:g.u===cur,fn:()=>{if(slot==='thr'){E.thr[i]=g.u;E.thr=E.thr.filter(Boolean)}else E[slot]=g.u;saveNow();gearApply();panelGear()}}});
+ if(slot==='thr'&&cur)rows.unshift({name:'外す',desc:'この枠を空ける',btn:'外す',fn:()=>{E.thr.splice(i,1);saveNow();gearApply();panelGear()}});
+ rows.push({name:'',desc:'',btn:'戻る',fn:panelGear});
+ openDlg(slot==='thr'?`投げる武器${i+1}`:`${SLOTN[slot]}を選ぶ`,L.length?'▲▼は今の物との強さの差':'持っていない。遠征で拾うと増える',rows)}
+function panelScrW(){const E=eqOf(),L=[E.blade,E.kunai,...E.thr].map(gearOf).filter(Boolean);
+ openDlg('巻物をはめる武器','武器の★で枠の数が決まる（並・良＝1、業物＝2、名物・大業物＝3）',[...L.map(g=>({name:`${starH(g.s)} ${gearName(g)}`,desc:gearDesc(g),btn:'巻物',hot:true,fn:()=>panelScr(g)})),{name:'',desc:'',btn:'戻る',fn:panelGear}])}
+function panelScr(g){const n=STARS[g.s-1],rows=[];
+ for(let i=0;i<n;i++){const s=scrOf(g.sc[i]);rows.push({name:`枠${i+1}：${s?scrName(s,true):'<span style="opacity:.6">空き</span>'}`,desc:s?abDef(s.w,s.id).f(scrVal(s)):'',btn:s?'外す':'はめる',hot:!s,fn:()=>{if(s){g.sc.splice(i,1);saveNow();gearApply();panelScr(g)}else panelScrPick(g)}})}
+ rows.push({name:'',desc:'',btn:'戻る',fn:panelScrW});openDlg(`${gearName(g)}の巻物`,'同じ巻物は1つの武器に1つまで。外しても壊れない',rows)}
+function panelScrPick(g){const used=new Set(save.core.gear.flatMap(x=>x.sc)),have=new Set(g.sc.map(u=>(scrOf(u)||{}).id)),L=save.core.scr.filter(s=>s.w===g.w&&!used.has(s.u)).sort((a,b)=>b.t-a.t||scrVal(b)-scrVal(a));
+ openDlg(`${GW[g.w].n}の巻物`,L.length?'':'この種類の巻物を持っていない。この武器を持って遠征に行くと落ちやすい',[...L.map(s=>({name:scrName(s,true),desc:abDef(s.w,s.id).f(scrVal(s))+(have.has(s.id)?'（同じ巻物がはまっている）':''),btn:'はめる',off:have.has(s.id),fn:()=>{g.sc.push(s.u);saveNow();gearApply();panelScr(g)}})),{name:'',desc:'',btn:'戻る',fn:()=>panelScr(g)}])}
+// ---- 里の再建：素材と小判で施設を建てる。建てると焼け跡がその場で建物に戻る
+const FAC={smith:{n:'鍛冶屋',d:['武器の強化（+3まで）・武器の分解','強化+6まで・クナイの射程+6m'],cost:[{wood:8,iron:5,koban:80},{wood:15,iron:12,powder:5,urushi:2,koban:300}]},
+ lib:{n:'書庫',d:['巻物の分解（和紙に戻す）','巻物の合わせ（同じ巻物2つ→1つ、ときどき段が上がる）'],cost:[{wood:6,paper:6,koban:80},{wood:12,paper:14,herb:6,urushi:2,koban:300}]}};
+const facLv=k=>(save.core.fac||{})[k]||0;
+function costText(c){return Object.keys(c).map(k=>k==='koban'?`小判${c[k]}`:k==='urushi'?`${CHIN.urushi}${c[k]}`:`${MATS[k]}${c[k]}`).join('・')}
+function haveCost(c){const S=save.core;return Object.keys(c).every(k=>k==='koban'?save.koban>=c[k]:k==='urushi'?(S.chin.urushi||0)>=c[k]:(S.mats[k]||0)>=c[k])}
+function payCost(c){const S=save.core;for(const k in c){if(k==='koban')save.koban-=c[k];else if(k==='urushi')S.chin.urushi-=c[k];else S.mats[k]-=c[k]}}
+function buildFac(k){const F=FAC[k],l=facLv(k),c=F.cost[l];if(!c||!haveCost(c))return;payCost(c);save.core.fac=save.core.fac||{};save.core.fac[k]=l+1;if(k==='smith'&&l+1>=2)save.core.kr=Math.max(save.core.kr,1);saveNow();closeDlg();
+ const p=P.pos.clone(),y0=yaw;enterHub(false);P.pos.copy(p);yaw=y0;sfx('boom');flash('fl',.7);banner(l?`${F.n}が大きくなった！（段${l+1}）`:`${F.n}が建った！`);ringFX(P.pos.clone().add(new V(0,1,0)),6,0xffd24a)}
+function facRows(k){const F=FAC[k],l=facLv(k),c=F.cost[l];if(!c)return[];return[{name:l?`${F.n}を大きくする（段${l+1}）`:`${F.n}を建てる`,desc:`${F.d[l]}　要る物：${costText(c)}`,btn:l?'増築':'建てる',hot:true,off:!haveCost(c),fn:()=>buildFac(k)}]}
+function panelPlot(k){openDlg(`${FAC[k].n}の焼け跡`,'大工「素材があれば、ここに建て直せますぜ」',[...facRows(k),{name:'手持ちの素材',desc:matText(save.core.mats)+`　${CHIN.urushi}${save.core.chin.urushi||0}`}])}
+// 鍛冶屋：強化（鉄と小判）・分解（★と強化に応じて鉄・木材・小判）
+function panelSmith2(){const l=facLv('smith'),cap=[0,3,6][l],L=save.core.gear.slice().sort((a,b)=>isEq(b.u)-isEq(a.u)||b.s-a.s);
+ const up=g=>({iron:1+g.p,koban:20*(g.p+1)}),rows=[...facRows('smith')];
+ for(const g of L){const c=up(g);rows.push({name:`${starH(g.s)} ${gearName(g)}${g.p?' +'+g.p:''}${isEq(g.u)?'　<span style="opacity:.6">（持っていく）</span>':''}`,desc:`${gearDesc(g)}　強化：${costText(c)}`,btn:g.p>=cap?'上限':`+${g.p+1}`,off:g.p>=cap||!haveCost(c),fn:()=>{payCost(c);g.p++;sfx('hit');saveNow();gearApply();panelSmith2()}})}
+ const junk=save.core.gear.filter(g=>g.s<=2&&!isEq(g.u)&&!g.p);
+ rows.push({name:'★2以下をまとめて分解',desc:`持っていく物と強化した物は残す（${junk.length}個）→ 鉄・木材・小判`,btn:'分解',off:!junk.length,fn:()=>{for(const g of junk)dismantleG(g);saveNow();panelSmith2()}});
+ openDlg('鍛冶屋',`鍛冶「強化は+${cap}まで。素材：${matText(save.core.mats)}」`,rows)}
+function dismantleG(g){const S=save.core;S.gear.splice(S.gear.indexOf(g),1);S.mats.iron=(S.mats.iron||0)+g.s;S.mats.wood=(S.mats.wood||0)+1;save.koban+=5*g.s}
+function dismantleS(s){const S=save.core;S.scr.splice(S.scr.indexOf(s),1);for(const g of S.gear){const i=g.sc.indexOf(s.u);if(i>=0)g.sc.splice(i,1)}S.mats.paper=(S.mats.paper||0)+1+s.t}
+// 書庫：巻物の一覧・分解・合わせ（段2）。合わせ＝同じ巻物2つ→段は高い方、1/4で1段上がる（上→極は1/10）。必ず極になる手段は作らない
+function panelLib(){const l=facLv('lib'),S=save.core,used=new Set(S.gear.flatMap(g=>g.sc)),rows=[...facRows('lib')];
+ const L=S.scr.slice().sort((a,b)=>a.w<b.w?-1:a.w>b.w?1:b.t-a.t);
+ for(const s of L)rows.push({name:`${scrName(s,true)}（${GW[s.w].n}）${used.has(s.u)?'　<span style="opacity:.6">（はめている）</span>':''}`,desc:abDef(s.w,s.id).f(scrVal(s)),btn:l>=2?'合わせる':'分解',off:l<2&&used.has(s.u),fn:()=>{if(l>=2)panelMerge(s);else{dismantleS(s);saveNow();panelLib()}}});
+ const junk=S.scr.filter(s=>s.t===0&&!used.has(s.u));rows.push({name:'下の巻物をまとめて分解',desc:`はめている物は残す（${junk.length}個）→ 和紙`,btn:'分解',off:!junk.length,fn:()=>{for(const s of junk)dismantleS(s);saveNow();panelLib()}});
+ openDlg('書庫',l>=2?'司書「同じ巻物を2つ合わせると、ときどき段が上がります」':'司書「書庫を大きくすれば、巻物を合わせられます」',rows)}
+function panelMerge(a){const S=save.core,L=S.scr.filter(s=>s!==a&&s.w===a.w&&s.id===a.id);
+ openDlg(`「${scrName(a)}」と合わせる`,'残るのは段の高い方。1/4で1段上がる（上→極は1/10）',[...L.map(b=>({name:scrName(b,true),desc:abDef(b.w,b.id).f(scrVal(b)),btn:'合わせる',hot:true,fn:()=>{const hi=a.t>=b.t?a:b,lo=hi===a?b:a,up=hi.t<3&&Math.random()<(hi.t===2?.1:.25);if(up){hi.t++;hi.r=+Math.random().toFixed(2)}else hi.r=Math.max(hi.r,lo.r);
+   for(const g of S.gear){const i=g.sc.indexOf(lo.u);if(i>=0)g.sc.splice(i,1,hi.u)}S.scr.splice(S.scr.indexOf(lo),1);for(const g of S.gear)g.sc=[...new Set(g.sc)];saveNow();gearApply();sfx(up?'warp':'hit');
+   openDlg(up?'段が上がった！':'合わせた',up?`「${scrName(hi)}」になった`:`「${scrName(hi)}」が残った`,[{name:scrName(hi,true),desc:abDef(hi.w,hi.id).f(scrVal(hi)),btn:'戻る',hot:true,fn:panelLib}])}})),{name:'',desc:'',btn:'戻る',fn:panelLib}])}
+
+// 段2の内側の毎フレーム：居合の溜め（止まっている時間）、連瞬の回数は着地で戻る
+let stillT=0,tsuraN=0,renzT=-9,iaiOn=false;
+function coreTick(dt){if(!CORE)return;if(P.onGround){tsuraN=0;if(Math.hypot(P.vel.x,P.vel.z)<.6&&atkCd<=0)stillT+=dt;else stillT=0}else stillT=0}
+if(CORE){gearInit();gearApply()}
 
 // ---- 閃の里 (hub). Layout lives in sato.js; this part builds it and runs the people, coins, shops.
 THEMES.sato={name:'閃の里',grass:3200,gc:0x6f9446,exp:.86,fog:0xd5dee6,hi:0x4f80b8,far:330,tint:[0xffffff,0xffffff,0xffffff],ground:0xb8cc98};
@@ -1439,7 +1571,7 @@ function artBake(CH=64){const groups=new Map(),v=new V();
  for(const{mt,list}of groups.values()){const g=ArtKit.merge(list);for(const x of list)x.dispose();const ms=new THREE.Mesh(g,mt);ms.castShadow=!(mt.isMeshBasicMaterial);ms.receiveShadow=true;ms.userData.noLine=true;scene.add(ms);levelObjs.push(ms);n++}
  return n}
 function buildHub(){clearLevel();hasPool=false;artList.length=0;
- const r=makeRng(7);const info=SatoMap.build({rng:r,G:HG,M:HM,burnt:CORE,art:window.ArtArch?artPut:null,
+ const r=makeRng(7);const info=SatoMap.build({rng:r,G:HG,M:HM,burnt:CORE,built:CORE?save.core.fac||{}:null,art:window.ArtArch?artPut:null,
   B:(x0,x1,y0,y1,z0,z1,k,o={})=>{if(o.ghost){boxes.push({min:new V(x0,y0,z0),max:new V(x1,y1,z1),s:false,m:HM[k]});return}if(o.hide){boxes.push({min:new V(x0,y0,z0),max:new V(x1,y1,z1),s:false});return}addBox((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0,HM[k],true,false,o.look)},
   D:(g,m,x,y,z,ry,sx,sy,sz,sh)=>addDeco(g,m,x,y,z,ry,sx,sy,sz,sh),setPool:(x0,x1,z0,z1)=>{hasPool=true;PX1=x0;PX2=x1;PZ1=z0;PZ2=z1}});
  buildGround(178,mGround);realize();artBake();setupWater();
@@ -1480,7 +1612,7 @@ function noboriTex(k){const c=document.createElement('canvas');c.width=64;c.heig
 function iconTex(ch,bg){const k=ch+bg;if(iconCache[k])return iconCache[k];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
  g.fillStyle=bg;g.beginPath();g.arc(32,32,27,0,TAU);g.fill();g.lineWidth=4;g.strokeStyle='#fff';g.stroke();g.fillStyle='#fff';g.font='900 32px "Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ch,32,34);
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return iconCache[k]=t}
-const ICON={board:['任','#c0392b'],tea:['茶','#2e7d4f'],shop:['道','#2b4f8a'],smith:['鍛','#5a5a62'],cloth:['呉','#6a3b7a'],chief:['頭','#7a2a2a']};
+const ICON={honjin:['陣','#8a2a2a'],lib:['書','#3a5a7a'],board:['任','#c0392b'],tea:['茶','#2e7d4f'],shop:['道','#2b4f8a'],smith:['鍛','#5a5a62'],cloth:['呉','#6a3b7a'],chief:['頭','#7a2a2a']};
 const potG=new THREE.LatheGeometry([[0,0],[.26,0],[.3,.03],[.42,.18],[.5,.42],[.47,.62],[.36,.78],[.22,.86],[.2,.9],[.26,.95],[.27,1],[.2,1.01],[.18,.94],[0,.94]].map(([r,y])=>new THREE.Vector2(r,y)),22),potM=MSM(0x9a5a34,{roughness:.45});
 function potHit(c,r){fieldPotHit(c,r);if(!hub||run)return;for(let i=hub.pots.length-1;i>=0;i--){const o=hub.pots[i];if(o.p.distanceTo(c)>r+.7)continue;scene.remove(o.m);hub.pots.splice(i,1);burst(o.p,16,8);sfx('hit');
   }}
@@ -1546,7 +1678,7 @@ function talk(){if(state!=='play'||!talkSpot)return;if(run&&talkSpot.kind!=='hom
  if(s.kind==='home'){openDlg('隠れ家',`${kuni.def.name}　稼ぎ 小判${fmtK(run.koban)}　落とした拠点 ${run.sites}`,[...(CORE?[{name:'荷を預ける',desc:run.haul.length?`荷（${haulText(run.haul)}）を里へ送る。倒れても失わない`:'預ける荷はない（宝箱から出た珍品は、預けるか帰るまで自分の物ではない）',btn:'預ける',off:!run.haul.length,fn:()=>{const n=haulBank();closeDlg();sfx('warp');say(`荷を${n}つ里へ送った`)}}]:[]),{name:'里へ帰る',desc:CORE?'稼いだ小判と荷を持って帰る（術符はここまで）':'稼いだ小判を持って帰る（術符はここまで）',btn:'帰る',hot:true,fn:()=>{closeDlg();fieldEnd('home')}},{name:'焚き火で休む',desc:P.hp<P.hpMax?`体力を全快する（${P.hp}/${P.hpMax}）。休むと、落とした拠点以外の敵の警戒も解ける`:'体力は満ちている',btn:'休む',off:P.hp>=P.hpMax,fn:()=>{P.hp=P.hpMax;for(const e of enemies)if(e.foe&&!e.lord&&!e.dead&&e.aware){e.aware=false;e.sus=0;e.st='idle'}for(const st of kuni.sites){st.alarm=false;if(!st.done)st.seen=false}ringFX(P.pos.clone().add(new V(0,1,0)),3,0x7dff9a);sfx('warp');closeDlg();say('焚き火で一息ついた。体力が戻った')}},{name:'まだ残る',desc:'',btn:'戻る',fn:closeDlg}]);return}
  if(s.kind==='walker'){const T=CORE?TIPS_CORE:TIPS;say(T[tipI++%T.length]);return}
  if(s.kind==='tip'){say('屋台の主「'+s.line+'」');return}
- const f=({board:panelBoard,shop:panelShop,smith:panelSmith,cloth:panelCloth,chief:CORE?panelHonjin:panelChief,honjin:panelHonjin})[s.kind];if(f)f()}
+ const f=({board:panelBoard,shop:panelShop,smith:CORE?()=>facLv('smith')?panelSmith2():panelPlot('smith'):panelSmith,cloth:panelCloth,chief:CORE?panelHonjin:panelChief,honjin:panelHonjin,lib:()=>facLv('lib')?panelLib():panelPlot('lib')})[s.kind];if(f)f()}
 
 // ---- dialogs (shops etc.). The game pauses while one is open.
 function openDlg(title,note,rows,foot){state='shop';$('hud').hidden=true;$('dlg').hidden=false;$('dlgT').textContent=title;$('dlgN').textContent=note||'';$('dlgK').textContent=`小判 ${fmtK(save.koban)}`;
@@ -1850,7 +1982,7 @@ function siteDone(s){if(s.done)return;s.done=true;s.escape=false;const first=s.f
  let k=40+15*lv;if(stealth)k=Math.round(k*1.5);if(first)k+=100;run.koban+=k;run.sites++;s.flag.visible=true;
  if(first){kuni.sv.done.push(s.si.id);saveNow()}const n=kuni.sv.done.length;
  if(first&&n===3&&!kuni.sv.boss&&!CORE){kuni.castle.bar.visible=false;setTimeout(()=>{if(kuni)banner(`${kuni.def.sub}の結界が解けた！　北へ`)},2600)}
- burst(P.pos.clone().add(new V(0,1,0)),30,14);flash('fl',.6);if(!s.alarm)sealEv('nohit');if(CORE){gainXP(first?60:30);for(let i=0;i<3;i++)gainMat(MATK[(Math.random()*MATK.length)|0],1,P.pos.clone().add(new V(0,i*.5,0)))}P.hp=Math.min(P.hpMax,P.hp+3);
+ burst(P.pos.clone().add(new V(0,1,0)),30,14);flash('fl',.6);if(!s.alarm)sealEv('nohit');if(CORE){gainXP(first?60:30);setTimeout(()=>dropItem('chest',P.pos.clone()),900);for(let i=0;i<3;i++)gainMat(MATK[(Math.random()*MATK.length)|0],1,P.pos.clone().add(new V(0,i*.5,0)))}P.hp=Math.min(P.hpMax,P.hp+3);
  {const f=fwd().setY(0).normalize();dropFuda(P.pos.clone().addScaledVector(f,3.5),`${s.si.name}の札箱`)}banner(`${s.si.name}を落とした${stealth?'（隠密）':''}　小判+${k}${first?'（初）':''}　札箱を開けると術符を選べる`)}
 // the story: only a few short lines (頭領's orders, the lords' words, the ending)
 const STORY={
@@ -1874,6 +2006,7 @@ function showEnding(){save.story.end=true;saveNow();storyDlg('天下泰平',[...
 function chiefWord(){if(save.story.end)return'天下は静かになった。だが忍の腕は磨かねば錆びる。国々の拠点はまた敵が戻っている。';const nx=KuniMap.ORDER.find(k=>kuOpen(k)&&!(save.kuni[k]||{}).boss);return nx?STORY.order[nx]:STORY.pro[2]}
 function panelHonjin(){const c=save.core,sv=c.kasumi,K=KuniMap.DEFS.kasumi,ks=save.kuni.kasumi||{done:[]},ok=c.okugi.map(id=>OKUGI[id][0]),all=Object.keys(OKUGI).filter(k=>KuniMap.DEFS.kasumi&&k!=='kagi'&&k!=='san'&&k!=='kaze');
  openDlg('本陣',`頭領「${ks.boss?'霞野は取り戻した。鬼灯の屋敷は静かだ。腕を磨くなら、また行くがいい。':(ks.done||[]).length>=3?'霞野の結界は解けている。北の鬼灯の城で、玄蕃を討て。':ok.length?'巻物を取り戻したな。前に届かなかった所を、もう一度見てこい。':'霞野の南の隠れ家から入れ。拠点を落とし、巻物を取り戻せ。'}」`,[
+  {name:'支度（武器と巻物）',desc:'持っていく武器を選び、巻物をはめる',btn:'支度',fn:panelGear},...facRows('smith'),...(facLv('smith')?facRows('lib'):[]),
   {name:'霞野へ出陣',desc:`${K.sub||''}　落とした拠点 ${(ks.done||[]).length}　奥義 ${ok.length}/${all.length}`,btn:'出陣',hot:true,fn:()=>{closeDlg();goKuni('kasumi')}},
   {name:`位 ${c.lv}`,desc:c.lv>=30?'位は極めた':`次の位まで 経験 ${XPN(c.lv)-c.xp}　（位が上がると与えるダメージ+2%、3つごとに体力の上限+1）`},
   {name:'覚えた奥義',desc:ok.join('・')||'まだない'},
@@ -1920,12 +2053,12 @@ function lordDown(e){const K=kuni,KD=K.def,first=!K.sv.boss;K.lordDone=true;bann
  for(const o of enemies)if(!o.dead&&o.site===K.castle)kill(o);run.koban+=first?300+100*K.lv:120+40*K.lv;
  if(first){K.sv.boss=true;const nx=KuniMap.ORDER[K.lv+1];if(nx&&!save.kuni.open.includes(nx))save.kuni.open.push(nx);save.kuni.lords=(save.kuni.lords||0)+1;const pool=rarePool();if(pool.length)setTimeout(()=>learn(pool[Math.floor(Math.random()*pool.length)].id,`${KD.bossName}の秘伝を得た！`),2500);saveNow()}
  else if(Math.random()<.4)setTimeout(()=>sealGet(),2500);
- if(CORE){gainXP(first?200:80);for(let i=0;i<4;i++)setTimeout(()=>gainMat(MATK[(Math.random()*MATK.length)|0],1,P.pos.clone().add(new V(0,1,0))),400+i*200);if(first){haulAdd('urushi',P.pos);haulAdd('urushi',P.pos)}}
+ if(CORE){gainXP(first?200:80);for(let i=0;i<4;i++)setTimeout(()=>gainMat(MATK[(Math.random()*MATK.length)|0],1,P.pos.clone().add(new V(0,1,0))),400+i*200);if(first){haulAdd('urushi',P.pos);haulAdd('urushi',P.pos)}for(let i=0;i<3;i++)setTimeout(()=>dropItem('lord',P.pos.clone().add(new V(0,i*.6,0))),1200+i*500)}
  run.done=true;run.endT=6.5}
-function fieldEnd(how){const R=run,K=kuni,k=Math.round(R.koban*R.mult);let hl='';if(CORE){if(how==='down'||how==='quit'){const n=R.haul.length;hl=n?`荷（${haulText(R.haul)}）を${how==='down'?'落とした':'置いてきた'}`:'';haulLose()}else{hl=R.haul.length?`荷（${haulText(R.haul)}）を持ち帰った`:'';haulBank()}}R.ended=true;save.pend=0;save.koban+=k;save.st.earned+=k;save.board++;if(how==='win')save.st.clears++;saveNow();
+function fieldEnd(how){const R=run,K=kuni,k=Math.round(R.koban*R.mult);let hl='',hlist='';if(CORE){hlist=haulList(R.haul);if(how==='down'||how==='quit'){const n=R.haul.length;hl=n?`荷（${haulText(R.haul)}）を${how==='down'?'落とした':'置いてきた'}`:'';haulLose()}else{hl=R.haul.length?`荷（${haulText(R.haul)}）を持ち帰った`:'';haulBank()}}R.ended=true;save.pend=0;save.koban+=k;save.st.earned+=k;save.board++;if(how==='win')save.st.clears++;saveNow();
  const sc=fudaNames()||'なし',t=fmtT(playT),KD=K.def;setWeather(null);
  $('pick').hidden=true;enterHub();openDlg(how==='win'?`${KD.name}を平定した！`:how==='down'?'倒れた… 里に運ばれた':'里に帰ってきた',KD.name,[
-  {name:`落とした拠点 ${R.sites}`,desc:`時間 ${t}　得点 ${score.toLocaleString()}　平定までの拠点 ${Math.min(3,K.sv.done.length)}/3${K.sv.boss?'（平定済み）':''}`},{name:`小判 +${fmtK(k)}`,desc:CORE?'小判・素材・経験は倒れても持ち帰れる':`稼ぎ ${fmtK(R.koban)}　×${+R.mult.toFixed(2)}`},...(CORE?[{name:`位 ${save.core.lv}　経験 +${R.xp||0}`,desc:`素材：${matText(R.mats)}`},...(hl?[{name:how==='down'||how==='quit'?'荷を失った':'荷',desc:hl}]:[])]:[]),{name:'取った術符',desc:sc},
+  {name:`落とした拠点 ${R.sites}`,desc:`時間 ${t}　得点 ${score.toLocaleString()}　平定までの拠点 ${Math.min(3,K.sv.done.length)}/3${K.sv.boss?'（平定済み）':''}`},{name:`小判 +${fmtK(k)}`,desc:CORE?'小判・素材・経験は倒れても持ち帰れる':`稼ぎ ${fmtK(R.koban)}　×${+R.mult.toFixed(2)}`},...(CORE?[{name:`位 ${save.core.lv}　経験 +${R.xp||0}`,desc:`素材：${matText(R.mats)}`},...(hl?[{name:how==='down'||how==='quit'?'荷を失った':'荷（蔵に入った）',desc:hl+(hlist?'<br>'+hlist:'')}]:[])]:[]),{name:'取った術符',desc:sc},
   ...(how==='win'&&K.key==='miyako'&&!save.story.end?[{name:'天下泰平',desc:'六つの国すべてを平定した',btn:'見る',hot:true,fn:showEnding}]:[]),
   ...(!CORE&&how==='win'&&KuniMap.ORDER[K.lv+1]?[{name:`新しい国が開いた：${KuniMap.DEFS[KuniMap.ORDER[K.lv+1]].name}`,desc:'任務所の天下絵図から行ける。帯が伸び、鍛冶屋で一段上まで鍛えられるようになった'}]:[])],'')}
 // every frame in a land
@@ -2273,7 +2406,7 @@ function panelMap(){if(!kuni)return;const T=TER,N=T.N,c=document.createElement('
 function fastTo(p){if(carrying())releaseHawk();if(hook)removeHook();Object.assign(P,{cling:null,glide:false,slam:false,lunge:0,hang:0,dash:0,dsh:0});P.vel.set(0,0,0);P.pos.set(p[0],TH(p[0],p[2])+.1,p[2]);depen();lastSafe.copy(P.pos);rig.teleport();camPos.copy(P.pos).add(new V(-Math.sin(yaw)*6,3,-Math.cos(yaw)*6));flash('fl',.6);sfx('warp');fgCell=''}
 
 function update(dt,rdt){if(P.hide||P.peek||P.don){playT+=rdt;P.inv-=dt;chainT-=dt;P.vel.set(0,0,0);if(P.hide){P.pos.set(...P.hide.p);pl.visible=false}if(P.don)yskDonTick(dt);updEnemies(dt);updK(dt);if(ysk)yskTick(dt,rdt);if(state==='play'&&run){$('hp').style.width=P.hp/P.hpMax*100+'%'}return}
- playT+=rdt;if(P.onGround)airK=0;dashCd-=dt;$('bDash').style.setProperty('--c',Math.max(0,dashCd/dashWait()));atkCd-=dt;skCd-=dt;throwCd-=dt*[1,2,3,5][lv('ren')]*(mk('renda')?1.67:1);comboT-=dt;P.inv-=dt;chainT-=dt;if(chainT<=0)chain=0;
+ playT+=rdt;if(P.onGround)airK=0;coreTick(dt);dashCd-=dt;$('bDash').style.setProperty('--c',Math.max(0,dashCd/dashWait()));atkCd-=dt;skCd-=dt;throwCd-=dt*[1,2,3,5][lv('ren')]*(mk('renda')?1.67:1);comboT-=dt;P.inv-=dt;chainT-=dt;if(chainT<=0)chain=0;
  {const held=holds.atk||keys.has('j');if(charKey==='koga'){if(held){atkHold+=rdt;if(atkHold<KHOLD)attack()}else{if(atkHold>=KHOLD&&!kama){throwCd=0;throwKama()}atkHold=0}}else{atkHold=0;if(holds.atk)attack()}}
  let jx=joy.x,jy=joy.y;if(joy.id===null){jx=(keys.has('d')?1:0)-(keys.has('a')?1:0);jy=(keys.has('s')?1:0)-(keys.has('w')?1:0)}
  if(keys.has('arrowleft'))yaw+=rdt*2.6;if(keys.has('arrowright'))yaw-=rdt*2.6;if(keys.has('arrowup'))pitch=Math.min(1.15,pitch+rdt*1.8);if(keys.has('arrowdown'))pitch=Math.max(-1.25,pitch-rdt*1.8);
@@ -2382,7 +2515,7 @@ $('dLv').addEventListener('click',()=>{if(!CORE)return;save.core.lv=Math.min(30,
 $('dKoban').addEventListener('click',()=>{save.koban+=1000;saveNow();$('mSeed').textContent=`小判 ${fmtK(save.koban)}`});
 $('dLine').addEventListener('click',()=>{save.lineUp=save.lineUp===false;saveNow();$('dLine').textContent='施設の人を並べる：'+(save.lineUp?'オン':'オフ');if(!run){$('menu').hidden=true;enterHub()}});
 $('dReset').addEventListener('click',()=>{if(!confirm('小判・鍛冶・隠し小判などの記録をすべて消しますか？'))return;try{localStorage.removeItem(SAVE_KEY)}catch(_){}location.reload()});
-$('mMaki').addEventListener('click',()=>{if(run)return;$('menu').hidden=true;state='play';panelPrep()});
+$('mMaki').addEventListener('click',()=>{if(run)return;$('menu').hidden=true;state='play';CORE?panelGear():panelPrep()});
 $('dSeal').addEventListener('click',()=>{sealGet();$('mSeed').textContent='封印巻物：'+save.maki.seal.map(x=>SEAL_C.find(c=>c.k===x.k).t).join('／')});
 $('dCarry').addEventListener('click',()=>{if(!run)return;const pool=rarePool(),cs=enemies.filter(e=>!e.dead&&!e.wet&&!e.boss&&!e.tgt&&!e.carry&&!(e.F&&e.F.air)).sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos));if(pool.length&&cs.length)makeCarrier(cs[0],pool[0].id);closeMenu()});
 $('dPick').addEventListener('click',()=>{if(!run)return;$('menu').hidden=true;state='play';openPick(false)});

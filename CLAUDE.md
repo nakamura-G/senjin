@@ -15,6 +15,7 @@
 - 作業は `main` に直接コミットしてプッシュしてよい。コミットの作者は `nakamura-G <nakamura-G@users.noreply.github.com>`。
 - claude.ai のArtifact（作品ページ）版は**使わない・更新しない**。
 - デザイン判断は任されている（「良いと思う方向に」）。ただし大きな見た目の変更は、実装前に案を見せる。
+- 報告で docs/ideas.md（や他の資料）に触れるときは、**どの節のどの項目か（例「ideas.md 1r の末尾『作者の意見（4回目）』」）と、その中身の要約**を書く。ファイル名だけでは作者が見つけられない。
 - このゲームはネットに一切頼らずに動くこと（ライブラリは同梱、フォントは端末標準）。
 
 ## 毎回の手順（ゲームを変えてプッシュする前に必ず）
@@ -69,7 +70,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `docs/` … 資料（一覧は docs/README.md）。`docs/concept-for-ai.md` は他のAIに相談するための説明で、仕様が大きく変わったら更新する。プレイ動画 `docs/media/gameplay.mp4` は `tools/record.py`（1/30秒ずつ時計を進めて撮る。台本はJSON）。
 - `tools/` … チェック用スクリプト（Playwright＋ヘッドレスChrome。`/usr/bin/google-chrome` がなければPlaywright同梱のChromium）。`No module named playwright` と出たら `pip install playwright`（ブラウザは入れ直さない）。
 
-## 操作と仕様（現在 Ver 0.70）
+## 操作と仕様（現在 Ver 0.71）
 
 画面：左側ドラッグ＝移動スティック（倒し具合で歩き／走り）、右側ドラッグ＝視点。右下にボタン群（右上の端が固有の技 `#bHawk`、甲賀だけ「替」の上に起爆 `#bBoom`）、左に隠密の構えの列（`#lpad`：伏・隠）、右上「≡」でメニュー。
 登場直後の無敵（`P.inv`）は点滅しない。点滅するのは攻撃を受けたあとの無敵だけ（`P.blink`）。
@@ -144,9 +145,9 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 ### メイン（Ver 0.70〜、段1。設計は docs/plan-core.md・docs/core/）
 
 - **2つの遊び**：`CORE`（`localStorage` の `senku-mode` が `'old'` でなければ真）＝メイン。セーブは `senku-core`（`SAVE_KEY`）。`'old'` のときは前の遊び（下の「閃の里」「国」「屋敷」「旅」「天梯」）で、セーブは `senku-save`。切り替えはメニューのデバッグ（再読み込みする）。
-  メインのセーブは `save.core={lv,xp,sk,mats,chin,okugi,chars,kr,haul,kasumi}`。メインでは `save.weap=['kunai','shuri']`、開いている国は霞野だけ。
-- **焼けた里**（`SatoMap.build({burnt:true})`、`THEMES.sato` を夕方・灰色に）：家は焼け跡（`ruin`：石の土台・炭の柱 `char`・崩れた壁・灰・煙 `info.smoke`）。頭領の屋敷・社・塔・大門・温泉は残る。屋台・幟・荷車・洗濯物は無し。
-  大門の内側（z −46）に**本陣**（`honjin`、`panelHonjin`）：霞野へ出陣（`goKuni('kasumi')`）、位・覚えた奥義・素材・珍品・はじめの話（`STORY.core`）。頭領の屋敷で話しても本陣と同じ。村人3人は `TIPS_CORE`。仲間は `save.core.chars`（今は伊賀だけ。ほかはタイトルで「？？？」、選べない）。
+  メインのセーブは `save.core={lv,xp,sk,mats,chin,okugi,chars,kr,haul,kasumi,gear,scr,eq,fac,uid}`。メインでは `save.weap=['kunai','shuri']`、開いている国は霞野だけ。
+- **焼けた里**（`SatoMap.build({burnt:true,built})`、`THEMES.sato` を夕方・灰色に）：家は焼け跡（`ruin`：石の土台・炭の柱 `char`・崩れた壁・灰・煙 `info.smoke`）。頭領の屋敷・社・塔・大門・温泉は残る。屋台・幟・荷車・洗濯物は無し。
+  大門の内側（z −46）に**本陣**（`honjin`、`panelHonjin`）：支度、施設を建てる、霞野へ出陣（`goKuni('kasumi')`）、位・覚えた奥義・素材・珍品・はじめの話（`STORY.core`）。頭領の屋敷で話しても本陣と同じ。村人3人は `TIPS_CORE`。仲間は `save.core.chars`（今は伊賀だけ。ほかはタイトルで「？？？」、選べない）。
 - **動きの制限**（`SK(k)`＝覚えたか。前の遊びでは常に真）：クナイは `kCap()`（1＋二の苦無＋三の苦無）本、射程 `K_RANGE=30+6×save.core.kr`。
   何にも当たらないクナイは落ちる（`kDrop`、二の苦無までは空中に止まらず「投」で止めることもできない）。崖・壁・天井（法線 y<0.5）に当たると弾かれて落ちる（壁の巻まで、「カン」）。
   飛んでいるクナイへ「飛」を押すと、刺さった瞬間に飛ぶ（`k.auto`）。張り付き＝壁、滑空＝凧、空中の跳（`airMax`）＝ワープ後の1回だけ＋天狗で1回、水面走り・潜る・竹筒＝水蜘蛛（無いと水に入るとすぐ沈んで泳ぐ。息は深い所だけ減る）、上昇気流＝風読み、鉤縄＝鉤縄の巻。
@@ -156,6 +157,23 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - **宝箱**（`info.chests`→`makeChest`/`openChest`、上の帯に「宝」）：各拠点に1つ＋台地（峠・滝・鷹の峰×2）は豪華。小判・素材・経験、珍品「鬼灯の赤漆」（豪華は必ず、ふつうは30%）。
 - **荷**（`run.haul`、`haulAdd`/`haulBank`/`haulLose`）：珍品は荷。隠れ家の「荷を預ける」か、隠れ家から「里へ帰る」と自分の物（`save.core.chin`）。倒れる・メニューの「里へ帰る」（`fieldEnd('quit')`）で失う。国にいる間は `save.core.haul` に写し、アプリを閉じたら次に里へ入ったとき納める。
 - 霞野では城の結界は無く、城にいつでも挑める（中身は前の城主戦のまま）。
+- 作者の想定：奥義の巻は**複数のステージを進むにつれて少しずつ増える**。今は試作として霞野1つに5つ置いている。
+
+### 武器の個体と巻物（Ver 0.71〜、段2。設計は docs/core/loot.md）
+
+- **武器の個体**（`save.core.gear`：`{u,w,s,b,p,sc,mei}`、`GW`＝種類、`BLADE`＝キャラの斬）：★1〜5（`STARN` 並・良・業物・名物・大業物）、強さ `b`＝`STARB`×(0.9〜1.1)、強化 `p`（1つ+4%、`gearPow`）、巻物の枠 `STARS`（1・1・2・3・3）。★5は銘 `MEI`（忍刀「緋燕」＝締めで火の刃3つ `spawnBlade`／クナイ「朧月」＝飛んだ元の場所に残像 `oboro`）。
+  持っていく物はキャラごと `save.core.eq[キャラ]={blade,kunai,thr:[…3つまで]}`。`gearApply()` が `WM`（種類ごとの強さ。`WM.blade`）と `ABC`（はめた巻物の効き）を作り、`save.weap` を投げる武器から作る。装備・巻物を変えたら必ず呼ぶ。
+  ダメージは `damage` の中で `gearMul(melee,kind)`：斬＝`WM.blade`×刃の冴え、ワープの斬り（`kind 'warp'`）＝`WM.kunai`×瞬身斬り、`k`/`shuri`/`pin`/`fuma`＝その武器の強さ。
+- **巻物**（`save.core.scr`：`{u,w,id,t,r}`、`ABIL[種類]`＝一覧、段 `t` 0〜3＝下・中・上・極、`r`＝段の中の幅。効きは `scrVal`、使うときは `ab(種類,id,既定)`。斬の巻物は `ab('blade',…)`）。同じ巻物は1つの武器に1つ。
+  クナイ：瞬身斬り `shunzan`・連瞬 `tsura`（着地で回数が戻る `tsuraN`）・宙止め `chudome`（ワープ後の宙 `P.hang`）・巻き上げ `makiage`・疾苦無 `hayate`（速さと `K_RANGE`）。
+  忍刀：刃の冴え `sae`・飛び込み `tobikomi`（`diveOn` の時間と `ruleMul` の倍率）・居合 `iai`（止まって0.5秒 `stillT`→`iaiOn`）・打ち上げ `uchiage`・連殺 `renzatsu`（暗殺 `renzT` から0.8秒）。
+  手裏剣：多刃 `mai`・鋭刃・早投げ／千本：速射・長射・痺れ針／目潰し：大玉・濃い灰・早支度／風魔：大風魔・遠風・鋭刃。
+- **落ちる物**（`dropItem(場所,位置)`→ 荷）：種類は持っていった物の重み4・ほかの伊賀の武器1（`dropW`）。45%が武器・55%が巻物。★は `DROP_ST`、段は `DROP_TI`（雑兵 `zako`／特殊な敵 `toku`＝鐘番・大盾・忍・上忍／宝箱 `chest`／豪華な宝箱 `rich`／城主 `lord`）。雑兵6%・特殊25%・宝箱1〜2個・豪華2個・拠点1個・城主3個。
+  荷（`run.haul`）は武器 `{t:'gear',g}`・巻物 `{t:'scr',s}`・珍品（文字列）。預けると蔵へ（武器 `GEAR_MAX`40・巻物 `SCR_MAX`60、あふれた分は分解）。
+- **支度（蔵）**（`panelGear`→`panelPickG`・`panelScrW`・`panelScr`・`panelScrPick`）：本陣・メニューの「支度」。斬・クナイ・投げる武器3つ（同じ種類は1つ）、▲▼で今の物との強さの差。
+- **里の再建**（`FAC`、`save.core.fac={smith,lib}`、`facLv`、`buildFac`→ `enterHub(false)` で里を作り直す。sato.js の `built`）：焼け跡に大工（`panelPlot`）。本陣からも建てられる。
+  鍛冶屋（`panelSmith2`）：段1＝強化+3まで・★2以下をまとめて分解、段2＝強化+6・`save.core.kr`+1（射程+6m）。書庫（`panelLib`）：段1＝分解（和紙）、段2＝合わせ（`panelMerge`：段の高い方が残り1/4で1段上、上→極は1/10）。費用は `FAC[].cost`（素材・赤漆・小判）。
+  鍛冶屋の場所は里の東の端（x124）、書庫は任務所の場所（z35）。
 
 ### 閃の里（拠点、前の遊び）
 

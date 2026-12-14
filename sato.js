@@ -8,7 +8,7 @@
     const ART = !!(c.art && window.ArtArch && window.ArtNature), A = window.ArtArch, N = window.ArtNature, K = window.ArtKit, GH = ART ? { ghost: true } : {};
     const put = (o, x, y, z, ry = 0, s = 1) => c.art(o, x, y, z, ry, s);
     let seedN = 1; const sd = () => seedN++;
-    const BURNT = !!c.burnt;   // 焼けた里（メイン）：鬼灯家の夜討ちで焼かれたあと。頭領の屋敷・社・塔・大門は残る
+    const BURNT = !!c.burnt, BUILT = c.built || {};   // BUILT＝建て直した施設（焼け跡が元の建物に戻る）   // 焼けた里（メイン）：鬼灯家の夜討ちで焼かれたあと。頭領の屋敷・社・塔・大門は残る
     const HB = 170, info = { spawn: [0, 0, -36], spawnYaw: 0, spots: [], coins: [], walkers: [], deco: {} };
 
     // ---- ground, pond, mountains
@@ -182,9 +182,9 @@
     for (const [x, z] of [[-14, -14], [14, -14], [-14, 14], [14, 14]]) lantern(x, 0, z);
 
     // ---- mission hall (任務所) north of the plaza, with the notice board
-    const hallTop = house(0, 46, 24, 12, 7, 's', { noren: 'noren', rh: 4, second: true });
+    const hallTop = house(0, 46, 24, 12, 7, 's', { noren: 'noren', rh: 4, second: true, keep: BUILT.lib });
     D(G.box, M.wood, 0, 3.2, 39.6, 0, 7, 4, .4); for (let i = 0; i < 6; i++) D(G.box, M.paper, -2.6 + (i % 3) * 2.6, 4.2 - Math.floor(i / 3) * 1.8, 39.3, 0, 1.6, 1.3, .1, false);
-    if (!BURNT) spot(0, 0, 35, 'board', '任務所', 's'); info.coins.push([0, hallTop + 1.4, 46]);
+    if (!BURNT) spot(0, 0, 35, 'board', '任務所', 's'); else spot(0, 0, 35, 'lib', BUILT.lib ? '書庫' : '大工（書庫の跡）', 's'); info.coins.push([0, hallTop + 1.4, 46]);
 
     // ---- shopping street (east)
     house(48, 17, 16, 12, 6, 's', { noren: 'red' }); 
@@ -194,10 +194,10 @@
     house(70, -17, 16, 12, 6, 'n', { noren: 'purple' }); if (!BURNT) spot(70, 0, -9, 'cloth', '呉服屋', 'n');
     house(90, -18, 16, 12, 7, 'n'); house(108, -17, 14, 12, 6, 'n');
     // blacksmith at the end of the street: open forge, tall chimney (coin on top)
-    house(132, 12, 20, 14, 7, 's', { wall: 'wood' });
+    house(132, 12, 20, 14, 7, 's', { wall: 'wood', keep: BUILT.smith });
     B(138, 142, 0, 19, 10, 14, 'stone'); info.coins.push([140, 20.4, 12]);
     D(G.box, M.stone, 128, .8, 1.5, 0, 4, 1.6, 3); D(G.box, M.glow, 128, 1.7, 1.5, 0, 2.4, .3, 1.8, false); D(G.box, M.metal, 123.5, .6, 1, 0, 1.6, 1.2, .8);
-    if (!BURNT) spot(124, 0, 3, 'smith', '鍛冶屋', 's'); info.deco.forge = [128, 2, 1.5];
+    spot(124, 0, 3, 'smith', !BURNT || BUILT.smith ? '鍛冶屋' : '大工（鍛冶屋の跡）', 's'); info.deco.forge = [128, 2, 1.5];
     for (const x of [36, 60, 80, 100, 118]) { lantern(x, 0, 7.5); lantern(x, 0, -7.5); }
 
     // ---- homes west of the plaza and around the south road
