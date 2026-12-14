@@ -13,7 +13,7 @@
 | [plan-gear.md](plan-gear.md) | 武器とビルドで極端に強くなる（Ver 0.25） | 🟡 返事待ち。言葉は plan-build.md を優先 |
 | [plan-build.md](plan-build.md) | 武器・装備・巻物・術符の全体像（Ver 0.26） | 巻物・術符は Ver 0.27 で実装。装備は一旦なし |
 | [plan-main.md](plan-main.md) | メインの進行と忍者らしい任務 | ✅ Ver 0.30〜0.38 で実装（国・天下絵図） |
-| [plan-core.md](plan-core.md) | ゲーム設計の再構築：成長と無限に遊べる（スプラトゥーン・レイダースを参考、2026-12-14） | 🟡 作者の返事待ち |
+| [plan-core.md](plan-core.md) | **メイン設計**：成長し続け、何度でも挑戦したくなる忍者アクション（2026-12-14） | 🟡 方針は作者決定。中身はこれから |
 | [plan-yashiki.md](plan-yashiki.md) | 屋敷の調査とゲームへの置き換え | ✅ Ver 0.41 で実装 |
 | [plan-graphics.md](plan-graphics.md) | グラフィックの大幅な向上（調査と改修計画、Ver 0.43後） | 第1段は ✅ Ver 0.44。残り（水・地形・顔・術）は 🟡 |
 | [art-direction.md](art-direction.md) | 見た目の全面刷新（形のデザイン）の方針と3案。3Dの案は [concept3d/](concept3d/) | 🟡 作者の返事待ち |
