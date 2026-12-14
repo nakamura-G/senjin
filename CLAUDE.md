@@ -58,7 +58,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `kuni.js` … 国の生成。`KuniMap.build(ctx,key)`：高さマップ（4m格子、`TH(x,z)`）、川・湖、道、拠点、本城、木・岩（`coins` は今は使わない）。6つの国（`DEFS`、`ORDER`）＋メインの霞野（`DEFS.kasumi`、`core:1`、`fixed`＝隠れ家・城・川・6拠点・台地 `mesas` の位置が固定。`ORDER` には入れない）。霞野では奥義の巻 `info.okugi`、宝箱 `info.chests`、祠の岩の柱 `info.steps`、物見櫓 `monomi`、見張り→鐘番・足軽の一部→大盾、赤柵砦に甲賀の牢（`si.koga`）と赤熊の場所（`si.boss`）。
 - `sora.js` … 天梯の生成。`SoraMap.build(ctx,{seed,season})`：決まった並びの浮島（でこぼこの輪郭 `outline`、芝・土・地層の岩・苔・垂れた根を頂点色で、当たりは輪郭の内側の帯 `strips`）、雲海から立つ岩の柱（`cliff`）、吊り橋、櫓、小屋、頂上の台地と**天守**（`tenshu`＝当たりと各階、`keepArt`＝外観）。道筋 `route`、砦 `camps`、空の敵 `air`、札箱 `fuda`、滝 `falls`、季節 `season` を返す。
 - `yashiki.js` … 屋敷の生成。`YashikiMap.build(ctx,{seed,kind,lv,plan})`。部屋・階段・屋根（`ctx.R`）・庭・塀・門、襖・どんでん返し・隠れ場所・行灯・見張り・道（`nav`）を返す。`plan:'shiro'` は天梯の天守の中（5階、`info.floorOf` の段の高さも別）。階段の段は1つの当たりの箱（`NB`）。調査は docs/plan-yashiki.md。
-- `foes.js` … 人型の敵（足軽・侍・役人・弓兵・見張り・鐘番（光る鐘と撞木）・大盾（大きな木の盾）・焙烙担ぎ（背中の壺）・鉄砲足軽（火縄銃）・伝令（母衣）・敵の忍・上忍）、空の敵（凧忍・式神・鬼火）、城主（6種）・侍大将の赤熊（`akakuma`）。部位ごとに頂点色で1メッシュ。`Foes.build(type)`。
+- `foes.js` … 人型の敵（足軽・侍・役人・弓兵・見張り・鐘番（光る鐘と撞木）・大盾（大きな木の盾）・焙烙担ぎ（背中の壺）・鉄砲足軽（火縄銃）・伝令（母衣）・煙使い（腰の壺）・鎖網使い（回す鎖網）・犬使い（引き綱）・火矢櫓の弓兵（矢筒）・敵の忍・上忍）、猟犬（`dog()`、四つ足）、空の敵（凧忍・式神・鬼火）、城主（6種）・侍大将の赤熊（`akakuma`）・鈴蘭（`suzuran`）・城主の鬼灯玄蕃（`genba`）。部位ごとに頂点色で1メッシュ。`Foes.build(type)`。
 - `chars.js` … 4キャラの関節つき3Dモデルと手続き的アニメーション。`window.NinjaRig.build(key, look)` → `rig.update(dt, state)` / `rig.play(action)`。
 - `gfx.js` … 見た目の仕上げ（`three.min.js` の直後に読む）。`Gfx.toonize(mat)`（キャラ・敵の2段の陰影＋縁の光、`SENKU_TOON`）、`Gfx.outline(root)`（輪郭線＝裏返しの殻）、`Gfx.render`（後処理：ブルーム・色調整・周辺減光、MSAA）、画質 `Gfx.q`／`Gfx.setQ`（`senku-gfx`）、`Gfx.perf`（自動で画質を下げる）。
   背景の陰影は `lights_physical_pars_fragment` を差し替えて全体に効かせている。計画は docs/plan-graphics.md。
@@ -72,7 +72,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `docs/` … 資料（一覧は docs/README.md）。`docs/concept-for-ai.md` は他のAIに相談するための説明で、仕様が大きく変わったら更新する。プレイ動画 `docs/media/gameplay.mp4` は `tools/record.py`（1/30秒ずつ時計を進めて撮る。台本はJSON）。
 - `tools/` … チェック用スクリプト（Playwright＋ヘッドレスChrome。`/usr/bin/google-chrome` がなければPlaywright同梱のChromium）。`No module named playwright` と出たら `pip install playwright`（ブラウザは入れ直さない）。
 
-## 操作と仕様（現在 Ver 0.73）
+## 操作と仕様（現在 Ver 0.74）
 
 画面：左側ドラッグ＝移動スティック（倒し具合で歩き／走り）、右側ドラッグ＝視点。右下にボタン群（右上の端が固有の技 `#bHawk`、甲賀だけ「替」の上に起爆 `#bBoom`）、左に隠密の構えの列（`#lpad`：伏・隠）、右上「≡」でメニュー。
 登場直後の無敵（`P.inv`）は点滅しない。点滅するのは攻撃を受けたあとの無敵だけ（`P.blink`）。
@@ -149,7 +149,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - **2つの遊び**：`CORE`（`localStorage` の `senku-mode` が `'old'` でなければ真）＝メイン。セーブは `senku-core`（`SAVE_KEY`）。`'old'` のときは前の遊び（下の「閃の里」「国」「屋敷」「旅」「天梯」）で、セーブは `senku-save`。切り替えはメニューのデバッグ（再読み込みする）。
   メインのセーブは `save.core={lv,xp,sk,mats,chin,okugi,chars,kr,haul,kasumi,gear,scr,eq,fac,uid}`。メインでは `save.weap=['kunai','shuri']`、開いている国は霞野だけ。
 - **焼けた里**（`SatoMap.build({burnt:true,built})`、`THEMES.sato` を夕方・灰色に）：家は焼け跡（`ruin`：石の土台・炭の柱 `char`・崩れた壁・灰・煙 `info.smoke`）。頭領の屋敷・社・塔・大門・温泉は残る。屋台・幟・荷車・洗濯物は無し。
-  大門の内側（z −46）に**本陣**（`honjin`、`panelHonjin`）：支度、施設を建てる、霞野へ出陣（`goKuni('kasumi')`）、位・覚えた奥義・素材・珍品・はじめの話（`STORY.core`）。頭領の屋敷で話しても本陣と同じ。村人3人は `TIPS_CORE`。仲間は `save.core.chars`（今は伊賀だけ。ほかはタイトルで「？？？」、選べない）。
+  大門の内側（z −46）に**本陣**（`honjin`、`panelHonjin`）：支度、施設を建てる、霞野へ出陣（`goKuni('kasumi')`）、位・覚えた奥義・素材・珍品・はじめの話（`STORY.core`）。頭領の屋敷で話しても本陣と同じ。村人3人は `TIPS_CORE`。仲間は `save.core.chars`（伊賀から。甲賀は赤柵砦、くノ一は別邸で仲間になる。まだの者はタイトルで「？？？」、選べない）。
 - **動きの制限**（`SK(k)`＝覚えたか。前の遊びでは常に真）：クナイは `kCap()`（1＋二の苦無＋三の苦無）本、射程 `K_RANGE=30+6×save.core.kr`。
   何にも当たらないクナイは落ちる（`kDrop`、二の苦無までは空中に止まらず「投」で止めることもできない）。崖・壁・天井（法線 y<0.5）に当たると弾かれて落ちる（壁の巻まで、「カン」）。
   飛んでいるクナイへ「飛」を押すと、刺さった瞬間に飛ぶ（`k.auto`）。張り付き＝壁、滑空＝凧、空中の跳（`airMax`）＝ワープ後の1回だけ＋天狗で1回、水面走り・潜る・竹筒＝水蜘蛛（無いと水に入るとすぐ沈んで泳ぐ。息は深い所だけ減る）、上昇気流＝風読み、鉤縄＝鉤縄の巻。
@@ -158,7 +158,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - **素材**（`MATS`：木材・鉄・和紙・火薬・薬草、`gainMat`）：敵（45%、`FOE_MAT`）・宝箱・拠点・城主。倒れても残る。使い道は段2。
 - **宝箱**（`info.chests`→`makeChest`/`openChest`、上の帯に「宝」）：各拠点に1つ＋台地（峠・滝・鷹の峰×2）は豪華。小判・素材・経験、珍品「鬼灯の赤漆」（豪華は必ず、ふつうは30%）。
 - **荷**（`run.haul`、`haulAdd`/`haulBank`/`haulLose`）：珍品は荷。隠れ家の「荷を預ける」か、隠れ家から「里へ帰る」と自分の物（`save.core.chin`）。倒れる・メニューの「里へ帰る」（`fieldEnd('quit')`）で失う。国にいる間は `save.core.haul` に写し、アプリを閉じたら次に里へ入ったとき納める。
-- 霞野では城の結界は無く、城にいつでも挑める（中身は前の城主戦のまま）。
+- 霞野では城の結界は無く、城にいつでも挑める（中は下の「段4」の天守と玄蕃。中庭の城主は出ない）。
 - 作者の想定：奥義の巻は**複数のステージを進むにつれて少しずつ増える**。今は試作として霞野1つに5つ置いている。本番は霞野とは別のステージを作り、大きさも大幅に広げる（霞野の使い回しは試作の省エネだけ）。
 
 ### 武器の個体と巻物（Ver 0.71〜、段2。設計は docs/core/loot.md）
@@ -198,6 +198,24 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
   - 伊賀：術＝三つ火 `mitsu`・追い火 `oi`・置き火 `oki`（`okis`）／連影＝八つ影 `yatsu`・止め `todome`・癒し影 `iyashi`。
   - 甲賀：術＝輪槍 `wa`・長槍 `naga`・跳ね槍 `hane`／寄せ＝眠り寄せ `nemuri`（`e.lureSleep`）・遠寄せ `hiro`・騙し寄せ `tame`。
   - 分身（共通）：霞 `haze`（消えると爆ぜる）・囮 `otori`（敵が分身を狙う・分身は攻撃しない）・影縫い身 `kage`（斬った敵が1.2秒止まる）。
+
+### 別邸・くノ一・物見・鬼灯城（Ver 0.74〜、段4）
+
+- **新しい敵**（foes.js の LOOK `kemuri`・`amime`・`inu`・`hiya`、`dog()`、`FOE` 表）：
+  - 煙使い（`kemuri`）：気づくか怪しむ（sus>0.6）と `esmokeAt` で煙（`esmokes`）。中の敵は `e.shroud`＝クナイ・矢・手裏剣・千本・風魔の当たりと狙い（`aimTarget`）から外れる。落ち着いて8秒で消す。壺は近接以外で割れる（`potBreak`）。
+  - 鎖網使い（`amime`）：状態 `netw`→`netThrow`、4m以内で `P.netT`=2（動けない、跳・駆・飛で−0.28秒 `netStruggle`）。投げたら2.5秒気絶「隙」。飛んでいるクナイを絡め落とす（`netCatch`）。
+  - 犬使い＋猟犬（`inu`＋`dog`、`pairDog`、引き綱 `leash`）：犬は9m以内で怪しみが速く溜まり見失わない。気づくと2.6秒ごとに吠え（`dogBark`）、9m以内の伏せ・隠れ身・隠れ場所を解く・20mに音。犬使いが倒れると逃げて消える（`dogFlee`）。
+  - 火矢櫓（`hiya`、`coreConvert` で櫓の弓兵を変える、篝火 `e.brz`）：篝火が点いている間、火矢3本（`fireVolley`、着いた所に `fireAt`）。3m以上下からの攻撃は×0.34。
+  - 置き場所（`coreSpawn`）：陣・寺・城に犬使い、寺・陣・城に煙使い、関に鎖網（城は2）、物見櫓の弓兵2・城の4を火矢櫓に。
+- **別邸**（鬼灯の別邸＝`tera`、`coreBettei`、`betteiTick`）：目標 `kuno`（`OBJ.kuno`、救出後は `ansatsu`）。女中のくノ一（`s.kmaid`）に会う→塔の上の密書（`s.ksc`、印「密」）を取ると付いてくる（`freeKuno`、`kunoNpc`、拠点が騒ぐ）→落とすと仲間（`rescueKuno`：小太刀・吹き矢・煙玉・毒針★1、`save.core.eq.kuno`）。
+  侍大将は**鈴蘭**（`suzuran`、`BOSSA.suzuran` 体力28、突進・つむじ・影分身（体力1の忍2体、9秒））：金の輪（`SUZU_R`=14m）の中ではクナイが落ちる（`suzuTick`）。背後・気絶・目潰しの斬りで鈴が割れ（`suzuBell`、3回で輪が消える）。11m以内・密書を取ると起きる。台詞は `MIDL`。
+- **くノ一の武器**：`GW` に小太刀（斬）・吹き矢・煙玉・毒針。巻物 `ABIL`：小太刀（刃の冴え・忍び足 `shinobi`・消え身 `kesu`）／吹き矢（長い眠り・早矢）／煙玉（広い煙・長い煙）／毒針（長い毒・強い毒）。部品 `SHIN.kuno`：術＝広鎌 `hiro`・遠鎌 `tooi`・眠り鎌 `nemu`／変わり身＝二つ身 `futa`（丸太2本 `logCap`）・煙の身 `kemu`・斬り身 `kiri`。
+- **物見**（`FAC.mono`、里の呉服屋の焼け跡、くノ一が仲間になると建つ。`panelMono`）：段1＝地図に開けていない宝箱、任務「賞金」（`kubi`：道に賞金首 `KUBI`、印「首」、`kubiDone`＝小判150・城主の落とし物）／段2＝地図に奥義の巻と拠点の兵の数、任務「調査」（`chosa`：3か所の青い輪を見つからずに回る、`chosaTick`）。
+- **鬼灯城の天守**：城の天守の石垣の正面に扉（`coreKeepDoor`、`kuni.keepDoor`）。「天守に入る」（`keepAsk`→`goKeep`、`run.coreKeep`、`run.K`＝霞野）→ `enterYashiki(null,true)` の5階の天守（lv2）。見つかっても失敗にならない。出るのは討つか倒れるかメニューで帰る（どれも `fieldEnd`）。見張りの一部を入れ替え（`keepGuards`：一階＝犬使い＋犬、二階＝煙使い、三階＝鉄砲足軽、四階＝鎖網使い）。
+  **城主・鬼灯玄蕃**（`spawnGenba`、foes.js の BOSS `genba`、`BOSSA.genba` 体力60、`mid`・`genba`、`keepY`＝五階から降りない）：五階で15m以内か斬られると起きる。火槍 `spear`（突きと火の筋、そのあと1.7秒「隙」）・火の輪 `fspin`・突進・火の波 `fwave`（火の玉）。
+  体力2/3（`genbaPhase`）：壁ぎわに消えない火8つ・手下の忍2。1/3：天井の梁3本（`keepBeams`、`ysk.beams`、当たりの箱）が燃え、7・12・17秒で落ちる。燃える梁はクナイが触れるか爆発（`fieldPotHit`→`beamHit`）ですぐ落ちる（`beamFall`）。下敷き：玄蕃12ダメ＋3秒気絶、雑兵6、自分2。
+- **平定**：玄蕃を討つ（`genbaDown`→`lordDown`。`K=kuni||run.K`）と霞野平定。初回は `run.heitei`・`save.core.heitei`++、帰りの画面のあと頭領の話（`STORY.heitei`）。`save.core.fallen` は空に戻る。
+- 火の筋：`fireAt` は `HZ()`（国＝`kuni.hz`、屋敷・天守＝`ysk.hz`）に足し、`hzTick` が燃やす。
 
 ### 画面（Ver 0.73〜、和紙・墨・朱。案と分析は docs/plan-ui.md）
 

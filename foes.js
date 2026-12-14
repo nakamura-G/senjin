@@ -34,6 +34,10 @@
     horo: { cloth: 0x6a4a2a, cloth2: 0x4a3420, armor: 0x3b2c24, trim: 0xd86a2a, hat: 'hachi', hatC: 0xd8d0c0, wep: 'none', h: 1, pots: 1 },   // 焙烙担ぎ：背中に焙烙の束、導火線が火花
     teppo: { cloth: 0x2e3a2e, cloth2: 0x222c22, armor: 0x3b2c24, trim: 0xb8392a, hat: 'jingasa', hatC: 0x30281e, wep: 'gun', h: 1 },   // 鉄砲足軽：火縄銃、火縄の赤い火
     denrei: { cloth: 0xe8e0d0, cloth2: 0x8a2a22, armor: 0x3b2c24, trim: 0xc8202a, hat: 'hachi', hatC: 0xf0ece0, wep: 'none', h: .98, horo: 1, kyahan: 0xe8e0d0 },   // 伝令：背中に大きな母衣と旗
+    kemuri: { cloth: 0x5a5a62, cloth2: 0x3e3e46, armor: 0x4a4a52, trim: 0x9aa0a8, hat: 'hood', hatC: 0x55555e, wep: 'tanto', h: .98, slim: 1, smokePot: 1 },   // 煙使い：腰に煙の壺（割れると煙が晴れる）
+    amime: { cloth: 0x3a3228, cloth2: 0x2a241c, armor: 0x4a4038, trim: 0x8a8e96, hat: 'hachi', hatC: 0x8a8e96, wep: 'none', h: 1.04, net: 1 },   // 鎖網使い：頭上で鎖の網を回す
+    inu: { cloth: 0x6a5430, cloth2: 0x4a3a22, armor: 0x3b2c24, trim: 0xc8a050, hat: 'jingasa', hatC: 0x3a2e1e, wep: 'none', h: 1, rope: 1 },   // 犬使い：腰に太い縄の束
+    hiya: { cloth: 0x5a2a1e, cloth2: 0x3e1e16, armor: 0x3b2c24, trim: 0xe8902a, hat: 'jingasa', hatC: 0x2a1e18, wep: 'bow', h: 1, quiver: 1 },   // 火矢櫓の弓兵：火矢の箙
     jonin: { cloth: 0x15161a, cloth2: 0x101114, armor: 0x15161a, trim: 0xc8202a, hat: 'hood', hatC: 0x15161a, wep: 'tanto2', h: 1.02, slim: 1, scarf: 1 }
   };
 
@@ -59,7 +63,19 @@
     else if (L.hat === 'hood') { P(b, BALL, L.hatC, 0, .82, -.015, .31, .34, .31); P(b, BOX, SKIN, 0, .83, .13, .2, .08, .06); P(b, BALL, DARK, -.055, .835, .158, .04, .04, .02); P(b, BALL, DARK, .055, .835, .158, .04, .04, .02); P(b, BOX, L.hatC, 0, .74, .12, .22, .12, .08); }
     if (L.scarf) { P(b, CYL, L.trim, 0, .64, 0, .2, .08, .2); P(b, BOX, L.trim, .05, .5, -.16, .08, .3, .03, .3); }
     const body = new T3.Mesh(merge(b), mat); body.castShadow = true; hips.add(body);
-    let bellM = null, shield = null, fuseM = null, horoM = null;
+    let bellM = null, shield = null, fuseM = null, horoM = null, pot = null, net = null;
+    if (L.smokePot) { // 腰の煙の壺：灰色の素焼き、口から細い煙
+      const f = []; P(f, BALL, 0x6a6a70, 0, 0, 0, .3, .3, .3); P(f, CYL, 0x3a3a40, 0, .15, 0, .14, .08, .14); P(f, CYL, 0xc8b890, 0, .2, 0, .06, .06, .06); P(f, BOX, 0x8a7a60, 0, .22, -.08, .02, .2, .02);
+      pot = new T3.Mesh(merge(f), mat); pot.castShadow = true; pot.position.set(.26, -.02, .14); hips.add(pot);
+      const sm = new T3.Mesh(new T3.SphereGeometry(.16, 8, 6), new T3.MeshBasicMaterial({ color: 0xb8bcc4, transparent: true, opacity: .45, depthWrite: false })); sm.position.set(0, .34, 0); pot.add(sm); pot.userData.sm = sm; }
+    if (L.net) { // 鎖の網：頭上で回す丸い網（鉄の輪と放射の鎖）
+      const f = []; P(f, new T3.TorusGeometry(.75, .035, 4, 24), 0x8a8e96, 0, 0, 0, 1, 1, 1, Math.PI / 2);
+      for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; P(f, BOX, 0x6a6e76, Math.cos(a) * .37, 0, Math.sin(a) * .37, .74, .02, .02, 0, -a, 0); }
+      P(f, new T3.TorusGeometry(.4, .02, 4, 18), 0x6a6e76, 0, 0, 0, 1, 1, 1, Math.PI / 2); P(f, BALL, 0x4a4e56, 0, 0, 0, .12, .12, .12);
+      for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; P(f, BALL, 0x3a3e46, Math.cos(a) * .78, 0, Math.sin(a) * .78, .1, .1, .1); }
+      net = new T3.Mesh(merge(f), mat); const tilt = new T3.Group(); tilt.position.set(.25, 1.3, .1); tilt.rotation.set(.35, 0, -.3); tilt.add(net); hips.add(tilt); }
+    if (L.rope) { const f = []; P(f, new T3.TorusGeometry(.16, .05, 5, 12), 0xc8b088, .26, .02, .05, 1, 1, 1, 0, Math.PI / 2); P(f, new T3.TorusGeometry(.13, .05, 5, 12), 0xb8a078, .28, -.02, .05, 1, 1, 1, 0, Math.PI / 2); const m = new T3.Mesh(merge(f), mat); hips.add(m); }
+    if (L.quiver) { const f = []; P(f, CYL, 0x3a2418, 0, .3, -.2, .16, .6, .16, .35); for (let k = 0; k < 4; k++) { P(f, CYL, WOOD, (k - 1.5) * .05, .68, -.33, .02, .3, .02, .35); P(f, BALL, 0xff7a2a, (k - 1.5) * .05, .83, -.38, .06, .06, .06); } const m = new T3.Mesh(merge(f), mat); hips.add(m); }
     if (L.pots) { // 背負った焙烙の束（黒い素焼きの玉）と導火線の火
       const f = []; P(f, BOX, WOOD, -.18, .25, -.22, .05, .8, .05); P(f, BOX, WOOD, .18, .25, -.22, .05, .8, .05); P(f, BOX, WOOD, 0, .62, -.28, .5, .05, .05);
       for (const [x, y] of [[-.16, .15], [.16, .15], [0, .3], [-.16, .45], [.16, .45]]) { P(f, BALL, 0x2a2622, x, y, -.4, .26, .26, .26); P(f, CYL, 0xc8a870, x, y + .14, -.4, .05, .06, .05); }
@@ -137,9 +153,46 @@
       if (fuseM) { const k = .7 + Math.random() * .3; fuseM.color.setRGB(1, .55 * k, .15 * k); }
       if (match) { const k = .6 + Math.sin(t * 17) * .2 + Math.random() * .2; match.material.color.setRGB(1, .25 * k, .1 * k); }
       if (horoM) { hips.children.forEach(o => { if (o.material === horoM) o.scale.set(1.05 + Math.sin(t * 7) * .06 * mv, .95, .8); }); }
+      if (net) { net.visible = !st.noNet; net.rotation.y += dt * (md === 'wind' ? 16 : st.alert ? 9 : 3); }
+      if (pot) { pot.visible = !st.noPot; pot.userData.sm.scale.setScalar(1 + Math.sin(t * 3) * .2); }
       if (shield) { const g = md === 'wind' || md === 'strike' ? .25 : 0; shield.rotation.y += (g - shield.rotation.y) * a; }
     }
-    return { root, update, mats: bellM ? [mat, bellM] : [mat], fall() { fallT = 0; }, dispose() { root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); } }); mat.dispose(); }, h: 1.75 * s };
+    return { root, update, pot, net, mats: bellM ? [mat, bellM] : [mat], fall() { fallT = 0; }, dispose() { root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); } }); mat.dispose(); }, h: 1.75 * s };
+  }
+
+  // ---- 猟犬：四つ足（胴・頭・耳・尾・脚4本）。mode は人型と同じ名前（walk/run/wind/strike/sleep/stun/blind/look）
+  function dog() {
+    const mat = new T3.MeshStandardMaterial({ vertexColors: true, roughness: .75 }), root = new T3.Group(), body = new T3.Group(); body.position.y = .62; root.add(body);
+    const C = 0x8a5a32, C2 = 0xd8b890, b = [];
+    P(b, BALL, C, 0, 0, 0, .44, .42, .95); P(b, BALL, C2, 0, -.1, .05, .34, .26, .7); P(b, BALL, C, 0, .05, .32, .42, .44, .4);   // 胴・腹・胸
+    P(b, CYL, 0xb8302a, 0, .16, .5, .3, .07, .3, .5);   // 首輪
+    const bm = new T3.Mesh(merge(b), mat); bm.castShadow = true; body.add(bm);
+    const head = new T3.Group(); head.position.set(0, .28, .58); body.add(head); const h = [];
+    P(h, BALL, C, 0, 0, 0, .3, .3, .32); P(h, BOX, C2, 0, -.06, .2, .16, .13, .24); P(h, BALL, DARK, 0, -.02, .33, .07, .06, .05);
+    P(h, BALL, DARK, -.08, .06, .14, .05, .05, .03); P(h, BALL, DARK, .08, .06, .14, .05, .05, .03);
+    P(h, CONE, 0x6a4024, -.1, .2, -.02, .1, .2, .06, 0, 0, .25); P(h, CONE, 0x6a4024, .1, .2, -.02, .1, .2, .06, 0, 0, -.25);
+    const hm = new T3.Mesh(merge(h), mat); hm.castShadow = true; head.add(hm);
+    const tail = new T3.Group(); tail.position.set(0, .12, -.45); body.add(tail); { const t = []; P(t, CONE, C, 0, .18, 0, .1, .38, .1); const m = new T3.Mesh(merge(t), mat); tail.add(m); tail.rotation.x = -.6; }
+    const legs = []; for (const [x, z] of [[-.13, .3], [.13, .3], [-.13, -.3], [.13, -.3]]) { const piv = new T3.Group(); piv.position.set(x, -.05, z); body.add(piv); const l = []; P(l, CYL, C, 0, -.25, 0, .1, .5, .1); P(l, BALL, C2, 0, -.52, .02, .11, .07, .14); const m = new T3.Mesh(merge(l), mat); m.castShadow = true; piv.add(m); legs.push(piv); }
+    let t = 0, ph = 0, fallT = -1;
+    function update(dt, st) {
+      t += dt; const md = st.mode, sp = st.spd || 0, a = 1 - Math.exp(-12 * dt);
+      if (fallT >= 0) { fallT += dt; const k = Math.min(1, fallT / .5); root.rotation.z = k * 1.5; body.position.y = .62 - k * .3; return; }
+      ph += dt * (3 + sp * 1.6); const sw = Math.sin(ph), mv = Math.min(1, sp / 2), gal = sp > 5;
+      let by = .62, bp = 0, hp = 0, hy = 0, wag = Math.sin(t * (md === 'look' || md === 'wind' ? 22 : 9)) * (md === 'sleep' ? 0 : .5);
+      const lg = [sw, -sw, -sw, sw].map(v => v * .7 * mv); if (gal) { lg[0] = lg[1] = sw * .9; lg[2] = lg[3] = -sw * .9; bp = Math.cos(ph) * .12; }
+      if (md === 'idle') hp = Math.sin(t * .8) * .15;
+      if (md === 'look') { hp = .35 + Math.sin(t * 7) * .1; hy = Math.sin(t * 2) * .6; }   // 嗅ぐ：鼻を下げて左右
+      if (md === 'wind') { bp = .25; by = .5; hp = -.2; }
+      if (md === 'strike') { bp = -.25; hp = -.3; lg[0] = lg[1] = -1; lg[2] = lg[3] = .8; }
+      if (md === 'horn') { hp = -.5; bp = -.1; }   // 吠える
+      if (md === 'sleep') { by = .3; for (let i = 0; i < 4; i++) lg[i] = i < 2 ? -1.4 : 1.4; hp = .4; }
+      if (md === 'stun' || md === 'blind') { hy = Math.sin(t * 14) * .5; by = .55; }
+      body.position.y += (by + Math.abs(Math.cos(ph)) * .04 * mv - body.position.y) * a; body.rotation.x += (bp - body.rotation.x) * a;
+      head.rotation.x += (hp - head.rotation.x) * a; head.rotation.y += (hy - head.rotation.y) * a; tail.rotation.z = wag;
+      legs.forEach((l, i) => { l.rotation.x += (lg[i] - l.rotation.x) * a; });
+    }
+    return { root, update, mats: [mat], fall() { fallT = 0; }, dispose() { root.traverse(o => o.isMesh && o.geometry.dispose()); mat.dispose(); }, h: 1 };
   }
 
   // ---- sky foes
@@ -174,6 +227,8 @@
     tengu: { cloth: 0xe8e0d0, cloth2: 0x3a3a46, armor: 0x7a2a2a, trim: 0xe0c060, skin: 0xd04030, nose: 1, wings: 1, wep: 'fan', scale: 2 },
     yuki: { cloth: 0xf0f4fa, cloth2: 0xd8e4f0, armor: 0xb8d0e8, trim: 0x7ab8e8, skin: 0xf4f0f0, hairW: 1, wep: 'ice', scale: 1.9, float: 1 },
     akakuma: { cloth: 0x4a1612, cloth2: 0x2a100c, armor: 0xb0201a, trim: 0xe8b030, skin: 0xc88a6a, wep: 'oodachi', scale: 1.75, kabuto: 1, beard: 1 },   // 侍大将・赤熊：赤い鎧と大太刀
+    suzuran: { cloth: 0x4a2a5a, cloth2: 0x2a1a36, armor: 0x2a1a36, trim: 0xe8c060, skin: 0xf0d0b8, wep: 'tanto', scale: 1.22, hood: 1, suzu: 1, slim: 1 },   // 女忍頭・鈴蘭：紫の装束、腰に金の鈴、逆手の短刀
+    genba: { cloth: 0x3a1010, cloth2: 0x200a0a, armor: 0x1a1a1a, trim: 0xe8402a, skin: 0xd8a888, wep: 'yari', scale: 1.9, kabuto: 1, beard: 1, cape: 1 },   // 城主・鬼灯玄蕃：黒と朱の鎧、火の槍
     maou: { cloth: 0x1a1420, cloth2: 0x100c14, armor: 0x202020, trim: 0xe8b020, skin: SKIN, horns: 1, cape: 1, wep: 'katana2', scale: 2.2, kabuto: 1 }
   };
   function boss(key) {
@@ -193,7 +248,9 @@
     if (B.nose) { P(b, CONE, B.skin, 0, .8, .25, .1, .3, .1, Math.PI / 2); P(b, CYL, 0x1a1418, 0, 1.0, 0, .18, .12, .18); }
     if (B.beard) { P(b, BALL, 0x2a1a14, 0, .68, .1, .26, .2, .16); P(b, BOX, 0x2a1a14, 0, .78, .02, .4, .14, .3); }
     if (B.cape) P(b, BOX, 0x7a1020, 0, .15, -.25, .7, 1.1, .04, .15);
+    if (B.hood) { P(b, BALL, B.cloth2, 0, .82, -.02, .35, .37, .35); P(b, BOX, B.skin, 0, .84, .15, .24, .09, .06); P(b, BALL, DARK, -.06, .845, .18, .045, .04, .02); P(b, BALL, DARK, .06, .845, .18, .045, .04, .02); P(b, BOX, B.cloth2, 0, .74, .13, .26, .13, .08); P(b, BOX, B.trim, .12, .62, -.2, .06, .5, .03, .25); }
     const body = new T3.Mesh(merge(b), mat); body.castShadow = true; hips.add(body);
+    let suzuM = null; if (B.suzu) { suzuM = new T3.MeshStandardMaterial({ color: 0xe8b830, metalness: .8, roughness: .25, emissive: 0x6a4a00 }); const sz = new T3.Mesh(new T3.SphereGeometry(.13, 12, 9), suzuM); sz.position.set(-.3, .02, .16); hips.add(sz); const cd = new T3.Mesh(new T3.BoxGeometry(.02, .12, .02), new T3.MeshBasicMaterial({ color: 0xc8202a })); cd.position.set(-.3, .14, .16); hips.add(cd); }
     let wing = null; if (B.wings) { const w = []; for (const sg of [-1, 1]) { P(w, BOX, 0x2a2a30, sg * .6, .5, -.25, 1, .7, .03, 0, sg * .3, sg * .2); P(w, BOX, 0x1a1a20, sg * 1.0, .35, -.3, .7, .5, .03, 0, sg * .4, sg * .5); } wing = new T3.Mesh(merge(w), mat); hips.add(wing); }
     const legs = [], arms = [];
     for (const sg of [-1, 1]) { const piv = new T3.Group(); piv.position.set(sg * .15, 0, 0); hips.add(piv); const l = []; P(l, CYLT, B.cloth2, 0, -.27, 0, .27, .54, .3); P(l, CYL, B.armor, 0, -.67, 0, .17, .34, .17); P(l, BOX, DARK, 0, -.88, .05, .17, .08, .3); const m = new T3.Mesh(merge(l), mat); m.castShadow = true; piv.add(m); legs.push(piv); if (B.float) piv.visible = false; }
@@ -206,6 +263,8 @@
         else if (B.wep === 'oodachi') { P(a, CYL, DARK, 0, -.66, .2, .06, .45, .06, Math.PI / 2); P(a, BOX, B.trim, 0, -.66, .44, .16, .03, .16, Math.PI / 2); P(a, BOX, METAL, 0, -.66, 1.45, .035, 2.05, .12, Math.PI / 2); }
         else if (B.wep === 'naginata') { P(a, CYL, WOOD, 0, -.66, .4, .05, 2.4, .05, Math.PI / 2); P(a, BOX, METAL, 0, -.66, 1.75, .03, .6, .12, Math.PI / 2); }
         else if (B.wep === 'fan') { P(a, CYL, 0x3a6a3a, 0, -.66, .45, .5, .04, .7, 0, 0, Math.PI / 2); }
+        else if (B.wep === 'tanto') { P(a, CYL, DARK, 0, -.66, .1, .04, .22, .04, Math.PI / 2); P(a, BOX, METAL, 0, -.86, .05, .025, .45, .06, .3); }
+        else if (B.wep === 'yari') { P(a, CYL, 0x2a1a14, 0, -.66, .5, .05, 3, .05, Math.PI / 2); P(a, CONE, 0xff6a2a, 0, -.66, 2.15, .1, .5, .06, Math.PI / 2); P(a, BOX, B.trim, 0, -.66, 1.85, .14, .06, .14, Math.PI / 2); }
         else if (B.wep === 'ice') { P(a, CONE, 0xbfe6ff, 0, -.66, .6, .18, .9, .18, Math.PI / 2); }
       }
       const m = new T3.Mesh(merge(a), mat); m.castShadow = true; piv.add(m); arms.push(piv); }
@@ -226,7 +285,7 @@
       for (const [o, k] of [[arms[0].rotation, [-aL[0], aL[1], aL[2]]], [arms[1].rotation, [-aR[0], aR[1], aR[2]]], [legs[0].rotation, gL], [legs[1].rotation, gR]]) { o.x += (k[0] - o.x) * a; o.y += (k[1] - o.y) * a; o.z += (k[2] - o.z) * a; }
       hips.rotation.x += (lt - hips.rotation.x) * a; hips.position.y = y + Math.abs(Math.cos(ph)) * .04 * mv; if (wing) wing.rotation.y = Math.sin(t * (md === 'fly' ? 9 : 2)) * (md === 'fly' ? .5 : .1);
     }
-    return { root, update, mats: [mat], fall() { fallT = 0; }, dispose() { root.traverse(o => o.isMesh && o.geometry.dispose()); mat.dispose(); }, h: 1.8 * B.scale, scale: B.scale };
+    return { root, update, mats: [mat], suzuM, fall() { fallT = 0; }, dispose() { root.traverse(o => o.isMesh && o.geometry.dispose()); mat.dispose(); }, h: 1.8 * B.scale, scale: B.scale };
   }
 
   function build0(type, o) {
@@ -234,6 +293,7 @@
     if (type === 'shiki') return bird();
     if (type === 'onibi') return wisp();
     if (type === 'boss') return boss(o);
+    if (type === 'dog') return dog();
     return humanoid(type, o);
   }
   // 見た目の仕上げ（gfx.js）：アニメ調の陰影と輪郭線
