@@ -29,6 +29,8 @@
     yumi: { cloth: 0x3d5a3a, cloth2: 0x2c4430, armor: 0x3b2c24, trim: 0xa8a070, hat: 'jingasa', hatC: 0x2a2e22, wep: 'bow', h: 1 },
     mihari: { cloth: 0x6a6a62, cloth2: 0x4a4a46, armor: 0x4a3a2a, trim: 0xb8392a, hat: 'hachi', hatC: 0xd8d0c0, wep: 'lantern', h: .98 },
     shino: { cloth: 0x2c2638, cloth2: 0x221d2c, armor: 0x2c2638, trim: 0x6a5a8a, hat: 'hood', hatC: 0x2c2638, wep: 'tanto', h: .96, slim: 1 },
+    kane: { cloth: 0x5a4a3a, cloth2: 0x3e3228, armor: 0x4a3a2a, trim: 0xd8a83a, hat: 'hachi', hatC: 0xd8d0c0, wep: 'shumoku', h: 1, bell: 1 },   // 鐘番：背中に大きな金の鐘
+    tate: { cloth: 0x3a3a46, cloth2: 0x2a2a34, armor: 0x2c2420, trim: 0x8a8e96, hat: 'jingasa', hatC: 0x1e2024, wep: 'yari', h: 1.04, shield: 1 },   // 大盾：体より大きな木の盾（鉄の縁）
     jonin: { cloth: 0x15161a, cloth2: 0x101114, armor: 0x15161a, trim: 0xc8202a, hat: 'hood', hatC: 0x15161a, wep: 'tanto2', h: 1.02, slim: 1, scarf: 1 }
   };
 
@@ -54,6 +56,18 @@
     else if (L.hat === 'hood') { P(b, BALL, L.hatC, 0, .82, -.015, .31, .34, .31); P(b, BOX, SKIN, 0, .83, .13, .2, .08, .06); P(b, BALL, DARK, -.055, .835, .158, .04, .04, .02); P(b, BALL, DARK, .055, .835, .158, .04, .04, .02); P(b, BOX, L.hatC, 0, .74, .12, .22, .12, .08); }
     if (L.scarf) { P(b, CYL, L.trim, 0, .64, 0, .2, .08, .2); P(b, BOX, L.trim, .05, .5, -.16, .08, .3, .03, .3); }
     const body = new T3.Mesh(merge(b), mat); body.castShadow = true; hips.add(body);
+    let bellM = null, shield = null;
+    if (L.bell) { // 背負った鐘（金色に光る）と背負い枠
+      const f = []; P(f, BOX, WOOD, -.18, .25, -.22, .05, .9, .05); P(f, BOX, WOOD, .18, .25, -.22, .05, .9, .05); P(f, BOX, WOOD, 0, .66, -.3, .5, .05, .05);
+      const fm = new T3.Mesh(merge(f), mat); fm.castShadow = true; hips.add(fm);
+      bellM = new T3.MeshStandardMaterial({ color: 0xd8a030, metalness: .75, roughness: .3, emissive: 0x6a4200 });
+      const bl = new T3.Mesh(new T3.LatheGeometry([[0, .62], [.14, .6], [.2, .5], [.22, .2], [.3, 0], [.28, -.02], [0, -.02]].map(([x, y]) => new T3.Vector2(x, y)), 14), bellM);
+      bl.position.set(0, .02, -.36); bl.castShadow = true; hips.add(bl); }
+    if (L.shield) { // 盾は左手の前に立てて持つ（正面を覆う）
+      const sh = []; P(sh, BOX, 0x7a5a36, 0, 0, 0, .95, 1.55, .1); for (const y of [-.4, .1, .55]) P(sh, BOX, 0x5a3e24, 0, y, .055, .9, .06, .02);
+      P(sh, BOX, 0x8a8e96, 0, .79, 0, 1.01, .06, .14); P(sh, BOX, 0x8a8e96, 0, -.79, 0, 1.01, .06, .14); P(sh, BOX, 0x8a8e96, .49, 0, 0, .06, 1.6, .14); P(sh, BOX, 0x8a8e96, -.49, 0, 0, .06, 1.6, .14);
+      P(sh, BALL, 0xc8202a, 0, .25, .06, .2, .2, .03);
+      shield = new T3.Mesh(merge(sh), mat); shield.castShadow = true; shield.position.set(-.08, .12, .5); hips.add(shield); }
     // legs (hip pivot)
     const legs = []; for (const sg of [-1, 1]) { const piv = new T3.Group(); piv.position.set(sg * .12, 0, 0); hips.add(piv); const l = [];
       P(l, CYLT, L.cloth2, 0, -.25, 0, .2, .5, .22); P(l, CYL, L.kyahan || 0x3a3630, 0, -.66, 0, .13, .34, .13); P(l, CYL, WHITE, 0, -.53, 0, .135, .04, .135); P(l, BOX, DARK, 0, -.87, .04, .13, .08, .24);
@@ -67,6 +81,7 @@
     if (L.wep === 'yari') { P(w, CYL, WOOD, 0, .45, 0, .05, 2.7, .05); P(w, CONE, METAL, 0, 1.97, 0, .09, .36, .05); P(w, BALL, L.trim, 0, 1.72, 0, .09, .09, .09); }
     else if (L.wep === 'katana' || L.wep === 'tanto' || L.wep === 'tanto2') { const ln = L.wep === 'katana' ? .95 : .45; P(w, CYL, DARK, 0, .03, 0, .045, .28, .045); P(w, BOX, L.trim, 0, .18, 0, .13, .03, .13); P(w, BOX, METAL, 0, .2 + ln / 2, 0, .03, ln, .07); }
     else if (L.wep === 'lantern') { P(w, CYL, WOOD, 0, .35, 0, .035, .8, .035); }
+    else if (L.wep === 'shumoku') { P(w, CYL, WOOD, 0, .3, 0, .035, .6, .035); P(w, CYL, WOOD, 0, .62, 0, .11, .28, .11, 0, 0, Math.PI / 2); }
     if (w.length) { const m = new T3.Mesh(merge(w), mat); m.castShadow = true; hand.add(m); }
     const handL = new T3.Group(); handL.position.y = -.6; arms[0].add(handL);
     if (L.wep === 'bow') { P(wl, BOW, 0x5a2a1a, 0, 0, .05, 1, 1, 1, 0, -Math.PI / 2, -Math.PI / 2); P(wl, CYL, WHITE, 0, 0, -.39, .012, 1.43, .012); }
@@ -74,7 +89,7 @@
     if (wl.length) { const m = new T3.Mesh(merge(wl), mat); m.castShadow = true; handL.add(m); }
     let lamp = null;
     if (L.wep === 'lantern') { lamp = new T3.Mesh(new T3.CylinderGeometry(.16, .16, .36, 8), new T3.MeshBasicMaterial({ color: 0xffc070 })); lamp.position.set(0, .62, .12); hand.add(lamp); }
-    const WA = { yari: { idle: .15, wind: 1.25, strike: 1.57, run: .5, walk: .2 }, katana: { idle: 2.3, wind: -.35, strike: 1.9, guard: .55, run: 2.4, walk: 2.3 }, lantern: { idle: .8, walk: .8, run: .9 } };
+    const WA = { shumoku: { idle: .6, horn: -.6, walk: .6, run: .8, strike: 1.6, wind: -.4 }, yari: { idle: .15, wind: 1.25, strike: 1.57, run: .5, walk: .2 }, katana: { idle: 2.3, wind: -.35, strike: 1.9, guard: .55, run: 2.4, walk: 2.3 }, lantern: { idle: .8, walk: .8, run: .9 } };
     WA.tanto = WA.tanto2 = { idle: 2.6, wind: -.2, strike: 1.7, throw: -.4, run: 2.8, walk: 2.6 };
     let ph = Math.random() * 6, t = 0, fallT = -1, base = 0;
     const lerpA = (o, k, a) => { o.x += (k[0] - o.x) * a; o.y += (k[1] - o.y) * a; o.z += (k[2] - o.z) * a; };
@@ -103,8 +118,10 @@
       hips.rotation.x += (lt - hips.rotation.x) * a; hips.rotation.z += (roll - hips.rotation.z) * a; body.rotation.y += (hy * .5 - body.rotation.y) * a;
       hips.position.y = .92 * s + bob + base;
       if (lamp) lamp.material.color.setHSL(.09, 1, .62 + Math.sin(t * 13) * .05);
+      if (bellM) { const k = md === 'horn' ? .7 + Math.abs(Math.sin(t * 9)) * .6 : .35 + Math.sin(t * 2) * .1; bellM.emissive.setRGB(.42 * k, .26 * k, 0); }
+      if (shield) { const g = md === 'wind' || md === 'strike' ? .25 : 0; shield.rotation.y += (g - shield.rotation.y) * a; }
     }
-    return { root, update, mats: [mat], fall() { fallT = 0; }, dispose() { root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); } }); mat.dispose(); }, h: 1.75 * s };
+    return { root, update, mats: bellM ? [mat, bellM] : [mat], fall() { fallT = 0; }, dispose() { root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); } }); mat.dispose(); }, h: 1.75 * s };
   }
 
   // ---- sky foes

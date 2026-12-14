@@ -40,7 +40,20 @@
       fog: 0x2c2238, hi: 0x140c24, exp: 1, far: 260, gc: 0x7a8a52, grass: .5,
       pal: { g1: 0x4c7036, g2: 0x6c8c44, rock: 0x6c6460, dirt: 0x8a7458, sand: 0xa89880, bed: 0x34302c },
       trees: { sakura: .4, pine: .6 }, treeN: 800, sites: ['mura', 'sekisho', 'toride', 'tera', 'yagura'], town: 1,
-      names: ['朱雀', '一条', '五条', '鴨川', '羅生', '東山', '西陣'], boss: 'maou', bossName: '魔王・天下人' }
+      names: ['朱雀', '一条', '五条', '鴨川', '羅生', '東山', '西陣'], boss: 'maou', bossName: '魔王・天下人' },
+    // メインの最初の領地「霞野」：地形は固定（fixed の配置で上書き）。中身（敵・宝）は遠征ごとに変わる
+    kasumi: { name: '霞野', sub: '鬼灯城', seed: 7707, base: 7, relief: .75, ridge: .7, river: 1, lake: 0, time: 'day', core: 1,
+      fog: 0xc6d0d8, hi: 0x5a86b8, exp: .9, far: 300, gc: 0x6f9446, grass: 1,
+      pal: { g1: 0x548c34, g2: 0x92b046, rock: 0x857f74, dirt: 0x9c7a4c, sand: 0xb7a582, bed: 0x4a4a3c },
+      trees: { pine: .5, broad: .35, maple: .15 }, treeN: 1300, sites: [], names: [], boss: 'oni', bossName: '城主・鬼灯玄蕃',
+      fixed: {
+        spawn: [30, -292], castle: [70, 250],
+        river: [[-60, 440], [-80, 260], [-40, 130], [-90, 20], [-60, -100], [-40, -200], [-70, -320], [-90, -450]],
+        sites: [{ kind: 'yaei', x: 125, z: -200, name: '犬小屋の陣', inu: 1 }, { kind: 'mura', x: -175, z: -120, name: '霞の村' }, { kind: 'monomi', x: 175, z: -55, name: '物見櫓' },
+          { kind: 'toride', x: 30, z: -15, name: '赤柵砦' }, { kind: 'sekisho', x: 85, z: 120, name: '霞の関' }, { kind: 'tera', x: 235, z: 150, name: '鬼灯の別邸' }],
+        // 難所の崖（高さマップを持ち上げた台地）：dy＝まわりより高い分
+        mesas: [{ id: 'hokora', x: -128, z: -250, r: 12, dy: 17 }, { id: 'toge', x: 165, z: 150, r: 14, dy: 30 }, { id: 'taki', x: -225, z: 120, r: 22, dy: 26 }, { id: 'taka', x: -255, z: 275, r: 20, dy: 48 }]
+      } }
   };
   const ORDER = ['yama', 'take', 'mizu', 'kiri', 'yuki', 'miyako'];
   const KIND = {
@@ -49,7 +62,8 @@
     mura: { r: 38, raise: 0, ramp: 30, nm: n => n + '村', obj: 'kyushutsu' },
     yaei: { r: 28, raise: 0, ramp: 30, nm: n => n + 'の陣', obj: 'yakiuchi' },
     tera: { r: 32, raise: 13, ramp: 44, nm: n => n + '寺', obj: 'ansatsu' },
-    yagura: { r: 30, raise: 4, ramp: 34, nm: n => n + 'の物見', obj: 'touchi' }
+    yagura: { r: 30, raise: 4, ramp: 34, nm: n => n + 'の物見', obj: 'touchi' },
+    monomi: { r: 26, raise: 0, ramp: 30, nm: n => n + 'の物見櫓', obj: 'touchi' }
   };
 
   // ---- noise
@@ -89,10 +103,15 @@
       for (let z = HW + 40; z >= -HW - 40; z -= 95) { pts.push([Math.max(-250, Math.min(250, x)), z]); x += (r() - .5) * 230; }
       L.river = chaikin(pts, 3); L.riverW = 9;
     }
+    const F = def.fixed;
+    if (F) { L.river = chaikin(F.river.map(p => p.slice()), 3); L.riverW = 9; L.mesas = F.mesas.map(m => Object.assign({ y: baseH(m.x, m.z) + m.dy }, m)); }
     if (def.lake) L.lake = { x: (r() - .5) * 60, z: 10 + (r() - .5) * 40, r: 118 };
     const rivD = (x, z) => L.river ? polyDist(x, z, L.river) : 1e9;
     const lakeD = (x, z) => L.lake ? Math.hypot(x - L.lake.x, z - L.lake.z) - L.lake.r : 1e9;
     // spawn (the hideout) in the south, the castle in the north
+    if (F) { L.spawn = { x: F.spawn[0], z: F.spawn[1], r: 16 }; L.castle = { x: F.castle[0], z: F.castle[1], r: 62 };
+      F.sites.forEach((st, i) => { const K = KIND[st.kind]; L.sites.push({ id: i, kind: st.kind, x: st.x, z: st.z, r: K.r, y: baseH(st.x, st.z) + K.raise, ramp: K.ramp, name: st.name, obj: K.obj, inu: st.inu }); }); }
+    else {
     { let best = null; for (let t = 0; t < 60; t++) { const x = (r() - .5) * 300, z = -296 + r() * 12, s = Math.min(rivD(x, z), lakeD(x, z)); if (!best || s > best.s) best = { x, z, s }; if (s > 70) break; } L.spawn = { x: best.x, z: best.z, r: 16 }; }
     { let best = null; for (let t = 0; t < 80; t++) { const x = (r() - .5) * 300, z = 228 + r() * 12, s = Math.min(rivD(x, z), lakeD(x, z) + 40); if (!best || s > best.s) best = { x, z, s }; if (s > 110) break; } L.castle = { x: best.x, z: best.z, r: 62 }; }
     // bases
@@ -108,6 +127,7 @@
       }
       const y = baseH(best.x, best.z) + K.raise;
       L.sites.push({ id: i, kind: order[i], x: best.x, z: best.z, r: K.r, y, ramp: K.ramp, name: K.nm(def.names[i]), obj: K.obj });
+    }
     }
     L.castle.y = Math.max(baseH(L.castle.x, L.castle.z), baseH(L.castle.x + 40, L.castle.z), baseH(L.castle.x - 40, L.castle.z), baseH(L.castle.x, L.castle.z - 40)) + 17;
     L.spawn.y = baseH(L.spawn.x, L.spawn.z);
@@ -142,6 +162,7 @@
       if (L.river) { const d = L.rivD(x, z), w = L.riverW + nz(x / 40, z / 40) * 6; const t = 1 - sstep(w, w + 26, d); if (t > 0) y = y + (-4.6 - y) * t; }
       if (L.lake) { const d = L.lakeD(x, z) + (nz.fbm(x / 50, z / 50, 2) - .5) * 40; const t = 1 - sstep(-30, 22, d); if (t > 0) y = y + (-6.5 - y) * t; }
       for (const f of flats) { const d = Math.hypot(x - f.x, z - f.z); if (d < f.r + f.ramp) { const t = 1 - sstep(f.r, f.r + f.ramp, d); y = y + (f.y - y) * t; } }
+      if (L.mesas) for (const m of L.mesas) { const d = Math.hypot(x - m.x, z - m.z) + (nz(x / 14 + 50, z / 14) - .5) * 7; if (d < m.r + 6) { const t = 1 - sstep(m.r, m.r + 5, d); y = y + (m.y + (nz(x / 9, z / 9) - .5) * 1.2 - y) * t; } }
       const e = Math.max(Math.abs(x), Math.abs(z)) - 296; if (e > 0) y += Math.pow(e / 62, 2) * (70 + nz(x / 70, z / 70) * 50);
       h[j * N + i] = y;
     }
@@ -172,7 +193,7 @@
     const def = DEFS[key], L = layout(def), T = terrain(def, L), r = rngOf(def.seed + 77);
     c.setTerrain({ S, N, X0: -HW, h: T.h, col: T.col });
     const { B, D, G, M } = c, TH = c.TH;
-    const info = { key, def, L, sites: [], spawn: null, castle: null, coins: [], seals: [], patrols: [], air: [], perches: [] };
+    const info = { key, def, L, sites: [], spawn: null, castle: null, coins: [], seals: [], patrols: [], air: [], perches: [], okugi: [], chests: [] };
     const roadD = (x, z) => { let d = 1e9; for (const rd of L.roads) { const q = polyDist(x, z, rd); if (q < d) d = q; } return d; };
     const minH = (x0, x1, z0, z1) => Math.min(TH(x0, z0), TH(x1, z0), TH(x0, z1), TH(x1, z1), TH((x0 + x1) / 2, (z0 + z1) / 2));
     // boxes of the current base: guards are placed where nothing stands
@@ -270,7 +291,7 @@
     const prefixes = def.names;
     for (const st of L.sites) {
       occ = []; const { x, z, r: R, y } = st, si = { id: st.id, kind: st.kind, name: st.name, obj: st.obj, x, y, z, r: R, guards: [], air: [], piles: [], scroll: null, cage: null };
-      const addG = (type, gx, gz, o = {}) => { const gy = o.y != null ? o.y : TH(gx, gz); si.guards.push(Object.assign({ type, x: gx, y: gy, z: gz, yaw: r() * Math.PI * 2 }, o)); };
+      const addG = (type, gx, gz, o = {}) => { if (def.core && type === 'mihari') type = 'kane'; const gy = o.y != null ? o.y : TH(gx, gz); si.guards.push(Object.assign({ type, x: gx, y: gy, z: gz, yaw: r() * Math.PI * 2 }, o)); };
       const spot = (m = 1.2, rr = R * .8) => { for (let t = 0; t < 40; t++) { const a = r() * Math.PI * 2, d = Math.sqrt(r()) * rr, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (free(px, pz, m)) return [px, pz]; } return [x + (r() - .5) * 6, z + (r() - .5) * 6]; };
       const toward = Math.atan2(L.castle.x - x, L.castle.z - z);
       if (st.kind === 'toride') {
@@ -291,6 +312,7 @@
         { const [gx, gz] = spot(); addG('samu', gx, gz, { leader: true }); }
         addG('ashi', x - 3, z - hs - 2, { yaw: Math.PI }); addG('ashi', x + 3, z - hs - 2, { yaw: Math.PI });
         si.air.push({ type: 'tako', x, y: y + 22, z, R: 30 });
+        if (def.core) { const ty = tower(x, y, z + 18, 20, { s: 2.4 }); info.okugi.push({ id: 'tengu', x, y: ty, z: z + 18 }); }   // 大櫓
       } else if (st.kind === 'sekisho') {
         // a checkpoint: a fence across the land with a gate, a guardhouse; the officer (役人) is the target
         const ax = Math.abs(Math.cos(toward)) > .7 ? 'x' : 'z', hs = 22, gw = 7;
@@ -334,6 +356,14 @@
         for (let k = 0; k < 4; k++) { const [gx, gz] = spot(); addG('shino', gx, gz); }
         for (let k = 0; k < 2; k++) { const [gx, gz] = spot(); addG('ashi', gx, gz); }
         si.air.push({ type: 'shiki', x: x - 10, y: y + 18, z, R: 22, n: 5 }); si.air.push({ type: 'shiki', x: x + 10, y: y + 24, z: z + 6, R: 18, n: 4 });
+      } else if (st.kind === 'monomi') {
+        // 物見櫓：見上げるほど高い櫓がひとつ。梯子はない。壁を登れる者だけがてっぺんに立てる
+        const ty = tower(x, y, z, 24, { s: 2.6, bell: true }); info.okugi.push({ id: 'ni', x: x, y: ty, z: z });
+        for (const a of [-1, 1]) { const tx = x + a * 15, tz = z + 9, t2 = tower(tx, y, tz, 7); addG('yumi', tx, tz, { y: t2 + .02, post: true }); }
+        house(x - 5, y, z - 14, 8, 6, 3.6, { roof: 'straw', rh: 2.4, wall: 'wood', lit: true }); fire(x + 7, y, z - 6); nobori(x - 3, y, z + 5); nobori(x + 3, y, z + 5, 'clothB');
+        addG('mihari', x + 4, z - 5);
+        for (let k = 0; k < 4; k++) { const [gx, gz] = spot(); addG('ashi', gx, gz); }
+        { const [gx, gz] = spot(); addG('samu', gx, gz, { leader: true }); }
       } else if (st.kind === 'yagura') {
         // lookout towers on a rise: archers high up; rope lines between the towers
         const tw = []; for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2 + .4, tx = x + Math.cos(a) * 17, tz = z + Math.sin(a) * 17, ty = tower(tx, y, tz, 13 + (k % 2) * 4, { bell: k === 0 }); tw.push([tx, ty, tz]); addG(k === 0 ? 'mihari' : 'yumi', tx, tz, { y: ty + .02, post: true }); }
@@ -343,7 +373,30 @@
         { const [gx, gz] = spot(); addG('samu', gx, gz, { leader: true }); }
         si.air.push({ type: 'tako', x, y: y + 26, z, R: 28 }); si.air.push({ type: 'shiki', x, y: y + 20, z, R: 30, n: 4 });
       }
+      if (def.core) {
+        // 大盾：拠点ごとに足軽の1〜2人が大盾になる（村は除く）
+        if (st.kind !== 'mura') { let n = st.kind === 'toride' || st.kind === 'sekisho' ? 2 : 1; for (const g of si.guards) if (n > 0 && g.type === 'ashi' && !g.post) { g.type = 'tate'; n--; } }
+        if (st.inu) for (let k = 0; k < 3; k++) { const [kx, kz] = spot(2, R * .6); box(kx - .9, kx + .9, y - .3, y + 1.2, kz - .8, kz + .8, 'wood'); D(G.roof, M.straw, kx, y + 1.6, kz, 0, 2.2, .9, 2); }
+        { const [cx, cz] = spot(1.4, R * .5); info.chests.push([cx, y, cz]); }
+      }
       info.sites.push(si);
+    }
+    // ---- 難所（固定の台地）：崖の祠＝壁の巻、峠＝凧の巻、滝の上＝水蜘蛛の巻、鷹の峰
+    if (L.mesas) for (const m of L.mesas) {
+      occ = []; const yt = TH(m.x, m.z);
+      if (m.id === 'hokora') {
+        house(m.x + 2.5, yt, m.z + 3, 4, 3.2, 2.6, { roof: 'red', rh: 1.6, wall: 'wood', lit: true });
+        for (const sx of [-1.6, 1.6]) box(m.x - 3 + sx - .2, m.x - 3 + sx + .2, yt - .5, yt + 3.4, m.z - 5 - .2, m.z - 5 + .2, 'red');
+        D(G.box, M.red, m.x - 3, yt + 3.3, m.z - 5, 0, 4.4, .3, .35); D(G.box, M.roofDark, m.x - 3, yt + 3.7, m.z - 5, 0, 5, .25, .5);
+        info.okugi.push({ id: 'kabe', x: m.x - 3, y: yt, z: m.z - 1 });
+        // 祠の裏の岩：崖の下から少しずつ高くなる岩の柱。跳んだ高さから一つ上の岩の上面へクナイを刺して登っていく
+        const a0 = Math.atan2(L.spawn.z - m.z, L.spawn.x - m.x) + .9, dd = m.r + 7.5, gb = TH(m.x + Math.cos(a0) * dd, m.z + Math.sin(a0) * dd), H = yt - gb, dh = 3.4, n = Math.max(2, Math.ceil(H / dh) - 1);   // 上から3.4mずつ下がる（跳んだ足の高さ2.85mより上、跳んだ手の高さ4.2mより下）。一番下の柱は跳んで乗れることもある
+        info.steps = []; info.stepBase = gb;
+        for (let i = 0; i < n; i++) { const a = a0 - i * .36, px = m.x + Math.cos(a) * dd, pz = m.z + Math.sin(a) * dd, top = yt - dh * (n - i);
+          B(px - 1.4, px + 1.4, TH(px, pz) - 1, top, pz - 1.4, pz + 1.4, 'rock'); info.steps.push([px, top, pz]); }
+      } else if (m.id === 'toge') { info.okugi.push({ id: 'tako', x: m.x, y: yt, z: m.z }); info.chests.push([m.x + 4, yt, m.z + 3]); nobori(m.x - 3, yt, m.z, 'clothR'); }
+      else if (m.id === 'taki') { info.okugi.push({ id: 'mizu', x: m.x + 3, y: yt, z: m.z }); info.chests.push([m.x - 4, yt, m.z - 2]); }
+      else if (m.id === 'taka') { info.chests.push([m.x, yt, m.z]); info.chests.push([m.x + 5, yt, m.z - 4]); }
     }
 
     // ---- the castle (本城): stone walls on a raised hill, the keep (天守), the courtyard where the lord waits
@@ -384,7 +437,7 @@
     }
 
     // ---- trees, rocks, a few roadside things
-    const flats = [...L.sites.map(s => [s.x, s.z, s.r + 6]), [L.castle.x, L.castle.z, L.castle.r + 10], [L.spawn.x, L.spawn.z, L.spawn.r + 6]];
+    const flats = [...L.sites.map(s => [s.x, s.z, s.r + 6]), [L.castle.x, L.castle.z, L.castle.r + 10], [L.spawn.x, L.spawn.z, L.spawn.r + 6], ...(L.mesas || []).map(m => [m.x, m.z, m.r + 14])];
     // the castle town (都): rows of houses along the roads, a lantern here and there
     if (def.town) {
       const hs = [];

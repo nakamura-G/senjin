@@ -8,6 +8,7 @@
     const ART = !!(c.art && window.ArtArch && window.ArtNature), A = window.ArtArch, N = window.ArtNature, K = window.ArtKit, GH = ART ? { ghost: true } : {};
     const put = (o, x, y, z, ry = 0, s = 1) => c.art(o, x, y, z, ry, s);
     let seedN = 1; const sd = () => seedN++;
+    const BURNT = !!c.burnt;   // 焼けた里（メイン）：鬼灯家の夜討ちで焼かれたあと。頭領の屋敷・社・塔・大門は残る
     const HB = 170, info = { spawn: [0, 0, -36], spawnYaw: 0, spots: [], coins: [], walkers: [], deco: {} };
 
     // ---- ground, pond, mountains
@@ -64,7 +65,22 @@
       }
       return y + .5 + rh;
     }
+    // 焼け跡：低い石の土台、炭になった柱（高さまちまち）、崩れた壁の切れ端、倒れた梁、灰の山。土台と壁の切れ端には乗れる
+    function ruin(x, z, w, d, h) {
+      B(x - w / 2, x + w / 2, 0, .45, z - d / 2, z + d / 2, 'stone');
+      const posts = [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1]];
+      for (const [sx, sz] of posts) { if (rng() < .25) continue; const ph = .8 + rng() * (h * .8), px = x + sx * (w / 2 - .3), pz = z + sz * (d / 2 - .3);
+        B(px - .28, px + .28, .45, .45 + ph, pz - .28, pz + .28, 'char'); D(G.box, M.ember, px, .45 + ph + .05, pz, 0, .5, .12, .5, false); }
+      for (let i = 0; i < 2; i++) { const along = rng() < .5, L = (along ? w : d) * (.3 + rng() * .3), wh = .7 + rng() * 1.6, sg = rng() < .5 ? -1 : 1,
+          cx = along ? x + (rng() - .5) * (w - L) : x + sg * (w / 2 - .2), cz = along ? z + sg * (d / 2 - .2) : z + (rng() - .5) * (d - L);
+        if (along) B(cx - L / 2, cx + L / 2, .45, .45 + wh, cz - .2, cz + .2, 'char'); else B(cx - .2, cx + .2, .45, .45 + wh, cz - L / 2, cz + L / 2, 'char'); }
+      for (let i = 0; i < 2; i++) D(G.box, M.char, x + (rng() - .5) * w * .6, .7, z + (rng() - .5) * d * .6, rng() * 3, .35, .35, Math.max(w, d) * (.4 + rng() * .3));
+      for (let i = 0; i < 3; i++) D(G.ball, M.ash, x + (rng() - .5) * w * .7, .45, z + (rng() - .5) * d * .7, 0, 2 + rng() * 2, .5, 2 + rng() * 2, false);
+      (info.smoke = info.smoke || []).push([x, .8, z]);
+      return 2.5;
+    }
     function house(x, z, w, d, h, face, opt = {}) {
+      if (BURNT && !opt.keep) return ruin(x, z, w, d, h);
       if (ART) return houseArt(x, z, w, d, h, face, opt);
       B(x - w / 2, x + w / 2, 0, h, z - d / 2, z + d / 2, opt.wall || 'plaster');
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) D(G.box, M.wood, x + sx * (w / 2 + .05), h / 2, z + sz * (d / 2 + .05), 0, .5, h, .5);
@@ -124,7 +140,7 @@
     function fence(x0, z0, x1, z1, y = 0) { const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(x1 - x0, z1 - z0), n = Math.ceil(L / 2.4); if (ART) { put(A.fence(L), (x0 + x1) / 2, y, (z0 + z1) / 2, a); return; }
       for (let i = 0; i <= n; i++) { const t = i / n; D(G.box, M.wood, x0 + (x1 - x0) * t, y + .6, z0 + (z1 - z0) * t, a, .18, 1.2, .18); }
       for (const hy of [.45, .95]) D(G.box, M.wood, (x0 + x1) / 2, y + hy, (z0 + z1) / 2, a, .08, .1, L); }
-    function stall(x, z, ry, cloth) { // yatai: counter, posts, cloth canopy, a lantern and goods
+    function stall(x, z, ry, cloth) { if (BURNT) { crate(x, z, 0, 1.2); crate(x + 1.4, z + .3, 0, .9); return; } // yatai: counter, posts, cloth canopy, a lantern and goods
       const c = Math.cos(ry), s2 = Math.sin(ry), P = (dx, dz) => [x + dx * c + dz * s2, z - dx * s2 + dz * c];
       const [ax, az] = P(0, .4); B(ax - (c ? 1.7 : .6), ax + (c ? 1.7 : .6), 0, 1.05, az - (c ? .6 : 1.7), az + (c ? .6 : 1.7), 'wood', GH);
       if (ART) { put(A.stall(cloth, sd()), x, 0, z, ry); return; }
@@ -133,15 +149,15 @@
       const [lx, lz] = P(1.5, -1.25); D(G.ball, M.paper, lx, 1.9, lz, 0, .45, .6, .45, false);
       for (let i = 0; i < 4; i++) { const [gx, gz] = P(-1.2 + i * .8, .4); D(G.ball, M[['red', 'straw', 'leaf2', 'paper'][i]], gx, 1.15, gz, 0, .45, .25, .45, false); }
     }
-    function nobori(x, z, cloth, y = 0) { if (ART) { put(A.nobori(cloth), x, y, z, 0); return; } D(G.cyl, M.wood, x, y + 2.5, z, 0, .1, 5, .1); D(G.box, M[cloth], x + .45, y + 3, z, 0, .8, 3.2, .04, false); }
+    function nobori(x, z, cloth, y = 0) { if (BURNT) return; if (ART) { put(A.nobori(cloth), x, y, z, 0); return; } D(G.cyl, M.wood, x, y + 2.5, z, 0, .1, 5, .1); D(G.box, M[cloth], x + .45, y + 3, z, 0, .8, 3.2, .04, false); }
     function well(x, z) { if (ART) { B(x - 1.3, x + 1.3, 0, .9, z - 1.3, z + 1.3, 'stone', { hide: true }); put(A.well(), x, 0, z, rng() * 6); return; } for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; D(G.box, M.stone, x + Math.cos(a) * 1.1, .45, z + Math.sin(a) * 1.1, -a, .5, .9, .9); }
       B(x - 1.3, x + 1.3, 0, .9, z - 1.3, z + 1.3, 'stone', { hide: true }); D(G.disc, M.water, x, .7, z, 0, .9, 1, .9, false);
       for (const sx of [-1, 1]) D(G.box, M.wood, x + sx * 1.1, 1.6, z, 0, .16, 2.2, .16); D(G.box, M.wood, x, 2.7, z, 0, 2.6, .16, .16); D(G.roof, M.roof, x, 3.1, z, 0, 3, .8, 2.2); }
-    function cart(x, z, ry) { if (ART) { B(x - 1, x + 1, 0, 1.4, z - 1, z + 1, 'wood', { hide: true }); put(A.cart(), x, 0, z, ry); return; } D(G.box, M.wood, x, .9, z, ry, 1.6, .3, 2.8); for (const sx of [-1, 1]) D(G.cyl, M.wood, x + sx * .95 * Math.cos(ry), .6, z - sx * .95 * Math.sin(ry), ry, 1.2, .12, 1.2);
+    function cart(x, z, ry) { if (BURNT) { crate(x, z, 0, 1.1); return; } if (ART) { B(x - 1, x + 1, 0, 1.4, z - 1, z + 1, 'wood', { hide: true }); put(A.cart(), x, 0, z, ry); return; } D(G.box, M.wood, x, .9, z, ry, 1.6, .3, 2.8); for (const sx of [-1, 1]) D(G.cyl, M.wood, x + sx * .95 * Math.cos(ry), .6, z - sx * .95 * Math.sin(ry), ry, 1.2, .12, 1.2);
       D(G.ball, M.straw, x, 1.3, z, ry, 1.3, .7, 2.2); B(x - 1, x + 1, 0, 1.4, z - 1, z + 1, 'wood', { hide: true }); }
-    function laundry(x, z, ry, n = 4) { if (ART) { put(A.laundry(n), x, 0, z, ry); return; } const c = Math.cos(ry), s2 = Math.sin(ry); for (const k of [-1, 1]) D(G.box, M.wood, x + k * 3 * c, 1.3, z - k * 3 * s2, 0, .12, 2.6, .12);
+    function laundry(x, z, ry, n = 4) { if (BURNT) return; if (ART) { put(A.laundry(n), x, 0, z, ry); return; } const c = Math.cos(ry), s2 = Math.sin(ry); for (const k of [-1, 1]) D(G.box, M.wood, x + k * 3 * c, 1.3, z - k * 3 * s2, 0, .12, 2.6, .12);
       D(G.box, M.wood, x, 2.5, z, ry, 6, .05, .05, false); for (let i = 0; i < n; i++) { const t = -2.2 + i * 4.4 / (n - 1); D(G.box, M[['clothW', 'clothB', 'clothR', 'clothY'][i % 4]], x + t * c, 2, z - t * s2, ry, 1, 1, .04, false); } }
-    const pots = info.pots = [], reqs = info.reqs = [], courses = info.courses = [];
+    const pots = info.pots = [];
     const pot = (x, y, z) => pots.push([x, y, z]);
 
     // ---- roads
@@ -168,25 +184,25 @@
     // ---- mission hall (任務所) north of the plaza, with the notice board
     const hallTop = house(0, 46, 24, 12, 7, 's', { noren: 'noren', rh: 4, second: true });
     D(G.box, M.wood, 0, 3.2, 39.6, 0, 7, 4, .4); for (let i = 0; i < 6; i++) D(G.box, M.paper, -2.6 + (i % 3) * 2.6, 4.2 - Math.floor(i / 3) * 1.8, 39.3, 0, 1.6, 1.3, .1, false);
-    spot(0, 0, 35, 'board', '任務所', 's'); info.coins.push([0, hallTop + 1.4, 46]);
+    if (!BURNT) spot(0, 0, 35, 'board', '任務所', 's'); info.coins.push([0, hallTop + 1.4, 46]);
 
     // ---- shopping street (east)
-    house(48, 17, 16, 12, 6, 's', { noren: 'red' }); spot(48, 0, 9, 'tea', '茶屋', 's');
+    house(48, 17, 16, 12, 6, 's', { noren: 'red' }); 
     for (const x of [44, 52]) { if (ART) { put(A.props.bench(x), x, 0, 9, 0, 1.6); continue; } D(G.cyl, M.wood, x, 1.6, 8.5, 0, .15, 3.2, .15); D(G.cone, M.red, x, 3.4, 8.5, 0, 4, .8, 4); D(G.box, M.red, x, .5, 8.5, 0, 3, .4, 1, false); }
     house(68, 17, 14, 12, 6, 's'); house(86, 18, 16, 12, 7, 's', { second: true }); house(104, 17, 14, 12, 6, 's');
-    house(49, -17, 18, 12, 6, 'n', { noren: 'noren' }); spot(49, 0, -9, 'shop', '道具屋', 'n');
-    house(70, -17, 16, 12, 6, 'n', { noren: 'purple' }); spot(70, 0, -9, 'cloth', '呉服屋', 'n');
+    house(49, -17, 18, 12, 6, 'n', { noren: 'noren' }); if (!BURNT) spot(49, 0, -9, 'shop', '道具屋', 'n');
+    house(70, -17, 16, 12, 6, 'n', { noren: 'purple' }); if (!BURNT) spot(70, 0, -9, 'cloth', '呉服屋', 'n');
     house(90, -18, 16, 12, 7, 'n'); house(108, -17, 14, 12, 6, 'n');
     // blacksmith at the end of the street: open forge, tall chimney (coin on top)
     house(132, 12, 20, 14, 7, 's', { wall: 'wood' });
     B(138, 142, 0, 19, 10, 14, 'stone'); info.coins.push([140, 20.4, 12]);
     D(G.box, M.stone, 128, .8, 1.5, 0, 4, 1.6, 3); D(G.box, M.glow, 128, 1.7, 1.5, 0, 2.4, .3, 1.8, false); D(G.box, M.metal, 123.5, .6, 1, 0, 1.6, 1.2, .8);
-    spot(124, 0, 3, 'smith', '鍛冶屋', 's'); info.deco.forge = [128, 2, 1.5];
+    if (!BURNT) spot(124, 0, 3, 'smith', '鍛冶屋', 's'); info.deco.forge = [128, 2, 1.5];
     for (const x of [36, 60, 80, 100, 118]) { lantern(x, 0, 7.5); lantern(x, 0, -7.5); }
 
     // ---- homes west of the plaza and around the south road
     house(-42, 26, 14, 12, 6, 'e'); house(-42, 2, 14, 12, 6, 'e', { second: true }); house(-42, -24, 14, 12, 6, 'e');
-    house(-26, -60, 14, 12, 6, 'e'); house(26, -60, 14, 12, 6, 'w'); const catTop = house(-26, -86, 14, 12, 6, 'e', { second: true }); house(26, -88, 16, 12, 6, 'w');
+    house(-26, -60, 14, 12, 6, 'e'); house(26, -60, 14, 12, 6, 'w'); house(-26, -86, 14, 12, 6, 'e', { second: true }); house(26, -88, 16, 12, 6, 'w');
     house(50, -50, 12, 10, 5, 'w'); house(40, 50, 14, 12, 6, 's'); house(64, 56, 12, 10, 5, 's');
     for (const [x, z] of [[-20, -40], [20, -40], [-20, -110], [20, -112], [32, 32], [-30, 40], [-55, -60], [60, -75]]) sakura(x, z, 1 + rng() * .3);
 
@@ -201,7 +217,7 @@
     house(-150, 10, 8, 6, 4, 'e', { roof: 'red' });
 
     // ---- dojo (south-west) with a training yard
-    house(-80, -122, 28, 18, 8, 'n', { rh: 5, noren: 'noren' }); spot(-80, 0, -108, 'dojo', '道場', 'n');
+    house(-80, -122, 28, 18, 8, 'n', { rh: 5, noren: 'noren' }); 
     for (let i = 0; i < 5; i++) { const x = -94 + i * 7; B(x - .45, x + .45, 0, 2.2, -98 - .45, -98 + .45, 'straw', { hide: true });
       if (ART) { const b = K.builder(); b.add(K.lathe([[.42, 0], [.45, .9], [.42, 2.0], [.2, 2.2], [.001, 2.22]], 12), 0xc9a95a, { paint: (t, px, py, pz) => { const a = Math.atan2(pz, px); t.multiplyScalar(.8 + .3 * Math.abs(Math.sin(a * 17))); if (Math.abs(py - .6) < .07 || Math.abs(py - 1.5) < .07) t.copy(K.lin(0x5a3a22)); } }); b.add(K.lathe([[.1, -.3], [.1, 0]], 8), A.C.wood, {}); put(b.build('makiwara'), x, 0, -98, rng()); }
       else D(G.cyl, M.straw, x, 1.1, -98, 0, .9, 2.2, .9); }
@@ -220,39 +236,35 @@
     info.coins.push([126, 23, -64]);
     for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, x = 122 + Math.cos(a) * 14, z = -115 + Math.sin(a) * 9.5; B(x - 1.2, x + 1.2, 0, .55, z - 1.2, z + 1.2, 'rock'); }
     info.deco.onsen = { x: 122, z: -115, rx: 12.5, rz: 8 };
-    house(146, -112, 10, 12, 5, 'w', { wall: 'wood' });
+    house(146, -112, 10, 12, 5, 'w', { wall: 'wood', keep: true });
 
     // ---- on the terrace: five-storey pagoda, chief's house, shrine with torii
     let y = 16; for (let i = 0; i < 5; i++) { const s = 11 - i * 1.6; B(60 - s / 2, 60 + s / 2, y, y + 5.5, 120 - s / 2, 120 + s / 2, i % 2 ? 'wood' : 'plaster', GH);
       if (ART) { const b = K.builder(); A.tier(b, s, 5.5, 0); put(b.build('tier'), 60, y, 120); } y = roof(60, y + 5.5, 120, s, s, 1.6) - .2; }
     B(59.6, 60.4, y, y + 8, 119.6, 120.4, 'metal', { hide: true }); D(G.cyl, M.metal, 60, y + 4, 120, 0, .5, 8, .5); for (let i = 0; i < 5; i++) D(G.cyl, M.metal, 60, y + 1.5 + i * 1.2, 120, 0, 1.4, .2, 1.4);
     info.coins.push([60, y + 8.8, 120]);
-    const chiefTop = house(-40, 126, 26, 16, 7, 's', { rh: 4.5, second: true, noren: 'noren' }); spot(-40, 16, 113, 'chief', '頭領の屋敷', 's');
+    const chiefTop = house(-40, 126, 26, 16, 7, 's', { rh: 4.5, second: true, noren: 'noren', keep: true }); if (!BURNT) spot(-40, 16, 113, 'chief', '頭領の屋敷', 's');
     D(G.box, M.wood, -40, 16.4, 116.4, 0, 26, .8, 3);
     info.coins.push([-40, chiefTop + 1.2, 126]);
     for (let i = 0; i < 6; i++) { const z = 92 + i * 8; B(117, 118, 16, 22, z - .5, z + .5, 'red', { hide: true }); B(126, 127, 16, 22, z - .5, z + .5, 'red', { hide: true });
       if (ART) { put(A.torii(i, { Wd: 9, H: 6.3 }), 122, 16, z); continue; }
       D(G.cyl, M.red, 117.5, 19, z, 0, .9, 6, .9); D(G.cyl, M.red, 126.5, 19, z, 0, .9, 6, .9); D(G.box, M.red, 122, 22.2, z, 0, 13, .7, 1); D(G.box, M.wood, 122, 23, z, 0, 14, .5, 1.2); }
-    const shrineTop = house(122, 148, 12, 10, 6, 's', { roof: 'red', rh: 3 }) ; spot(122, 16, 140, 'omikuji', '社（おみくじ）', 's');
+    const shrineTop = house(122, 148, 12, 10, 6, 's', { roof: 'red', rh: 3, keep: true }) ; 
     void shrineTop;
     for (const [x, z] of [[20, 100], [95, 100], [-75, 100], [140, 150], [-10, 150]]) sakura(x, z, 1.2, 16);
     for (const [x, z] of [[0, 90], [-20, 160], [90, 160], [150, 95]]) pine(x, z, 1.1, 16);
 
     // ---- lived-in details: stalls, banners, wells, carts, laundry, bushes, fences
-    const tip = (x, z, ry, cloth, line, y = 0) => { stall(x, z, ry, cloth); const c = Math.cos(ry), s2 = Math.sin(ry); info.spots.push({ x: x - 1.9 * s2, y, z: z - 1.9 * c, kind: 'tip', label: '屋台', line, kx: x + 1.4 * s2, kz: z + 1.4 * c }); };
-    tip(21, -21, Math.PI * .75, 'clothR', '焼き団子はいかが？ ……そうそう、池の底にかんざしを落とした娘さんが困ってたよ。');
-    tip(-21, -21, -Math.PI * .75, 'clothB', '壺を見かけたら斬ってごらん。小判が入ってることがあるのさ。');
-    tip(-21, 21, -Math.PI * .25, 'clothY', '飛脚の兄ちゃんが屋根の上を走る修行をしてるよ。東の通りの入口さ。');
+    const tip = (x, z, ry, cloth, line, y = 0) => { if (BURNT) return; stall(x, z, ry, cloth); const c = Math.cos(ry), s2 = Math.sin(ry); info.spots.push({ x: x - 1.9 * s2, y, z: z - 1.9 * c, kind: 'tip', label: '屋台', line, kx: x + 1.4 * s2, kz: z + 1.4 * c }); };
+    tip(21, -21, Math.PI * .75, 'clothR', '焼き団子はいかが？ 池の底には、昔の忍が落とした物が沈んでるって話さ。');
+    tip(-21, -21, -Math.PI * .75, 'clothB', '壺を見かけたら斬ってごらん。いい音で割れるよ。');
+    tip(-21, 21, -Math.PI * .25, 'clothY', '屋根の上は見張りの目が届きにくい。忍なら上を通るもんさ。');
     tip(21, 21, Math.PI * .25, 'purple', '伊賀・甲賀・くノ一・鷹匠、流派ごとに得物も戦い方もまるで違うんだとさ。');
-    tip(-10, -72, -Math.PI / 2, 'clothR', '竹林で凧が引っかかったって、子どもが泣いてたよ。');
+    tip(-10, -72, -Math.PI / 2, 'clothR', '竹林のてっぺんまで登ると、里がぜんぶ見渡せるよ。');
     tip(10, -104, Math.PI / 2, 'clothW', '南の大門の上に、何か光る物が見えた気がするねえ。');
     tip(-58, 22, -Math.PI / 2, 'clothB', '滝の裏には洞があるって話だ。濡れてもいいならね。');
-    tip(-62, -100, Math.PI, 'clothY', '道場の師範は的当ての記録にうるさいよ。');
+    tip(-62, -100, Math.PI, 'clothY', '道場の師範は、壁を蹴って登る稽古が好きでねえ。');
     tip(122, -100, 0, 'clothW', '湯上がりの一杯は格別さ。温泉に浸かると次の任務で体が丈夫になるよ。');
-    // 福引き所 (gacha booth) by the south road: a lottery drum on the counter
-    stall(-15, -31, -Math.PI / 2, 'clothR'); D(G.cyl, M.red, -14.6, 1.6, -31.6, 0, 1, .9, 1); D(G.box, M.wood, -14.6, 1.6, -30.9, 0, .1, .1, .7); D(G.ball, M.paper, -14, 1.25, -30.2, 0, .3, .3, .3);
-    nobori(-12.6, -28.6, 'clothY'); nobori(-12.6, -33.4, 'clothY');
-    info.spots.push({ x: -13.1, y: 0, z: -31, kx: -16.4, kz: -31, kind: 'gacha', label: '福引き所' });
     for (const [x, z, c] of [[56.5, 10, 'red'], [40.5, 10, 'red'], [61.5, -10, 'noren'], [78.5, -10, 'purple'], [-66, -106, 'clothW'], [-94, -106, 'clothW'], [116, 0, 'clothR'], [36, -10, 'clothY']]) nobori(x, z, c);
     for (const z of [100, 120, 136]) { nobori(113, z, 'red', 16); nobori(131, z, 'red', 16); }
     well(-28, -36); well(36, -34);
@@ -272,29 +284,32 @@
     { const x = -122, z = -84; D(G.cyl, M.wood, x, 1.3, z, 0, .12, 2.6, .12); D(G.box, M.wood, x, 2.1, z, 0, 2, .12, .12); D(G.box, M.clothB, x, 1.8, z, 0, 1, .9, .3); D(G.ball, M.paper, x, 2.6, z, 0, .55, .55, .55); D(G.cone, M.straw, x, 3, z, 0, 1.2, .5, 1.2); }
     house(-150, -116, 8, 6, 3.6, 'n', { wall: 'wood', roof: 'straw', noProps: true });
 
-    // ---- breakable pots (koban inside), villagers' requests, and two training courses
+    // 焼けた里の本陣：大門の内側の天幕と焚き火。頭領と生き残りが集まる
+    if (BURNT) {
+      const hx = 0, hz = -46;
+      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) B(hx + sx * 4.6 - .15, hx + sx * 4.6 + .15, 0, 3.4, hz + sz * 3.2 - .15, hz + sz * 3.2 + .15, 'wood');
+      D(G.roof, M.clothW, hx, 3.9, hz, 0, 10.6, 1.4, 7.8); B(hx - 5.3, hx + 5.3, 3.4, 3.7, hz - 3.9, hz + 3.9, 'clothW', { hide: true });
+      for (const sx of [-1, 1]) D(G.box, M.clothW, hx + sx * 4.75, 1.9, hz + 1.2, 0, .06, 3, 5);
+      D(G.box, M.wood, hx, .5, hz + 1.5, 0, 4, 1, 1.4);
+      for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; D(G.box, M.stone, hx + Math.cos(a) * 1.1, .2, hz - 8 + Math.sin(a) * 1.1, a, .5, .4, .5, false); }
+      D(G.box, M.glow, hx, .35, hz - 8, .6, .9, .3, .25, false); D(G.box, M.glow, hx, .35, hz - 8, -.6, .9, .3, .25, false);
+      info.deco.fire = [hx, .9, hz - 8]; info.spawn = [0, 0, -66];
+      spot(hx, 0, hz - 3.6, 'honjin', '本陣', 's');
+      spot(-40, 16, 113, 'chief', '頭領の屋敷', 's');
+      for (const [x, z] of [[-14, -40], [16, -52], [-8, -60], [12, -36]]) crate(x, z, 0, 1 + rng() * .3);
+    }
+
+    // ---- breakable pots
     for (const p of [[22, 0, -26], [-24, 0, -26], [-48, 0, 14], [-36, 0, -34], [12, 0, -60], [-12, 0, -128], [48, 0, 25.5], [-99, 2.5, 10], [-90, 0, 83], [60, 16, 108],
       [-25, 16, 112], [112, 16, 136], [112, 0, -104], [-80, 0, -102], [-110, 0, -62], [145, 0, 2], [92, 0, -26], [-6, 13.8, -155]]) pot(...p);
-    reqs.push({ id: 'cat', name: '迷い猫', who: 'おばあさん', at: [-34, 0, -44], item: [-26, catTop + .5, -86], kind: 'cat',
-      ask: 'うちのタマが、また屋根に登って降りてこないんだよ。南の通りの二階建ての屋根だと思うんだけどねえ……', got: 'タマを見つけた！ おばあさんに知らせよう', done: 'まあタマ！ ありがとう、これはお礼だよ。' });
-    reqs.push({ id: 'kanzashi', name: 'かんざし探し', who: '町娘', at: [-53, 0, 34], item: [-100, -7.4, 45], kind: 'kanzashi',
-      ask: '橋の上から池にかんざしを落としてしまって……。池の底、橋の北のあたりだと思うの。潜って探してくれない？', got: '赤いかんざしを拾った！ 町娘に届けよう', done: 'これです！ 母の形見なの……本当にありがとう。' });
-    reqs.push({ id: 'kite', name: '凧あげ', who: '子ども', at: [96, 0, -48], item: [118, 30, -80], kind: 'kite',
-      ask: 'ぼくの凧が竹林のてっぺんに引っかかっちゃった！ 高すぎて取れないよう。', got: '凧を取り返した！ 子どもに返そう', done: 'わあい！ 忍者ってすごいや！ これあげる！' });
-    reqs.push({ id: 'letter', name: '手紙のお届け', who: '飛脚見習い', at: [64, 0, -4], item: [131, 16, 141], kind: 'npc',
-      ask: '社の巫女さまにこの手紙を届けてほしいんです。高台の東の端、鳥居の先です。', got: '巫女さまに手紙を渡した！ 飛脚見習いに伝えよう', done: '助かりました！ これ、お駄賃です。' });
-    courses.push({ id: 'roof', name: '屋根渡り', who: '飛脚', at: [32, 0, -3], limit: 45,
-      rings: [[48, 12, 17], [49, 12, -17], [68, 12, 17], [70, 12, -17], [86, 19, 18], [90, 13, -18], [104, 12, 17], [108, 12, -17], [132, 14, 12], [140, 23, 12]],
-      ask: '屋根の上の輪を順にくぐって、鍛冶屋の煙突まで駆け抜けるのさ。45秒以内なら上出来だ。' });
 
     // ---- people walking around (paths are loops of points)
+    if (BURNT) { info.walkers = [[[-6, -56], [6, -56], [6, -40], [-6, -40]], [[-20, -30], [-20, -70]], [[30, -40], [12, -40]]]; return info; }
     info.walkers = [
       [[-18, -18], [18, -18], [18, 18], [-18, 18]], [[30, 0], [120, 0]], [[0, -140], [0, -30]], [[-55, -40], [-55, 30]],
       [[12, -40], [12, -130], [-12, -130], [-12, -40]], [[100, -40], [40, -40]], [[-60, 90, 16], [40, 90, 16], [40, 150, 16]], [[-90, -90], [-60, -90]],
       [[40, 4], [140, -4]], [[-130, -110], [-104, -64]], [[80, 100, 16], [140, 100, 16]], [[-28, 10], [-55, -30]], [[3, -60], [3, -150]], [[60, 30], [150, 30]]
     ];
-    info.targets = [[0, 22, 0], [60, 62, 128], [-30, 26, -140], [0, 18, -150], [-96, 7, 10], [-93, 2.5, 80], [140, 24, 12], [122, 27, 112],
-      [-40, 30, 126], [48, 12, 17], [126, 6, -115], [-80, 18, -122]];
     return info;
   }
   window.SatoMap = { build };
