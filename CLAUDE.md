@@ -16,7 +16,7 @@
 - claude.ai のArtifact（作品ページ）版は**使わない・更新しない**。
 - デザイン判断は任されている（「良いと思う方向に」）。ただし大きな見た目の変更は、実装前に案を見せる。
 - 報告で docs/ideas.md（や他の資料）に触れるときは、**どの節のどの項目か（例「ideas.md 1r の末尾『作者の意見（4回目）』」）と、その中身の要約**を書く。ファイル名だけでは作者が見つけられない。
-- このゲームはネットに一切頼らずに動くこと（ライブラリは同梱、フォントは端末標準）。
+- このゲームはネットに一切頼らずに動くこと（ライブラリもフォントも同梱。フォントは `fonts/` の日本語4書体）。
 
 ## 毎回の手順（ゲームを変えてプッシュする前に必ず）
 
@@ -64,13 +64,15 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
   背景の陰影は `lights_physical_pars_fragment` を差し替えて全体に効かせている。計画は docs/plan-graphics.md。
 - `art/` … 手続き的モデリング（画像なし・頂点色）。`kit.js`＝道具（`ArtKit`：rbox・lathe・tube・blob・roof（寄棟 `hip`）・`builder`）、`nature.js`＝木・岩・植え込み（`ArtNature`）、`arch.js`＝建物・小物（`ArtArch`：`house`・`hipRoof`・`gate`・`torii`・`stall`・`bridge` など）、`ninja.js`＝キャラの服と村人（`ArtNinja`）。方針は docs/art-direction.md。
   里では sato.js が `ctx.art`（`artPut`）で置き、`artBake()` が材質×64m区画ごとに1メッシュへまとめる。当たり判定は見えない箱（`{ghost:true}`、隠れ身用に材質だけ持つ）。天梯の浮島・天守は sora.js が ArtKit で作る。国・屋敷・敵はまだ旧来の見た目。
+- `ui.js` … 画面の部品（`window.UI`）：墨の刷毛・判子の絵（SVG）、舞台の大きさ（`UI.fit`）、押した時の関数（`UI.f(fn)`）、部品（`screen`・`fuda`・`masu`・`inkan`・`sumib`・`kofuda`・`need`・`mat`・`shu`・`notice`）、武器の絵 `UI.wIcon(種類,{mei,bg})`。どの画面を出すかはメインスクリプト。
+- `fonts/` … 同梱の日本語フォント（SIL OFL、`OFL.txt`）。ゲームで使う字だけに絞ってある。**画面に新しい漢字を足したら `python3 tools/fonts.py`**（足りない字を足して作り直す。`--check` で確かめるだけ）。元のフォントは `tools/.fontsrc/`（無ければ GitHub の google/fonts から取る）。
 - `three.min.js` … three.js r128 を同梱（オフライン起動のため。差し替えない）。
 - `sw.js` … オフライン用。ページ本体はネット優先で `cache:'no-store'`、それ以外はキャッシュ優先。扱うのはゲーム本体のファイルだけ（`docs/`・他サイト・Range付きは素通し）。
 - `manifest.webmanifest`、アイコン類 … ホーム画面アプリ（全画面・横向き）。
 - `docs/` … 資料（一覧は docs/README.md）。`docs/concept-for-ai.md` は他のAIに相談するための説明で、仕様が大きく変わったら更新する。プレイ動画 `docs/media/gameplay.mp4` は `tools/record.py`（1/30秒ずつ時計を進めて撮る。台本はJSON）。
 - `tools/` … チェック用スクリプト（Playwright＋ヘッドレスChrome。`/usr/bin/google-chrome` がなければPlaywright同梱のChromium）。`No module named playwright` と出たら `pip install playwright`（ブラウザは入れ直さない）。
 
-## 操作と仕様（現在 Ver 0.72）
+## 操作と仕様（現在 Ver 0.73）
 
 画面：左側ドラッグ＝移動スティック（倒し具合で歩き／走り）、右側ドラッグ＝視点。右下にボタン群（右上の端が固有の技 `#bHawk`、甲賀だけ「替」の上に起爆 `#bBoom`）、左に隠密の構えの列（`#lpad`：伏・隠）、右上「≡」でメニュー。
 登場直後の無敵（`P.inv`）は点滅しない。点滅するのは攻撃を受けたあとの無敵だけ（`P.blink`）。
@@ -161,18 +163,19 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 
 ### 武器の個体と巻物（Ver 0.71〜、段2。設計は docs/core/loot.md）
 
-- **武器の個体**（`save.core.gear`：`{u,w,s,b,p,sc,mei}`、`GW`＝種類、`BLADE`＝キャラの斬）：★1〜5（`STARN` 並・良・業物・名物・大業物）、強さ `b`＝`STARB`×(0.9〜1.1)、強化 `p`（1つ+4%、`gearPow`）、巻物の枠 `STARS`（1・1・2・3・3）。★5は銘 `MEI`（忍刀「緋燕」＝締めで火の刃3つ `spawnBlade`／クナイ「朧月」＝飛んだ元の場所に残像 `oboro`）。
+- **武器の個体**（`save.core.gear`：`{u,w,s,b,p,sc,mei}`、`GW`＝種類、`BLADE`＝キャラの斬）：★1〜5（`STARN` 並・良・業物・名物・大業物）、強さ `b`＝`STARB`×(0.9〜1.1)、強化 `p`（1つ+4%、`gearPow`）、巻物の**重さ**の上限 `CAPS`（★1〜5＝4・6・8・10・12、`scrCap`）。★5は銘 `MEI`（忍刀「緋燕」＝締めで火の刃3つ `spawnBlade`／クナイ「朧月」＝飛んだ元の場所に残像 `oboro`）。
   持っていく物はキャラごと `save.core.eq[キャラ]={blade,kunai,thr:[…3つまで]}`。`gearApply()` が `WM`（種類ごとの強さ。`WM.blade`）と `ABC`（はめた巻物の効き）を作り、`save.weap` を投げる武器から作る。装備・巻物を変えたら必ず呼ぶ。
   ダメージは `damage` の中で `gearMul(melee,kind)`：斬＝`WM.blade`×刃の冴え、ワープの斬り（`kind 'warp'`）＝`WM.kunai`×瞬身斬り、`k`/`shuri`/`pin`/`fuma`＝その武器の強さ。
 - **巻物**（`save.core.scr`：`{u,w,id,t,r}`、`ABIL[種類]`＝一覧、段 `t` 0〜3＝下・中・上・極、`r`＝段の中の幅。効きは `scrVal`、使うときは `ab(種類,id,既定)`。斬の巻物は `ab('blade',…)`）。同じ巻物は1つの武器に1つ。
+  重さ `scrCost`＝段+1（`ABIL` の `c:1` の巻物＝連瞬・連殺・飛び込み・多刃・数は+1）。付けた重さの合計（`scrUsed`）は `scrCap` まで（`fitSc` が越えた分を後ろから外す。`gearApply` が呼ぶ）。
   クナイ：瞬身斬り `shunzan`・連瞬 `tsura`（着地で回数が戻る `tsuraN`）・宙止め `chudome`（ワープ後の宙 `P.hang`）・巻き上げ `makiage`・疾苦無 `hayate`（速さと `K_RANGE`）。
   忍刀：刃の冴え `sae`・飛び込み `tobikomi`（`diveOn` の時間と `ruleMul` の倍率）・居合 `iai`（止まって0.5秒 `stillT`→`iaiOn`）・打ち上げ `uchiage`・連殺 `renzatsu`（暗殺 `renzT` から0.8秒）。
   手裏剣：多刃 `mai`・鋭刃・早投げ／千本：速射・長射・痺れ針／目潰し：大玉・濃い灰・早支度／風魔：大風魔・遠風・鋭刃。
 - **落ちる物**（`dropItem(場所,位置)`→ 荷）：種類は持っていった物の重み4・ほかの伊賀の武器1（`dropW`）。45%が武器・55%が巻物。★は `DROP_ST`、段は `DROP_TI`（雑兵 `zako`／特殊な敵 `toku`＝鐘番・大盾・忍・上忍／宝箱 `chest`／豪華な宝箱 `rich`／城主 `lord`）。雑兵6%・特殊25%・宝箱1〜2個・豪華2個・拠点1個・城主3個。
   荷（`run.haul`）は武器 `{t:'gear',g}`・巻物 `{t:'scr',s}`・珍品（文字列）。預けると蔵へ（武器 `GEAR_MAX`40・巻物 `SCR_MAX`60、あふれた分は分解）。
-- **支度（蔵）**（`panelGear`→`panelPickG`・`panelScrW`・`panelScr`・`panelScrPick`）：本陣・メニューの「支度」。斬・クナイ・投げる武器3つ（同じ種類は1つ）、▲▼で今の物との強さの差。
-- **里の再建**（`FAC`、`save.core.fac={smith,lib}`、`facLv`、`buildFac`→ `enterHub(false)` で里を作り直す。sato.js の `built`）：焼け跡に大工（`panelPlot`）。本陣からも建てられる。
-  鍛冶屋（`panelSmith2`）：段1＝強化+3まで・★2以下をまとめて分解、段2＝強化+6・`save.core.kr`+1（射程+6m）。書庫（`panelLib`）：段1＝分解（和紙）、段2＝合わせ（`panelMerge`：段の高い方が残り1/4で1段上、上→極は1/10）。費用は `FAC[].cost`（素材・赤漆・小判）。
+- **支度（蔵）**（`panelGear(枠,選んだ物)`・`panelScr(武器,札)`）：本陣・メニューの「支度」。下の帯で枠（斬・苦無・投げる3つ）を選び、左の札から武器を選んで「持つ」。右に今の物との強さの差。巻物は左の巻物に札、右に升目の重さ、「空きを埋める」。
+- **里の再建**（`FAC`、`save.core.fac={smith,lib}`、`facLv`、`buildFac`→ `enterHub(false)` で里を作り直し、お知らせ。sato.js の `built`）：焼け跡で話すと建てる前の書状（`panelBuild`）。本陣の「里の再建」からも。
+  鍛冶屋（`panelSmith2`＝掛け札：鍛 `panelForge`・潰 `panelSmDis`・築）：段1＝強化+3まで・★2以下をまとめて分解、段2＝強化+6・`save.core.kr`+1（射程+6m）。書庫（`panelLib`＝潰・合・築、`panelScrB('dis'|'merge')`）：段1＝分解（和紙）、段2＝合わせ（`doMerge`：段の高い方が残り1/4で1段上、上→極は1/10）。費用は `FAC[].cost`（素材・赤漆・小判）。
   鍛冶屋の場所は里の東の端（x124）、書庫は任務所の場所（z35）。
 
 ### 拠点の役・任務・甲賀・細工所（Ver 0.72〜、段3）
@@ -189,12 +192,23 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
   - 鉄砲足軽（`teppo`）：赤い線（`e.gl`）で1.3秒狙う（空中の相手には1.0秒）、最後の0.3秒は向きが固まる。当たると2ダメ（`gunFire`）、そのあと3秒弾込め（`reload`）。
   - 伝令（`denrei`）：背中に母衣。上の「警戒」。
 - **甲賀の武器と巻物**：`GW` に爆符・焙烙玉・撒菱、`BLADE.koga`＝鎖鎌。巻物 `ABIL`：鎖鎌（刃の冴え・大回し `kspin`・重い分銅 `fundo`）／爆符・焙烙玉（大火薬 `dai`・強火薬 `sae`・数 `kazu`）／撒菱（長い痺れ `naga`・広撒き `hiro`・数）。
-- **細工所と忍具の部品**（案A、`FAC.saiku`、`panelSaiku`・`panelGad`・`pickPart`・`panelPartDis`）：甲賀を助けると里の道具屋の焼け跡（49,−17）に大工（sato.js の `saikuOk`）。段1〜2。
+- **細工所と忍具の部品**（案A、`FAC.saiku`、`panelSaiku(忍具,部品)`：左の巻物に部品の札、右に芯と添えの枠。はめていない部品は選んで「潰す」）：甲賀を助けると里の道具屋の焼け跡（49,−17）に大工（sato.js の `saikuOk`）。段1〜2。
   部品（`save.core.parts`：`{u,ch,g,k,id,t,r}`、`PART_MAX`40）は3つの忍具 `g`＝`jutsu`（術）・`bun`（分身）・`uq`（固有の技）に、芯 `k:'shin'` 1つ（`SHIN`：形が変わる）と添え `k:'soe'`（`SOE`：威力 `pow`・待ち `cd`・広がり `big`・数・時間。枠は細工所の段 `soeMax`）。はめる所はキャラごと `peqOf(キャラ)`。`partApply()`（`gearApply` の中）が `PQ` を作り、使うときは `pq(g,id)`・`shinIs(g,id)`。
   落ちる（`dropItem`）：甲賀を助けた後、雑兵15%・ほか30%。荷の `{t:'part',p}`。
   - 伊賀：術＝三つ火 `mitsu`・追い火 `oi`・置き火 `oki`（`okis`）／連影＝八つ影 `yatsu`・止め `todome`・癒し影 `iyashi`。
   - 甲賀：術＝輪槍 `wa`・長槍 `naga`・跳ね槍 `hane`／寄せ＝眠り寄せ `nemuri`（`e.lureSleep`）・遠寄せ `hiro`・騙し寄せ `tame`。
   - 分身（共通）：霞 `haze`（消えると爆ぜる）・囮 `otori`（敵が分身を狙う・分身は攻撃しない）・影縫い身 `kage`（斬った敵が1.2秒止まる）。
+
+### 画面（Ver 0.73〜、和紙・墨・朱。案と分析は docs/plan-ui.md）
+
+- 画面は `#dlg` の中の舞台 `#uiS` に描く。舞台は高さ360を基準に拡大し、横は画面に合わせて伸びる（最小640）。骨組みは上（題字・巻紙の一言・位・小判）／中（板）／下（戻る・ボタン）。開くときは `uiOpen()` → `UI.screen({title,mark,say:[話し手,一言],money,rank,back:[字,関数],body,foot,cls})`。押す物は `UI.f(関数)` を属性に入れる。
+- 字の使い分け（CSSの変数）：`--daiji`＝題字・札の字・判子（解星 特ミン）／`--na`＝名前・見出し（しっぽり明朝）／`--fude`＝台詞（佑字 肅）／`--kaku`＝数字・説明（ゼン角ゴシック）。
+- 色の意味：段＝札の上の帯（白・萌黄・藍・金）、朱＝押せる・重さ・足りない、緑＝良くなる（今▶後）、赤＝越える・悪くなる。★は手裏剣の数。新しい物は「新」（`.nw` を物に付け、選ぶと消える）。
+- 説明は選んだ物だけ。足りない時は判子を灰色にして、わけを一言（「和紙が6足りぬ」）。ポップな言い回しはしない（忍の言葉で）。
+- ふつうの一覧（`openDlg(題,一言,行,下)`）も同じ見た目で出る：一言が `名「…」` なら巻紙の一言になる。行 `{name,desc,btn,hot,off,fn}`、名前も説明もない「戻る」は左下の戻る、ほかの名前なしの行は右下のボタン。
+- お知らせ（`UI.notice({head,title,icon,from,to,masu,text,note,seal,btn,fn})`、`noticeLater`）：伝書に朱の印。奥義を覚えた・施設が建った・仲間が加わった。戦いの途中の位の上がりは帯（`banner`）のまま。
+- 本陣（`panelHonjin`）・任務（`panelMis`）・細工所（`panelSaiku(忍具,部品)`）・隠れ家（`panelHome`）・帰り（`coreResult`）・話（`storyDlg`）。
+- 新しい画面を作ったら、844×390 と 568×320 で撮って、字が板からはみ出していないか目で確かめる。
 
 ### 閃の里（拠点、前の遊び）
 
@@ -325,7 +339,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 ## はまりどころ（守ること）
 
 - CSSで `display` を指定した要素は `hidden` 属性が効かない → `[hidden]{display:none!important}` を消さない。
-- タイトル画面は説明が増えるとボタンがはみ出す。ゲーム用に `touchmove` を止めているのでスクロールもできない。説明は「操作説明」ボタンの右パネル（`#howto`）へ。スクロール可能なのは `#howto` と `#menu .panel` だけ。
+- タイトル画面は説明が増えるとボタンがはみ出す。ゲーム用に `touchmove` を止めているのでスクロールもできない。説明は「操作説明」ボタンの右パネル（`#howto`）へ。スクロール可能なのは `#howto` と `#menu .panel` と画面の `.scrl`（`#dlg .scrl`）だけ。
 - `let`/`const` を宣言前に使うと起動しない（例：凧の紐 `kStr`、札箱の材質 `fbM` は `MSM` より前）。スクリプトは上から順に実行される前提で並べる。
 - Service Worker は「ページ本体はネット優先・`no-store`」でないと、GitHub Pagesの10分キャッシュで更新が届かない。新しい版が入ったらタイトル画面のときだけ1回自動で再読み込みする。
 - Service Worker はゲーム本体のファイル以外（`docs/`・他サイト・Range付き）に触らない（動画が開けなくなる）。

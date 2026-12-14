@@ -26,7 +26,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
 <style>
 #ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:hidden;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(100deg,rgba(8,12,20,.86),rgba(8,12,20,.5) 45%,rgba(8,12,20,0) 70%)}
 #ov .in{max-width:760px;width:100%}
-#ov h1{font:900 clamp(38px,9vh,76px)/1 "Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;margin:0;letter-spacing:.04em}
+#ov h1{font:400 clamp(38px,9vh,76px)/1 var(--daiji);margin:0;letter-spacing:.04em}
 #ov h1 span{color:var(--acc)}
 #ov p.sub{margin:.4em 0 1em;font-size:17px;opacity:.85}
 #ov ul{list-style:none;margin:0;display:grid;gap:7px;font-size:13px;line-height:1.5;max-height:calc(100dvh - 40px);overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:rgba(0,0,0,.28);border-radius:12px;padding:12px 14px}
@@ -86,7 +86,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）。共通の武器（クナイ／手裏剣：3枚が敵の方へ少し曲がって飛び貫通／鉤縄：刺さった所へ引っ張られる）と、キャラごとの専用武器から選ぶ。伊賀＝風魔手裏剣（前へ飛んで戻る、行きと帰りで当たる）・千本（「投」を押している間、細い針を連射。3秒撃てて、撃ち切ると2秒待つ）・目潰し（約10m先で割れ、半径4mの敵が5秒目が見えない。仲間を呼べず、どこから斬っても不意打ち。10秒待ち）／甲賀＝爆符（ワープ不可。3枚まで仕掛け、敵に当たるか「起」で爆発）・焙烙玉（転がって待ち、敵が触れるか「起」で爆ぜる）・撒菱（踏んだ敵が転ぶ）／くノ一＝吹き矢（気づかれずに眠らせる）・煙玉（煙の中は敵から見えない）・毒針（少しずつ体力が減り、仲間を呼ばない）／鷹匠＝半弓・投網（半径3mの敵を4秒止め、空の敵を落とす）・鏑矢（音で敵を呼ぶ。見張りも持ち場を離れる）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 0.72</p></div>
+</div><p id="ver">Ver 0.73</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -181,18 +181,246 @@ body.hiding #pad,body.hiding #joy,body.peeking #pad,body.donning #pad,body.donni
 #load{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#2a2418 0%,#0c0a08 75%);color:#f4ecd8;text-align:center;padding:0 12vw}
 #load b{display:block;font-size:30px;letter-spacing:.3em;margin-bottom:14px}#load p{white-space:pre-line;font-size:14px;line-height:1.8;opacity:.9;margin:0 0 18px}#load i{font-style:normal;font-size:12px;opacity:.6;animation:ldb 1s ease-in-out infinite alternate}@keyframes ldb{from{opacity:.25}to{opacity:.8}}
 #say{position:absolute;left:calc(12px + env(safe-area-inset-left));bottom:calc(56px + env(safe-area-inset-bottom));width:min(44vw,400px);pointer-events:none;background:rgba(10,16,26,.78);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.5;opacity:0;transition:opacity .4s}
-#dlg{position:fixed;inset:0;z-index:26;display:grid;place-items:center;background:rgba(6,10,16,.6);padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
-#dlg .panel{width:min(640px,100%);max-height:100%;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#16130f;border:1.5px solid #c9b58a;border-radius:16px;padding:12px 16px}
-#dlg .hd{display:flex;align-items:center;gap:12px}#dlg h2{margin:0;font-size:19px;flex:1}#dlgK{color:#ffd24a;font-weight:900;white-space:nowrap}
-#dlg button{font:700 14px "Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.3);border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer;white-space:nowrap}
-#dlg button.hot{background:var(--acc);border-color:var(--acc);color:#fff}#dlg button:disabled{opacity:.45}
-#dlgN{margin:4px 0 8px;font-size:13px;opacity:.85}#dlgF{margin:8px 0 0;font-size:12px;opacity:.65}
+@font-face{font-family:"Daiji";src:url(fonts/KaiseiTokumin-ExtraBold.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Na";src:url(fonts/ShipporiMincho-Bold.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Fude";src:url(fonts/YujiSyuku-Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Kaku";src:url(fonts/ZenKakuGothicNew-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Kaku";src:url(fonts/ZenKakuGothicNew-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--washi:#f3ead3;--kami:#faf5e7;--sumi:#1c1814;--sumi2:#3a322a;--sumi3:#6e6253;--shu:#b8321f;--shu2:#d9532f;--ai:#24405f;--kin:#c29a3a;--aka:#c22a1c;--hyoso:#2a3646;
+ --daiji:"Daiji","Na","Hiragino Mincho ProN",serif;--na:"Na","Hiragino Mincho ProN",serif;--fude:"Fude","Na","Hiragino Mincho ProN",serif;--kaku:"Kaku","Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif}
+#dlg{position:fixed;inset:0;z-index:26;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,rgba(20,14,9,.55),rgba(8,6,4,.9));padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+#uiS{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;flex-direction:column;color:var(--sumi);font:500 13px/1.45 var(--kaku);padding:4px 4px 6px}
+#uiS *{box-sizing:border-box}
+#uiS .hd{height:52px;flex:none;display:flex;align-items:center;gap:10px;position:relative}
+#uiS .bd{flex:1;min-height:0;position:relative;display:flex;gap:10px;padding:6px 2px 4px}
+#uiS .ft{height:46px;flex:none;display:flex;align-items:center;gap:9px;padding:0 2px}
+#uiS .sp{flex:1;min-width:0}
+#uiS .scrl{overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#uiS .kake{background-color:var(--washi);border:5px solid var(--hyoso);box-shadow:inset 0 0 0 1px var(--kin),0 6px 18px rgba(0,0,0,.55);position:relative}
+#uiS .kake,#uiS .makimono .body,#uiS .sho{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 .42  0 0 0 0 .34  0 0 0 0 .22  0 0 0 .13 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>")}
+#uiS .makimono{position:relative}
+#uiS .makimono .body{position:absolute;inset:0 13px;background-color:var(--washi);box-shadow:0 6px 18px rgba(0,0,0,.55);border-top:3px solid var(--hyoso);border-bottom:3px solid var(--hyoso)}
+#uiS .makimono .jiku{position:absolute;top:-7px;bottom:-7px;width:15px;border-radius:5px;background:linear-gradient(90deg,#2e1d10,#7a5532 35%,#a87b4c 50%,#6b4a2c 70%,#2e1d10);z-index:1}
+#uiS .makimono .jiku.l{left:0}#uiS .makimono .jiku.r{right:0}
+#uiS .makimono .jiku::before,#uiS .makimono .jiku::after{content:"";position:absolute;left:-2px;right:-2px;height:8px;border-radius:3px;background:linear-gradient(90deg,#6d5214,#e7c66a 50%,#6d5214)}
+#uiS .makimono .jiku::before{top:-2px}#uiS .makimono .jiku::after{bottom:-2px}
+#uiS .sho{background-color:var(--kami);box-shadow:0 8px 24px rgba(0,0,0,.6);border:1px solid #d8c9a6;position:relative}
+#uiS .wood{background:repeating-linear-gradient(92deg,rgba(0,0,0,0) 0 7px,rgba(0,0,0,.10) 7px 8px,rgba(255,255,255,.04) 8px 15px),linear-gradient(180deg,#80592f,#5f3f22);color:#f6ead0;border-radius:3px;box-shadow:0 3px 0 #2a1a0d,0 6px 14px rgba(0,0,0,.45)}
+#uiS .wood.dark{background:var(--sumi);box-shadow:0 2px 0 #000}
+#uiS .shiraki{background:repeating-linear-gradient(91deg,rgba(120,80,40,0) 0 9px,rgba(120,80,40,.12) 9px 10px),linear-gradient(180deg,#efdcb6,#d9c091);border-radius:2px;box-shadow:0 2px 0 #9c7d4c,0 5px 10px rgba(0,0,0,.35);color:var(--sumi)}
+#uiS .title{height:46px;padding:0 26px 0 16px;display:flex;align-items:center;gap:9px;background-size:100% 100%;font:23px/1 var(--daiji);color:#fbf4e2;letter-spacing:.08em;white-space:nowrap;flex:none}
+#uiS .rakkan{width:21px;height:21px;background:var(--shu);color:#fff;font:12.5px/21px var(--daiji);text-align:center;border-radius:2px;letter-spacing:0;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+#uiS .say{flex:1;min-width:0;height:44px;background:var(--kami);display:flex;align-items:center;padding:0 12px 0 44px;position:relative;box-shadow:0 4px 10px rgba(0,0,0,.45);font:14.5px/1.22 var(--fude);color:var(--sumi);margin:0 6px}
+#uiS .say .ln{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#uiS .say::before,#uiS .say::after{content:"";position:absolute;top:-2px;bottom:-2px;width:9px;border-radius:4px;background:linear-gradient(90deg,#d4c39e,#fff6dd,#c9b68e)}
+#uiS .say::before{left:-5px}#uiS .say::after{right:-5px}
+#uiS .say .who{position:absolute;left:8px;top:4px;bottom:4px;width:25px;background:var(--shu);color:#fff;writing-mode:vertical-rl;font:11.5px/25px var(--na);text-align:center;letter-spacing:.06em;border-radius:2px;overflow:hidden;white-space:nowrap}
+#uiS .money{height:32px;padding:0 11px 0 8px;display:flex;align-items:center;gap:7px;font:700 15px var(--kaku);flex:none}
+#uiS .koban{display:inline-block;width:19px;height:13px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff0b0,#d9a933 55%,#8a6514);box-shadow:0 0 0 1px #5e430c}
+#uiS .rank{height:32px;padding:0 9px;display:flex;align-items:center;gap:4px;font:13px var(--na);flex:none}#uiS .rank b{font:700 16px var(--kaku)}
+#uiS .back{height:36px;padding:0 14px 0 8px;display:flex;align-items:center;gap:6px;font:15px var(--na);cursor:pointer;flex:none}#uiS .back span{font:700 15px var(--kaku)}
+#uiS .fuda{width:40px;height:58px;position:relative;flex:none;background:linear-gradient(180deg,#fbf6e8,#efe3c6);box-shadow:0 2px 0 rgba(0,0,0,.25),0 3px 6px rgba(0,0,0,.2);border:1px solid #cdb98f;border-top:7px solid #a8a091;display:flex;align-items:center;justify-content:center;font:22px/1 var(--daiji);color:var(--sumi);cursor:pointer}
+#uiS .fuda.t1{border-top-color:#5b8a3a}#uiS .fuda.t2{border-top-color:#2f5f92}#uiS .fuda.t3{border-top-color:#c9a13a;background:linear-gradient(180deg,#fff6d6,#ead39a)}
+#uiS .fuda .c{position:absolute;left:-8px;top:-12px;width:20px;height:20px;border-radius:50%;background:var(--shu);color:#fff;font:700 12px/20px var(--kaku);text-align:center;box-shadow:0 0 0 2px #fbf6e8}
+#uiS .fuda .d{position:absolute;bottom:3px;left:0;right:0;height:8px;display:flex;justify-content:center;gap:1px}
+#uiS .fuda .d i,#uiS .shu i{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path d='M5 0 L6.2 3.8 L10 5 L6.2 6.2 L5 10 L3.8 6.2 L0 5 L3.8 3.8Z' fill='%23c29a3a'/><circle cx='5' cy='5' r='1.1' fill='%23faf5e7'/></svg>") center/contain no-repeat}
+#uiS .fuda .d i{width:7px;height:7px;filter:brightness(.45)}
+#uiS .fuda.sel{transform:translateY(-4px);box-shadow:0 0 0 2px var(--shu2),0 6px 12px rgba(184,50,31,.45)}
+#uiS .fuda.dim{opacity:.45}
+#uiS .fuda .so{position:absolute;right:-8px;bottom:-6px;min-width:20px;height:20px;padding:0 2px;background:var(--shu);color:#fff;font:11px/20px var(--daiji);text-align:center;transform:rotate(-12deg);border-radius:2px;box-shadow:0 0 0 1.5px #fbf6e8}
+#uiS .fuda .nw{position:absolute;right:-7px;top:-10px;width:18px;height:18px;border-radius:50%;background:var(--sumi);color:#f3d27a;font:10px/18px var(--daiji);text-align:center}
+#uiS .fuda.sm{width:24px;height:34px;font-size:13px;border-top-width:4px}#uiS .fuda.sm .c{width:15px;height:15px;font-size:9.5px;line-height:15px;left:-6px;top:-8px}
+#uiS .fuda.xs{width:18px;height:25px;font-size:11px;border-top-width:3px;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+#uiS .fuda.empty{background:transparent;border:1.5px dashed #a8987a;box-shadow:none;color:#8a7a5a;font:12px var(--na)}
+#uiS .shu{display:inline-flex;gap:1px;vertical-align:-1px}#uiS .shu i{width:12px;height:12px}#uiS .shu.s i{width:9px;height:9px}
+#uiS .gh{display:flex;align-items:baseline;gap:6px;font:14px var(--na);color:var(--sumi);border-bottom:1px solid #c7b48c;padding:0 2px 2px;margin-bottom:9px;white-space:nowrap}
+#uiS .gh small{margin-left:auto;font:500 11px var(--kaku);color:var(--sumi3)}
+#uiS .masu{display:flex;gap:3px;flex-wrap:nowrap}
+#uiS .masu i{width:16px;height:16px;border:1.5px solid var(--sumi2);background:rgba(255,255,255,.35);position:relative;flex:none}
+#uiS .masu i.f{background:var(--sumi2)}
+#uiS .masu i.p{background:repeating-linear-gradient(135deg,var(--shu2) 0 3px,#f08a63 3px 5px);border-color:var(--shu)}
+#uiS .masu i.o{background:var(--aka);border-color:var(--aka)}#uiS .masu i.o::after{content:"×";position:absolute;inset:0;color:#fff;font:700 11px/13px var(--kaku);text-align:center}
+#uiS .masu i.fu{border-style:dashed;border-color:#9c8c6c;background:transparent}#uiS .masu i.fu::after{content:"封";position:absolute;inset:0;color:#8a7a5a;font:9px/13px var(--daiji);text-align:center}
+#uiS .masu.sm i{width:11px;height:11px;border-width:1px}#uiS .masu.sm{gap:2px}
+#uiS .up{color:#2d7a4a;font-weight:700}#uiS .dn{color:var(--aka);font-weight:700}
+#uiS .arw{color:var(--sumi3);margin:0 5px;font-size:.75em;vertical-align:.12em}
+#uiS .inkan{height:40px;min-width:88px;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#fff;font:17px var(--daiji);letter-spacing:.1em;background-size:100% 100%;white-space:nowrap;cursor:pointer;flex:none}
+#uiS .inkan.off{filter:grayscale(1) brightness(.85);opacity:.6}
+#uiS .sumib{height:38px;min-width:84px;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;color:#f6ead0;font:15px var(--na);letter-spacing:.1em;background-size:100% 100%;white-space:nowrap;cursor:pointer;flex:none}
+#uiS .sumib.off{opacity:.45}
+#uiS .kofuda{height:32px;padding:0 11px;display:inline-flex;align-items:center;font:13px var(--na);white-space:nowrap;cursor:pointer;flex:none}
+#uiS .kofuda.on{background:var(--sumi);color:#f6ead0;box-shadow:0 2px 0 #000}#uiS .kofuda.off{opacity:.45}
+#uiS .hanko{display:inline-block;border:1.5px solid #fff;border-radius:2px;padding:0 3px;font:700 11px/15px var(--kaku);letter-spacing:0;transform:rotate(-6deg)}
+#uiS .kakuin{position:absolute;min-width:22px;height:22px;padding:0 2px;background:var(--shu);color:#fff;font:12px/22px var(--daiji);text-align:center;transform:rotate(10deg);border-radius:2px;z-index:2;box-shadow:0 0 0 1.5px #fbf6e8}
+#uiS .need{width:100%;border-collapse:collapse;font:500 13px var(--kaku)}
+#uiS .need th{font:11.5px var(--na);color:var(--sumi3);text-align:right;padding:0 6px 2px}
+#uiS .need td{padding:1px 6px;border-top:1px solid #ddcea9;vertical-align:middle;white-space:nowrap}
+#uiS .need td.n{text-align:right;font-weight:700;width:110px}#uiS .need .short{color:var(--aka)}
+#uiS .mat{display:inline-flex;width:21px;height:21px;border-radius:50%;align-items:center;justify-content:center;font:11.5px/1 var(--daiji);color:#fff;margin-right:6px;vertical-align:middle;flex:none}
+#uiS .mat.big{width:32px;height:32px;font-size:16px;margin:0}
+#uiS .m-ki{background:#8a5a2b}#uiS .m-te{background:#4f5761}#uiS .m-wa{background:#b5a27a}#uiS .m-ya{background:#4d7a3a}#uiS .m-ur{background:#8e1c17}#uiS .m-hi{background:#2a231c;color:#ff9a5a}#uiS .m-ko{background:radial-gradient(circle at 40% 35%,#fff0b0,#d9a933 55%,#8a6514);color:#5a400a}
+#uiS .maru{width:48px;height:48px;border-radius:50%;background:var(--sumi);display:flex;align-items:center;justify-content:center;color:#f6ead0;font:23px/1 var(--daiji);flex:none}
+#uiS .maru.big{width:58px;height:58px;font-size:26px}
+#uiS .ya{width:32px;height:10px;position:relative;flex:none}#uiS .ya::before{content:"";position:absolute;left:0;right:6px;top:4px;height:2px;background:var(--shu)}#uiS .ya::after{content:"";position:absolute;right:0;top:0;border:5px solid transparent;border-left:8px solid var(--shu)}
+#uiS .wic{display:block;width:100%;height:100%;overflow:visible}
+#uiS .tile{cursor:pointer}
+#uiS .lbl{font:500 11.5px var(--kaku);color:var(--sumi3)}
+#uiS .nm1{font:16px var(--na)}#uiS .nm2{font:14px var(--na)}
+#uiS .big1{font:24px var(--daiji);letter-spacing:.06em}
+#uiS .line{border-bottom:1px solid #c7b48c}
+/* 一覧（ふつうの画面） */
+#uiS .lst{flex:1;min-width:0;padding:8px 14px}
+#uiS .note{font:13px/1.5 var(--na);color:var(--sumi2);margin:0 0 4px}
+#uiS .lr{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #d8c7a0}
+#uiS .lr:first-of-type{border-top:none}
+#uiS .lr>div{flex:1;min-width:0}#uiS .lr b{display:block;font:15px/1.35 var(--na);font-weight:400}#uiS .lr>div>span{display:block;font:500 12px/1.5 var(--kaku);color:var(--sumi2)}
+#uiS .lr b span,#uiS .lr>div>span span{display:inline}
+#uiS .lr.tx{font:15px/1.7 var(--fude)}
+#uiS .tabs{display:flex;gap:8px;margin:2px 0 6px}
+#uiS button{font:14px var(--na);color:var(--sumi);background:linear-gradient(180deg,#efdcb6,#d9c091);border:none;border-radius:2px;box-shadow:0 2px 0 #9c7d4c;padding:0 14px;min-height:36px;cursor:pointer;white-space:nowrap}#uiS button.hot{background:var(--sumi);color:#f6ead0;box-shadow:0 2px 0 #000}#uiS button:disabled{opacity:.45}
+#uiS .foot{font:500 12px var(--kaku);color:var(--sumi3);margin-top:6px}
+/* お知らせ */
+#uiS.ntcS{align-items:center;justify-content:center}
+#uiS .ntc{width:380px;height:330px;max-height:100%;position:relative}
+#uiS .ntc .makimono{position:absolute;inset:10px 0}
+#uiS .ntc .body{padding:16px 22px;text-align:center;display:flex;flex-direction:column;align-items:center}
+#uiS .ntc .nh{font:13px var(--na);color:var(--sumi3);letter-spacing:.3em}
+#uiS .ntc .nt{font:24px var(--daiji);letter-spacing:.06em;margin-top:4px;max-width:100%}
+#uiS .ntc .nv{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px}
+#uiS .ntc .nn{font:700 30px var(--kaku);white-space:nowrap}#uiS .ntc .nn .o{color:var(--sumi3)}
+#uiS .ntc .nx{font:15px/1.6 var(--fude);text-align:left;max-width:240px}
+#uiS .ntc .nm{margin-top:12px;display:flex;justify-content:center}
+#uiS .ntc .nno{font:500 11.5px/1.5 var(--kaku);color:var(--sumi3);margin-top:6px}
+#uiS .ntc .nb{margin-top:auto;padding-bottom:4px}
+#uiS .ntc .hanin{position:absolute;right:30px;top:24px;width:52px;height:52px;border:3px solid var(--shu);color:var(--shu);font:19px/21px var(--daiji);display:flex;align-items:center;justify-content:center;text-align:center;transform:rotate(-14deg);opacity:.9;border-radius:4px;writing-mode:vertical-rl;animation:hanin .45s cubic-bezier(.3,1.6,.5,1) .25s both}
+@keyframes hanin{from{transform:rotate(-14deg) scale(2.4);opacity:0}to{transform:rotate(-14deg) scale(1);opacity:.9}}
+/* 支度・鍛える：左に武器の札、右に選んだ物 */
+#uiS .gl{flex:1.15;min-width:0;padding:8px 10px}
+#uiS .gg{display:grid;grid-template-columns:repeat(auto-fill,74px);gap:10px 10px;padding:2px 2px 8px}
+#uiS .gcard{width:74px;height:70px;position:relative;cursor:pointer}
+#uiS .gcard.s5{background:radial-gradient(circle at 55% 45%,#fff2bd,#efdcb6 60%,#d9c091)}
+#uiS .gcard.cur{box-shadow:0 0 0 3px var(--shu),0 5px 10px rgba(0,0,0,.35)}
+#uiS .gcard.sel{transform:translateY(-3px);box-shadow:0 0 0 2px var(--shu2),0 0 0 4px #fff3,0 7px 12px rgba(184,50,31,.45)}
+#uiS .gcard.cur.sel{box-shadow:0 0 0 3px var(--shu),0 7px 12px rgba(184,50,31,.45)}
+#uiS .gcard .gi{position:absolute;left:6px;right:6px;top:1px;bottom:11px}
+#uiS .gcard .gp{position:absolute;left:3px;top:3px;font:700 10.5px/14px var(--kaku);background:var(--sumi);color:#f6ead0;padding:0 4px;z-index:1}
+#uiS .gcard .gs{position:absolute;left:4px;bottom:3px;line-height:0}
+#uiS .gcard .so{position:absolute;right:-6px;bottom:-6px;width:19px;height:19px;background:var(--shu);color:#fff;font:10.5px/19px var(--daiji);text-align:center;transform:rotate(-12deg);border-radius:2px;box-shadow:0 0 0 1.5px #fbf6e8}
+#uiS .gcard .nw{position:absolute;right:-6px;top:-8px;width:18px;height:18px;border-radius:50%;background:var(--sumi);color:#f3d27a;font:10px/18px var(--daiji);text-align:center}
+#uiS .gcard.empty{border:1.5px dashed #a8987a;display:flex;align-items:center;justify-content:center;font:14px var(--na);color:var(--sumi3)}
+#uiS .gd{flex:1;min-width:0;padding:8px 12px;display:flex;flex-direction:column}
+#uiS .gd>*{flex:none}#uiS .gd>.gdi{flex:1 1 40px;min-height:22px;max-height:58px;height:auto}#uiS .gd>.gda{margin-top:auto;padding-top:4px}#uiS .gdn{white-space:nowrap;overflow:hidden}#uiS .gcard .shu i,#uiS .ldb .shu i{filter:brightness(.62) saturate(1.5)}#uiS .ldb .shu i{filter:none}#uiS .gdm{font:12.5px/1.45 var(--na);color:var(--sumi2);margin:2px 0;min-height:18px}
+#uiS .gdi{height:58px;width:100%;margin:2px 0}#uiS .gdi.sm{width:70px;height:50px;flex:none}
+#uiS .gdi .wic{transform:rotate(14deg) scale(1.15)}
+#uiS .gdr{display:flex;align-items:center;gap:8px;margin:5px 0;font:500 12.5px var(--kaku)}#uiS .gdr .k{width:70px;font-family:var(--na);white-space:nowrap;flex:none}#uiS .gdr .v{width:60px;text-align:right;white-space:nowrap;flex:none;font-weight:700}
+#uiS .bar{flex:1;height:10px;background:#d6c59f;position:relative}#uiS .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--sumi2)}#uiS .bar i.pl{background:#2d7a4a}
+#uiS .msm{flex:1;display:flex}#uiS .msm .masu{gap:2px}#uiS .msm .masu i{width:11px;height:11px;border-width:1px}#uiS .msm .masu i::after{font-size:8px;line-height:9px}
+#uiS .gda{margin-top:auto;display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+#uiS .gds{display:flex;gap:7px;margin-right:auto}
+#uiS .hk{font:13px var(--na);color:var(--sumi3);border:1.5px solid var(--sumi3);padding:2px 8px;transform:rotate(-4deg)}
+#uiS .why{font:12px var(--na);color:var(--aka);text-align:center;width:100%}
+#uiS.tallF .ft{height:70px}
+#uiS .ldr{display:flex;gap:6px;align-items:flex-end;height:66px}
+#uiS .ldb{width:58px;height:62px;padding:3px 4px;position:relative;cursor:pointer;text-align:center;line-height:0}
+#uiS .ldb.on{box-shadow:0 0 0 2px var(--shu2),0 4px 10px rgba(0,0,0,.5);transform:translateY(-3px)}
+#uiS .ldb .ll{font:11.5px/15px var(--na);color:#f3d27a}#uiS .ldb .li{width:34px;height:30px;margin:1px auto 1px}#uiS .ldb .li.e{font:14px/30px var(--daiji);color:#f6ead0;opacity:.7}
+#uiS .ldb .shu i{width:7px;height:7px}
+/* 巻物・部品：左に巻物、右に3段 */
+#uiS .ml{flex:1.12;min-width:0}#uiS .ml .body{padding:8px 15px}
+#uiS .frow{display:flex;gap:12px;flex-wrap:wrap;padding:10px 0 10px 9px;margin-bottom:2px}
+#uiS .rc{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+#uiS .sw{padding:6px 10px;flex:1;min-height:0;display:flex;flex-direction:column}
+#uiS .swh{display:flex;align-items:center;gap:8px;white-space:nowrap}#uiS .swi{width:52px;height:40px;flex:none}
+#uiS .scl{flex:1;min-height:0}#uiS .sr{display:flex;align-items:center;gap:7px;padding:2px 0;font:500 12px var(--kaku);cursor:pointer;white-space:nowrap}#uiS .sr.on{background:#e8d5a8}
+#uiS .sr .v{margin-left:auto;font-weight:700;overflow:hidden;text-overflow:ellipsis;min-width:0}#uiS .sr .cst{width:16px;text-align:right;color:var(--shu);font-weight:700;flex:none}
+#uiS .sg{height:40px;flex:none;padding:0 10px;display:flex;align-items:center;gap:7px;white-space:nowrap}#uiS .sg .masu{gap:2px}#uiS .sg .masu i{width:12px;height:12px;border-width:1.2px}#uiS .sg .masu i::after{font-size:9px;line-height:10px}#uiS .sg .gn{font:700 15px var(--kaku);width:50px;white-space:nowrap}#uiS .sg .gn small{font-size:11px;color:var(--sumi3)}
+#uiS .sd{flex:none;min-height:76px;padding:7px 10px;display:flex;align-items:center;gap:12px}
+#uiS .sdt{flex:1;min-width:0}#uiS .sdd{font:500 12.5px/1.45 var(--kaku);color:var(--sumi2)}
+#uiS .sda{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
+#uiS .sd2{flex:1;min-width:0;padding:10px 14px;display:flex;flex-direction:column;gap:4px;overflow:hidden}#uiS .sd2 .frow{padding:8px 0 4px 9px}#uiS .sd2 .bv{margin-top:auto}#uiS .sd2 .bv .inkan{margin-left:8px}
+#uiS .sdh{display:flex;gap:12px;align-items:center}
+#uiS .fuda.shin{border-top-color:#8e1c17;background:linear-gradient(180deg,#fff3e6,#f0d2b8)}
+#uiS .pslot{display:flex;align-items:center;gap:9px;margin-top:auto;padding:8px 0 4px 8px}
+/* 掛け札（施設の入口） */
+#uiS .kfw{flex:1;position:relative;display:flex;flex-direction:column;align-items:center}
+#uiS .hari{width:86%;height:11px;flex:none;border-radius:2px}
+#uiS .kfs{flex:1;display:flex;gap:22px;justify-content:center;width:100%;padding-top:16px}
+#uiS .kakefuda{width:178px;max-height:246px;position:relative;flex:none}
+#uiS .kakefuda .himo{position:absolute;left:50%;top:-22px;width:60px;height:22px;margin-left:-30px;border:2px solid #b8a27a;border-bottom:none;border-radius:30px 30px 0 0}
+#uiS .kakefuda .ita{position:absolute;left:0;right:0;top:0;height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#uiS .kakefuda .ita b{font:42px/1 var(--daiji);font-weight:400}#uiS .kakefuda .ita span{font:13px var(--na);margin-top:3px;letter-spacing:.2em}
+#uiS .kakefuda .e{position:absolute;left:0;right:0;top:94px;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px 4px}
+#uiS .kakefuda .eq{display:flex;align-items:center;justify-content:center;gap:6px;min-height:56px}
+#uiS .kakefuda .t{text-align:center;font:500 11.5px/1.45 var(--kaku);color:var(--sumi2)}#uiS .r{color:var(--shu)}
+#uiS .kakefuda.dim{opacity:.5}
+#uiS .bi{width:52px;height:52px;flex:none}#uiS .bi.sm{width:30px;height:30px}#uiS .bi.xs{width:24px;height:24px}
+#uiS .mcol{display:flex;flex-direction:column;gap:2px}#uiS .mcol .mat{margin:0}
+/* 書状（確かめ） */
+#uiS.cen .bd{align-items:center;justify-content:center}
+#uiS .bld{width:460px;max-width:100%;max-height:100%;padding:12px 20px;display:flex;flex-direction:column}
+#uiS .bh{display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+#uiS .bv{display:flex;align-items:center;justify-content:center;gap:7px;margin:10px 0 4px;flex-wrap:wrap}#uiS .bv .mat{margin:0}#uiS .bv b{font:700 15px var(--kaku)}
+#uiS .bb{display:flex;justify-content:center;gap:22px;margin-top:10px;align-items:flex-start}#uiS .bw{display:flex;flex-direction:column;align-items:center;gap:3px}
+#uiS .fg{display:flex;align-items:center;gap:12px}#uiS .fg .nn{font:700 18px/1.2 var(--kaku);white-space:nowrap}#uiS .gd .fg .gdi.sm{flex:none;height:44px;max-height:44px}
+#uiS .kv{width:100%;border-collapse:collapse;font:500 13px var(--kaku);margin:4px 0}#uiS .kv td{padding:4px 2px;border-bottom:1px solid #d6c59f;white-space:nowrap}#uiS .kv td:first-child{font-family:var(--na);width:84px}#uiS .kv td:last-child{text-align:right;font-weight:700}
+#uiS .kv .msm{justify-content:flex-end}
+/* 任務 */
+#uiS .mb{flex:1.1;min-width:0;padding:10px}#uiS .mfs{display:flex;gap:16px;justify-content:center;align-items:flex-start;padding-top:8px;height:100%}
+#uiS .mfuda{width:62px;height:190px;max-height:100%;position:relative;display:flex;flex-direction:column;align-items:center;padding:12px 0 8px;cursor:pointer}
+#uiS .mfuda b{writing-mode:vertical-rl;font:30px/1 var(--daiji);letter-spacing:.1em}#uiS .mfuda span{writing-mode:vertical-rl;font:13px/1.2 var(--na);margin-top:10px;letter-spacing:.06em}
+#uiS .mfuda.sel{box-shadow:0 0 0 3px var(--shu2),0 8px 14px rgba(0,0,0,.45)}
+#uiS .md{flex:1;min-width:0;padding:10px 14px;display:flex;flex-direction:column}#uiS .mh{display:flex;align-items:baseline;gap:10px}#uiS .mt{font:15px/1.5 var(--fude);margin:6px 0}
+/* 本陣 */
+#uiS .hj{flex:1;min-width:0;overflow:hidden}
+#uiS .hmap{position:absolute;left:54px;top:40px;width:calc(100% - 60px);height:calc(100% - 46px)}
+#uiS .hjt{position:absolute;left:12px;top:8px;writing-mode:vertical-rl;font:42px/1.1 var(--daiji);letter-spacing:.1em}
+#uiS .hjn{position:absolute;left:66px;top:10px;font:16px var(--na);white-space:nowrap}#uiS .hjn small{font:500 11.5px var(--kaku);color:var(--sumi3)}
+#uiS .hjm{position:absolute;left:66px;top:36px;font:500 12px var(--kaku);background:var(--ai);color:#fff;padding:2px 7px;white-space:nowrap}
+#uiS .hjb{position:absolute;right:10px;bottom:10px}#uiS .hjb .inkan{height:44px;font-size:20px}
+#uiS .hr{flex:1.05;min-width:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px}
+#uiS .ht,#uiS .hf{min-height:0}#uiS .hf{grid-column:1/3}
+#uiS .htt{position:absolute;left:10px;top:6px;font:24px var(--daiji);letter-spacing:.08em}
+#uiS .htl{position:absolute;left:10px;bottom:6px;white-space:nowrap}
+#uiS .hws{position:absolute;right:8px;top:30px;display:grid;grid-template-columns:repeat(2,34px);gap:2px}#uiS .hwi{width:34px;height:30px}
+#uiS .hms{position:absolute;right:8px;top:38px;display:flex;gap:3px}#uiS .hms div{width:23px;height:48px;writing-mode:vertical-rl;font:12.5px/23px var(--daiji);text-align:center}
+#uiS .fcs{position:absolute;left:150px;right:8px;top:8px;bottom:6px;display:flex;gap:14px;align-items:center;justify-content:center}
+#uiS .fc{text-align:center;font:500 11px var(--kaku);position:relative;display:flex;flex-direction:column;align-items:center;gap:2px}#uiS .fc.dim{opacity:.45}
+#uiS .hmat{display:flex;align-items:center;gap:3px;font:700 13px var(--kaku);background:rgba(250,245,231,.92);padding:4px 10px;border-radius:2px;white-space:nowrap}#uiS .hmat b{margin-right:7px}#uiS .hmat .mat{margin-right:3px}
+/* 話・結果 */
+#uiS .st,#uiS .rs{flex:1;margin:4px 30px}
+#uiS .st .body{padding:14px 26px}#uiS .sl{display:flex;gap:12px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #dccaa2;font:16px/1.7 var(--fude)}
+#uiS .sl .who{flex:none;background:var(--shu);color:#fff;font:12px/1 var(--na);padding:4px 6px;margin-top:4px;border-radius:2px;white-space:nowrap}
+#uiS .hts{display:flex;flex-wrap:wrap;gap:3px;max-width:130px;justify-content:center}#uiS .hts i{width:12px;height:12px;transform:rotate(45deg);border:1.5px solid var(--shu);background:transparent}#uiS .hts i.f{background:var(--shu)}
+#uiS .hl{display:flex;flex-wrap:wrap;gap:5px;max-width:90px;justify-content:center}
+#uiS .nn2{font:700 17px var(--kaku);white-space:nowrap;display:inline-flex;align-items:center}#uiS .nn2 small{font:500 11px var(--kaku);color:var(--sumi3)}
+#uiS .rs .body{padding:14px 26px;display:flex;flex-direction:column;gap:8px}
+#uiS .rr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font:700 14px var(--kaku)}#uiS .rr .k{font:13px var(--na);color:var(--sumi3);width:34px}#uiS .rr .k:not(:first-child){margin-left:16px}#uiS .rr b{margin-right:6px}
+#uiS .rit{display:flex;flex-wrap:wrap;gap:10px;padding-left:40px;align-items:center}#uiS .rit .bi.xs{width:40px;height:40px}#uiS .ri{position:relative;display:flex}#uiS .ri.lost{opacity:.45}#uiS .ri.lost::after{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:2px;background:var(--aka);transform:rotate(-20deg)}
+#uiS .rs .hanin{position:absolute;right:46px;top:16px;width:56px;height:56px;border:3px solid var(--shu);color:var(--shu);font:20px/22px var(--daiji);display:flex;align-items:center;justify-content:center;transform:rotate(-14deg);border-radius:4px;writing-mode:vertical-rl;z-index:2}
 .tabs{display:flex;gap:8px;margin:4px 0 2px}.tabs button{flex:1}
 .row2{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1)}.row2>div{flex:1;min-width:0}.row2 b{display:block;font-size:15px}.row2>div>span{display:block;font-size:12px;opacity:.78;line-height:1.45}.row2 b span,.row2>div>span span{display:inline}
+/* メニュー・術符・お知らせの字（和紙と墨） */
+#menu{background:radial-gradient(ellipse at 50% 45%,rgba(20,14,9,.55),rgba(8,6,4,.88))}
+#menu .panel{background-color:var(--washi);background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 .42  0 0 0 0 .34  0 0 0 0 .22  0 0 0 .13 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");border:5px solid var(--hyoso);border-radius:2px;box-shadow:inset 0 0 0 1px var(--kin),0 8px 24px rgba(0,0,0,.6);color:var(--sumi)}
+#menu h2{font:24px var(--daiji);letter-spacing:.1em;color:var(--sumi)}#menu h3{font:13px var(--na);opacity:1;color:var(--sumi3);border-bottom:1px solid #c7b48c;padding-bottom:2px}
+#menu button{font:14px var(--na);color:var(--sumi);background:linear-gradient(180deg,#efdcb6,#d9c091);border:none;border-radius:2px;box-shadow:0 2px 0 #9c7d4c,0 3px 6px rgba(0,0,0,.2)}
+#menu button[aria-checked=true],#menu button[aria-pressed=true]{background:var(--sumi);color:#f6ead0;box-shadow:0 2px 0 #000}
+#menu #mResume{background:var(--shu);color:#fff;font:17px var(--daiji);letter-spacing:.08em;box-shadow:0 2px 0 #6a1a10}
+#menu p{color:var(--sumi3)}
+#pick{background:radial-gradient(ellipse at 50% 45%,rgba(20,14,9,.5),rgba(8,6,4,.86))}
+#pick h2{font:26px var(--daiji);letter-spacing:.1em;color:#fbf4e2;text-shadow:0 2px 6px #000}#pkS{font:13px var(--na);color:#e8dcc0;opacity:1}
+#pkC .card{background:linear-gradient(180deg,#fbf6e8,#efe3c6);border:1px solid #cdb98f;border-top:9px solid #b8321f;border-radius:2px;color:var(--sumi);box-shadow:0 4px 12px rgba(0,0,0,.5)}
+#pkC .card i{font-family:var(--daiji);font-weight:400;color:var(--sumi)}#pkC .card b{font:17px var(--na);font-weight:400}#pkC .card span{font:500 12px/1.5 var(--kaku);color:var(--sumi2);opacity:1}
+#pkC .card:active{background:#f0d6b0;border-color:#cdb98f}
+#banner{font:clamp(22px,6vh,32px) var(--daiji);letter-spacing:.1em;color:#fbf4e2;text-shadow:0 0 2px #000,0 2px 10px rgba(0,0,0,.9),0 0 22px rgba(0,0,0,.6)}
+#say{background:var(--kami);color:var(--sumi);border:none;border-radius:2px;border-left:5px solid var(--shu);font:14px/1.55 var(--fude);box-shadow:0 4px 12px rgba(0,0,0,.45)}
+#load b{font:34px var(--daiji);letter-spacing:.3em;font-weight:400}#load p{font:15px/1.9 var(--fude)}#load i{font-family:var(--na)}
+#bTalk{font:17px var(--daiji);letter-spacing:.06em;background:var(--shu);border:2px solid #f3d27a;border-radius:3px}
+#bTalk2{font:15px var(--na);border-radius:3px}
 </style>
 <div id="pick" hidden><div class="panel" role="dialog" aria-label="術符を選ぶ"><h2>術符を1つ選ぶ</h2><p id="pkS"></p><div id="pkC"></div></div></div>
 <div id="load" hidden><div><b id="loadT"></b><p id="loadP"></p><i>忍び込んでいる…</i></div></div>
-<div id="dlg" hidden><div class="panel" role="dialog" aria-labelledby="dlgT"><div class="hd"><h2 id="dlgT"></h2><span id="dlgK"></span><button id="dlgX" type="button">閉じる</button></div><p id="dlgN"></p><div id="dlgB"></div><p id="dlgF"></p></div></div>
+<div id="dlg" hidden role="dialog" aria-label="画面"><div id="uiS"></div></div>
 <div id="menu" hidden><div class="panel" role="dialog" aria-label="メニュー">
   <h2>メニュー</h2>
   <h3>キャラクター</h3>
@@ -248,6 +476,7 @@ body.hiding #pad,body.hiding #joy,body.peeking #pad,body.donning #pad,body.donni
 <script src="foes.js"></script>
 <script src="yashiki.js"></script>
 <script src="sora.js"></script>
+<script src="ui.js"></script>
 <script>
 if(!window.THREE)__err('3Dライブラリを読み込めませんでした。ネット接続を確認して再読み込みしてください。');
 try{
@@ -268,7 +497,7 @@ const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,700);
 // screen size: iOS sometimes reports a stale size right after rotating or returning to the app (the picture then looks squashed).
 // Follow the canvas's real size, re-check a little later after every change, and compare it a few times a second in frame().
 const _rs=new THREE.Vector2();
-function fitView(){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;if(w<2||h<2)return;renderer.getSize(_rs);if(_rs.x!==w||_rs.y!==h||Math.abs(camera.aspect-w/h)>1e-3){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}}
+function fitView(){if(window.UI)UI.fit();const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;if(w<2||h<2)return;renderer.getSize(_rs);if(_rs.x!==w||_rs.y!==h||Math.abs(camera.aspect-w/h)>1e-3){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}}
 function fitSoon(){fitView();for(const t of[80,300,700,1500])setTimeout(fitView,t)}
 addEventListener('resize',fitSoon);addEventListener('orientationchange',fitSoon);addEventListener('pageshow',fitSoon);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fitSoon()});if(window.visualViewport)visualViewport.addEventListener('resize',fitSoon);let fitT=0;
 
@@ -1225,7 +1454,7 @@ bindBtn('bAtk',attack,'atk');bindBtn('bDash',dash);bindBtn('bProne',toggleProne)
  const rel=e=>{if(e.pointerId!==aim.id)return;aimEnd(e.type==='pointerup')};b.addEventListener('pointerup',rel);b.addEventListener('pointercancel',rel);addEventListener('pointerup',rel,true);addEventListener('pointercancel',rel,true);b.addEventListener('lostpointercapture',e=>{if(e.pointerId===aim.id)setTimeout(()=>{if(aim.id===e.pointerId)aimEnd(true)},250)})}bindBtn('bSkill',skill);bindBtn('bBoom',()=>{if(state==='play')detonate()});bindBtn('bJutsu',jutsu);bindBtn('bClone',bunshin);bindBtn('bWarp',()=>warpTo(lastWarp()));
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(keys.has(k))return;keys.add(k);if(k===' ')jump();if(k==='shift')dash();if(k==='j')attack();if(k==='k'){if(isBow()){if(state==='play'&&aim.id===null)startScope('key',0,0)}else if(WEAP[wi].id==='senbon')SB.on=true;else if(!stopK())throwW()}if(k==='q')swapW();if(k==='h')uqDown();if(k==='b')detonate();if(k==='l')warpTo(lastWarp());if(k==='u')skill();if(k==='f')jutsu();if(k==='g')bunshin();if(k==='c')toggleProne();if(k==='z')toggleKakure()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='k'&&scope&&aim.id==='key')endScope(state==='play');if(k==='k')SB.on=false;if(k==='h')uqUp(true)});
-document.addEventListener('touchmove',e=>{if(!(e.target.closest&&e.target.closest('#howto,#menu .panel,#pick .panel,#dlg .panel')))e.preventDefault()},{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('touchmove',e=>{if(!(e.target.closest&&e.target.closest('#howto,#menu .panel,#pick .panel,#dlg .scrl')))e.preventDefault()},{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
 
 // ---- game flow: one run = 5 stages (4 regions in a random order + the castle lord), a scroll pick after each
 let state='title';
@@ -1346,7 +1575,7 @@ function runEnd(win){const R=run,k=Math.round((R.koban+(win?100:0))*R.mult);save
  $('pick').hidden=true;enterHub();openDlg(win?'任務達成！ 城主を討ち取った':'倒れた… 里に戻ってきた',`${stars(R.star)} ${R.name}`,[
   {name:where,desc:`時間 ${t}　得点 ${pts.toLocaleString()}`},{name:`小判 +${fmtK(k)}`,desc:`稼ぎ ${fmtK(R.koban)}${win?'＋達成 100':''}　×${+R.mult.toFixed(2)}（★と おみくじ）`},{name:'取った術符',desc:sc}],`種 ${R.seed}`)}
 function gameOver(){if(!run||run.over||run.done)return;run.over=true;run.endT=1.4;P.inv=9;banner('倒れた…');rig.play('hurt')}
-$('go').addEventListener('click',()=>enterHub());$('bTalk').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();talk()});$('bTalk2').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(ysk&&ysk.alt&&state==='play')yskTalk(ysk.alt)});$('dlgX').addEventListener('click',closeDlg);
+$('go').addEventListener('click',()=>enterHub());$('bTalk').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();talk()});$('bTalk2').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(ysk&&ysk.alt&&state==='play')yskTalk(ysk.alt)});
 
 // ---- save (端末内): 小判, 鍛冶の強化, 持ち物, 隠し小判, 記録
 const SAVE_KEY=CORE?'senku-core':'senku-save';
@@ -1386,7 +1615,7 @@ function coreKill(e){gainXP(e.lord?150:e.boss?60:FOE_XP[e.type]||3);if(!e.boss&&
 const matText=o=>MATK.filter(k=>o&&o[k]).map(k=>`${MATS[k]}${o[k]}`).join('・')||'なし';
 // 荷：珍品（のちに武器・巻物も）は、隠れ家で預けるか無事に里へ帰るまで自分の物ではない。倒れると失う
 function haulAdd(it,at){run.haul.push(it);if(at)popText(at.clone().add(new V(0,1.6,0)),`荷：${itemText(it)}`,it.t==='gear'?0xffd24a:it.t==='scr'?0x9fd8ff:it.t==='part'?0xb8f0a0:0xffb07a,true);saveNow();updCoreHud()}
-function haulBank(){const L=run&&run.haul?run.haul:save.core.haul;const n=L.length,S=save.core;for(const it of L){if(typeof it==='string')S.chin[it]=(S.chin[it]||0)+1;else if(it.t==='gear'){if(S.gear.length<GEAR_MAX)S.gear.push(it.g);else{S.gear.push(it.g);dismantleG(it.g)}}else if(it.t==='scr'){if(S.scr.length<SCR_MAX)S.scr.push(it.s);else{S.scr.push(it.s);dismantleS(it.s)}}else if(it.t==='part'){S.parts=S.parts||[];S.parts.push(it.p);if(S.parts.length>PART_MAX)dismantleP(it.p)}}if(run)run.haul=[];save.core.haul=[];saveNow();updCoreHud();return n}
+function haulBank(){const L=run&&run.haul?run.haul:save.core.haul;const n=L.length,S=save.core;for(const it of L){if(typeof it==='string')S.chin[it]=(S.chin[it]||0)+1;else if(it.t==='gear'){it.g.nw=1;if(S.gear.length<GEAR_MAX)S.gear.push(it.g);else{S.gear.push(it.g);dismantleG(it.g)}}else if(it.t==='scr'){it.s.nw=1;if(S.scr.length<SCR_MAX)S.scr.push(it.s);else{S.scr.push(it.s);dismantleS(it.s)}}else if(it.t==='part'){it.p.nw=1;S.parts=S.parts||[];S.parts.push(it.p);if(S.parts.length>PART_MAX)dismantleP(it.p)}}if(run)run.haul=[];save.core.haul=[];saveNow();updCoreHud();return n}
 function haulLose(){const n=run&&run.haul?run.haul.length:0;if(run)run.haul=[];save.core.haul=[];saveNow();return n}
 function haulText(L){const c={};let g=0,sc=0,pa=0;for(const it of L){if(typeof it==='string')c[it]=(c[it]||0)+1;else if(it.t==='gear')g++;else if(it.t==='part')pa++;else sc++}return[...(g?[`武器${g}`]:[]),...(sc?[`巻物${sc}`]:[]),...(pa?[`部品${pa}`]:[]),...Object.keys(c).map(k=>`${CHIN[k]}×${c[k]}`)].join('・')||'なし'}
 function haulList(L){return L.filter(it=>typeof it!=='string').map(it=>itemText(it,true)).join('<br>')}
@@ -1406,7 +1635,7 @@ function coreField(K){const I=K.info;K.castle.bar.visible=false;K.okugi=[];K.che
  updCoreHud()}
 function learnOkugi(id){if(save.core.sk[id])return;save.core.sk[id]=true;save.core.okugi.push(id);gainXP(30);saveNow();const[n,d]=OKUGI[id];flash('fl',.8);sfx('boom');ringFX(P.pos.clone().add(new V(0,1,0)),6,0xffd24a);burst(P.pos.clone().add(new V(0,1.2,0)),40,14);
  if(kuni&&kuni.okugi)for(const o of kuni.okugi.filter(o=>o.id===id)){scene.remove(o.root);kuni.okugi.splice(kuni.okugi.indexOf(o),1)}applyUpgrades();
- setTimeout(()=>{if(state==='play')openDlg(`奥義「${n}」を覚えた`,d,[{name:'これまで届かなかった所へ行ける',desc:'覚えた技は里の仲間みんなが使える。覚えた奥義は本陣の頭領に聞ける',btn:'行く',hot:true,fn:closeDlg}])},700)}
+ noticeLater({head:'奥義会得',title:n,icon:'奥',text:d,note:'覚えた技は仲間みんなが使える',btn:'行く'})}
 function openChest(c){c.open=true;sfx('warp');ringFX(c.p.clone().add(new V(0,.6,0)),3,0xffd24a);burst(c.p.clone().add(new V(0,.8,0)),20,8);c.gl.material.opacity=.25;
  const k=c.rich?60+((Math.random()*40)|0):15+((Math.random()*20)|0);run.koban+=k;gainXP(c.rich?20:6);const at=c.p.clone();popText(at.clone().add(new V(0,2.2,0)),`小判+${k}`,0xffd24a,true);
  const n=c.rich?3:1+((Math.random()*2)|0);for(let i=0;i<n;i++)setTimeout(()=>gainMat(MATK[(Math.random()*MATK.length)|0],1,at.clone().add(new V(0,.4+i*.5,0))),200+i*250);
@@ -1465,7 +1694,7 @@ function kogaTick(dt){const k=kogaNpc;if(!k)return;const f=new V(Math.sin(P.faci
 function rescueKoga(){const S=save.core;if(S.chars.includes('koga'))return;S.chars.push('koga');run.kogaFree=false;
  {const kq=makeGear('kama',1,1),kb=makeGear('bomb',1,1);S.gear.push(kq,kb);const E=eqOf('iga');S.eq.koga={blade:kq.u,kunai:E.kunai,thr:[kb.u,...E.thr.filter(u=>(gearOf(u)||{}).w==='shuri').slice(0,1)]}}
  saveNow();if(kogaNpc){const k=kogaNpc,o=k.pos.clone().add(new V(0,1,0));for(let i=0;i<5;i++)burst(o,4,5);ringFX(o,2.4,0xffffff);scene.remove(k.g);kogaNpc=null}
- flash('fl',.8);sfx('boom');setTimeout(()=>{banner('甲賀が仲間に戻った！');if(state==='play')openDlg('甲賀が仲間に戻った',`甲賀「借りができたな。先に里へ戻ってるぜ。焼け跡に細工所を建ててくれりゃ、からくりの部品で術も分身も化けさせてやる」`,[{name:'甲賀を使える',desc:'メニューかタイトルのキャラ選びで替えられる。斬は鎖鎌、ルールは「誘爆」、固有の技は「寄せ」',btn:'承知',hot:true,fn:closeDlg},{name:'細工所',desc:'里の焼け跡（細工所の跡）で建てられるようになった。忍具（術・分身・固有の技）の部品をはめて形を変えられる'}])},1500)}
+ flash('fl',.8);sfx('boom');setTimeout(()=>{banner('甲賀が仲間に戻った！');if(state==='play'){uiOpen();UI.notice({head:'仲間',title:'甲賀が仲間に戻った',icon:'甲',seal:'加勢',text:'甲賀「借りができたな。焼け跡に細工所を建ててくれりゃ、術も分身も化けさせてやる」',note:'斬は鎖鎌、ルールは「誘爆」、固有の技は「寄せ」。キャラ選びで替えられる',fn:closeDlg})}},1500)}
 // 毎フレーム：火の筋（触れると傷）、牢の甲賀、ついて来る甲賀、隠れ家の火
 function coreHazTick(dt){const K=kuni;if(!K||!K.hz)return;for(let i=K.hz.length-1;i>=0;i--){const h=K.hz[i];h.t-=dt;const k=Math.min(1,h.t/.4);h.f.scale.set(.8*k,(.8+Math.sin(K.t*20+i)*.2)*k,.8*k);
   if(h.t<=0){scene.remove(h.g);K.hz.splice(i,1);continue}if(h.t0-h.t>.15&&Math.hypot(P.pos.x-h.p.x,P.pos.z-h.p.z)<1.3&&P.pos.y-h.p.y<1.6&&P.pos.y-h.p.y>-.6&&P.inv<=0&&!(P.dsh>0)){hurt();P.vel.y=Math.max(P.vel.y,7)}}
@@ -1474,9 +1703,6 @@ function coreHazTick(dt){const K=kuni;if(!K||!K.hz)return;for(let i=K.hz.length-
 const MISK={koga:['救出','甲賀を救い出せ','物語'],ansatsu:['暗殺','標的を討て','★の高い武器'],kyushutsu:['救出','捕らわれた村人を救え','素材と小判'],yakiuchi:['破壊','兵糧を焼き払え','火薬と素材'],touchi:['討伐','拠点の敵を全て倒せ','経験'],mitsu:['密書','密書を盗め','巻物']};
 function misList(){const D=KuniMap.DEFS.kasumi.fixed.sites,S=save.core,L=[];D.forEach((d,id)=>{if(S.fallen.includes(id))return;let o=({toride:'mitsu',sekisho:'ansatsu',mura:'kyushutsu',yaei:'yakiuchi',tera:'ansatsu',monomi:'touchi'})[d.kind];if(d.kind==='toride')o=S.chars.includes('koga')?'ansatsu':'koga';L.push({site:id,kind:o,n:d.name,role:ROLE_OF[d.kind]||null})});
  const st=L.filter(m=>m.kind==='koga'),rest=L.filter(m=>m.kind!=='koga'),r=(S.misR||0)%Math.max(1,rest.length);return[...st,...rest.slice(r),...rest.slice(0,r)].slice(0,3)}
-function panelMis(){const L=misList(),S=save.core;
- openDlg('任務板',L.length?'受けた任務の拠点を落とすと、報酬が上乗せされる。受けなくても拠点は落とせる':'霞野の拠点はすべて落とした。北の鬼灯城へ',[...L.map(m=>{const K=MISK[m.kind],on=S.mis&&S.mis.site===m.site;return{name:`${K[0]}：${m.n}${m.kind==='koga'?'　<span style="color:#ffb14a">（物語）</span>':''}${on?'　<span style="color:#7fe08a">（受けている）</span>':''}`,desc:`${m.kind==='ansatsu'&&m.site===3?'侍大将・赤熊を討て':K[1]}　報酬：${K[2]}${m.role?`　この拠点の役：${ROLE[m.role].n}（${ROLE[m.role].on}）`:''}`,btn:'受けて出陣',hot:!on,fn:()=>{S.mis={site:m.site,kind:m.kind,n:m.n};S.misR=(S.misR||0)+1;saveNow();closeDlg();goKuni('kasumi')}}}),
-  ...(S.mis?[{name:'受けた任務をやめる',desc:`今は「${MISK[S.mis.kind][0]}：${S.mis.n}」`,btn:'やめる',fn:()=>{S.mis=null;saveNow();panelMis()}}]:[]),{name:'',desc:'',btn:'戻る',fn:panelHonjin}])}
 function misCheck(s){const S=save.core,m=S.mis;if(!m||m.site!==s.si.id)return;S.mis=null;const at=P.pos.clone();run.koban+=80;gainXP(m.kind==='touchi'?80:30);
  setTimeout(()=>{if(!kuni)return;banner(`任務達成：${MISK[m.kind][0]}・${m.n}　小判+80`);sfx('warp');ringFX(P.pos.clone().add(new V(0,1,0)),6,0x7fe08a);
   if(m.kind==='ansatsu'){dropItem('lord',at.clone().add(new V(0,.6,0)))}else if(m.kind==='mitsu'){for(let i=0;i<2;i++){const it={t:'scr',s:makeScr(dropW(),pickWt(DROP_TI.rich))};haulAdd(it,at.clone().add(new V(0,i*.6,0)))}}
@@ -1542,7 +1768,7 @@ function makeScr(w,t,id){const L=ABIL[w];return{u:uidN(),w,id:id||L[(Math.random
 // 持っている武器と、はめた巻物の効き（キャラごと）。装備や巻物を変えたら gearApply()
 function eqOf(ch=charKey){const c=save.core;c.eq=c.eq||{};if(!c.eq[ch])c.eq[ch]={blade:null,kunai:null,thr:[]};return c.eq[ch]}
 let WM={},ABC={};
-function gearApply(){WM={};ABC={};if(!CORE)return;const E=eqOf(),L=[E.blade,E.kunai,...E.thr].map(gearOf).filter(Boolean);
+function gearApply(){WM={};ABC={};if(!CORE)return;const E=eqOf(),L=[E.blade,E.kunai,...E.thr].map(gearOf).filter(Boolean);for(const g of L)fitSc(g);
  for(const g of L){WM[g.w]=gearPow(g);const a=ABC[g.w]={};for(const u of g.sc){const s=scrOf(u);if(s)a[s.id]=Math.max(a[s.id]||0,scrVal(s))}}
  const bl=gearOf(E.blade);WM.blade=bl?gearPow(bl):1;ABC.blade=bl?ABC[bl.w]:{};ABC.mei={katana:!!(bl&&bl.mei),kunai:!!(gearOf(E.kunai)||{}).mei};
  save.weap=['kunai',...E.thr.map(u=>(gearOf(u)||{}).w).filter(Boolean)];if(typeof AW==='function'&&!AW().includes(wi))setW(0);if(typeof partApply==='function')partApply();applyUpgrades()}
@@ -1561,27 +1787,6 @@ function itemText(it,html){return it.t==='part'?`部品${partName(it.p,html)}（
 const SLOTN={blade:'斬',kunai:'クナイ'},THR_MAX=3;
 function gearDesc(g){const sc=g.sc.map(scrOf).filter(Boolean);return`強さ ×${gearPow(g).toFixed(2)}${g.p?`（+${g.p}）`:''}　枠 ${sc.length}/${STARS[g.s-1]}${sc.length?'：'+sc.map(s=>scrName(s,true)).join('・'):''}${g.mei?`　<span style="color:#ff8a5a">銘の力：${MEI[g.w].d}</span>`:''}`}
 const isEq=u=>Object.values(save.core.eq||{}).some(E=>E.blade===u||E.kunai===u||E.thr.includes(u));
-function panelGear(){gearApply();const E=eqOf(),c=save.core,row=(lab,u,slot,i)=>{const g=gearOf(u);return{name:g?`${lab}：${starH(g.s)} ${gearName(g)}`:`${lab}：<span style="opacity:.6">空き</span>`,desc:g?gearDesc(g):'投げる武器を選べる',btn:'替える',fn:()=>panelPickG(slot,i)}};
- const rows=[row('斬',E.blade,'blade'),row('クナイ',E.kunai,'kunai')];for(let i=0;i<THR_MAX;i++)rows.push(row(`投げる武器${i+1}`,E.thr[i],'thr',i));
- rows.push({name:'巻物をはめる',desc:'武器の枠に巻物をはめる（同じ種類の武器の巻物だけ）',btn:'選ぶ',hot:true,fn:panelScrW});
- if(facLv('saiku'))rows.push({name:'忍具（術・分身・固有の技）',desc:'部品をはめて形を変える（細工所と同じ）',btn:'細工',fn:panelSaiku});
- rows.push({name:`蔵　武器 ${c.gear.length}/${GEAR_MAX}　巻物 ${c.scr.length}/${SCR_MAX}`,desc:'いっぱいになると、新しく持ち帰った物は自動で分解して素材になる。分解は鍛冶屋・書庫で'});
- openDlg('支度（武器と巻物）',`${NinjaRig.DEFS[charKey].name}　持っていく武器を選ぶ。拾った武器と巻物は、隠れ家で預けるか無事に帰ると蔵に入る`,rows)}
-function panelPickG(slot,i){const E=eqOf(),cur=slot==='thr'?E.thr[i]:E[slot],cg=gearOf(cur),other=slot==='thr'?E.thr.filter((u,j)=>j!==i).map(u=>(gearOf(u)||{}).w):[];
- const ok=g=>slot==='blade'?g.w===BLADE[charKey]:slot==='kunai'?g.w==='kunai':!GW[g.w].blade&&g.w!=='kunai'&&(GW[g.w].ch==='all'||GW[g.w].ch===charKey)&&!other.includes(g.w);
- const L=save.core.gear.filter(ok).sort((a,b)=>b.s-a.s||gearPow(b)-gearPow(a));
- const rows=L.map(g=>{const cmp=cg&&cg.w===g.w?gearPow(g)-gearPow(cg):0,tag=g.u===cur?'<span style="opacity:.6">（今の物）</span>':cmp>0?`<span style="color:#7fe08a">▲${cmp.toFixed(2)}</span>`:cmp<0?`<span style="color:#ff7a6a">▼${(-cmp).toFixed(2)}</span>`:'';
-  return{name:`${starH(g.s)} ${gearName(g)} ${tag}`,desc:gearDesc(g),btn:g.u===cur?'今の物':'これにする',off:g.u===cur,fn:()=>{if(slot==='thr'){E.thr[i]=g.u;E.thr=E.thr.filter(Boolean)}else E[slot]=g.u;saveNow();gearApply();panelGear()}}});
- if(slot==='thr'&&cur)rows.unshift({name:'外す',desc:'この枠を空ける',btn:'外す',fn:()=>{E.thr.splice(i,1);saveNow();gearApply();panelGear()}});
- rows.push({name:'',desc:'',btn:'戻る',fn:panelGear});
- openDlg(slot==='thr'?`投げる武器${i+1}`:`${SLOTN[slot]}を選ぶ`,L.length?'▲▼は今の物との強さの差':'持っていない。遠征で拾うと増える',rows)}
-function panelScrW(){const E=eqOf(),L=[E.blade,E.kunai,...E.thr].map(gearOf).filter(Boolean);
- openDlg('巻物をはめる武器','武器の★で枠の数が決まる（並・良＝1、業物＝2、名物・大業物＝3）',[...L.map(g=>({name:`${starH(g.s)} ${gearName(g)}`,desc:gearDesc(g),btn:'巻物',hot:true,fn:()=>panelScr(g)})),{name:'',desc:'',btn:'戻る',fn:panelGear}])}
-function panelScr(g){const n=STARS[g.s-1],rows=[];
- for(let i=0;i<n;i++){const s=scrOf(g.sc[i]);rows.push({name:`枠${i+1}：${s?scrName(s,true):'<span style="opacity:.6">空き</span>'}`,desc:s?abDef(s.w,s.id).f(scrVal(s)):'',btn:s?'外す':'はめる',hot:!s,fn:()=>{if(s){g.sc.splice(i,1);saveNow();gearApply();panelScr(g)}else panelScrPick(g)}})}
- rows.push({name:'',desc:'',btn:'戻る',fn:panelScrW});openDlg(`${gearName(g)}の巻物`,'同じ巻物は1つの武器に1つまで。外しても壊れない',rows)}
-function panelScrPick(g){const used=new Set(save.core.gear.flatMap(x=>x.sc)),have=new Set(g.sc.map(u=>(scrOf(u)||{}).id)),L=save.core.scr.filter(s=>s.w===g.w&&!used.has(s.u)).sort((a,b)=>b.t-a.t||scrVal(b)-scrVal(a));
- openDlg(`${GW[g.w].n}の巻物`,L.length?'':'この種類の巻物を持っていない。この武器を持って遠征に行くと落ちやすい',[...L.map(s=>({name:scrName(s,true),desc:abDef(s.w,s.id).f(scrVal(s))+(have.has(s.id)?'（同じ巻物がはまっている）':''),btn:'はめる',off:have.has(s.id),fn:()=>{g.sc.push(s.u);saveNow();gearApply();panelScr(g)}})),{name:'',desc:'',btn:'戻る',fn:()=>panelScr(g)}])}
 // ---- 里の再建：素材と小判で施設を建てる。建てると焼け跡がその場で建物に戻る
 const FAC={smith:{n:'鍛冶屋',d:['武器の強化（+3まで）・武器の分解','強化+6まで・クナイの射程+6m'],cost:[{wood:8,iron:5,koban:80},{wood:15,iron:12,powder:5,urushi:2,koban:300}]},
  lib:{n:'書庫',d:['巻物の分解（和紙に戻す）','巻物の合わせ（同じ巻物2つ→1つ、ときどき段が上がる）'],cost:[{wood:6,paper:6,koban:80},{wood:12,paper:14,herb:6,urushi:2,koban:300}]}};
@@ -1591,29 +1796,12 @@ function costText(c){return Object.keys(c).map(k=>k==='koban'?`小判${c[k]}`:k=
 function haveCost(c){const S=save.core;return Object.keys(c).every(k=>k==='koban'?save.koban>=c[k]:k==='urushi'?(S.chin.urushi||0)>=c[k]:(S.mats[k]||0)>=c[k])}
 function payCost(c){const S=save.core;for(const k in c){if(k==='koban')save.koban-=c[k];else if(k==='urushi')S.chin.urushi-=c[k];else S.mats[k]-=c[k]}}
 function buildFac(k){const F=FAC[k],l=facLv(k),c=F.cost[l];if(!c||!haveCost(c))return;payCost(c);save.core.fac=save.core.fac||{};save.core.fac[k]=l+1;if(k==='smith'&&l+1>=2)save.core.kr=Math.max(save.core.kr,1);saveNow();closeDlg();
- const p=P.pos.clone(),y0=yaw;enterHub(false);P.pos.copy(p);yaw=y0;sfx('boom');flash('fl',.7);banner(l?`${F.n}が大きくなった！（段${l+1}）`:`${F.n}が建った！`);ringFX(P.pos.clone().add(new V(0,1,0)),6,0xffd24a)}
+ const p=P.pos.clone(),y0=yaw;enterHub(false);P.pos.copy(p);yaw=y0;sfx('boom');flash('fl',.7);ringFX(P.pos.clone().add(new V(0,1,0)),6,0xffd24a);uiOpen();UI.notice(k==='smith'&&l+1>=2?{head:'里の再建',title:'苦無の届く距離',icon:'苦',from:'30m',to:'36m',masu:[3,0,1,2],note:'鍛冶屋が段二になった。鍛えも +6 まで',seal:'落成',fn:closeDlg}:{head:'里の再建',title:l?`${F.n} 段${KAN[l+1]}`:`${F.n}が建った`,icon:F.n[0],text:F.d[l],seal:'落成',fn:closeDlg})}
 function facRows(k){const F=FAC[k],l=facLv(k),c=F.cost[l];if(!c)return[];return[{name:l?`${F.n}を大きくする（段${l+1}）`:`${F.n}を建てる`,desc:`${F.d[l]}　要る物：${costText(c)}`,btn:l?'増築':'建てる',hot:true,off:!haveCost(c),fn:()=>buildFac(k)}]}
-function panelPlot(k){openDlg(`${FAC[k].n}の焼け跡`,'大工「素材があれば、ここに建て直せますぜ」',[...facRows(k),{name:'手持ちの素材',desc:matText(save.core.mats)+`　${CHIN.urushi}${save.core.chin.urushi||0}`}])}
 // 鍛冶屋：強化（鉄と小判）・分解（★と強化に応じて鉄・木材・小判）
-function panelSmith2(){const l=facLv('smith'),cap=[0,3,6][l],L=save.core.gear.slice().sort((a,b)=>isEq(b.u)-isEq(a.u)||b.s-a.s);
- const up=g=>({iron:1+g.p,koban:20*(g.p+1)}),rows=[...facRows('smith')];
- for(const g of L){const c=up(g);rows.push({name:`${starH(g.s)} ${gearName(g)}${g.p?' +'+g.p:''}${isEq(g.u)?'　<span style="opacity:.6">（持っていく）</span>':''}`,desc:`${gearDesc(g)}　強化：${costText(c)}`,btn:g.p>=cap?'上限':`+${g.p+1}`,off:g.p>=cap||!haveCost(c),fn:()=>{payCost(c);g.p++;sfx('hit');saveNow();gearApply();panelSmith2()}})}
- const junk=save.core.gear.filter(g=>g.s<=2&&!isEq(g.u)&&!g.p);
- rows.push({name:'★2以下をまとめて分解',desc:`持っていく物と強化した物は残す（${junk.length}個）→ 鉄・木材・小判`,btn:'分解',off:!junk.length,fn:()=>{for(const g of junk)dismantleG(g);saveNow();panelSmith2()}});
- openDlg('鍛冶屋',`鍛冶「強化は+${cap}まで。素材：${matText(save.core.mats)}」`,rows)}
 function dismantleG(g){const S=save.core;S.gear.splice(S.gear.indexOf(g),1);S.mats.iron=(S.mats.iron||0)+g.s;S.mats.wood=(S.mats.wood||0)+1;save.koban+=5*g.s}
 function dismantleS(s){const S=save.core;S.scr.splice(S.scr.indexOf(s),1);for(const g of S.gear){const i=g.sc.indexOf(s.u);if(i>=0)g.sc.splice(i,1)}S.mats.paper=(S.mats.paper||0)+1+s.t}
 // 書庫：巻物の一覧・分解・合わせ（段2）。合わせ＝同じ巻物2つ→段は高い方、1/4で1段上がる（上→極は1/10）。必ず極になる手段は作らない
-function panelLib(){const l=facLv('lib'),S=save.core,used=new Set(S.gear.flatMap(g=>g.sc)),rows=[...facRows('lib')];
- const L=S.scr.slice().sort((a,b)=>a.w<b.w?-1:a.w>b.w?1:b.t-a.t);
- for(const s of L)rows.push({name:`${scrName(s,true)}（${GW[s.w].n}）${used.has(s.u)?'　<span style="opacity:.6">（はめている）</span>':''}`,desc:abDef(s.w,s.id).f(scrVal(s)),btn:l>=2?'合わせる':'分解',off:l<2&&used.has(s.u),fn:()=>{if(l>=2)panelMerge(s);else{dismantleS(s);saveNow();panelLib()}}});
- const junk=S.scr.filter(s=>s.t===0&&!used.has(s.u));rows.push({name:'下の巻物をまとめて分解',desc:`はめている物は残す（${junk.length}個）→ 和紙`,btn:'分解',off:!junk.length,fn:()=>{for(const s of junk)dismantleS(s);saveNow();panelLib()}});
- openDlg('書庫',l>=2?'司書「同じ巻物を2つ合わせると、ときどき段が上がります」':'司書「書庫を大きくすれば、巻物を合わせられます」',rows)}
-function panelMerge(a){const S=save.core,L=S.scr.filter(s=>s!==a&&s.w===a.w&&s.id===a.id);
- openDlg(`「${scrName(a)}」と合わせる`,'残るのは段の高い方。1/4で1段上がる（上→極は1/10）',[...L.map(b=>({name:scrName(b,true),desc:abDef(b.w,b.id).f(scrVal(b)),btn:'合わせる',hot:true,fn:()=>{const hi=a.t>=b.t?a:b,lo=hi===a?b:a,up=hi.t<3&&Math.random()<(hi.t===2?.1:.25);if(up){hi.t++;hi.r=+Math.random().toFixed(2)}else hi.r=Math.max(hi.r,lo.r);
-   for(const g of S.gear){const i=g.sc.indexOf(lo.u);if(i>=0)g.sc.splice(i,1,hi.u)}S.scr.splice(S.scr.indexOf(lo),1);for(const g of S.gear)g.sc=[...new Set(g.sc)];saveNow();gearApply();sfx(up?'warp':'hit');
-   openDlg(up?'段が上がった！':'合わせた',up?`「${scrName(hi)}」になった`:`「${scrName(hi)}」が残った`,[{name:scrName(hi,true),desc:abDef(hi.w,hi.id).f(scrVal(hi)),btn:'戻る',hot:true,fn:panelLib}])}})),{name:'',desc:'',btn:'戻る',fn:panelLib}])}
-
 // ==== 段3：忍具（作者決定 案A）＝術・分身・固有の技。部品の「芯」（1つ。形が変わる）と「添え」（2つ、細工所の段2で3つ。数値）をはめる ====
 const GADN={jutsu:'術',bun:'分身',uq:'固有の技'};
 const SHIN={iga:{jutsu:[['mitsu','三つ火','火の玉が3つに分かれて扇に飛ぶ（1つの爆発は小さめ）'],['oi','追い火','火の玉が近くの敵へ曲がって追う'],['oki','置き火','爆ぜた所に4秒燃え残り、踏んだ敵を焼く']],
@@ -1638,22 +1826,211 @@ function partApply(){PQ={jutsu:{},bun:{},uq:{}};if(!CORE)return;const E=peqOf();
 const pq=(g,k,d=0)=>PQ[g]&&PQ[g][k]!=null?PQ[g][k]:d,shinIs=(g,id)=>PQ[g]&&PQ[g].shin===id;
 const soeMax=()=>facLv('saiku')>=2?3:2;
 const gadName=g=>g==='jutsu'?JUTSU[charKey].name:g==='bun'?'影分身の術':({iga:'連影',koga:'寄せ',kuno:'変わり身',taka:'鷹'})[charKey];
-function panelSaiku(){partApply();const E=peqOf(),S=save.core,L=['jutsu','bun','uq'].filter(g=>shinL(charKey,g).length);
- openDlg('細工所',`甲賀「部品で忍具の形を変える。芯は1つ、添えは${soeMax()}つまで」　${NinjaRig.DEFS[charKey].name}の忍具`,[...facRows('saiku'),...L.map(g=>{const sh=partOf(E[g].shin),so=E[g].soe.map(partOf).filter(Boolean);return{name:`${GADN[g]}：${gadName(g)}`,desc:`${sh?partName(sh,true)+'：'+partDesc(sh):'芯：なし（ふつうの形）'}${so.length?'<br>'+so.map(p=>partName(p,true)+'：'+partDesc(p)).join('<br>'):''}`,btn:'部品',hot:true,fn:()=>panelGad(g)}}),
-  {name:`部品の蔵 ${(S.parts||[]).length}/${PART_MAX}`,desc:'はめていない部品を分解すると、鉄と火薬に戻る',btn:'分解',off:!(S.parts||[]).some(p=>!partUsed(p.u)),fn:panelPartDis}])}
 const partUsed=u=>Object.values(save.core.peq||{}).some(E=>Object.values(E).some(q=>q.shin===u||q.soe.includes(u)));
-function panelGad(g){const E=peqOf()[g],S=save.core,mine=p=>p.g===g&&(p.ch==='all'||p.ch===charKey),rows=[];const sh=partOf(E.shin);
- rows.push({name:`芯：${sh?partName(sh,true):'<span style="opacity:.6">なし</span>'}`,desc:sh?partDesc(sh):'形を変える部品',btn:sh?'外す':'選ぶ',hot:!sh,fn:()=>{if(sh){E.shin=null;saveNow();partApply();panelGad(g)}else pickPart(g,'shin')}});
- for(let i=0;i<soeMax();i++){const p=partOf(E.soe[i]);rows.push({name:`添え${i+1}：${p?partName(p,true):'<span style="opacity:.6">空き</span>'}`,desc:p?partDesc(p):'数値を足す部品',btn:p?'外す':'選ぶ',hot:!p,fn:()=>{if(p){E.soe.splice(i,1);saveNow();partApply();panelGad(g)}else pickPart(g,'soe')}})}
- rows.push({name:'',desc:'',btn:'戻る',fn:panelSaiku});openDlg(`${GADN[g]}（${gadName(g)}）の部品`,(S.parts||[]).some(p=>mine(p))?'':'この忍具の部品をまだ持っていない（遠征で拾う）',rows)}
-function pickPart(g,k){const E=peqOf()[g],L=(save.core.parts||[]).filter(p=>p.g===g&&p.k===k&&(p.ch==='all'||p.ch===charKey)&&!partUsed(p.u)).sort((a,b)=>b.t-a.t||b.r-a.r);
- openDlg(k==='shin'?'芯を選ぶ':'添えを選ぶ',L.length?'':'持っていない',[...L.map(p=>({name:partName(p,true),desc:partDesc(p),btn:'はめる',fn:()=>{if(k==='shin')E.shin=p.u;else E.soe.push(p.u);saveNow();partApply();panelGad(g)}})),{name:'',desc:'',btn:'戻る',fn:()=>panelGad(g)}])}
 function dismantleP(p){const S=save.core;S.parts.splice(S.parts.indexOf(p),1);S.mats.iron=(S.mats.iron||0)+1;S.mats.powder=(S.mats.powder||0)+1+(p.t||0)}
-function panelPartDis(){const L=(save.core.parts||[]).filter(p=>!partUsed(p.u));openDlg('部品の分解','はめていない部品',[...L.map(p=>({name:`${partName(p,true)}（${GADN[p.g]}${p.ch!=='all'?'・'+NinjaRig.DEFS[p.ch].name:''}）`,desc:partDesc(p),btn:'分解',fn:()=>{dismantleP(p);saveNow();panelPartDis()}})),{name:'',desc:'',btn:'戻る',fn:panelSaiku}])}
-
 // 段2の内側の毎フレーム：居合の溜め（止まっている時間）、連瞬の回数は着地で戻る
 let stillT=0,tsuraN=0,renzT=-9,iaiOn=false;
 function coreTick(dt){if(!CORE)return;if(P.onGround){tsuraN=0;if(Math.hypot(P.vel.x,P.vel.z)<.6&&atkCd<=0)stillT+=dt;else stillT=0}else stillT=0}
+// ==== 画面（和紙・墨・朱。部品と武器の絵は ui.js、作り方は docs/plan-ui.md） ====
+const HEAD=()=>({money:save.koban,rank:CORE?save.core.lv:null}),KAN=['〇','一','二','三','四','五'];
+// 巻物の重さ：武器の★で入る重さ（★1＝4 … ★5＝12）、巻物は段で重い（下1〜極4、種類で±1）
+const CAPS=[4,6,8,10,12],scrCap=g=>CAPS[g.s-1];
+for(const[w,id]of[['kunai','tsura'],['katana','renzatsu'],['katana','tobikomi'],['shuri','mai'],['bomb','kazu'],['horoku','kazu'],['maki','kazu']]){const a=abDef(w,id);if(a)a.c=1}
+const scrCost=s=>{const a=abDef(s.w,s.id);return Math.max(1,s.t+1+((a&&a.c)||0))};
+const scrUsed=g=>g.sc.map(scrOf).filter(Boolean).reduce((n,s)=>n+scrCost(s),0);
+function fitSc(g){g.sc=g.sc.filter(u=>scrOf(u));while(g.sc.length&&scrUsed(g)>scrCap(g))g.sc.pop()}
+const SCIC={kunai:{shunzan:'瞬',tsura:'連',chudome:'宙',makiage:'巻',hayate:'疾'},katana:{sae:'冴',tobikomi:'飛',iai:'居',uchiage:'打',renzatsu:'殺'},shuri:{mai:'多',sae:'鋭',ren:'早'},
+ senbon:{ren:'速',naga:'長',shibire:'痺'},metsu:{hiro:'大',naga:'濃',haya:'早'},fuma:{dai:'大',tooi:'遠',sae:'鋭'},kama:{sae:'冴',kspin:'回',fundo:'重'},bomb:{dai:'大',sae:'強',kazu:'数'},horoku:{dai:'大',sae:'強',kazu:'数'},maki:{naga:'棘',hiro:'広',kazu:'数'}};
+const scrIc=s=>(SCIC[s.w]&&SCIC[s.w][s.id])||abDef(s.w,s.id).n[0];
+const scrF=(s,o={})=>UI.fuda(Object.assign({ch:scrIc(s),t:s.t,c:scrCost(s),d:s.t+1,nw:s.nw},o));
+const gearN=g=>g.mei?MEI[g.w].n:GW[g.w].n;
+const houseSvg=`<svg width="58" height="52" viewBox="0 0 66 60"><path d="M2 26 Q33 2 64 26 Z" fill="#1c1814"/><rect x="10" y="26" width="46" height="30" fill="#efe3c6" stroke="#1c1814" stroke-width="3"/><rect x="27" y="36" width="12" height="20" fill="#1c1814"/></svg>`;
+const haveOf=k=>k==='koban'?save.koban:k==='urushi'?(save.core.chin.urushi||0):(save.core.mats[k]||0);
+const matN=k=>k==='koban'?'小判':k==='urushi'?CHIN.urushi:MATS[k];
+const costIcons=c=>`<div class="mcol">${Object.keys(c).filter(k=>k!=='koban').slice(0,4).map(k=>UI.mat(k)).join('')}</div>`;
+const needRows=c=>Object.keys(c).map(k=>[k,matN(k),haveOf(k),c[k]]);
+const shortTxt=c=>{const r=needRows(c).find(r=>r[2]<r[3]);return r?`${r[1]}が ${r[3]-r[2]} 足りぬ`:''};
+function gCard(g,o={}){return`<div class="gcard shiraki${g.s===5?' s5':''}${o.cur?' cur':''}${o.sel?' sel':''}"${o.fn?UI.f(o.fn):''}>${g.p?`<span class="gp">+${g.p}</span>`:''}<div class="gi">${UI.wIcon(g.w,{mei:g.mei,bg:1})}</div><span class="gs">${UI.shu(g.s,1)}</span>${isEq(g.u)?'<span class="so">装</span>':''}${g.nw?'<span class="nw">新</span>':''}</div>`}
+const powBar=(g,cg)=>{const d=cg&&cg!==g&&cg.w===g.w?gearPow(g)/gearPow(cg)-1:null;return`<div class="gdr"><span class="k">強さ</span><div class="bar"><i style="width:${Math.min(100,gearPow(g)/1.9*100).toFixed(0)}%"></i>${d>0?`<i class="pl" style="left:${Math.min(100,gearPow(cg)/1.9*100).toFixed(0)}%;width:${Math.min(100,(gearPow(g)-gearPow(cg))/1.9*100).toFixed(0)}%"></i>`:''}</div><span class="v ${d>0?'up':d<0?'dn':''}">${d==null||Math.abs(d)<.005?'×'+gearPow(g).toFixed(2):(d>0?'▲ +':'▼ ')+Math.round(d*100)+'%'}</span></div>`};
+const masuS=(...a)=>`<span class="msm">${UI.masu(...a)}</span>`;
+
+// ---- 支度：下の帯で枠を選び、左で武器を選ぶ。右に選んだ物と今の物との差 ----
+let GS={slot:'blade',f:null};
+function panelGear(slot,focus){if(!CORE)return panelPrep('weap');gearApply();uiOpen();if(typeof slot==='string')GS.slot=slot;if(focus!==undefined)GS.f=focus;const E=eqOf(),sl=GS.slot,ti=sl.startsWith('thr')?+sl[3]:-1;
+ const cur=ti>=0?E.thr[ti]:E[sl],cg=gearOf(cur),others=ti>=0?E.thr.filter((u,j)=>j!==ti).map(u=>(gearOf(u)||{}).w):[];
+ const ok=g=>sl==='blade'?g.w===BLADE[charKey]:sl==='kunai'?g.w==='kunai':!GW[g.w].blade&&g.w!=='kunai'&&(GW[g.w].ch==='all'||GW[g.w].ch===charKey)&&!others.includes(g.w);
+ const L=save.core.gear.filter(ok).sort((a,b)=>(b.u===cur)-(a.u===cur)||b.s-a.s||gearPow(b)-gearPow(a));
+ let fg=gearOf(GS.f);if(!fg||!ok(fg))fg=cg||L[0];const wasNew=fg&&fg.nw;if(wasNew){delete fg.nw;saveNow()}
+ const equip=g=>{if(ti>=0){const j=E.thr.indexOf(g.u);if(j>=0)E.thr.splice(j,1);E.thr[Math.min(ti,E.thr.length)]=g.u;E.thr=E.thr.filter(Boolean)}else E[sl]=g.u;saveNow();gearApply();sfx('hit');panelGear(sl,g.u)};
+ const SLN={blade:`斬　${GW[BLADE[charKey]].n}`,kunai:'苦無'};
+ const grid=`<div class="kake gl scrl"><div class="gh">${ti>=0?`投げる武器 ${KAN[ti+1]}`:SLN[sl]}<small>${L.length?'手裏剣の多い順':''}</small></div><div class="gg">${L.map(g=>gCard(g,{cur:g.u===cur,sel:g===fg,fn:()=>panelGear(sl,g.u)})).join('')}${ti>=0&&cur?`<div class="gcard empty"${UI.f(()=>{E.thr.splice(ti,1);saveNow();gearApply();panelGear(sl,null)})}>外す</div>`:''}</div>${L.length?'':'<p class="note">まだ持っていない。遠征で拾うと増える</p>'}</div>`;
+ let det='<div class="kake gd"><p class="note">武器を選ぶと、ここに出る</p></div>';
+ if(fg){const used=scrUsed(fg),cap=scrCap(fg),sc=fg.sc.map(scrOf).filter(Boolean);
+  det=`<div class="kake gd"><div class="gdn"><span class="big1">${gearN(fg)}</span> ${UI.shu(fg.s)} <span class="lbl">${STARN[fg.s-1]}${fg.p?`　鍛え +${fg.p}`:''}</span>${wasNew?UI.kaku('新',{style:'position:static;display:inline-block;margin-left:6px'}):''}</div>
+  <div class="gdm">${fg.mei?MEI[fg.w].d:GW[fg.w].blade?'斬の武器':WEAP.find(w=>w.id===fg.w)?WEAP.find(w=>w.id===fg.w).d:''}</div>
+  <div class="gdi">${UI.wIcon(fg.w,{mei:fg.mei,bg:1})}</div>${powBar(fg,cg)}
+  <div class="gdr"><span class="k">巻物の重さ</span>${masuS(cap,used)}<span class="v">${used}/${cap}</span></div>
+  <div class="gda"><div class="gds">${sc.map(s=>scrF(s,{sm:1})).join('')}</div>${UI.kofuda('巻物',()=>panelScr(fg,null))}${fg.u===cur?'<span class="hk">持っている</span>':UI.inkan('持つ',()=>equip(fg))}</div></div>`}
+ const slotB=(lab,u,key)=>{const g=gearOf(u);return`<div class="ldb wood${sl===key?' on':''}"${UI.f(()=>panelGear(key,null))}><div class="ll">${lab}</div>${g?`<div class="li">${UI.wIcon(g.w,{mei:g.mei})}</div>${UI.shu(g.s,1)}`:'<div class="li e">空</div>'}</div>`};
+ const nNew=save.core.scr.some(s=>s.nw);
+ const foot=`<div class="ldr">${slotB('斬',E.blade,'blade')}${slotB('苦無',E.kunai,'kunai')}${[0,1,2].map(i=>slotB('投'+KAN[i+1],E.thr[i],'thr'+i)).join('')}
+  <div class="ldb wood"${UI.f(()=>panelScr(gearOf(E.blade),null))}><div class="ll">巻物</div><div class="li e" style="font-size:18px">巻</div>${nNew?UI.kaku('新',{style:'right:-6px;top:-8px'}):''}</div>
+  ${facLv('saiku')?`<div class="ldb wood"${UI.f(()=>panelSaiku())}><div class="ll">忍具</div><div class="li e" style="font-size:18px">具</div></div>`:''}</div>`;
+ UI.screen({title:'支度',mark:'支',...HEAD(),back:['戻る',closeDlg],body:grid+det,foot,cls:'tallF'})}
+
+// ---- 巻物をはめる：左の巻物に札、右に武器・重さ・選んだ札 ----
+let SS={f:null};
+function panelScr(g,f){if(!CORE)return panelPrep('maki');uiOpen();const E=eqOf();g=g||gearOf(E.blade);if(!g)return panelGear();fitSc(g);if(f!==undefined)SS.f=f;
+ const usedBy=new Map();for(const x of save.core.gear)for(const u of x.sc)usedBy.set(u,x);
+ const L=save.core.scr.filter(s=>s.w===g.w);let fs=scrOf(SS.f);if(fs&&fs.w!==g.w)fs=null;const wasNew=fs&&fs.nw;if(wasNew){delete fs.nw;saveNow()}
+ const tabs=[E.blade,E.kunai,...E.thr].map(gearOf).filter(Boolean);if(!tabs.includes(g))tabs.push(g);
+ const grp=(ABIL[g.w]||[]).map(a=>{const S=L.filter(s=>s.id===a.id).sort((x,y)=>y.t-x.t||y.r-x.r);return`<div class="gh">${a.n}<small>${S.length?S.length+'枚':'まだない'}</small></div>${S.length?`<div class="frow">${S.map(s=>{const on=usedBy.get(s.u);return scrF(s,{so:on===g?true:on?'他':0,off:on&&on!==g,sel:s===fs,f:()=>panelScr(g,s.u)})}).join('')}</div>`:''}`}).join('');
+ const left=`<div class="makimono ml"><div class="jiku l"></div><div class="jiku r"></div><div class="body scrl"><div class="tabs">${tabs.map(x=>UI.kofuda(GW[x.w].n,()=>panelScr(x,null),{on:x===g})).join('')}</div>${grp||'<p class="note">この武器の巻物はまだない</p>'}</div></div>`;
+ const used=scrUsed(g),cap=scrCap(g),sc=g.sc.map(scrOf).filter(Boolean);
+ const top=`<div class="kake sw"><div class="swh"><div class="swi">${UI.wIcon(g.w,{mei:g.mei})}</div><div><div class="nm1">${gearN(g)} ${UI.shu(g.s)} <span class="lbl">${STARN[g.s-1]}</span></div><div class="lbl">強さ ×${gearPow(g).toFixed(2)}${g.p?`　鍛え +${g.p}`:''}</div></div></div>
+  <div class="lbl line">付けている巻物</div><div class="scl scrl">${sc.map(s=>`<div class="sr${s===fs?' on':''}"${UI.f(()=>panelScr(g,s.u))}>${scrF(s,{cls:'xs',nw:0,c:null,d:0})}<span class="nm2">${abDef(s.w,s.id).n}・${TIER[s.t]}</span><span class="v">${abDef(s.w,s.id).f(scrVal(s))}</span><span class="cst">${scrCost(s)}</span></div>`).join('')||'<p class="note">まだない</p>'}</div></div>`;
+ let rep=null,add=0,act='',why='';
+ if(fs){const on=usedBy.get(fs.u);if(on===g){act=UI.inkan('外す',()=>{g.sc.splice(g.sc.indexOf(fs.u),1);saveNow();gearApply();sfx('hit');panelScr(g,fs.u)})}
+  else{rep=sc.find(s=>s.id===fs.id)||null;add=scrCost(fs);const over=used-(rep?scrCost(rep):0)+add-cap;why=over>0?`重さが ${over} 越える`:'';
+   act=UI.inkan(rep?'取り替え':on?'付け替え':'付ける',()=>{if(on)on.sc.splice(on.sc.indexOf(fs.u),1);if(rep)g.sc.splice(g.sc.indexOf(rep.u),1);g.sc.push(fs.u);saveNow();gearApply();sfx('hit');panelScr(g,fs.u)},over>0)}}
+ const gauge=`<div class="kake sg"><span class="nm2">重さ</span><span class="gn">${used-(rep?scrCost(rep):0)+add}<small> / ${cap}</small></span>${UI.masu(cap,used-(rep?scrCost(rep):0),add)}</div>`;
+ const det=`<div class="kake sd">${fs?`${scrF(fs,{nw:0})}<div class="sdt"><div class="nm1">${abDef(fs.w,fs.id).n}・${TIER[fs.t]}${wasNew?' '+UI.kaku('新',{style:'position:static;display:inline-block'}):''}</div><div class="sdd">${abDef(fs.w,fs.id).f(scrVal(fs))}${rep?`<br><span class="lbl">今の「${TIER[rep.t]}」と取り替える</span>`:usedBy.get(fs.u)&&usedBy.get(fs.u)!==g?`<br><span class="lbl">${gearN(usedBy.get(fs.u))}から外して付ける</span>`:''}</div></div><div class="sda">${act}${why?`<div class="why">${why}</div>`:''}</div>`:'<p class="note">札を押すと、効き目と重さが出る。同じ巻物は一つの武器に一つ</p>'}</div>`;
+ const fill=()=>{const used2=new Set(save.core.gear.flatMap(x=>x.sc)),have=new Set(g.sc.map(u=>(scrOf(u)||{}).id));for(const s of save.core.scr.filter(s=>s.w===g.w&&!used2.has(s.u)).sort((a,b)=>b.t-a.t||scrVal(b)-scrVal(a))){if(have.has(s.id))continue;if(scrUsed(g)+scrCost(s)<=cap){g.sc.push(s.u);have.add(s.id)}}saveNow();gearApply();sfx('hit');panelScr(g,null)};
+ UI.screen({title:'巻物をはめる',mark:'巻',...HEAD(),back:['支度',()=>panelGear()],body:left+`<div class="rc">${top}${gauge}${det}</div>`,foot:UI.kofuda('空きを埋める',fill,{off:used>=cap})+UI.kofuda('全部外す',()=>{g.sc=[];saveNow();gearApply();panelScr(g,null)},{off:!sc.length})})}
+
+// ---- 施設の入口：梁から下がった掛け札 ----
+function boards(list){return`<div class="kfw"><div class="hari wood"></div><div class="kfs">${list.map(b=>`<div class="kakefuda tile${b.off?' dim':''}"${UI.f(b.fn||(()=>{}))}><div class="himo"></div><div class="ita wood"><b>${b.k}</b><span>${b.n}</span></div>${b.ok?UI.kaku('可',{style:'right:-9px;top:-4px'}):''}<div class="e sho"><div class="eq">${b.eq}</div><div class="t">${b.t}</div></div></div>`).join('')}</div></div>`}
+const bIcon=(w,o)=>`<div class="bi">${UI.wIcon(w,o)}</div>`;
+function buildBoard(k,back){const F=FAC[k],l=facLv(k),c=F.cost[l];return c?{k:'築',n:l?'増築':'建てる',eq:costIcons(c)+'<span class="ya"></span>'+houseSvg,t:`段${KAN[l+1]}　${F.d[l]}`,ok:haveCost(c),fn:()=>panelBuild(k,back)}:{k:'極',n:'最上',eq:houseSvg,t:'これより先は、まだ広げられない',off:1}}
+// 建てる・広げる前の確かめ：書状に手持ち／入用
+function panelBuild(k,back){uiOpen();const F=FAC[k],l=facLv(k),c=F.cost[l];back=back||closeDlg;if(!c)return back();const ok=haveCost(c),why=shortTxt(c);
+ UI.screen({...HEAD(),back:null,cls:'cen',body:`<div class="sho bld"><div class="bh"><span class="big1">${F.n}を${l?'広げる':'建てる'}</span><span class="nm2 lbl">${l?`段${KAN[l]}<span class="arw">▶</span>段${KAN[l+1]}`:`段${KAN[1]}`}</span></div>
+  <div class="bv">${Object.keys(c).filter(m=>m!=='koban').map(m=>UI.mat(m)).join('')}<span class="ya"></span><span class="nm2">${F.d[l]}</span></div>${UI.need(needRows(c))}
+  <div class="bb">${UI.sumib('やめる',back)}<span class="bw">${UI.inkan(l?'広げる':'建てる',()=>buildFac(k),!ok)}${why?`<div class="why">${why}</div>`:''}</span></div></div>`})}
+function panelPlot(k){panelBuild(k,closeDlg)}
+// ---- 鍛冶屋 ----
+const upCost=g=>({iron:1+g.p,koban:20*(g.p+1)}),smCap=()=>[0,3,6][facLv('smith')],smJunk=()=>save.core.gear.filter(g=>g.s<=2&&!isEq(g.u)&&!g.p);
+function panelSmith2(){uiOpen();const cap=smCap(),junk=smJunk(),canUp=save.core.gear.some(g=>g.p<cap&&haveCost(upCost(g)));
+ UI.screen({title:'鍛冶屋',mark:'鍛',say:['鍛冶','鉄さえあれば、何でも鍛えてやる。'],...HEAD(),back:['戻る',closeDlg],body:boards([
+  {k:'鍛',n:'強化',eq:UI.mat('iron',1)+'<span class="ya"></span>'+bIcon(BLADE[charKey]),t:`武器を一つずつ鍛える<br>鍛えは +${cap} まで`,ok:canUp,fn:()=>panelForge()},
+  {k:'潰',n:'分解',eq:bIcon('shuri')+'<span class="ya"></span>'+`<div class="mcol">${UI.mat('iron')}${UI.mat('wood')}${UI.mat('koban')}</div>`,t:junk.length?`要らない武器を素材に<br><b class="r">手裏剣二つ以下が ${junk.length}</b>`:'要らない武器を素材に<br>潰せる物はない',ok:junk.length>0,fn:panelSmDis},
+  buildBoard('smith',panelSmith2)])})}
+function panelForge(fu){uiOpen();const cap=smCap(),L=save.core.gear.slice().sort((a,b)=>isEq(b.u)-isEq(a.u)||b.s-a.s||gearPow(b)-gearPow(a));const g=gearOf(fu)||L[0];
+ const grid=`<div class="kake gl scrl"><div class="gh">鍛える武器<small>装＝持っていく物</small></div><div class="gg">${L.map(x=>gCard(x,{sel:x===g,fn:()=>panelForge(x.u)})).join('')}</div></div>`;
+ let det='<div class="kake gd"><p class="note">武器がない</p></div>';
+ if(g){const c=upCost(g),mx=g.p>=cap,pw=gearPow(g),pw2=g.b*(1+.04*(g.p+1));
+  det=`<div class="kake gd"><div class="fg"><div class="gdi sm">${UI.wIcon(g.w,{mei:g.mei})}</div><div><div class="nm1">${gearN(g)} ${UI.shu(g.s)}</div><div class="nn">鍛え +${g.p}${mx?'':`<span class="arw">▶</span><span class="up">+${g.p+1}</span>`}</div></div></div>
+  <table class="kv"><tr><td>強さ</td><td>×${pw.toFixed(2)}${mx?'':`<span class="arw">▶</span><span class="up">×${pw2.toFixed(2)}</span>`}</td></tr><tr><td>鍛えの上限</td><td>${masuS(cap,g.p,mx?0:1,6-cap)}</td></tr></table>
+  ${mx?`<p class="note">${cap<6?'鍛冶屋を広げると、もっと鍛えられる':'これ以上は鍛えられない'}</p>`:UI.need(needRows(c))}
+  <div class="gda">${UI.inkan('鍛える',()=>{payCost(c);g.p++;sfx('hit');saveNow();gearApply();panelForge(g.u)},mx||!haveCost(c),'<span class="hanko">+1</span>')}${!mx&&!haveCost(c)?`<div class="why">${shortTxt(c)}</div>`:''}</div></div>`}
+ UI.screen({title:'武器を鍛える',mark:'鍛',say:['鍛冶','こいつを鍛えるんだな。'],...HEAD(),back:['戻る',panelSmith2],body:grid+det})}
+function panelSmDis(){uiOpen();const J=smJunk(),ir=J.reduce((n,g)=>n+g.s,0);
+ UI.screen({...HEAD(),back:null,cls:'cen',body:`<div class="sho bld"><div class="bh"><span class="big1">武器を潰す</span><span class="lbl">持っていく物・鍛えた物・手裏剣三つ以上は残す</span></div>
+  <div class="bv">${J.slice(0,8).map(g=>`<div class="bi sm">${UI.wIcon(g.w)}</div>`).join('')}${J.length>8?`<span class="nm2">ほか${J.length-8}</span>`:''}<span class="ya"></span>${UI.mat('iron')}<b>${ir}</b>${UI.mat('wood')}<b>${J.length}</b>${UI.mat('koban')}<b>${ir*5}</b></div>
+  <p class="note">手裏剣一つ ${J.filter(g=>g.s===1).length}　手裏剣二つ ${J.filter(g=>g.s===2).length}</p>
+  <div class="bb">${UI.sumib('やめる',panelSmith2)}${UI.inkan('潰す',()=>{for(const g of J)dismantleG(g);saveNow();sfx('boom');panelSmith2()},!J.length)}</div></div>`})}
+// ---- 書庫 ----
+function panelLib(){uiOpen();const l=facLv('lib'),S=save.core,used=new Set(S.gear.flatMap(g=>g.sc)),junk=S.scr.filter(s=>s.t===0&&!used.has(s.u)),pair=S.scr.some(a=>S.scr.some(b=>b!==a&&b.w===a.w&&b.id===a.id));
+ UI.screen({title:'書庫',mark:'書',say:['司書',l>=2?'同じ巻物を二つ合わせると、ときどき段が上がります。':'書庫を広げれば、巻物を合わせられます。'],...HEAD(),back:['戻る',closeDlg],body:boards([
+  {k:'潰',n:'分解',eq:UI.fuda({ch:'冴',t:0,sm:1})+'<span class="ya"></span>'+UI.mat('paper',1),t:`要らない巻物を和紙に<br>${junk.length?`<b class="r">下の巻物が ${junk.length}</b>`:'下の巻物はない'}`,ok:junk.length>0,fn:()=>panelScrB('dis')},
+  l>=2?{k:'合',n:'合わせ',eq:UI.fuda({ch:'冴',t:1,sm:1})+'<b>＋</b>'+UI.fuda({ch:'冴',t:1,sm:1})+'<span class="ya"></span>'+UI.fuda({ch:'冴',t:2,sm:1}),t:'同じ巻物を二つ合わせる<br>ときどき段が上がる',ok:pair,fn:()=>panelScrB('merge')}
+   :{k:'合',n:'合わせ',eq:UI.fuda({ch:'封',t:0,sm:1}),t:'書庫を段二に広げると<br>巻物を合わせられる',off:1},
+  buildBoard('lib',panelLib)])})}
+// 巻物の蔵（書庫）：分解と合わせ。左に種類ごとの札、右に選んだ札
+let SBK={w:null,f:null,b:null};
+function panelScrB(mode,f,b){uiOpen();const S=save.core,used=new Map();for(const x of S.gear)for(const u of x.sc)used.set(u,x);if(f!==undefined)SBK.f=f;SBK.b=b||null;
+ const ws=Object.keys(ABIL).filter(w=>S.scr.some(s=>s.w===w));let fs=scrOf(SBK.f);if(!SBK.w||!ws.includes(SBK.w))SBK.w=fs?fs.w:ws[0];if(fs&&fs.w!==SBK.w)fs=null;const w=SBK.w;
+ const L=S.scr.filter(s=>s.w===w);
+ const grp=(ABIL[w]||[]).map(a=>{const Q=L.filter(s=>s.id===a.id).sort((x,y)=>y.t-x.t||y.r-x.r);return Q.length?`<div class="gh">${a.n}<small>${Q.length}枚</small></div><div class="frow">${Q.map(s=>scrF(s,{so:used.get(s.u)?true:0,sel:s===fs,f:()=>panelScrB(mode,s.u)})).join('')}</div>`:''}).join('');
+ const left=`<div class="makimono ml"><div class="jiku l"></div><div class="jiku r"></div><div class="body scrl"><div class="tabs">${ws.map(x=>UI.kofuda(GW[x].n,()=>{SBK.w=x;panelScrB(mode,null)},{on:x===w})).join('')}</div>${grp||'<p class="note">巻物を持っていない</p>'}</div></div>`;
+ let det='<p class="note">札を押して選ぶ</p>';
+ if(fs){const a=abDef(fs.w,fs.id),on=used.get(fs.u),head=`<div class="sdh">${scrF(fs,{nw:0})}<div><div class="nm1">${a.n}・${TIER[fs.t]}</div><div class="sdd">${a.f(scrVal(fs))}</div>${on?`<div class="lbl">${gearN(on)}に付けている</div>`:''}</div></div>`;
+  if(mode==='dis')det=`${head}<div class="bv">${UI.fuda({ch:scrIc(fs),t:fs.t,sm:1})}<span class="ya"></span>${UI.mat('paper')}<b>${1+fs.t}</b></div><div class="sda">${UI.inkan('潰す',()=>{dismantleS(fs);saveNow();sfx('hit');panelScrB(mode,null)},!!on)}${on?'<div class="why">付けている巻物は潰せぬ</div>':''}</div>`;
+  else{const P=S.scr.filter(s=>s!==fs&&s.w===fs.w&&s.id===fs.id).sort((x,y)=>y.t-x.t),pb=scrOf(SBK.b);
+   det=`${head}<div class="lbl line">合わせる相手</div><div class="frow">${P.map(s=>scrF(s,{sm:1,sel:s===pb,so:used.get(s.u)?true:0,f:()=>panelScrB(mode,fs.u,s.u)})).join('')||'<p class="note">同じ巻物がもう一つ要る</p>'}</div>`;
+   if(pb){const hi=fs.t>=pb.t?fs:pb,ch=hi.t>=3?0:hi.t===2?10:4;det+=`<div class="bv">${scrF(fs,{sm:1,nw:0,c:null})}<b>＋</b>${scrF(pb,{sm:1,nw:0,c:null})}<span class="ya"></span>${UI.fuda({ch:scrIc(hi),t:hi.t,sm:1})}<span class="lbl">${ch?`1/${ch}で<br>段が上がる`:'極は<br>上がらない'}</span>${UI.inkan('合わせる',()=>doMerge(fs,pb))}</div>`}}}
+ UI.screen({title:mode==='dis'?'巻物を潰す':'巻物を合わせる',mark:mode==='dis'?'潰':'合',...HEAD(),back:['戻る',panelLib],body:left+`<div class="kake sd2">${det}</div>`,
+  foot:mode==='dis'?UI.kofuda(`下をまとめて潰す（${S.scr.filter(s=>s.t===0&&!used.has(s.u)).length}）`,()=>{for(const s of S.scr.filter(s=>s.t===0&&!used.has(s.u)))dismantleS(s);saveNow();sfx('hit');panelScrB(mode,null)},{off:!S.scr.some(s=>s.t===0&&!used.has(s.u))}):''})}
+function doMerge(a,b){const S=save.core,hi=a.t>=b.t?a:b,lo=hi===a?b:a,up=hi.t<3&&Math.random()<(hi.t===2?.1:.25);if(up){hi.t++;hi.r=+Math.random().toFixed(2)}else hi.r=Math.max(hi.r,lo.r);
+ for(const g of S.gear){const i=g.sc.indexOf(lo.u);if(i>=0)g.sc.splice(i,1,hi.u)}S.scr.splice(S.scr.indexOf(lo),1);for(const g of S.gear){g.sc=[...new Set(g.sc)];fitSc(g)}saveNow();gearApply();sfx(up?'warp':'hit');
+ uiOpen();UI.notice({head:'巻物の合わせ',title:`${abDef(hi.w,hi.id).n}・${TIER[hi.t]}`,icon:scrIc(hi),text:abDef(hi.w,hi.id).f(scrVal(hi)),seal:up?'昇段':'合',note:up?'段が一つ上がった':'段は変わらず、良い方の効きが残った',fn:()=>panelScrB('merge',hi.u)})}
+// ---- 細工所：忍具（術・分身・固有の技）に部品をはめる。巻物と同じ並び ----
+const PIC=p=>{const d=partDef(p);return d?d[1][0]:'？'};
+const partF=(p,o={})=>UI.fuda(Object.assign({ch:PIC(p),t:p.k==='shin'?3:p.t,d:p.k==='shin'?0:p.t+1,cls:p.k==='shin'?'shin':'',nw:p.nw},o));
+let PS={g:'jutsu',f:null};
+function panelSaiku(g,f){uiOpen();partApply();const E=peqOf(),S=save.core,GL=['jutsu','bun','uq'].filter(x=>shinL(charKey,x).length);if(g)PS.g=g;if(!GL.includes(PS.g))PS.g=GL[0];g=PS.g;if(f!==undefined)PS.f=f;
+ const Q=E[g],mine=p=>p.g===g&&(p.ch==='all'||p.ch===charKey),L=(S.parts||[]).filter(mine);let fp=partOf(PS.f);if(fp&&!mine(fp))fp=null;const wasNew=fp&&fp.nw;if(wasNew){delete fp.nw;saveNow()}
+ const inUse=u=>partUsed(u),here=u=>Q.shin===u||Q.soe.includes(u);
+ const sh=L.filter(p=>p.k==='shin'),so=L.filter(p=>p.k==='soe');
+ const grp=`<div class="gh">芯<small>形が変わる</small></div><div class="frow">${sh.map(p=>partF(p,{so:here(p.u)?true:inUse(p.u)?'他':0,off:!here(p.u)&&inUse(p.u),sel:p===fp,f:()=>panelSaiku(g,p.u)})).join('')||'<span class="lbl">まだない</span>'}</div>`+
+  SOE[g].map(d=>{const P=so.filter(p=>p.id===d[0]).sort((a,b)=>b.t-a.t||b.r-a.r);return`<div class="gh">添え・${d[1]}<small>${P.length?P.length+'枚':'まだない'}</small></div>${P.length?`<div class="frow">${P.map(p=>partF(p,{so:here(p.u)?true:inUse(p.u)?'他':0,off:!here(p.u)&&inUse(p.u),sel:p===fp,f:()=>panelSaiku(g,p.u)})).join('')}</div>`:''}`}).join('');
+ const left=`<div class="makimono ml"><div class="jiku l"></div><div class="jiku r"></div><div class="body scrl"><div class="tabs">${GL.map(x=>UI.kofuda(GADN[x],()=>panelSaiku(x,null),{on:x===g})).join('')}</div>${grp}</div></div>`;
+ const cs=partOf(Q.shin),cso=Q.soe.map(partOf).filter(Boolean),mx=soeMax();
+ const top=`<div class="kake sw"><div class="nm1">${GADN[g]}「${gadName(g)}」</div><div class="lbl">${cs?partDesc(cs):'芯なし：ふつうの形'}</div>
+  <div class="pslot"><span class="lbl">芯</span>${cs?partF(cs,{nw:0,sel:cs===fp,f:()=>panelSaiku(g,cs.u)}):UI.fudaEmpty()}<span class="lbl" style="margin-left:10px">添え</span>${[...Array(mx)].map((_,i)=>cso[i]?partF(cso[i],{nw:0,sel:cso[i]===fp,f:()=>panelSaiku(g,cso[i].u)}):UI.fudaEmpty()).join('')}${mx<3?UI.fudaEmpty(0,null,'封'):''}</div></div>`;
+ let act='',why='';
+ if(fp){if(here(fp.u))act=UI.inkan('外す',()=>{if(Q.shin===fp.u)Q.shin=null;else Q.soe.splice(Q.soe.indexOf(fp.u),1);saveNow();partApply();sfx('hit');panelSaiku(g,fp.u)});
+  else{const other=Object.values(S.peq||{}).flatMap(e=>Object.values(e)).find(q=>q.shin===fp.u||q.soe.includes(fp.u));const full=fp.k==='soe'&&Q.soe.length>=mx;why=full?'添えの枠がいっぱい':'';
+   act=UI.inkan(fp.k==='shin'&&cs?'取り替え':'はめる',()=>{if(other){if(other.shin===fp.u)other.shin=null;else other.soe.splice(other.soe.indexOf(fp.u),1)}if(fp.k==='shin')Q.shin=fp.u;else Q.soe.push(fp.u);saveNow();partApply();sfx('hit');panelSaiku(g,fp.u)},full)+(inUse(fp.u)?'':UI.kofuda('潰す',()=>{dismantleP(fp);saveNow();sfx('hit');panelSaiku(g,null)}))}}
+ const det=`<div class="kake sd">${fp?`${partF(fp,{nw:0})}<div class="sdt"><div class="nm1">${partName(fp)}${wasNew?' '+UI.kaku('新',{style:'position:static;display:inline-block'}):''}</div><div class="sdd">${partDesc(fp)}</div></div><div class="sda">${act}${why?`<div class="why">${why}</div>`:''}</div>`:'<p class="note">札を押すと、効き目が出る。芯は一つ、添えは細工所の段で増える</p>'}</div>`;
+ const nx=FAC.saiku.cost[facLv('saiku')];
+ UI.screen({title:'細工所',mark:'細',say:['甲賀','部品で忍具の形を変える。芯は一つ、添えは'+KAN[mx]+'つまでだ。'],...HEAD(),back:['戻る',closeDlg],body:left+`<div class="rc">${top}${det}</div>`,foot:nx?UI.kofuda(`細工所を広げる（段${KAN[facLv('saiku')+1]}）`,()=>panelBuild('saiku',()=>panelSaiku()),{off:!haveCost(nx)}):''})}
+function panelPartDis(){panelSaiku()}
+function panelGad(g){panelSaiku(g,null)}
+// ---- 任務板：白木の札を選ぶ ----
+let MSel=null;
+function panelMis(sel){uiOpen();const L=misList(),S=save.core;if(sel!==undefined)MSel=sel;let m=L.find(x=>x.site===MSel)||L.find(x=>S.mis&&x.site===S.mis.site)||L[0];
+ const COL={koga:'#b8321f',ansatsu:'#b8321f',kyushutsu:'#24405f',mitsu:'#24405f',yakiuchi:'#8a4a10',touchi:'#3a322a'};
+ const boardsH=L.map((x,i)=>{const on=S.mis&&S.mis.site===x.site;return`<div class="mfuda shiraki tile${x===m?' sel':''}" style="transform:rotate(${[-3,2,-1][i%3]}deg)"${UI.f(()=>panelMis(x.site))}><b style="color:${COL[x.kind]}">${MISK[x.kind][0]}</b><span>${x.n}</span>${on?UI.kaku('受',{style:'right:-8px;top:-6px'}):''}${x.kind==='koga'?UI.kaku('話',{style:'left:-8px;top:-6px;background:#24405f'}):''}</div>`}).join('');
+ let det='<p class="note">霞野の拠点はすべて落とした。北の鬼灯城へ</p>';
+ if(m){const K=MISK[m.kind],on=S.mis&&S.mis.site===m.site,R=m.role?ROLE[m.role]:null;
+  det=`<div class="mh"><span class="big1" style="color:${COL[m.kind]}">${K[0]}</span><span class="nm1">${m.n}</span></div><div class="mt">${m.kind==='ansatsu'&&m.site===3?'侍大将・赤熊を討て':K[1]}</div>
+  <table class="kv"><tr><td>報酬</td><td>${K[2]}　${UI.mat('koban')}80</td></tr>${R?`<tr><td>拠点の役</td><td><b>${R.n}</b>　<span class="lbl">${R.on}</span></td></tr>`:''}</table>
+  <div class="gda">${on?`${UI.sumib('やめる',()=>{S.mis=null;saveNow();panelMis(m.site)})}${UI.inkan('出陣',()=>{closeDlg();goKuni('kasumi')})}`:UI.inkan('受けて出陣',()=>{S.mis={site:m.site,kind:m.kind,n:m.n};S.misR=(S.misR||0)+1;saveNow();closeDlg();goKuni('kasumi')})}</div>`}
+ UI.screen({title:'任務',mark:'任',say:['頭領','受けた任務の拠点を落とせば、褒美を上乗せしよう。'],...HEAD(),back:['本陣',panelHonjin],body:`<div class="kake mb"><div class="mfs">${boardsH}</div></div><div class="kake md">${det}</div>`})}
+// ---- 本陣 ----
+function honjinMap(){const D=KuniMap.DEFS.kasumi.fixed,S=save.core,W=330,H=210,X=x=>((x+330)/660*W).toFixed(0),Y=z=>((300-z)/620*H).toFixed(0),mis=S.mis;
+ const rv=`<path d="M${D.river.map(p=>X(p[0])+' '+Y(p[1])).join(' L')}" stroke="#24405f" stroke-width="5" fill="none" opacity=".4" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const mt=`<path d="M0 ${H*.3} L40 ${H*.12} L70 ${H*.24} L120 ${H*.02} L160 ${H*.18} L205 ${H*.04} L250 ${H*.2} L300 ${H*.1} L${W} ${H*.22}" fill="none" stroke="#3a322a" stroke-width="2" opacity=".55" stroke-linejoin="round"/>`;
+ const KC={yaei:'陣',mura:'村',monomi:'物',toride:'砦',sekisho:'関',tera:'邸'},st=D.sites.map((s,i)=>{const f=S.fallen.includes(i),mi=mis&&mis.site===i,c=mi?'#24405f':f?'#b8321f':'#1c1814';return`<g transform="translate(${X(s.x)} ${Y(s.z)})"><circle r="9" fill="${c}" opacity="${f||mi?1:.75}"/><text y="4.5" fill="#fff" text-anchor="middle" font-family="Daiji,serif" font-size="11">${mi?'任':f?'落':KC[s.kind]||s.name[0]}</text></g>`}).join('');
+ const cs=`<g transform="translate(${X(D.castle[0])} ${Y(D.castle[1])})" fill="#1c1814"><rect x="-11" y="2" width="22" height="9"/><path d="M-16 4 L0 -6 L16 4Z"/><rect x="-6" y="-9" width="12" height="5"/><path d="M-11 -7 L0 -15 L11 -7Z"/></g>`;
+ const sp=`<g transform="translate(${X(D.spawn[0])} ${Y(D.spawn[1])})"><path d="M-7 4 L0 -5 L7 4Z" fill="#5b8a3a"/></g>`;
+ return`<svg class="hmap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${mt}${rv}${cs}${st}${sp}</svg>`}
+function panelHonjin(){uiOpen();const c=save.core,ks=save.kuni.kasumi||{done:[]},ok=c.okugi,E=eqOf(),L=misList(),newI=c.gear.some(g=>g.nw)||c.scr.some(s=>s.nw)||(c.parts||[]).some(p=>p.nw);
+ const line=ks.boss?'霞野は取り戻した。腕を磨くなら、また行くがいい。':(ks.done||[]).length>=3||c.fallen.length>=3?'霞野の守りは崩れた。北の鬼灯城で、玄蕃を討て。':ok.length?'巻物を取り戻したな。前に届かなかった所を、もう一度見てこい。':'霞野の南の隠れ家から入れ。拠点を落とし、巻物を取り戻せ。';
+ const fac=['smith','lib','saiku'].map(k=>{const l=facLv(k),cst=FAC[k].cost[l],avail=k==='smith'||k==='lib'&&facLv('smith')||k==='saiku'&&c.chars.includes('koga'),can=avail&&cst&&haveCost(cst);
+  const col={smith:'#4f5761',lib:'#24405f',saiku:'#4d6b34'}[k];return`<div class="fc tile${avail?'':' dim'}"${avail?UI.f(()=>l?({smith:panelSmith2,lib:panelLib,saiku:()=>panelSaiku()})[k]():panelBuild(k,panelHonjin)):''}><div class="maru" style="background:${avail?col:'#1c1814'}${can?';box-shadow:0 0 0 3px #c29a3a':''}">${avail?FAC[k].n[0]:'封'}</div><span>${avail?(l?`段${KAN[l]}`:'焼け跡'):'まだ'}</span>${can?UI.kaku('可',{style:'right:-6px;top:-6px'}):''}</div>`}).join('');
+ const wi=[E.blade,E.kunai,...E.thr].map(gearOf).filter(Boolean).slice(0,4).map(g=>`<div class="hwi">${UI.wIcon(g.w,{mei:g.mei})}</div>`).join('');
+ const body=`<div class="kake hj tile"${UI.f(()=>{closeDlg();goKuni('kasumi')})}>${honjinMap()}<div class="hjt">出陣</div><div class="hjn">霞野<small>　落とした拠点 ${c.fallen.length}/6　奥義 ${ok.length}/5</small></div>${c.mis?`<div class="hjm">任務　${MISK[c.mis.kind][0]}・${c.mis.n}</div>`:''}<div class="hjb">${UI.inkan('出陣',null)}</div></div>
+  <div class="hr"><div class="kake ht tile"${UI.f(()=>panelGear())}><div class="htt">支度</div><div class="hws">${wi}</div><div class="lbl htl">武器・巻物${facLv('saiku')?'・忍具':''}</div>${newI?UI.kaku('新',{style:'right:-6px;top:-8px'}):''}</div>
+   <div class="kake ht tile"${UI.f(()=>panelMis())}><div class="htt">任務</div><div class="hms">${L.slice(0,3).map((m,i)=>`<div class="shiraki" style="transform:rotate(${[-3,2,-1][i]}deg);color:${m.kind==='kyushutsu'||m.kind==='mitsu'?'#24405f':'#b8321f'}">${MISK[m.kind][0]}</div>`).join('')}</div><div class="lbl htl">${L.length}件${c.mis?'　受けている 1':''}</div></div>
+   <div class="kake hf"><div class="htt">里の再建</div><div class="fcs">${fac}</div></div></div>`;
+ const mats=`<div class="hmat">${MATK.map(k=>`${UI.mat(k)}<b>${c.mats[k]||0}</b>`).join('')}${UI.mat('urushi')}<b>${c.chin.urushi||0}</b></div>`;
+ UI.screen({title:'本陣',mark:'陣',say:['頭領',line],...HEAD(),back:['閉じる',closeDlg],body,foot:mats+UI.kofuda('はじめの話',()=>storyDlg('頭領',STORY.core.map(t=>'頭領「'+t+'」'),panelHonjin))})}
+// ---- 話：巻物に台詞を並べる ----
+function storyDlg(title,lines,after){uiOpen();const L=lines.map(t=>{const m=/^([^「」]{1,8})「([\s\S]*)」$/.exec(t);return m?`<div class="sl"><span class="who">${m[1]}</span><span>${m[2]}</span></div>`:`<div class="sl"><span>${t}</span></div>`}).join('');
+ UI.screen({title,mark:title[0],back:null,body:`<div class="makimono st"><div class="jiku l"></div><div class="jiku r"></div><div class="body scrl">${L}</div></div>`,foot:UI.sumib('承知',()=>{closeDlg();after&&after()})})}
+// ---- 隠れ家 ----
+function panelHome(){uiOpen();const hp=P.hp<P.hpMax,n=CORE?run.haul.length:0;
+ const hearts=`<div class="hts">${[...Array(Math.min(12,P.hpMax))].map((_,i)=>`<i class="${i<P.hp?'f':''}"></i>`).join('')}</div>`;
+ const rest=()=>{P.hp=P.hpMax;for(const e of enemies)if(e.foe&&!e.lord&&!e.dead&&e.aware){e.aware=false;e.sus=0;e.st='idle'}for(const st of kuni.sites){st.alarm=false;if(!st.done)st.seen=false}ringFX(P.pos.clone().add(new V(0,1,0)),3,0x7dff9a);sfx('warp');closeDlg();if(kuni.alert){kuni.alert--;kuni.seeMul=(kuni.roleSee||1)*(1+.12*kuni.alert)}say('焚き火で一息ついた。体力が戻った'+(CORE&&kuni.def.core?`　霞野の警戒：${ALERTN[kuni.alert||0]}`:''))};
+ const L=[...(CORE?[{k:'預',n:'荷を預ける',eq:`<div class="hl">${run.haul.slice(0,6).map(itemIc).join('')||'<span class="lbl">荷はない</span>'}</div><span class="ya"></span>${houseSvg}`,t:n?`荷 ${n} を里へ送る<br>倒れても失わない`:'預ける荷はない',ok:n>0,off:!n,fn:()=>{if(!n)return;const k=haulBank();closeDlg();sfx('warp');say(`荷を${k}つ里へ送った`)}}]:[]),
+  {k:'休',n:'焚き火',eq:hearts,t:hp?'体力を戻す。敵の警戒も解ける':'体力は満ちている',ok:hp,off:!hp,fn:()=>{if(hp)rest()}},
+  {k:'帰',n:'里へ帰る',eq:`<span class="nn2">${UI.mat('koban')}${fmtK(run.koban)}</span>`,t:CORE?'稼ぎと荷を持って帰る':'稼いだ小判を持って帰る',fn:()=>{closeDlg();fieldEnd('home')}}];
+ UI.screen({title:'隠れ家',mark:'隠',...HEAD(),back:['まだ残る',closeDlg],body:boards(L)})}
+// 荷の小さな絵
+function itemIc(it){if(typeof it==='string')return`<span class="mat m-ur">漆</span>`;if(it.t==='gear')return`<div class="bi xs">${UI.wIcon(it.g.w,{mei:it.g.mei})}</div>`;if(it.t==='scr')return scrF(it.s,{sm:1,nw:0,c:null});if(it.t==='part')return partF(it.p,{sm:1,nw:0});return''}
+// ---- 帰り（結果）：巻物に稼ぎ・素材・荷 ----
+function coreResult(how,R,K,k,haul,lost){uiOpen();const KD=K.def,mats=R.mats||{};
+ const head=how==='win'?`${KD.name}を平定した`:how==='down'?'倒れた… 里に運ばれた':'里に帰ってきた';
+ const items=haul.map(it=>`<div class="ri${lost?' lost':''}">${itemIc(it)}</div>`).join('');
+ UI.screen({title:head,mark:how==='win'?'平':how==='down'?'倒':'帰',back:null,body:`<div class="makimono rs"><div class="jiku l"></div><div class="jiku r"></div><div class="body scrl">
+  <div class="rr"><span class="k">小判</span><span class="nn2">${UI.mat('koban')}+${fmtK(k)}</span><span class="k">位</span><span class="nn2">${save.core.lv}<small>　経験 +${R.xp||0}</small></span><span class="k">拠点</span><span class="nn2">${R.sites}</span></div>
+  <div class="rr"><span class="k">素材</span>${MATK.filter(m=>mats[m]).map(m=>`${UI.mat(m)}<b>${mats[m]}</b>`).join('')||'<span class="lbl">なし</span>'}</div>
+  <div class="rr"><span class="k">荷</span>${haul.length?(lost?`<span class="dn">${how==='down'?'落とした':'置いてきた'}</span>`:'<span class="up">蔵に入った</span>'):'<span class="lbl">なし</span>'}</div><div class="rit">${items}</div>
+  <div class="lbl">小判・素材・経験は倒れても持ち帰れる。荷は隠れ家で預けるか、無事に帰ると自分の物</div></div>${how==='win'?'<div class="hanin">平定</div>':''}</div>`,foot:UI.sumib('承知',closeDlg)})}
+// ---- お知らせ ----
+function noticeLater(o,ms=700){setTimeout(()=>{if(state!=='play')return;uiOpen();UI.notice(Object.assign({fn:closeDlg},o))},ms)}
 if(CORE){gearInit();gearApply()}
 
 // ---- 閃の里 (hub). Layout lives in sato.js; this part builds it and runs the people, coins, shops.
@@ -1803,16 +2180,21 @@ function hubTick(dt,rdt){const h=hub;if(!h)return;h.t+=rdt;
  talkSpot=best;const tb=$('bTalk');tb.hidden=!best||!P.onGround&&P.water!=='swim';if(best)tb.textContent='話す　'+best.label;
  $('wv').textContent=`${CORE?'焼けた里':'閃の里'}　小判 ${fmtK(save.koban)}`}
 function talk(){if(state!=='play'||!talkSpot)return;if(run&&talkSpot.kind!=='home'&&!talkSpot.ysk&&!talkSpot.sora)return;const s=talkSpot;releaseInputs();if(s.ysk){yskTalk(s);return}if(s.sora){soraTalk(s);return}sfx('throw');
- if(s.kind==='home'){openDlg('隠れ家',`${kuni.def.name}　稼ぎ 小判${fmtK(run.koban)}　落とした拠点 ${run.sites}`,[...(CORE?[{name:'荷を預ける',desc:run.haul.length?`荷（${haulText(run.haul)}）を里へ送る。倒れても失わない`:'預ける荷はない（宝箱から出た珍品は、預けるか帰るまで自分の物ではない）',btn:'預ける',off:!run.haul.length,fn:()=>{const n=haulBank();closeDlg();sfx('warp');say(`荷を${n}つ里へ送った`)}}]:[]),{name:'里へ帰る',desc:CORE?'稼いだ小判と荷を持って帰る（術符はここまで）':'稼いだ小判を持って帰る（術符はここまで）',btn:'帰る',hot:true,fn:()=>{closeDlg();fieldEnd('home')}},{name:'焚き火で休む',desc:P.hp<P.hpMax?`体力を全快する（${P.hp}/${P.hpMax}）。休むと、落とした拠点以外の敵の警戒も解ける`:'体力は満ちている',btn:'休む',off:P.hp>=P.hpMax,fn:()=>{P.hp=P.hpMax;for(const e of enemies)if(e.foe&&!e.lord&&!e.dead&&e.aware){e.aware=false;e.sus=0;e.st='idle'}for(const st of kuni.sites){st.alarm=false;if(!st.done)st.seen=false}ringFX(P.pos.clone().add(new V(0,1,0)),3,0x7dff9a);sfx('warp');closeDlg();if(kuni.alert){kuni.alert--;kuni.seeMul=(kuni.roleSee||1)*(1+.12*kuni.alert)}say('焚き火で一息ついた。体力が戻った'+(CORE&&kuni.def.core?`　霞野の警戒：${ALERTN[kuni.alert||0]}`:''))}},{name:'まだ残る',desc:'',btn:'戻る',fn:closeDlg}]);return}
+ if(s.kind==='home'){panelHome();return}
  if(s.kind==='walker'){const T=CORE?TIPS_CORE:TIPS;say(T[tipI++%T.length]);return}
  if(s.kind==='tip'){say('屋台の主「'+s.line+'」');return}
  const f=({board:panelBoard,shop:panelShop,smith:CORE?()=>facLv('smith')?panelSmith2():panelPlot('smith'):panelSmith,cloth:panelCloth,chief:CORE?panelHonjin:panelChief,honjin:panelHonjin,lib:()=>facLv('lib')?panelLib():panelPlot('lib'),saiku:()=>facLv('saiku')?panelSaiku():panelPlot('saiku')})[s.kind];if(f)f()}
 
 // ---- dialogs (shops etc.). The game pauses while one is open.
-function openDlg(title,note,rows,foot){state='shop';$('hud').hidden=true;$('dlg').hidden=false;$('dlgT').textContent=title;$('dlgN').textContent=note||'';$('dlgK').textContent=`小判 ${fmtK(save.koban)}`;
- const box=$('dlgB');box.textContent='';for(const r of rows){const d=document.createElement('div');d.className='row2';d.innerHTML=`<div><b>${r.name}</b><span>${r.desc||''}</span></div>`;
-  if(r.btn){const b=document.createElement('button');b.type='button';b.textContent=r.btn;b.disabled=!!r.off;if(r.hot)b.className='hot';b.addEventListener('click',()=>{if(!b.disabled)r.fn()});d.appendChild(b)}box.appendChild(d)}
- $('dlgF').textContent=foot||'';$('dlgX').focus()}
+function openDlg(title,note,rows,foot,o={}){state='shop';$('hud').hidden=true;$('dlg').hidden=false;UI.close=closeDlg;
+ const m=/^([^「」\s]{1,8})「([\s\S]+)」$/.exec(note||'');let say=null,nt=note||'';if(m){say=[m[1],m[2]];nt=''}
+ let back=['閉じる',closeDlg];const R=[],F=[];
+ for(const r of rows){if(!r.name&&!r.desc&&r.btn==='戻る'){back=['戻る',r.fn];continue}if(!r.name&&!r.desc&&r.btn){F.push(r);continue}R.push(r)}
+ const body=`<div class="kake lst scrl" id="dlgB"><p class="note" id="dlgN"${nt?'':' hidden'}>${nt}</p>${R.map(r=>r.name||r.btn?`<div class="lr"><div><b>${r.name}</b>${r.desc?`<span>${r.desc}</span>`:''}</div>${rBtn(r)}</div>`:`<div class="lr tx">${r.desc}</div>`).join('')}${foot?`<p class="foot" id="dlgF">${foot}</p>`:''}</div>`;
+ UI.screen({title,mark:o.mark||title.replace(/[「」『』（）\s]/g,'')[0],say,money:save.koban,rank:CORE?save.core.lv:null,back,foot:F.map(rBtn).join(''),body,cls:o.cls})}
+const rBtn=r=>r.btn?(r.hot?UI.inkan(r.btn,r.fn,r.off):UI.kofuda(r.btn,r.fn,{off:r.off})):'';
+// 新しい画面（和紙）を出す：UI.screen の前に必ず呼ぶ
+function uiOpen(){state='shop';$('hud').hidden=true;$('dlg').hidden=false;UI.close=closeDlg}
 function closeDlg(){if(state!=='shop')return;$('dlg').hidden=true;$('hud').hidden=false;state='play';last=performance.now()}
 const buy=(cost,fn)=>()=>{if(save.koban<cost){$('dlgN').textContent='小判が足りない…';return}save.koban-=cost;fn();saveNow();sfx('hit')};
 const MISSION_KIND=['盗賊の討伐','密書の奪還','山賊の掃討','からくり兵の破壊','城主の首を取れ','妖しの球の調査'];
@@ -2159,17 +2541,6 @@ if(!save.story)save.story={};
 function showEnding(){save.story.end=true;saveNow();storyDlg('天下泰平',[...STORY.end,`頭領「よくやった。${save.st.clears}度の任務、${(save.kuni.lords||0)}人の城主……見事であった。これからは好きに腕を磨くがよい」`,'— 閃駆　おわり —'])}
 // the chief's word: the prologue, then the order for the land to go next
 function chiefWord(){if(save.story.end)return'天下は静かになった。だが忍の腕は磨かねば錆びる。国々の拠点はまた敵が戻っている。';const nx=KuniMap.ORDER.find(k=>kuOpen(k)&&!(save.kuni[k]||{}).boss);return nx?STORY.order[nx]:STORY.pro[2]}
-function panelHonjin(){const c=save.core,sv=c.kasumi,K=KuniMap.DEFS.kasumi,ks=save.kuni.kasumi||{done:[]},ok=c.okugi.map(id=>OKUGI[id][0]),all=Object.keys(OKUGI).filter(k=>KuniMap.DEFS.kasumi&&k!=='kagi'&&k!=='san'&&k!=='kaze');
- openDlg('本陣',`頭領「${ks.boss?'霞野は取り戻した。鬼灯の屋敷は静かだ。腕を磨くなら、また行くがいい。':(ks.done||[]).length>=3?'霞野の結界は解けている。北の鬼灯の城で、玄蕃を討て。':ok.length?'巻物を取り戻したな。前に届かなかった所を、もう一度見てこい。':'霞野の南の隠れ家から入れ。拠点を落とし、巻物を取り戻せ。'}」`,[
-  {name:'支度（武器と巻物）',desc:'持っていく武器を選び、巻物をはめる',btn:'支度',fn:panelGear},...facRows('smith'),...(facLv('smith')?facRows('lib'):[]),...(c.chars.includes('koga')?facRows('saiku'):[]),
-  {name:'任務板',desc:c.mis?`受けている：${MISK[c.mis.kind][0]}・${c.mis.n}`:'霞野の拠点から任務を選んで出陣する（受けると報酬が上乗せ）',btn:'見る',hot:true,fn:panelMis},
-  {name:'霞野へ出陣',desc:`${K.sub||''}　落ちている拠点 ${c.fallen.length}/6　奥義 ${ok.length}/${all.length}`+(c.mis?`　任務：${c.mis.n}`:''),btn:'出陣',hot:!c.mis,fn:()=>{closeDlg();goKuni('kasumi')}},
-  {name:'霞野の拠点の役',desc:Object.keys(ROLE).map(r=>`${ROLE[r].n}：${roleUp(r)?'<span style="color:#ff9a7a">'+ROLE[r].on+'</span>':'<span style="opacity:.6">落とした</span>'}`).join('<br>')},
-  {name:`位 ${c.lv}`,desc:c.lv>=30?'位は極めた':`次の位まで 経験 ${XPN(c.lv)-c.xp}　（位が上がると与えるダメージ+2%、3つごとに体力の上限+1）`},
-  {name:'覚えた奥義',desc:ok.join('・')||'まだない'},
-  {name:'素材',desc:matText(c.mats)},{name:'珍品',desc:Object.keys(c.chin).map(k=>`${CHIN[k]}×${c.chin[k]}`).join('・')||'まだない'},
-  {name:'はじめの話',desc:'もう一度聞く',btn:'聞く',fn:()=>storyDlg('頭領',STORY.core.map(t=>'頭領「'+t+'」'))}])}
-function storyDlg(title,lines,after){openDlg(title,'',[...lines.map(t=>({name:'',desc:t})),{name:'',desc:'',btn:'承知',hot:true,fn:()=>{closeDlg();after&&after()}}])}
 // the castle lord (城主): appears when you step into the courtyard
 const BOSSA={akakuma:{hp:34,atk:['oodachi','sweep','charge','oodachi','slam'],spd:5.2},oni:{hp:46,atk:['slam','sweep','charge'],spd:5},ken:{hp:50,atk:['dash','sweep','dash2'],spd:7},sui:{hp:54,atk:['sweep','geyser','charge'],spd:5},tengu:{hp:52,atk:['fly','gust','dive'],spd:6,flier:1},yuki:{hp:56,atk:['ice','fly','sweep'],spd:5,flier:1},maou:{hp:80,atk:['slam','dash','fire','summon'],spd:6}};
 function spawnLord(){const C=kuni.info.castle,KD=kuni.def,B=BOSSA[KD.boss],rig=Foes.build('boss',KD.boss),g=rig.root;scene.add(g);const ar=new V(...C.arena);
@@ -2215,9 +2586,9 @@ function lordDown(e){const K=kuni,KD=K.def,first=!K.sv.boss;K.lordDone=true;bann
  else if(Math.random()<.4)setTimeout(()=>sealGet(),2500);
  if(CORE){if(K.def.core&&save.core.fallen.length){save.core.fallen=[];setTimeout(()=>say('頭領「城主は討った。だが鬼灯の残党が、落とした拠点にまた戻ってくるだろう」'),5200)}gainXP(first?200:80);for(let i=0;i<4;i++)setTimeout(()=>gainMat(MATK[(Math.random()*MATK.length)|0],1,P.pos.clone().add(new V(0,1,0))),400+i*200);if(first){haulAdd('urushi',P.pos);haulAdd('urushi',P.pos)}for(let i=0;i<3;i++)setTimeout(()=>dropItem('lord',P.pos.clone().add(new V(0,i*.6,0))),1200+i*500)}
  run.done=true;run.endT=6.5}
-function fieldEnd(how){const R=run,K=kuni,k=Math.round(R.koban*R.mult);let hl='',hlist='';if(CORE){hlist=haulList(R.haul);if(how==='down'||how==='quit'){const n=R.haul.length;hl=n?`荷（${haulText(R.haul)}）を${how==='down'?'落とした':'置いてきた'}`:'';haulLose()}else{hl=R.haul.length?`荷（${haulText(R.haul)}）を持ち帰った`:'';haulBank()}}R.ended=true;save.pend=0;save.koban+=k;save.st.earned+=k;save.board++;if(how==='win')save.st.clears++;saveNow();
+function fieldEnd(how){const R=run,K=kuni,k=Math.round(R.koban*R.mult),hv=CORE?R.haul.slice():[];let hl='',hlist='';if(CORE){hlist=haulList(R.haul);if(how==='down'||how==='quit'){const n=R.haul.length;hl=n?`荷（${haulText(R.haul)}）を${how==='down'?'落とした':'置いてきた'}`:'';haulLose()}else{hl=R.haul.length?`荷（${haulText(R.haul)}）を持ち帰った`:'';haulBank()}}R.ended=true;save.pend=0;save.koban+=k;save.st.earned+=k;save.board++;if(how==='win')save.st.clears++;saveNow();
  const sc=fudaNames()||'なし',t=fmtT(playT),KD=K.def;setWeather(null);
- $('pick').hidden=true;enterHub();openDlg(how==='win'?`${KD.name}を平定した！`:how==='down'?'倒れた… 里に運ばれた':'里に帰ってきた',KD.name,[
+ $('pick').hidden=true;enterHub();if(CORE){coreResult(how,R,K,k,hv,how==='down'||how==='quit');return}openDlg(how==='win'?`${KD.name}を平定した！`:how==='down'?'倒れた… 里に運ばれた':'里に帰ってきた',KD.name,[
   {name:`落とした拠点 ${R.sites}`,desc:`時間 ${t}　得点 ${score.toLocaleString()}　平定までの拠点 ${Math.min(3,K.sv.done.length)}/3${K.sv.boss?'（平定済み）':''}`},{name:`小判 +${fmtK(k)}`,desc:CORE?'小判・素材・経験は倒れても持ち帰れる':`稼ぎ ${fmtK(R.koban)}　×${+R.mult.toFixed(2)}`},...(CORE?[{name:`位 ${save.core.lv}　経験 +${R.xp||0}`,desc:`素材：${matText(R.mats)}`},...(hl?[{name:how==='down'||how==='quit'?'荷を失った':'荷（蔵に入った）',desc:hl+(hlist?'<br>'+hlist:'')}]:[])]:[]),{name:'取った術符',desc:sc},
   ...(how==='win'&&K.key==='miyako'&&!save.story.end?[{name:'天下泰平',desc:'六つの国すべてを平定した',btn:'見る',hot:true,fn:showEnding}]:[]),
   ...(!CORE&&how==='win'&&KuniMap.ORDER[K.lv+1]?[{name:`新しい国が開いた：${KuniMap.DEFS[KuniMap.ORDER[K.lv+1]].name}`,desc:'任務所の天下絵図から行ける。帯が伸び、鍛冶屋で一段上まで鍛えられるようになった'}]:[])],'')}

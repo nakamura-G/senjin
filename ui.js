@@ -1,0 +1,117 @@
+// 閃駆の画面（和紙・墨・朱）。部品と絵だけ。どの画面を出すかは index.html のメインスクリプトが決める。
+// 画面は #dlg の中の #uiS（舞台）に描く。舞台は高さ360を基準に拡大し、横幅は画面に合わせて伸びる（最小640）。
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+// ---- 墨の刷毛・判子：紙に描いたようなでこぼこを SVG で作り、背景に敷く ----
+const rnd=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
+const hash=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%2147483646;return h+1};
+const cache={};
+function brush(w,h,seed,col){const k=`b${w}_${h}_${seed}_${col}`;if(cache[k])return cache[k];const r=rnd(seed);let top='',bot='';const n=Math.max(12,Math.min(40,(w/8)|0));
+ for(let i=0;i<=n;i++){const x=w*i/n,t=Math.sin(Math.PI*i/n),e=i<3?(3-i)*4:0;top+=`${x.toFixed(1)},${(h*.12+r()*h*.08+e*.5+(1-t)*h*.1).toFixed(1)} `}
+ for(let i=n;i>=0;i--){const x=w*i/n,t=Math.sin(Math.PI*i/n);bot+=`${x.toFixed(1)},${(h*.88-r()*h*.08-(1-t)*h*.16).toFixed(1)} `}
+ let fl='';for(let i=0;i<5;i++){const x=w*(.1+r()*.8),y=h*(.2+r()*.6);fl+=`<rect x='${x.toFixed(1)}' y='${y.toFixed(1)}' width='${(8+r()*w*.15).toFixed(1)}' height='${(.6+r()*1.2).toFixed(1)}' fill='%23ffffff' opacity='.07'/>`}
+ return cache[k]=`url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}' preserveAspectRatio='none'><polygon points='${top}${bot}' fill='${col}'/>${fl}</svg>")`}
+function stamp(w,h,seed,col){const k=`s${w}_${h}_${seed}_${col}`;if(cache[k])return cache[k];const r=rnd(seed),p=[],j=()=>(r()-.5)*3;
+ for(let i=0;i<=10;i++)p.push([w*i/10+j(),2+j()]);for(let i=0;i<=6;i++)p.push([w-2+j(),h*i/6+j()]);
+ for(let i=10;i>=0;i--)p.push([w*i/10+j(),h-2+j()]);for(let i=6;i>=0;i--)p.push([2+j(),h*i/6+j()]);
+ let holes='';for(let q=0;q<7;q++)holes+=`<circle cx='${(r()*w).toFixed(1)}' cy='${(r()*h).toFixed(1)}' r='${(r()*1.6+.4).toFixed(1)}' fill='%23f4ecda' opacity='.5'/>`;
+ return cache[k]=`url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}' preserveAspectRatio='none'><polygon points='${p.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ')}' fill='${col}'/><rect x='4' y='4' width='${w-8}' height='${h-8}' fill='none' stroke='%23ffffff' stroke-opacity='.28' stroke-width='1.2'/>${holes}</svg>")`}
+function paint(root){root.querySelectorAll('[data-brush],[data-stamp],[data-sumi]').forEach(e=>{const w=e.offsetWidth,h=e.offsetHeight;if(!w||!h)return;const sd=hash(e.textContent+w);
+ e.style.backgroundImage=e.hasAttribute('data-stamp')?stamp(w,h,sd,'%23b8321f'):brush(w,h,sd,e.hasAttribute('data-sumi')?'%232a231c':'%231c1814')})}
+// ---- 押した時の関数：組み立て中は pending に貯め、描いた時に入れ替える ----
+let FN=[],PEN=[];
+const f=fn=>{PEN.push(fn);return ` data-f="${PEN.length-1}"`};
+// ---- 舞台の大きさ ----
+function fit(){const root=$('dlg'),st=$('uiS');if(!root||root.hidden||!st)return;const cs=getComputedStyle(root),pl=parseFloat(cs.paddingLeft)||0,pr=parseFloat(cs.paddingRight)||0,pt=parseFloat(cs.paddingTop)||0,pb=parseFloat(cs.paddingBottom)||0;
+ const aw=Math.max(200,root.clientWidth-pl-pr),ah=Math.max(150,root.clientHeight-pt-pb),s=Math.min(ah/360,aw/640),W=aw/s,H=ah/s;
+ if(st._k!==`${W}|${H}`){st._k=`${W}|${H}`;st.style.width=W+'px';st.style.height=H+'px';st.style.transform=`scale(${s})`;st.style.left=pl+'px';st.style.top=pt+'px';requestAnimationFrame(()=>paint(st))}}
+function render(html,cls){const st=$('uiS');FN=PEN;PEN=[];st.className=cls||'';st.innerHTML=html;st._k='';fit();paint(st);const sc=st.querySelector('.scrl[data-keep]');return st}
+document.addEventListener('DOMContentLoaded',()=>{});
+function bind(){const root=$('dlg');if(!root||root._b)return;root._b=1;root.addEventListener('click',e=>{const t=e.target.closest('[data-f]');if(!t||!root.contains(t))return;if(t.classList.contains('off')&&!t.hasAttribute('data-offok'))return;const fn=FN[+t.dataset.f];if(fn){e.preventDefault();UI.tap&&UI.tap(t);fn(e,t)}});
+ addEventListener('resize',fit)}
+// ---- 部品（HTML の文字列を返す） ----
+const SHU=`<i></i>`;
+const shu=(n,sm)=>`<span class="shu${sm?' s':''}">${SHU.repeat(Math.max(0,n|0))}</span>`;
+const MATI={wood:['木','m-ki'],iron:['鉄','m-te'],paper:['紙','m-wa'],powder:['火','m-hi'],herb:['薬','m-ya'],urushi:['漆','m-ur'],koban:['金','m-ko']};
+const mat=(k,big)=>{const m=MATI[k]||['？','m-te'];return`<span class="mat ${m[1]}${big?' big':''}">${m[0]}</span>`};
+// 札（巻物・部品）：o={ch,t,c,d,so,nw,sel,sm,f,off,cls,title}
+function fuda(o){return`<div class="fuda t${o.t|0}${o.sel?' sel':''}${o.sm?' sm':''}${o.off?' dim':''}${o.cls?' '+o.cls:''}"${o.f?f(o.f):''}>${o.c!=null?`<span class="c">${o.c}</span>`:''}${esc(o.ch)}${o.d?`<span class="d">${SHU.repeat(o.d)}</span>`:''}${o.so?`<span class="so">${o.so===true?'装':o.so}</span>`:''}${o.nw?'<span class="nw">新</span>':''}</div>`}
+const fudaEmpty=(sm,fn,lab)=>`<div class="fuda empty${sm?' sm':''}"${fn?f(fn):''}>${lab||''}</div>`;
+// 升目：n＝全部、a＝埋まっている、p＝入れたら増える分（越える分は×）、seal＝封（まだ使えない）
+function masu(n,a,p=0,seal=0){let h='';const P=a+p;for(let i=0;i<n;i++)h+=`<i class="${i<a?'f':i<P?'p':''}"></i>`;for(let i=n;i<P;i++)h+='<i class="o"></i>';for(let i=0;i<seal;i++)h+='<i class="fu"></i>';return`<div class="masu">${h}</div>`}
+const inkan=(lab,fn,off,x='')=>`<span class="inkan${off?' off':''}" data-stamp${fn?f(fn):''}>${lab}${x}</span>`;
+const sumib=(lab,fn,off)=>`<span class="sumib${off?' off':''}" data-sumi${fn?f(fn):''}>${lab}</span>`;
+const kofuda=(lab,fn,o={})=>`<span class="kofuda ${o.dark?'wood dark':o.wood?'wood':'shiraki'}${o.on?' on':''}${o.off?' off':''}"${fn?f(fn):''}${o.style?` style="${o.style}"`:''}>${lab}</span>`;
+const kaku=(lab,o={})=>`<span class="kakuin"${o.style?` style="${o.style}"`:''}>${lab}</span>`;
+// 手持ち／入用：rows=[[k,名前,手持ち,入用]]
+function need(rows){return`<table class="need"><tr><th></th><th>手持ち／入用</th></tr>${rows.map(([k,n,h,q])=>`<tr><td>${mat(k)}${esc(n)}</td><td class="n"><span class="${h<q?'short':''}">${fmt(h)}</span> / ${fmt(q)}</td></tr>`).join('')}</table>`}
+const fmt=n=>(+n).toLocaleString('ja-JP');
+// 画面の骨組み：o={title,mark,say:[who,text],rank,money,back:[lab,fn]|null,foot,body,cls}
+function screen(o){const hd=`<div class="hd">${o.title?`<div class="title" data-brush>${esc(o.title)}${o.mark?`<span class="rakkan">${esc(o.mark)}</span>`:''}</div>`:''}${o.say?`<div class="say"><span class="who">${esc(o.say[0])}</span><span class="ln">${o.say[1]}</span></div>`:'<div class="sp"></div>'}${o.rank!=null?`<div class="rank wood">位<b>${o.rank}</b></div>`:''}${o.money!=null?`<div class="money wood"><span class="koban"></span>${fmt(o.money)}</div>`:''}</div>`;
+ const ft=`<div class="ft">${o.back!==null?`<span class="back wood"${f(o.back?o.back[1]:UI.close)}><span>←</span>${o.back?o.back[0]:'閉じる'}</span>`:''}<div class="sp"></div>${o.foot||''}</div>`;
+ return render(`${hd}<div class="bd">${o.body||''}</div>${ft}`,o.cls)}
+// ---- 武器の絵（墨の輪郭＋鋼の階調。★5の銘は火の色） ----
+const DEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="uSt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d666e"/><stop offset=".35" stop-color="#c9d0d6"/><stop offset=".55" stop-color="#f4f7f9"/><stop offset="1" stop-color="#9aa3ab"/></linearGradient>
+<linearGradient id="uSt2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef2f5"/><stop offset=".5" stop-color="#9aa4ad"/><stop offset="1" stop-color="#4a535b"/></linearGradient>
+<radialGradient id="uStR" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#c3cbd2"/><stop offset="1" stop-color="#4b545c"/></radialGradient>
+<linearGradient id="uFi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a1608"/><stop offset=".4" stop-color="#ff7a2a"/><stop offset=".6" stop-color="#ffe0a0"/><stop offset="1" stop-color="#c2380f"/></linearGradient>
+<linearGradient id="uMo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3f6a"/><stop offset=".4" stop-color="#b9c3ff"/><stop offset=".6" stop-color="#ffffff"/><stop offset="1" stop-color="#6e74b8"/></linearGradient>
+<linearGradient id="uGo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#d9a933"/><stop offset="1" stop-color="#7a560f"/></linearGradient>
+<linearGradient id="uWd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5f36"/><stop offset="1" stop-color="#3e2614"/></linearGradient>
+<radialGradient id="uCl" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#8b7a66"/><stop offset=".55" stop-color="#3b3027"/><stop offset="1" stop-color="#15100c"/></radialGradient>
+<filter id="uGl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs></svg>`;
+const K='#1c1814';
+// 柄巻き（菱の目）
+const ito=(x0,x1,y,h)=>{let s=`<rect x="${x0}" y="${y-h/2}" width="${x1-x0}" height="${h}" rx="1.5" fill="#1f1611" stroke="${K}" stroke-width="1.2"/>`;for(let x=x0+1.5;x<x1-3;x+=5)s+=`<path d="M${x} ${y}l2.5 ${-h/2+1.2}l2.5 ${h/2-1.2}l-2.5 ${h/2-1.2}z" fill="#d8c8a0"/>`;return s};
+function blade(fill,x0,x1,w,tip){// 刃：峰は上、刃は下。tip＝切っ先の角度の出
+ return`<path d="M${x0} ${50-w*.45}L${x1-tip} ${50-w*.5}L${x1} ${50-w*.05}L${x1-tip*.9} ${50+w*.42}L${x0} ${50+w*.55}Z" fill="${fill}" stroke="${K}" stroke-width="1.6" stroke-linejoin="round"/>
+ <path d="M${x0+2} ${50+w*.18}q6 -2.5 12 0t12 0t12 0t12 0t12 0" transform="translate(0 0)" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.2" clip-path="none"/>
+ <path d="M${x0} ${50-w*.15}L${x1-tip} ${50-w*.22}" stroke="${K}" stroke-opacity=".35" stroke-width=".8"/>`}
+const ART={
+ katana:(F)=>`<g transform="rotate(-38 50 50)">${ito(6,30,50,9)}<rect x="3" y="45.5" width="4" height="9" rx="1" fill="url(#uGo)" stroke="${K}"/>
+  <rect x="30" y="41" width="4.5" height="18" rx="1" fill="url(#uGo)" stroke="${K}" stroke-width="1.2"/><rect x="34.5" y="46.5" width="4" height="7" fill="url(#uGo)" stroke="${K}" stroke-width=".8"/>${blade(F,38.5,97,8,9)}</g>`,
+ kodachi:(F)=>`<g transform="rotate(-50 50 50) translate(6 -6) scale(.86)">${ito(8,26,50,8)}<rect x="26" y="43" width="4" height="14" rx="1" fill="url(#uGo)" stroke="${K}"/>${blade(F,30,92,7,8)}</g>
+  <g transform="rotate(-130 50 50) translate(6 6) scale(.86)">${ito(8,26,50,8)}<rect x="26" y="43" width="4" height="14" rx="1" fill="url(#uGo)" stroke="${K}"/>${blade(F,30,92,7,8)}</g>`,
+ kama:(F)=>`<path d="M58 62 q14 10 22 2 q6 -8 -4 -12" fill="none" stroke="${K}" stroke-width="2.6" stroke-dasharray="4 2.5"/><circle cx="74" cy="50" r="6" fill="url(#uStR)" stroke="${K}" stroke-width="1.4"/>
+  <g transform="rotate(-48 50 50)"><rect x="8" y="46" width="52" height="8" rx="3" fill="url(#uWd)" stroke="${K}" stroke-width="1.4"/><rect x="12" y="45" width="3" height="10" fill="#c29a3a"/><rect x="50" y="45" width="3" height="10" fill="#c29a3a"/>
+  <path d="M58 46 L64 44 Q92 40 96 64 Q84 50 64 54 L58 54Z" fill="${F}" stroke="${K}" stroke-width="1.6" stroke-linejoin="round"/><path d="M66 48 Q86 46 92 58" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.1"/></g>`,
+ nata:(F)=>`<g transform="rotate(-38 50 50)"><rect x="6" y="45" width="30" height="10" rx="3" fill="url(#uWd)" stroke="${K}" stroke-width="1.4"/><circle cx="14" cy="50" r="1.6" fill="#c29a3a"/><circle cx="26" cy="50" r="1.6" fill="#c29a3a"/>
+  <path d="M36 43 L90 40 L96 46 L94 60 L36 57Z" fill="${F}" stroke="${K}" stroke-width="1.7" stroke-linejoin="round"/><path d="M38 54 L93 55.5" stroke="#fff" stroke-opacity=".75" stroke-width="1.3"/><path d="M38 45 L88 42.5" stroke="${K}" stroke-opacity=".4"/></g>`,
+ kunai:(F)=>`<g transform="rotate(-40 50 50)"><circle cx="10" cy="50" r="6" fill="none" stroke="${K}" stroke-width="3.2"/><circle cx="10" cy="50" r="6" fill="none" stroke="#b9c1c8" stroke-width="1.2"/>
+  <rect x="15" y="46.5" width="26" height="7" fill="#2a1d14" stroke="${K}"/>${[0,1,2,3,4].map(i=>`<path d="M${17+i*5} 46.5l3 7" stroke="#b8321f" stroke-width="1.8"/>`).join('')}<rect x="40" y="45" width="4" height="10" rx="1" fill="#3a3f45" stroke="${K}"/>
+  <path d="M44 50 Q56 37 70 44 L97 50 L70 56 Q56 63 44 50Z" fill="${F}" stroke="${K}" stroke-width="1.7" stroke-linejoin="round"/><path d="M47 50 L95 50" stroke="${K}" stroke-opacity=".45" stroke-width="1"/><path d="M52 46 Q62 41 72 46" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.1"/></g>`,
+ shuri:(F)=>`<g transform="rotate(18 50 50)"><path d="M50 6 L58 42 L94 50 L58 58 L50 94 L42 58 L6 50 L42 42Z" fill="${F==='url(#uSt)'?'url(#uStR)':F}" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M50 8 L50 92 M8 50 L92 50" stroke="#fff" stroke-opacity=".55" stroke-width="1.1"/><path d="M50 6 L58 42 L50 50Z M94 50 L58 58 L50 50Z M50 94 L42 58 L50 50Z M6 50 L42 42 L50 50Z" fill="${K}" fill-opacity=".22"/>
+  <circle cx="50" cy="50" r="6" fill="#efe3c6" stroke="${K}" stroke-width="2"/></g>`,
+ fuma:(F)=>`<g transform="rotate(10 50 50)">${[0,90,180,270].map(a=>`<path transform="rotate(${a} 50 50)" d="M50 44 Q58 22 47 2 Q70 18 62 46Z" fill="${F==='url(#uSt)'?'url(#uSt2)':F}" stroke="${K}" stroke-width="1.8" stroke-linejoin="round"/><path transform="rotate(${a} 50 50)" d="M52 40 Q58 24 50 8" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1"/>`).join('')}
+  <circle cx="50" cy="50" r="11" fill="#2a1d14" stroke="${K}" stroke-width="2"/><circle cx="50" cy="50" r="5" fill="#efe3c6" stroke="#c29a3a" stroke-width="2"/></g>`,
+ senbon:(F)=>`${[-14,0,14].map(a=>`<g transform="rotate(${-40+a} 50 52)"><path d="M10 52 L94 52" stroke="${K}" stroke-width="3.4" stroke-linecap="round"/><path d="M12 51.6 L92 51.6" stroke="#dfe5ea" stroke-width="1.4" stroke-linecap="round"/><rect x="8" y="49.5" width="9" height="5" rx="1" fill="#b8321f" stroke="${K}" stroke-width=".8"/></g>`).join('')}`,
+ metsu:()=>`<circle cx="30" cy="30" r="12" fill="#bdb6aa" opacity=".75"/><circle cx="20" cy="44" r="9" fill="#d4cec2" opacity=".7"/><circle cx="40" cy="20" r="8" fill="#a8a194" opacity=".7"/>
+  <ellipse cx="58" cy="60" rx="26" ry="30" fill="#f1ead8" stroke="${K}" stroke-width="2"/><path d="M40 46 l8 6 l-4 7 l9 4 l-3 8" fill="none" stroke="${K}" stroke-width="1.8"/><ellipse cx="50" cy="50" rx="8" ry="11" fill="#fff" opacity=".6"/>
+  <path d="M54 34 q4 -6 10 -4" fill="none" stroke="#b8321f" stroke-width="2.4"/>`,
+ bomb:()=>`<g transform="rotate(-14 50 54)"><rect x="30" y="20" width="36" height="70" fill="#f3ead3" stroke="${K}" stroke-width="2"/><rect x="33" y="23" width="30" height="64" fill="none" stroke="#b8321f" stroke-width="1.4"/>
+  <text x="48" y="64" font-family="Daiji,serif" font-size="27" text-anchor="middle" fill="#b8321f">爆</text><circle cx="48" cy="34" r="5" fill="#b8321f"/></g>
+  <path d="M42 22 q-4 -10 6 -14" fill="none" stroke="${K}" stroke-width="2.4"/><path d="M50 2 l2 6 6 -2 -4 5 5 4 -7 -1 -1 6 -3 -6 -6 2 4 -5 -4 -5 6 1z" fill="#ff9a3a" stroke="#c2380f" stroke-width="1"/>`,
+ horoku:()=>`<circle cx="48" cy="58" r="32" fill="url(#uCl)" stroke="${K}" stroke-width="2.2"/><path d="M17 58 Q48 70 79 58" fill="none" stroke="#c9b58a" stroke-width="3"/><path d="M20 50 Q48 62 76 50" fill="none" stroke="#c9b58a" stroke-width="1.4"/>
+  <rect x="42" y="22" width="12" height="8" rx="2" fill="#6b4a2c" stroke="${K}"/><path d="M48 22 q2 -10 12 -12" fill="none" stroke="${K}" stroke-width="2.4"/><path d="M62 4 l2 5 5 -2 -3 4 4 4 -6 -1 0 5 -3 -5 -5 2 3 -4 -3 -4 5 1z" fill="#ffb84a" stroke="#c2380f"/>`,
+ maki:()=>[[32,40,0],[66,36,30],[48,70,60]].map(([x,y,r])=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 -17 L4 -2 L15 9 L0 4 L-15 9 L-4 -2Z" fill="url(#uSt2)" stroke="${K}" stroke-width="1.7" stroke-linejoin="round"/><path d="M0 -15 L0 3" stroke="#fff" stroke-opacity=".6"/></g>`).join('')
+};
+// 武器の絵：w＝種類、o={mei,s(★),cls}
+function wIcon(w,o={}){const a=ART[w];if(!a)return`<svg viewBox="0 0 100 100" class="wic ${o.cls||''}"><text x="50" y="64" font-size="44" text-anchor="middle" font-family="Daiji,serif">？</text></svg>`;
+ const F=o.mei?(w==='kunai'?'url(#uMo)':'url(#uFi)'):'url(#uSt)',c=o.mei?(w==='kunai'?'#4a55a8':'#c2380f'):'#1c1814';
+ const bg=o.bg?`<path d="M10 84 Q44 52 90 14" stroke="${c}" stroke-opacity=".13" stroke-width="22" stroke-linecap="round" fill="none"/><path d="M20 90 Q60 60 96 30" stroke="${c}" stroke-opacity=".08" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="86" cy="12" r="2.4" fill="${c}" fill-opacity=".2"/><circle cx="93" cy="24" r="1.5" fill="${c}" fill-opacity=".2"/>`:'';
+ return`<svg viewBox="0 0 100 100" class="wic ${o.cls||''}">${bg}<g${o.mei?' filter="url(#uGl)"':''}>${a(F)}</g></svg>`}
+// ---- お知らせ（伝書に朱の「会得」）：o={head,title,icon,from,to,masu:[n,a,p,seal],note,seal,btn,fn}
+function notice(o){return render(`<div class="ntc"><div class="makimono"><div class="jiku l"></div><div class="jiku r"></div><div class="body">
+ <div class="nh">${esc(o.head||'修行の成果')}</div><div class="nt">${esc(o.title)}</div>
+ <div class="nv">${o.icon?`<div class="maru big">${o.icon}</div>`:''}${o.from!=null?`<div class="nn"><span class="o">${o.from}</span><span class="arw">▶</span><span class="up">${o.to}</span></div>`:''}${o.text?`<div class="nx">${o.text}</div>`:''}</div>
+ ${o.masu?`<div class="nm">${masu(...o.masu)}</div>`:''}${o.note?`<div class="nno">${o.note}</div>`:''}
+ <div class="nb">${sumib(o.btn||'承知',o.fn||UI.close)}</div></div><div class="hanin">${esc(o.seal||'会得')}</div></div></div>`,'ntcS')}
+const UI={esc,f,render,screen,paint,fit,bind,shu,mat,fuda,fudaEmpty,masu,inkan,sumib,kofuda,kaku,need,fmt,wIcon,notice,MATI,close:()=>{},tap:null};
+window.UI=UI;
+function init(){if(!$('uDefs')){const d=document.createElement('div');d.id='uDefs';d.innerHTML=DEFS;document.body.appendChild(d)}bind()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
