@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>閃駆 UIの見本（和紙・墨・朱）</title>
+<style>
+:root{
+  --washi:#f4ecda; --washi2:#e9dcc0; --washi3:#d9c8a4;
+  --sumi:#211c17; --sumi2:#3b332b; --sumi3:#6b5f52;
+  --shu:#c4432b; --shu2:#e0603f; --ai:#2b4d72; --ai2:#3d6a98;
+  --kin:#b8872a; --midori:#2f8a5e; --aka:#d23a2a;
+  --t0:#8d867a; --t1:#3f8a55; --t2:#2f6fae; --t3:#c99a2e;
+  --mincho:"Hiragino Mincho ProN","Yu Mincho","IPAMincho",serif;
+  --goth:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","IPAPGothic",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#15120f;color:var(--washi);font-family:var(--goth);-webkit-text-size-adjust:100%}
+header.doc{padding:18px 16px 6px;max-width:900px;margin:auto}
+header.doc h1{font-family:var(--mincho);font-size:20px}
+header.doc p{font-size:13px;color:#cbbfa8;margin-top:6px;line-height:1.6}
+.cap{max-width:900px;margin:22px auto 6px;padding:0 16px;font-size:13px;color:#e8dcc0;line-height:1.6}
+.cap b{color:#fff;font-size:15px;font-family:var(--mincho)}
+.holder{margin:0 auto;overflow:hidden}
+/* ===== 1画面＝844×390（iPhone 横） ===== */
+.scr{width:844px;height:390px;position:relative;overflow:hidden;transform-origin:0 0;
+  background:url(bg.jpg) center/cover;color:var(--sumi);font-family:var(--goth)}
+.scr::before{content:"";position:absolute;inset:0;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);background:rgba(30,22,14,.35)}
+.scr > *{position:absolute}
+/* 和紙の板 */
+.paper{background:var(--washi);border-radius:6px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .28  0 0 0 .10 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
+  box-shadow:0 2px 0 rgba(0,0,0,.25),0 8px 22px rgba(0,0,0,.35);border:1px solid #cdbb95}
+.paper.dark{background-color:#2a241e;color:var(--washi);border-color:#4a4036}
+/* 題の札（左上・朱の紙テープ） */
+.title{left:0;top:10px;height:34px;padding:0 22px 0 16px;background:var(--shu);color:#fff;
+  font-family:var(--mincho);font-weight:700;font-size:18px;line-height:34px;letter-spacing:.06em;
+  clip-path:polygon(0 0,100% 4%,97% 30%,100% 55%,96% 80%,99% 100%,0 100%);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.title i{font-style:normal;display:inline-block;width:20px;height:20px;border-radius:50%;background:#fff;color:var(--shu);
+  font-size:12px;line-height:20px;text-align:center;margin-right:7px;vertical-align:2px;font-family:var(--goth)}
+/* 話し手の一言（墨の帯） */
+.say{left:200px;right:196px;top:10px;height:40px;color:#f1e7d2;font-size:13.5px;z-index:1;
+  display:flex;align-items:center;justify-content:center}
+.say::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(28,23,18,.92);clip-path:polygon(1% 8%,100% 0,99% 50%,100% 100%,0 94%,1% 50%)}
+.say .who{position:absolute;left:14px;top:0;background:var(--ai);color:#fff;font-size:12px;font-weight:700;padding:1px 10px;
+  transform:translateY(-55%) rotate(-2deg);font-family:var(--mincho)}
+/* 右上：小判・位 */
+.money{right:10px;top:12px;height:30px;padding:0 12px 0 8px;background:rgba(28,23,18,.9);color:#ffe7a8;border-radius:16px;
+  font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px}
+.koban{display:inline-block;width:20px;height:13px;border-radius:50%;background:linear-gradient(#f6d77a,#c89a2c);border:1px solid #8a6514}
+.rank{right:118px;top:12px;height:30px;padding:0 10px;background:rgba(28,23,18,.9);color:#fff;border-radius:16px;font-size:13px;display:flex;align-items:center;gap:5px}
+.rank b{font-size:16px}
+/* 左下：もどる */
+.back{left:10px;bottom:10px;height:34px;padding:0 14px 0 6px;border-radius:18px;background:rgba(28,23,18,.92);color:#fff;
+  display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.back span{width:24px;height:24px;border-radius:50%;background:var(--washi);color:var(--sumi);text-align:center;line-height:24px;font-size:15px}
+/* 巻物・部品の札 */
+.tok{width:46px;height:46px;border-radius:9px;background:var(--sumi);position:relative;display:inline-flex;align-items:center;justify-content:center;
+  color:#fff;font-family:var(--mincho);font-weight:700;font-size:21px;border:3px solid var(--t0);flex:none;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.tok.t1{border-color:var(--t1)} .tok.t2{border-color:var(--t2)} .tok.t3{border-color:var(--t3);background:radial-gradient(#4a3a1a,#1d1710)}
+.tok .c{position:absolute;left:-6px;top:-7px;min-width:19px;height:19px;border-radius:10px;background:var(--shu);color:#fff;font:800 11.5px/19px var(--goth);text-align:center;border:2px solid var(--washi)}
+.tok .d{position:absolute;bottom:2px;left:0;right:0;text-align:center;font:9px/9px var(--goth);color:#ffd98a;letter-spacing:-1px}
+.tok.sel{outline:3px solid var(--shu2);outline-offset:2px}
+.tok.on::after{content:"";position:absolute;right:-6px;bottom:-6px;width:16px;height:16px;border-radius:50%;background:var(--midori) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M4 8l3 3 5-6' stroke='white' stroke-width='2.2' fill='none'/></svg>");border:2px solid var(--washi)}
+.tok.new::before{content:"新";position:absolute;right:-7px;top:-8px;background:#e8b52a;color:var(--sumi);font:800 10px/16px var(--goth);width:16px;height:16px;border-radius:3px;transform:rotate(8deg)}
+.tok.dim{opacity:.38}
+.tok.sm{width:30px;height:30px;font-size:14px;border-width:2px;border-radius:6px}
+/* 見出し */
+.gh{font-size:12.5px;font-weight:700;color:var(--sumi2);border-bottom:1.5px dotted #b9a67f;padding:2px 2px 2px;margin-bottom:8px}
+.gh .ok{color:var(--midori);margin-left:4px}
+.row{display:flex;gap:11px;flex-wrap:wrap;padding-left:6px}
+/* ゲージ */
+.gauge{display:flex;gap:2px;height:14px}
+.gauge i{flex:1;background:#cfc0a0;border-radius:2px}
+.gauge i.f{background:var(--sumi2)} .gauge i.p{background:var(--shu2);box-shadow:0 0 6px var(--shu2)}
+.gauge i.o{background:var(--aka)} .gauge i.lk{background:#b9aa8a;position:relative}
+.big{font-weight:800}
+.up{color:var(--midori);font-weight:800}
+.dn{color:var(--aka);font-weight:800}
+.arrow{color:var(--sumi3);margin:0 5px;font-size:.8em}
+/* 動詞のボタン */
+.btn{height:40px;padding:0 18px;border-radius:22px;font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:6px;border:none;font-family:var(--goth)}
+.btn.go{background:var(--shu);color:#fff;box-shadow:0 3px 0 #7c2616}
+.btn.no{background:var(--sumi2);color:#efe4cc;box-shadow:0 3px 0 #120f0c}
+.btn.sub{background:var(--washi2);color:var(--sumi);box-shadow:0 3px 0 #a99670;height:34px;font-size:12.5px;padding:0 12px}
+.btn.off{background:#9c9284;color:#efe7d6;box-shadow:0 3px 0 #6c6457}
+.hanko{display:inline-block;border:2px solid #fff;border-radius:4px;padding:0 4px;font-size:11px;line-height:15px;transform:rotate(-6deg)}
+/* 持っている／要る */
+.need{width:100%;border-collapse:collapse;font-size:13px}
+.need th{font-size:10.5px;color:var(--sumi3);font-weight:600;text-align:right;padding:0 6px 3px}
+.need td{padding:3px 6px;border-top:1px solid #ddd0b2;vertical-align:middle}
+.need td.n{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;width:90px}
+.need tr.short td.n .h{color:var(--aka)}
+.mat{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;font:700 12px var(--mincho);color:#fff;margin-right:6px;vertical-align:-5px}
+.m-ki{background:#8a5a2b}.m-te{background:#59616b}.m-wa{background:#b9a77e;color:var(--sumi)}.m-ka{background:#2b2b2b}.m-ya{background:#4d7a3a}.m-ur{background:#9c1f1a}.m-ko{background:linear-gradient(#f6d77a,#c89a2c);color:#6a4b0c}
+/* 施設の札 */
+.card{width:196px;height:232px;top:84px}
+.card .lab{position:absolute;left:-6px;top:-14px;right:10px;height:40px;background:var(--shu);color:#fff;font:700 17px/40px var(--mincho);text-align:center;
+  clip-path:polygon(0 6%,100% 0,98% 50%,100% 100%,2% 94%);transform:rotate(-2deg)}
+.card .lab.ai{background:var(--ai)} .card .lab.mi{background:#5d7a3a}
+.card .art{position:absolute;left:10px;right:10px;top:38px;bottom:54px;display:flex;align-items:center;justify-content:center;gap:6px}
+.card .txt{position:absolute;left:10px;right:10px;bottom:10px;font-size:12px;color:var(--sumi2);text-align:center;line-height:1.35}
+.bang{position:absolute;right:-8px;top:-22px;width:30px;height:30px;background:#e8b52a;color:var(--sumi);font:900 20px/30px var(--goth);text-align:center;
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);z-index:2}
+.dash{width:46px;height:14px;border-bottom:3px dashed var(--shu2);position:relative;margin-bottom:6px}
+.dash::after{content:"";position:absolute;right:-4px;bottom:-8px;border:6px solid transparent;border-left:9px solid var(--shu2)}
+.ic{width:52px;height:52px;border-radius:50%;background:var(--sumi);display:flex;align-items:center;justify-content:center;color:#fff;font:700 24px var(--mincho);flex:none}
+/* 本陣のタイル */
+.tile{border-radius:8px;overflow:hidden}
+.tile .tl{position:absolute;left:12px;top:10px;font:800 22px var(--mincho);color:var(--sumi)}
+.tile .ts{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--sumi2)}
+/* 下の持ち物の帯 */
+.strip{left:0;right:0;bottom:0;height:72px;display:flex;gap:6px;padding:0 10px 8px 120px;align-items:flex-end}
+.slot{height:58px;background:rgba(233,220,192,.93);border-radius:7px 7px 3px 3px;position:relative;display:flex;align-items:center;gap:5px;padding:12px 6px 4px}
+.slot b{position:absolute;left:0;right:0;top:0;height:14px;background:var(--sumi2);color:#efe4cc;font-size:9.5px;line-height:14px;text-align:center;border-radius:7px 7px 0 0}
+.slot.cur{height:66px;background:var(--washi)} .slot.cur b{background:var(--shu);color:#fff}
+.wcard{width:84px;height:88px;background:#fbf7ee;border-radius:5px;position:relative;box-shadow:0 2px 0 rgba(0,0,0,.18);border:1px solid #d8caa8}
+.wcard .lv{position:absolute;left:4px;top:4px;font-size:10px;font-weight:800;background:var(--sumi);color:#fff;padding:0 5px;border-radius:3px}
+.wcard .st{position:absolute;left:5px;bottom:3px;font-size:10px;color:var(--kin);letter-spacing:-1px}
+.wcard svg{position:absolute;left:8px;right:8px;top:16px;width:68px;height:56px}
+.wcard.hi{background:radial-gradient(circle at 60% 45%,#fff3c4,#fbf7ee 70%)}
+.wcard.cur{outline:3px solid var(--shu);outline-offset:1px}
+</style>
+</head>
+<body>
+<header class="doc">
+  <h1>閃駆 UIの見本（和紙・墨・朱）</h1>
+  <p>動かない絵の見本です（①だけは札を押すとゲージと説明が変わります）。iPhoneを横にして見てください。<br>
+  後ろの景色はゲームの里のスクリーンショットをぼかしたもの。数字・名前はすべて仮です。</p>
+</header>
+
+<!-- ============ ① 巻物をはめる ============ -->
+<div class="cap"><b>① 巻物をはめる（レイダースのパーツの付け替え）</b><br>
+左＝持っている巻物（種類ごとの見出し・左上の朱の数字がコスト・枠の色が段）。押すと右のゲージで「入れたらどうなるか」が朱く光る。もう一度押すか「付ける」ではまる。上限を越える分は赤。</div>
+<div class="holder"><div class="scr" id="s1">
+  <div class="title"><i>巻</i>巻物をはめる</div>
+  <div class="money"><span class="koban"></span>1,855</div>
+  <!-- 左：持っている巻物 -->
+  <div class="paper" style="left:10px;top:54px;width:420px;height:288px;padding:7px 12px;overflow:hidden">
+    <div style="display:flex;gap:6px;margin-bottom:4px;align-items:center">
+      <span class="btn sub" style="height:28px;background:var(--shu);color:#fff;box-shadow:0 2px 0 #7c2616">刀 忍刀</span>
+      <span class="btn sub" style="height:28px">苦 クナイ</span>
+      <span class="btn sub" style="height:28px">手 手裏剣</span>
+      <span class="btn sub" style="height:28px">千 千本</span>
+      <span style="margin-left:auto;font-size:11px;color:var(--sumi3)">段の高い順 ▾</span>
+    </div>
+    <div class="gh">刃の冴え<span class="ok">✓</span><span style="float:right;font-weight:400;color:var(--sumi3)">斬りが強くなる</span></div>
+    <div class="row" style="margin-bottom:5px">
+      <div class="tok t3 on" data-k="sae3"><span class="c">4</span>冴<span class="d">◆◆◆◆</span></div>
+      <div class="tok t2" data-k="sae2"><span class="c">3</span>冴<span class="d">◆◆◆</span></div>
+      <div class="tok t1" data-k="sae1"><span class="c">2</span>冴<span class="d">◆◆</span></div>
+      <div class="tok" data-k="sae0"><span class="c">1</span>冴<span class="d">◆</span></div>
+    </div>
+    <div class="gh">飛び込み<span class="ok">✓</span><span style="float:right;font-weight:400;color:var(--sumi3)">ワープ直後の斬り</span></div>
+    <div class="row" style="margin-bottom:5px">
+      <div class="tok t2 on" data-k="tobi2"><span class="c">3</span>飛<span class="d">◆◆◆</span></div>
+      <div class="tok t2 new" data-k="tobi2b"><span class="c">3</span>飛<span class="d">◆◆◆</span></div>
+      <div class="tok" data-k="tobi0"><span class="c">1</span>飛<span class="d">◆</span></div>
+    </div>
+    <div class="gh">居合　／　打ち上げ　／　連殺</div>
+    <div class="row">
+      <div class="tok t2 sel" data-k="iai2"><span class="c">3</span>居<span class="d">◆◆◆</span></div>
+      <div class="tok t1" data-k="iai1"><span class="c">2</span>居<span class="d">◆◆</span></div>
+      <div class="tok t1 new" data-k="uchi1"><span class="c">2</span>打<span class="d">◆◆</span></div>
+      <div class="tok t3" data-k="ren3"><span class="c">5</span>殺<span class="d">◆◆◆◆</span></div>
+      <div class="tok" data-k="ren0"><span class="c">2</span>殺<span class="d">◆</span></div>
+    </div>
+  </div>
+  <!-- 右：武器・付けている物・ゲージ・説明 -->
+  <div class="paper" style="left:440px;top:54px;width:394px;height:154px;padding:8px 12px">
+    <div style="display:flex;align-items:center;gap:8px">
+      <svg width="74" height="26" viewBox="0 0 74 26"><path d="M4 20 L54 6 L70 3 L58 10 Z" fill="#cfd6dc" stroke="#222" stroke-width="1.4"/><rect x="0" y="17" width="16" height="7" rx="2" transform="rotate(-16 8 20)" fill="#3b2c22"/><rect x="14" y="14" width="4" height="10" transform="rotate(-16 16 19)" fill="#b8872a"/></svg>
+      <div><div style="font:800 15px var(--mincho)">忍刀　<span style="color:var(--kin)">★★★</span> <span style="font-size:11px;color:var(--sumi3)">業物</span></div>
+      <div style="font-size:11px;color:var(--sumi3)">強さ 1.24　強化 +2</div></div>
+    </div>
+    <table style="width:100%;font-size:12.5px;margin-top:6px;border-collapse:collapse" id="eqT">
+      <tr><td style="width:24px;font-weight:800;color:var(--shu)">4</td><td style="width:36px"><span class="tok t3 sm">冴</span></td><td>刃の冴え・極</td><td style="text-align:right;font-weight:800">斬り +32%</td></tr>
+      <tr><td style="font-weight:800;color:var(--shu)">3</td><td><span class="tok t2 sm">飛</span></td><td>飛び込み・上</td><td style="text-align:right;font-weight:800">×2.6 / 1.3秒</td></tr>
+    </table>
+  </div>
+  <div class="paper" style="left:440px;top:214px;width:394px;height:44px;padding:6px 12px;display:flex;align-items:center;gap:10px">
+    <div style="font-size:11px;color:var(--sumi3);width:34px">コスト</div>
+    <div style="font-size:16px;white-space:nowrap" id="gNum"><b>7</b><span class="arrow">▶</span><b style="color:var(--shu)">10</b> / 10</div>
+    <div class="gauge" style="flex:1" id="gBar"></div>
+  </div>
+  <div class="paper" style="left:440px;top:264px;width:394px;height:70px;padding:7px 12px;display:flex;gap:10px" id="det">
+    <div class="tok t2"><span class="c">3</span>居<span class="d">◆◆◆</span></div>
+    <div style="flex:1"><div style="font-weight:800;font-size:14px">居合・上　<span style="color:var(--shu)">溜め斬り ×2.4</span></div>
+    <div style="font-size:12px;color:var(--sumi2);margin-top:3px;line-height:1.35">0.5秒止まってから斬ると、一撃が <b style="color:var(--shu)">2.4倍</b> になる</div></div>
+  </div>
+  <div class="back"><span>←</span>もどる</div>
+  <div style="right:10px;bottom:8px;display:flex;gap:8px">
+    <span class="btn sub">付けた巻物</span><span class="btn sub">＋ 空きを埋める</span><span class="btn go" style="height:36px">付ける</span>
+  </div>
+</div></div>
+
+<!-- ============ ② 本陣 ============ -->
+<div class="cap"><b>② 本陣（大きな札4枚だけ）</b><br>
+説明文はなし。頭領が一言で状況を言う。一番大事な「出陣」が一番大きい。建てられる施設があると「再建」に「！」。位と小判は右上に常に。</div>
+<div class="holder"><div class="scr">
+  <div class="title"><i>陣</i>本陣</div>
+  <div class="say"><span class="who">頭領</span>赤柵砦が落ちた。次は霞の関か、それとも城か。</div>
+  <div class="rank">位 <b>12</b></div>
+  <div class="money"><span class="koban"></span>1,855</div>
+  <div class="paper tile" style="left:20px;top:64px;width:360px;height:262px">
+    <svg style="position:absolute;inset:0" viewBox="0 0 360 262"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4ecda"/><stop offset="1" stop-color="#e3d3ae"/></linearGradient></defs>
+      <rect width="360" height="262" fill="url(#sk)"/>
+      <path d="M0 190 L60 120 L100 160 L160 70 L215 150 L260 100 L360 180 L360 262 L0 262Z" fill="#cdb98f"/>
+      <path d="M0 215 L80 175 L140 200 L220 160 L300 195 L360 175 L360 262 L0 262Z" fill="#b59e70"/>
+      <path d="M40 240 C120 210 160 230 230 200 S320 190 350 170" stroke="#2b4d72" stroke-width="5" fill="none" opacity=".55"/>
+      <g transform="translate(232 88)"><rect x="-14" y="18" width="28" height="14" fill="#211c17"/><path d="M-22 20 L0 6 L22 20Z" fill="#211c17"/><rect x="-9" y="2" width="18" height="8" fill="#211c17"/><path d="M-15 4 L0 -6 L15 4Z" fill="#211c17"/></g>
+      <g fill="#c4432b"><circle cx="120" cy="196" r="6"/><circle cx="182" cy="150" r="6"/><circle cx="270" cy="170" r="6" fill="#2f8a5e"/></g>
+    </svg>
+    <div class="tl" style="font-size:30px">出陣</div>
+    <div style="position:absolute;left:14px;top:52px;font-size:13px;color:var(--sumi2)">霞野　<span style="background:var(--ai);color:#fff;padding:1px 6px;border-radius:3px;font-size:11px">任務：霞の関の伝令を討つ</span></div>
+    <div style="position:absolute;right:12px;bottom:12px"><span class="btn go">行く <span class="hanko">出</span></span></div>
+  </div>
+  <div class="paper tile" style="left:392px;top:64px;width:212px;height:125px">
+    <div class="tl">支度</div>
+    <div style="position:absolute;right:12px;top:30px;display:flex;gap:6px"><span class="tok t3 sm">冴</span><span class="tok t2 sm">飛</span><span class="tok t1 sm new">打</span></div>
+    <div class="ts">武器と巻物・忍具</div>
+  </div>
+  <div class="paper tile" style="left:616px;top:64px;width:212px;height:125px">
+    <div class="tl">任務板</div>
+    <div style="position:absolute;right:14px;top:22px;display:flex;gap:4px">
+      <div style="width:30px;height:40px;background:#fbf7ee;border:1px solid #cdbb95;transform:rotate(-6deg);font:700 15px/40px var(--mincho);text-align:center;color:var(--shu)">暗</div>
+      <div style="width:30px;height:40px;background:#fbf7ee;border:1px solid #cdbb95;transform:rotate(3deg);font:700 15px/40px var(--mincho);text-align:center;color:var(--ai)">救</div>
+      <div style="width:30px;height:40px;background:#fbf7ee;border:1px solid #cdbb95;transform:rotate(-2deg);font:700 15px/40px var(--mincho);text-align:center">破</div></div>
+    <div class="ts">3件　受けている：1</div>
+  </div>
+  <div class="paper tile" style="left:392px;top:201px;width:436px;height:125px;overflow:visible">
+    <div class="bang" style="right:-6px;top:-10px">！</div>
+    <div class="tl">里の再建</div>
+    <div style="position:absolute;left:150px;top:18px;display:flex;gap:10px;align-items:flex-end">
+      <div style="text-align:center;font-size:10.5px"><div class="ic" style="background:#59616b">鍛</div>段2</div>
+      <div style="text-align:center;font-size:10.5px"><div class="ic" style="background:var(--ai);box-shadow:0 0 0 3px #e8b52a">書</div><b style="color:var(--shu)">建てられる</b></div>
+      <div style="text-align:center;font-size:10.5px"><div class="ic" style="background:#5d7a3a">細</div>段1</div>
+      <div style="text-align:center;font-size:10.5px;opacity:.45"><div class="ic">？</div>まだ</div>
+    </div>
+    <div class="ts">鍛冶屋・書庫・細工所</div>
+  </div>
+  <div class="back"><span>←</span>閉じる</div>
+</div></div>
+
+<!-- ============ ③ 施設の入口 ============ -->
+<div class="cap"><b>③ 施設の入口（鍛冶屋）</b><br>
+札の絵は「材料 → できる物」の式。読まなくても何をする所か分かる。できることがある札に「！」。</div>
+<div class="holder"><div class="scr">
+  <div class="title"><i>鍛</i>鍛冶屋</div>
+  <div class="say"><span class="who">鍛冶の源</span>刀でも鍛えるかい。鉄さえあれば何でも打つぜ。</div>
+  <div class="money"><span class="koban"></span>1,855</div>
+  <div class="paper card" style="left:120px">
+    <div class="lab">強化</div>
+    <div class="art"><span class="mat m-te" style="width:36px;height:36px;font-size:18px">鉄</span><div class="dash"></div>
+      <svg width="70" height="70" viewBox="0 0 70 70"><circle cx="35" cy="35" r="33" fill="#211c17"/><path d="M14 52 L48 18 L58 12 L52 22 Z" fill="#dfe5ea"/><path d="M12 54 l8 -8" stroke="#b8872a" stroke-width="5"/><text x="46" y="60" fill="#e0603f" font-size="20" font-weight="900">+</text></svg></div>
+    <div class="txt">武器を1つずつ強くする</div>
+  </div>
+  <div class="paper card" style="left:330px;overflow:visible">
+    <div class="bang">！</div>
+    <div class="lab mi">分解</div>
+    <div class="art"><svg width="54" height="54" viewBox="0 0 70 70"><circle cx="35" cy="35" r="33" fill="#211c17"/><path d="M14 52 L48 18 L58 12 L52 22 Z" fill="#9aa3aa"/></svg><div class="dash"></div>
+      <div style="display:flex;flex-direction:column;gap:4px"><span class="mat m-te">鉄</span><span class="mat m-ki">木</span><span class="mat m-ko">¥</span></div></div>
+    <div class="txt">いらない武器を素材に<br><b style="color:var(--shu)">★2以下が12本</b></div>
+  </div>
+  <div class="paper card" style="left:540px">
+    <div class="lab ai">増築</div>
+    <div class="art"><div style="display:flex;flex-direction:column;gap:4px"><span class="mat m-ki">木</span><span class="mat m-te">鉄</span><span class="mat m-ur">漆</span></div><div class="dash"></div>
+      <svg width="72" height="66" viewBox="0 0 72 66"><path d="M4 28 L36 6 L68 28Z" fill="#211c17"/><rect x="12" y="28" width="48" height="32" fill="#efe4cc" stroke="#211c17" stroke-width="3"/><rect x="30" y="40" width="12" height="20" fill="#211c17"/></svg></div>
+    <div class="txt">段2：強化+6・射程+6m</div>
+  </div>
+  <div class="back"><span>←</span>もどる</div>
+</div></div>
+
+<!-- ============ ④ 確かめ（増築） ============ -->
+<div class="cap"><b>④ 作る前の確かめ（書庫を大きくする）</b><br>
+「持っている／要る」の表。足りない物は赤、決めるボタンは押せない理由を出す。大きな2つのボタン。</div>
+<div class="holder"><div class="scr">
+  <div class="paper" style="left:192px;top:22px;width:460px;height:346px;padding:14px 18px">
+    <div style="font:800 18px var(--mincho)">書庫を大きくする <span style="font-size:13px;color:var(--sumi3)">段1 ▶ 段2</span></div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0 6px">
+      <div style="display:flex;gap:5px"><span class="mat m-ki" style="width:30px;height:30px">木</span><span class="mat m-wa" style="width:30px;height:30px">紙</span><span class="mat m-ya" style="width:30px;height:30px">薬</span><span class="mat m-ur" style="width:30px;height:30px">漆</span></div>
+      <div class="dash"></div>
+      <div style="text-align:center"><div style="display:flex;gap:4px;align-items:center"><span class="tok t1 sm">冴</span><span style="font-weight:800">＋</span><span class="tok t1 sm">冴</span><span class="arrow">▶</span><span class="tok t2 sm" style="box-shadow:0 0 10px #e8b52a">冴</span></div>
+      <div style="font-size:11.5px;margin-top:4px;font-weight:700">巻物の合わせ ができる</div></div>
+    </div>
+    <table class="need">
+      <tr><th style="text-align:left"></th><th>持っている／要る</th></tr>
+      <tr><td><span class="mat m-ki">木</span>木材</td><td class="n"><span class="h">18</span> / 12</td></tr>
+      <tr class="short"><td><span class="mat m-wa">紙</span>和紙</td><td class="n"><span class="h">8</span> / 14</td></tr>
+      <tr><td><span class="mat m-ya">薬</span>薬草</td><td class="n"><span class="h">9</span> / 6</td></tr>
+      <tr><td><span class="mat m-ur">漆</span>鬼灯の赤漆</td><td class="n"><span class="h">2</span> / 2</td></tr>
+      <tr><td><span class="mat m-ko">¥</span>小判</td><td class="n"><span class="h">1,855</span> / 300</td></tr>
+    </table>
+    <div style="display:flex;justify-content:center;gap:16px;margin-top:12px;align-items:center">
+      <span class="btn no">やめておく</span>
+      <span style="text-align:center"><span class="btn off">建てる！</span><div style="font-size:11px;color:var(--aka);font-weight:800;margin-top:4px">和紙が 6 足りない</div></span>
+    </div>
+  </div>
+</div></div>
+
+<!-- ============ ⑤ 強化 ============ -->
+<div class="cap"><b>⑤ 武器の強化</b><br>
+「今 ▶ 後」をすべての行で。後ろの数字は緑で大きく。ボタンに「+1」の判子。</div>
+<div class="holder"><div class="scr">
+  <div class="title"><i>鍛</i>武器の強化</div>
+  <div class="say"><span class="who">鍛冶の源</span>こいつを鍛えるんだな？</div>
+  <div class="money"><span class="koban"></span>1,855</div>
+  <div class="paper" style="left:200px;top:62px;width:444px;height:280px;padding:14px 18px">
+    <div style="display:flex;align-items:center;gap:12px">
+      <svg width="96" height="34" viewBox="0 0 74 26"><path d="M4 20 L54 6 L70 3 L58 10 Z" fill="#cfd6dc" stroke="#222" stroke-width="1.4"/><rect x="0" y="17" width="16" height="7" rx="2" transform="rotate(-16 8 20)" fill="#3b2c22"/></svg>
+      <div><div style="font:800 16px var(--mincho)">忍刀 <span style="color:var(--kin)">★★★</span></div>
+      <div style="font-size:17px;font-weight:800">強化 +2<span class="arrow">▶</span><span class="up" style="font-size:20px">+3</span></div></div>
+    </div>
+    <table style="width:100%;margin-top:10px;font-size:14px;border-collapse:collapse">
+      <tr><td style="padding:5px 0;border-bottom:1px dotted #b9a67f">斬り（1段目）</td><td style="text-align:right;border-bottom:1px dotted #b9a67f"><b>12.4</b><span class="arrow">▶</span><span class="up">12.9</span></td></tr>
+      <tr><td style="padding:5px 0;border-bottom:1px dotted #b9a67f">斬り（締め）</td><td style="text-align:right;border-bottom:1px dotted #b9a67f"><b>24.8</b><span class="arrow">▶</span><span class="up">25.8</span></td></tr>
+      <tr><td style="padding:5px 0">強化の上限</td><td style="text-align:right"><div class="gauge" style="width:150px;display:inline-flex;vertical-align:middle"><i class="f"></i><i class="f"></i><i class="p"></i><i></i><i></i><i></i><i class="lk"></i><i class="lk"></i><i class="lk"></i></div></td></tr>
+    </table>
+    <table class="need" style="margin-top:8px"><tr><th></th><th>持っている／要る</th></tr>
+      <tr><td><span class="mat m-te">鉄</span>鉄</td><td class="n"><span class="h">30</span> / 6</td></tr>
+      <tr><td><span class="mat m-ko">¥</span>小判</td><td class="n"><span class="h">1,855</span> / 120</td></tr></table>
+    <div style="display:flex;justify-content:center;gap:16px;margin-top:10px">
+      <span class="btn no">やめておく</span><span class="btn go">強化する！ <span class="hanko">+1</span></span></div>
+  </div>
+  <div class="back"><span>←</span>もどる</div>
+</div></div>
+
+<!-- ============ ⑥ 支度 ============ -->
+<div class="cap"><b>⑥ 支度（武器を選ぶ・下に持ち物の帯）</b><br>
+白い紙のカードの格子。★の多い物は光る。右に選んだ物の姿と、今の物との差（棒の伸び）。下の帯でいつでも持ち物の全体が見え、押すとその枠へ。</div>
+<div class="holder"><div class="scr">
+  <div class="title"><i>支</i>支度</div>
+  <div class="money"><span class="koban"></span>1,855</div>
+  <div class="paper" style="left:10px;top:54px;width:420px;height:252px;padding:10px">
+    <div style="font-size:11px;color:var(--sumi3);margin-bottom:6px">斬（忍刀）　<span style="color:var(--kin)">★5</span> ★4 ★3 すべて　<span style="float:right">★の多い順 ▾</span></div>
+    <div style="display:grid;grid-template-columns:repeat(4,84px);gap:12px 13px">
+      <div class="wcard hi cur"><span class="lv">+0</span><svg viewBox="0 0 74 40"><path d="M6 32 L54 10 L70 5 L58 14Z" fill="#ffb36b" stroke="#222" stroke-width="1.4"/><rect x="2" y="29" width="16" height="7" rx="2" transform="rotate(-24 10 32)" fill="#3b2c22"/></svg><span class="st">★★★★★</span></div>
+      <div class="wcard"><span class="lv">+2</span><svg viewBox="0 0 74 40"><path d="M6 32 L54 10 L70 5 L58 14Z" fill="#cfd6dc" stroke="#222" stroke-width="1.4"/><rect x="2" y="29" width="16" height="7" rx="2" transform="rotate(-24 10 32)" fill="#3b2c22"/></svg><span class="st">★★★</span></div>
+      <div class="wcard"><span class="lv">+0</span><svg viewBox="0 0 74 40"><path d="M6 32 L54 10 L70 5 L58 14Z" fill="#cfd6dc" stroke="#222" stroke-width="1.4"/><rect x="2" y="29" width="16" height="7" rx="2" transform="rotate(-24 10 32)" fill="#3b2c22"/></svg><span class="st">★★★</span></div>
+      <div class="wcard"><span class="lv">+3</span><svg viewBox="0 0 74 40"><path d="M6 32 L54 10 L70 5 L58 14Z" fill="#cfd6dc" stroke="#222" stroke-width="1.4"/><rect x="2" y="29" width="16" height="7" rx="2" transform="rotate(-24 10 32)" fill="#3b2c22"/></svg><span class="st">★★</span></div>
+      <div class="wcard"><span class="lv">+0</span><svg viewBox="0 0 74 40"><path d="M6 32 L54 10 L70 5 L58 14Z" fill="#cfd6dc" stroke="#222" stroke-width="1.4"/><rect x="2" y="29" width="16" height="7" rx="2" transform="rotate(-24 10 32)" fill="#3b2c22"/></svg><span class="st">★★</span></div>
+      <div class="wcard"><span class="lv">+1</span><svg viewBox="0 0 74 40"><path d="M6 32 L54 10 L70 5 L58 14Z" fill="#cfd6dc" stroke="#222" stroke-width="1.4"/><rect x="2" y="29" width="16" height="7" rx="2" transform="rotate(-24 10 32)" fill="#3b2c22"/></svg><span class="st">★</span></div>
+      <div class="wcard"><span class="lv">+0</span><svg viewBox="0 0 74 40"><path d="M6 32 L54 10 L70 5 L58 14Z" fill="#cfd6dc" stroke="#222" stroke-width="1.4"/><rect x="2" y="29" width="16" height="7" rx="2" transform="rotate(-24 10 32)" fill="#3b2c22"/></svg><span class="st">★</span></div>
+    </div>
+  </div>
+  <div class="paper" style="left:440px;top:54px;width:394px;height:252px;padding:10px 14px">
+    <div style="font:800 17px var(--mincho)">緋燕 <span style="color:var(--kin)">★★★★★</span> <span style="font-size:11px;color:var(--sumi3)">大業物</span></div>
+    <div style="font-size:12px;color:var(--sumi2);margin:3px 0 8px">締めの一撃で、火の燕が3羽飛ぶ</div>
+    <svg width="360" height="60" viewBox="0 0 360 60"><path d="M30 50 L250 18 L330 8 L268 30Z" fill="#ffb36b" stroke="#222" stroke-width="2"/><rect x="6" y="44" width="56" height="14" rx="4" transform="rotate(-8 34 51)" fill="#3b2c22"/><path d="M270 12 q14 -10 30 -2 q-12 0 -18 8z" fill="#e0603f"/><path d="M300 22 q14 -10 30 -2 q-12 0 -18 8z" fill="#e0603f"/></svg>
+    <div style="font-size:12px;margin-top:4px">
+      <div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span style="width:48px">強さ</span><div style="flex:1;height:10px;background:#d9c8a4;border-radius:5px;position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:62%;background:var(--sumi2);border-radius:5px"></div><div style="position:absolute;left:62%;top:0;bottom:0;width:14%;background:var(--midori);border-radius:0 5px 5px 0"></div></div><span class="up" style="width:54px;text-align:right">▲+22%</span></div>
+      <div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span style="width:48px">巻物枠</span><div style="flex:1"><div class="gauge" style="height:10px"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="p"></i><i class="p"></i></div></div><span class="up" style="width:54px;text-align:right">10▶12</span></div>
+    </div>
+    <div style="position:absolute;right:12px;bottom:10px"><span class="btn go" style="height:36px">これを持つ</span></div>
+  </div>
+  <div class="back" style="bottom:20px"><span>←</span>もどる</div>
+  <div class="strip">
+    <div class="slot cur" style="width:92px"><b>斬</b><span class="tok t3 sm">刀</span><span style="font-size:10px;line-height:1.2">忍刀<br><span style="color:var(--kin)">★★★</span></span></div>
+    <div class="slot" style="width:92px"><b>クナイ</b><span class="tok t1 sm">苦</span><span style="font-size:10px;line-height:1.2">朧月<br><span style="color:var(--kin)">★★★★★</span></span></div>
+    <div class="slot" style="width:150px"><b>投げる武器</b><span class="tok t2 sm">手</span><span class="tok sm">千</span><span class="tok sm" style="background:#cfc0a0;border-color:#b9aa8a;color:#8d867a">＋</span></div>
+    <div class="slot" style="width:118px"><b>忍具</b><span class="tok t2 sm">火</span><span class="tok sm">分</span><span class="tok t1 sm">影</span></div>
+    <div class="slot" style="width:86px"><b>巻物</b><span style="font-size:11px;font-weight:800">7 / 10</span><span class="bang" style="position:static;width:20px;height:20px;font-size:13px;line-height:20px">！</span></div>
+  </div>
+</div></div>
+
+<!-- ============ ⑦ 成長のお知らせ ============ -->
+<div class="cap"><b>⑦ 成長のお知らせ（位が上がった・射程が伸びた など）</b><br>
+文章でなく「今 ▶ 後」と、区切りのあるゲージ（先の区切りに錠前＝まだ伸びる）。</div>
+<div class="holder"><div class="scr">
+  <div class="paper" style="left:232px;top:70px;width:380px;height:250px;padding:18px;text-align:center">
+    <div style="font:800 20px var(--mincho)">クナイの射程が伸びた！</div>
+    <div class="ic" style="margin:14px auto 6px;width:64px;height:64px;font-size:30px">苦</div>
+    <div style="font-size:32px;font-weight:900"><span style="color:var(--sumi3)">30m</span><span class="arrow">▶</span><span class="up">36m</span></div>
+    <div class="gauge" style="margin:14px 20px 0;height:14px"><i class="f"></i><i class="p"></i><i style="background:#cfc0a0"></i><i class="lk"></i><i class="lk"></i><i class="lk"></i></div>
+    <div style="display:flex;justify-content:space-between;margin:3px 20px 0;font-size:10px;color:var(--sumi3)"><span>30</span><span>36</span><span>42</span><span>🔒48</span><span>🔒54</span><span>🔒60</span></div>
+    <div style="margin-top:14px"><span class="btn go" style="height:34px">よし</span></div>
+  </div>
+</div></div>
+
+<div class="cap" style="margin-bottom:40px">ほかの画面（任務板・細工所の部品・荷と結果・地図）も、この部品（題の札・話し手の一言・小判・もどる・札・ゲージ・持っている／要る・2つのボタン）を組み合わせて作ります。</div>
+
+<script>
+// 画面を幅に合わせて縮める
+function fit(){const w=Math.min(innerWidth-8,844),k=w/844;document.querySelectorAll('.holder').forEach(h=>{h.style.width=w+'px';h.style.height=390*k+'px';h.firstElementChild.style.transform='scale('+k+')'})}
+addEventListener('resize',fit);fit();
+// ① の札を押すとゲージと説明が変わる（見本用）
+const CAP=10;let used=7;
+const D={sae3:[4,'冴',3,'刃の冴え・極','斬り +32%','斬りの強さが <b style="color:var(--shu)">32%</b> 上がる',true],sae2:[3,'冴',2,'刃の冴え・上','斬り +24%','斬りの強さが <b style="color:var(--shu)">24%</b> 上がる'],sae1:[2,'冴',1,'刃の冴え・中','斬り +16%','斬りの強さが <b style="color:var(--shu)">16%</b> 上がる'],sae0:[1,'冴',0,'刃の冴え・下','斬り +8%','斬りの強さが <b style="color:var(--shu)">8%</b> 上がる'],
+ tobi2:[3,'飛',2,'飛び込み・上','×2.6 / 1.3秒','ワープ後 <b style="color:var(--shu)">1.3秒</b> の斬りが <b style="color:var(--shu)">2.6倍</b>',true],tobi2b:[3,'飛',2,'飛び込み・上','×2.5 / 1.4秒','ワープ後 <b style="color:var(--shu)">1.4秒</b> の斬りが <b style="color:var(--shu)">2.5倍</b>'],tobi0:[1,'飛',0,'飛び込み・下','×2.1 / 1.0秒','ワープ後 1.0秒の斬りが <b style="color:var(--shu)">2.1倍</b>'],
+ iai2:[3,'居',2,'居合・上','溜め斬り ×2.4','0.5秒止まってから斬ると、一撃が <b style="color:var(--shu)">2.4倍</b> になる'],iai1:[2,'居',1,'居合・中','溜め斬り ×1.9','0.5秒止まってから斬ると、一撃が <b style="color:var(--shu)">1.9倍</b> になる'],uchi1:[2,'打',1,'打ち上げ・中','35%で打ち上げ','斬った敵を <b style="color:var(--shu)">35%</b> で宙へ打ち上げる'],ren3:[5,'殺',3,'連殺・極','暗殺のあと 20m','暗殺のあと <b style="color:var(--shu)">0.8秒</b> は <b style="color:var(--shu)">20m</b> 先の敵へ踏み込める'],ren0:[2,'殺',0,'連殺・下','暗殺のあと 9m','暗殺のあと 0.8秒は <b style="color:var(--shu)">9m</b> 先の敵へ踏み込める']};
+function bar(add){const g=document.getElementById('gBar');g.innerHTML='';const tot=used+add;for(let i=0;i<Math.max(CAP,tot);i++){const e=document.createElement('i');if(i<used)e.className='f';else if(i<tot)e.className=i<CAP?'p':'o';g.appendChild(e)}
+ document.getElementById('gNum').innerHTML='<b>'+used+'</b>'+(add?'<span class="arrow">▶</span><b style="color:'+(tot>CAP?'var(--aka)':'var(--shu)')+'">'+tot+'</b>':'')+' / '+CAP+(tot>CAP?' <span style="background:var(--aka);color:#fff;font-size:11px;padding:0 5px;border-radius:3px">+'+(tot-CAP)+'</span>':'')}
+function pick(el){document.querySelectorAll('#s1 .tok.sel').forEach(t=>t.classList.remove('sel'));el.classList.add('sel');const d=D[el.dataset.k];
+ bar(d[6]?0:d[0]);const tc=['','t1','t2','t3'][d[2]];
+ document.getElementById('det').innerHTML='<div class="tok '+tc+'"><span class="c">'+d[0]+'</span>'+d[1]+'<span class="d">'+'◆'.repeat(d[2]+1)+'</span></div><div style="flex:1"><div style="font-weight:800;font-size:14px">'+d[3]+'　<span style="color:var(--shu)">'+d[4]+'</span>'+(d[6]?' <span style="color:var(--midori);font-size:11px">付けている</span>':'')+'</div><div style="font-size:12px;color:var(--sumi2);margin-top:3px;line-height:1.35">'+d[5]+'</div></div>'}
+document.querySelectorAll('#s1 .tok[data-k]').forEach(t=>t.addEventListener('click',()=>pick(t)));
+pick(document.querySelector('#s1 .tok[data-k="iai2"]'));
+</script>
+</body>
+</html>
