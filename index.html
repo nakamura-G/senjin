@@ -86,7 +86,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）。共通の武器（クナイ／手裏剣：3枚が敵の方へ少し曲がって飛び貫通／鉤縄：刺さった所へ引っ張られる）と、キャラごとの専用武器から選ぶ。伊賀＝風魔手裏剣（前へ飛んで戻る、行きと帰りで当たる）・千本（「投」を押している間、細い針を連射。3秒撃てて、撃ち切ると2秒待つ）・目潰し（約10m先で割れ、半径4mの敵が5秒目が見えない。仲間を呼べず、どこから斬っても不意打ち。10秒待ち）／甲賀＝爆符（ワープ不可。3枚まで仕掛け、敵に当たるか「起」で爆発）・焙烙玉（転がって待ち、敵が触れるか「起」で爆ぜる）・撒菱（踏んだ敵が転ぶ）／くノ一＝吹き矢（気づかれずに眠らせる）・煙玉（煙の中は敵から見えない）・毒針（少しずつ体力が減り、仲間を呼ばない）／鷹匠＝半弓・投網（半径3mの敵を4秒止め、空の敵を落とす）・鏑矢（音で敵を呼ぶ。見張りも持ち場を離れる）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 0.78</p></div>
+</div><p id="ver">Ver 0.79</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -1013,6 +1013,8 @@ const bombsOut=()=>kunais.filter(k=>k.bomb),lastWarp=()=>{for(let i=kunais.lengt
 // 刺さらなかったクナイ（壁の巻の前に崖や壁へ当たった／二の苦無の巻の前に何にも当たらなかった）は落ちて消える。そこへは飛べない
 function kDrop(k,n){k.state='drop';k.auto=false;k.t=0;k.v=n?n.clone().multiplyScalar(4).add(new V(0,3,0)):k.dir.clone().multiplyScalar(6).add(new V(0,1,0))}
 function detonate(){const bs=bombsOut().filter(k=>!k.lit),hs=horos.filter(b=>!b.lit);if(!bs.length&&!hs.length)return false;for(const k of bs)ignite({k:'bomb',o:k,p:k.pos},1);for(const b of hs)horoBoom(b);hitStop=Math.max(hitStop,.08);return true}
+// 試作のあいだだけ：鷹に掴まっている時間に限りなし（離すのは跳か鷹ボタン）。本番では false に戻して約7秒
+const HAWK_INF=true;
 const carrying=()=>!!(P.hawk&&P.hawk.ph==='carry');let hawkCd=0;
 const hawkM=new THREE.Group(),hawkWL=new THREE.Group(),hawkWR=new THREE.Group();
 {const bodyM=new THREE.MeshStandardMaterial({color:0x6b4a2e,roughness:.7}),wingM=new THREE.MeshStandardMaterial({color:0x4a3220,roughness:.8,side:THREE.DoubleSide});
@@ -1033,7 +1035,7 @@ function releaseHawk(){if(!P.hawk||P.hawk.ph==='leave')return;const wc=P.hawk.ph
 function updHawk(dt){const h=P.hawk;if(!h){hawkM.visible=false;return}
  h.t+=dt;const fl=Math.sin(performance.now()*(h.ph==='carry'?.016:.011))*.7;hawkWL.rotation.z=fl;hawkWR.rotation.z=-fl;
  if(h.ph==='come'){const k=Math.min(1,h.t/.38),tg=P.pos.clone().add(new V(0,2.5,0)),e=k*k*(3-2*k);hawkM.position.copy(h.from).lerp(tg,e);hawkM.rotation.set(0,Math.atan2(tg.x-h.from.x,tg.z-h.from.z),0);
-  if(k>=1){h.ph='carry';h.t=0;h.left=7+(shinIs('uq','naga')?4:0);P.cling=null;P.hang=0;P.glide=false;P.slam=false;P.lunge=0;if(hook)removeHook();P.vel.y=Math.max(P.vel.y,8);P.onGround=false;P.water='none';fovKick=10;sfx('swish')}}
+  if(k>=1){h.ph='carry';h.t=0;h.left=HAWK_INF?Infinity:7+(shinIs('uq','naga')?4:0);P.cling=null;P.hang=0;P.glide=false;P.slam=false;P.lunge=0;if(hook)removeHook();P.vel.y=Math.max(P.vel.y,8);P.onGround=false;P.water='none';fovKick=10;sfx('swish')}}
  else if(h.ph==='carry'){h.left-=dt;if(shinIs('uq','tsume')){h.pk=(h.pk||0)-dt;if(h.pk<=0){h.pk=.6;const e=enemies.find(e=>!e.dead&&!e.tgt&&e.pos.distanceTo(P.pos)<7);if(e){PH.dmg=1;PH.stun=0;peck(e)}}}hawkM.position.copy(P.pos).add(new V(0,2.45,0));hawkM.rotation.set(-Math.max(-.5,Math.min(.5,P.vel.y*.03)),P.facing,0);if(h.left<=0)releaseHawk()}
  else{hawkM.position.addScaledVector(h.dir,18*dt).y+=10*dt;if(h.t>1.2){P.hawk=null;hawkM.visible=false}}}
 // キャラを替えたとき：鷹に掴まれるのは鷹匠だけ・持てる武器を今のキャラのものに
