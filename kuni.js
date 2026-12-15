@@ -69,10 +69,10 @@
         sites: [{ kind: 'mura', x: -74, z: -108, name: '霞の村' }, { kind: 'yaei', x: 0, z: 72, name: '犬小屋の陣', inu: 1, add: { inu: 1 } },
           { kind: 'monomi', x: 86, z: 240, name: '物見櫓', add: { hiya: 2 } }],
         mesas: [{ id: 'hokora', x: -4, z: 322, r: 12, dy: 17, a: .2 }], towers: [{ x: -26, z: 76, h: 14, s: 3.2 }],
-        fences: [{ x: -75, z: -64, ax: 'x', w: 30 }, { x: 64, z: 172, ax: 'x', w: 28 }],
+        fences: [{ x: -75, z: -64, ax: 'x', w: 30 }, { x: 64, z: 172, ax: 'x', w: 28 }], holes: [{ x: -53, z: 4, ax: 'x', w: 44 }],
         pads: [{ x: 41, z: 125, vy: 26, to: [47, 137] }],
         gates: [{ x: 32, z: 112, ax: 'x', w: 30, site: 1 }, { x: 74, z: 272, ax: 'x', w: 34, site: 2 }],
-        camps: [[68, 284]], chests: [[-162, -84]], goal: [4, 0, 326, 'hokora'], face: [0, -280]
+        camps: [[68, 284]], chests: [[-162, -84]], chizu: [-150, -88], trial: { x: 60, z: 284, type: 'rings' }, goal: [4, 0, 326, 'hokora'], face: [0, -280]
       } },
     michi2: { name: '赤柵の谷', sub: '滝の上', seed: 8202, base: 6, relief: 0, ridge: 0, river: 0, lake: 0, time: 'dusk', core: 1, stage: 2,
       fog: 0xd2c0a8, hi: 0x8a6a5a, exp: .86, far: 280, gc: 0x7f9446, grass: .9,
@@ -88,7 +88,7 @@
         mesas: [{ id: 'taki', x: -15, z: 234, r: 11, dy: 22 }], towers: [{ x: 22, z: -5, h: 12, s: 2.8 }],
         curtains: [{ x: 113, z: 37, ax: 'z', w: 64 }],
         gates: [{ x: 30, z: -152, ax: 'x', w: 7.5, site: 0 }],
-        camps: [[8, 4]], chests: [[150, 46]], okugi: [{ id: 'mizu', x: -12, z: 236, top: 1 }], goal: [-18, 0, 238, 'taki'], face: [0, -280]
+        camps: [[8, 4]], chests: [[150, 46]], chizu: [44, 12], trial: { x: 10, z: -8, type: 'waves', r: 13 }, okugi: [{ id: 'mizu', x: -12, z: 236, top: 1 }], goal: [-18, 0, 238, 'taki'], face: [0, -280]
       } },
     michi3: { name: '鬼灯の湖', sub: '岬の祠', seed: 8303, base: 6, relief: 0, ridge: 0, river: 0, lake: 0, time: 'day', core: 1, stage: 3,
       fog: 0xb4c6d2, hi: 0x4a7aa8, exp: .88, far: 240, gc: 0x6f9a5a, grass: .9,
@@ -104,7 +104,33 @@
         sites: [{ kind: 'yagura', x: -72, z: -104, name: '船着き場', add: { teppo: 1 } }, { kind: 'tera', x: 20, z: 174, name: '鬼灯の別邸', add: { kemuri: 1, inu: 1 } }],
         mesas: [{ id: 'misaki', x: 0, z: 304, r: 9, dy: 20 }],
         curtains: [{ x: -40, z: -175, ax: 'x', w: 70 }, { x: 4, z: 70, ax: 'x', w: 70 }, { x: 52, z: 61, ax: 'z', w: 60 }],
-        camps: [[-8, 16]], chests: [[-30, 186]], okugi: [{ id: 'ni', x: 84, z: 70 }, { id: 'tengu', x: 2, z: 306, top: 1 }], goal: [-3, 0, 308, 'misaki'], face: [0, -284]
+        camps: [[-8, 16]], chests: [[-30, 186]], chizu: [66, 64], trial: { x: -4, z: 28, type: 'waves', r: 11 }, okugi: [{ id: 'ni', x: 84, z: 70 }, { id: 'tengu', x: 2, z: 306, top: 1 }], goal: [-3, 0, 308, 'misaki'], face: [0, -284]
+      } },
+    // 四の道：空。谷底の上に立つ柱の島を、クナイ・二段跳び・凧・上昇気流で渡る。強風の帯ではクナイが流され、壁にも張り付けない
+    michi4: { name: '天狗の峰', sub: '鷹の巣', seed: 8404, base: 6, relief: 0, ridge: 0, river: 0, lake: 0, time: 'day', core: 1, stage: 4,
+      fog: 0xc4d6ea, hi: 0x6a9ad0, exp: .92, far: 330, gc: 0x7aa04e, grass: .8,
+      pal: { g1: 0x5a8e3e, g2: 0x9ab452, rock: 0x8c8880, dirt: 0x9a7c52, sand: 0xa89c86, bed: 0x6e6a66 },
+      trees: { pine: .7, broad: .3 }, treeN: 260, sites: [], names: [], boss: 'oni', bossName: '',
+      fixed: {
+        spawn: [0, -306], cliff: 30, sky: -95,
+        route: [
+          [[0, -320, 30, 40], [0, -288, 30, 30]],
+          [[-14, -262, 32, 14]], [[-34, -240, 35, 12]], [[-56, -214, 38, 12]], [[-64, -196, 41, 10]],
+          [[-60, -152, 44, 64], [-60, -128, 44, 64]],
+          [[-110, -150, 30, 12]],
+          [[-92, -80, 62, 8]], [[-40, -82, 46, 12]], [[-18, -60, 49, 10]], [[-8, -42, 58, 14]],
+          [[0, 28, 50, 36]], [[44, 16, 50, 10]],
+          [[38, 78, 52, 66], [62, 100, 52, 66]],
+          [[104, 66, 56, 10]], [[86, 128, 58, 8]],
+          [[22, 236, 100, 70], [8, 262, 100, 70]],
+          [[-22, 318, 104, 26]]],
+        sites: [{ kind: 'yagura', x: -60, z: -140, name: '鴉の物見' }, { kind: 'yaei', x: 50, z: 90, name: '天狗の陣', obj: 'hawk', ev: 'hawk' },
+          { kind: 'monomi', x: 15, z: 248, name: '鷹の巣', obj: 'taka', ev: 'taka' }],
+        winds: [{ z0: -28, z1: 8, dx: 1 }, { z0: 138, z1: 216, dx: -1 }],
+        drafts: [{ x: 46, z: 154, y: 20, h: 112, r: 7 }, { x: 18, z: 186, y: 30, h: 102, r: 7 }, { x: -80, z: -40, y: 20, h: 60, r: 6 }],
+        air: [{ type: 'tako', x: -30, y: 70, z: -170, R: 30 }, { type: 'tako', x: 0, y: 75, z: -10, R: 40 }, { type: 'shiki', x: 20, y: 120, z: 180, R: 26, n: 4 }, { type: 'tako', x: 40, y: 82, z: 60, R: 34 }],
+        camps: [[0, 30]], chests: [[-110, -150], [86, 128]], chizu: [-112, -146], trial: { x: 44, z: 16, type: 'rings' },
+        okugi: [{ id: 'tako', x: -92, z: -80 }, { id: 'kaze', x: 104, z: 66 }, { id: 'san', x: -14, z: 324 }], goal: [-24, 0, 318, 'mine'], face: [-14, -262]
       } }
   };
   const ORDER = ['yama', 'take', 'mizu', 'kiri', 'yuki', 'miyako'];
@@ -152,13 +178,20 @@
     let rtAt = null;
     if (RT) {
       const segs = [], CH = F.cliff || 30;
-      for (const pth of F.route) { const ss = []; for (let i = 0; i < pth.length - 1; i++) { const a = pth[i], b = pth[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; ss.push({ a, b, l, sl: Math.abs(b[2] - a[2]) / l }); }
+      for (const pth of F.route) { const ss = []; if (pth.length === 1) { const a = pth[0]; ss.push({ a, b: a, l: 1, sl: 0, one: 1 }); }
+        for (let i = 0; i < pth.length - 1; i++) { const a = pth[i], b = pth[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; ss.push({ a, b, l, sl: Math.abs(b[2] - a[2]) / l }); }
         ss.forEach((q, i) => { q.capA = i > 0 && ss[i - 1].sl > 1; q.capB = i < ss.length - 1 && ss[i + 1].sl > 1; }); segs.push(...ss); }
       rtAt = (x, z) => { let best = 1e9, edge = 1e9;
         for (const q of segs) { const { a, b, l } = q, dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l; let t = (x - a[0]) * dx + (z - a[1]) * dz, e = 0;
           if (t < 0) { e = q.capA ? -t : 0; t = 0; } else if (t > l) { e = q.capB ? t - l : 0; t = l; }
           const u = t / l, d = Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t), fy = a[2] + (b[2] - a[2]) * u, w = (a[3] + (b[3] - a[3]) * u) / 2 + (nz(x / 23, z / 23) - .5) * 5, o = Math.max(0, d - w) + e * 4;
           const v = fy + Math.min(CH + nz.fbm(x / 70, z / 70, 3) * 20, o * 3.2) + Math.min(60, Math.max(0, o - 22) * 1.2); if (v < best) best = v; if (o < edge) edge = o; }
+        return [best, edge]; };
+      // 空の道（F.sky）：道の外は深い谷底。道（柱の島の上面）は外へ向かって切り立つ崖になり、谷底（F.sky の深さ）まで落ちる。重なる所は高い方
+      if (F.sky) rtAt = (x, z) => { let best = -1e9, edge = 1e9;
+        for (const q of segs) { const { a, b, l } = q, dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l; let t = q.one ? 0 : (x - a[0]) * dx + (z - a[1]) * dz; t = Math.max(0, Math.min(l, t));
+          const u = q.one ? 0 : t / l, d = Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t), fy = a[2] + (b[2] - a[2]) * u, w = (a[3] + (b[3] - a[3]) * u) / 2 + (nz(x / 13, z / 13) - .5) * 4, o = Math.max(0, d - w);
+          const v = Math.max(F.sky, fy - (o < 1.6 ? o * .9 : 1.44 + (o - 1.6) * 9) - (o > 4 ? (nz.fbm(x / 9, z / 9, 2) - .5) * 6 : 0)); if (v > best) best = v; if (o < edge) edge = o; }
         return [best, edge]; };
       baseH = (x, z) => rtAt(x, z)[0] + (nz.fbm(x / 30 + 7, z / 30, 2) - .5) * 1.1;
     }
@@ -175,7 +208,7 @@
     const lakeD = (x, z) => L.lake ? Math.hypot(x - L.lake.x, z - L.lake.z) - L.lake.r : 1e9;
     // spawn (the hideout) in the south, the castle in the north
     if (F) { L.spawn = { x: F.spawn[0], z: F.spawn[1], r: 16 }; L.castle = RT ? { x: F.goal[0], z: F.goal[2], r: 0 } : { x: F.castle[0], z: F.castle[1], r: 62 };
-      F.sites.forEach((st, i) => { const K = KIND[st.kind], isl = (F.isles || []).find(q => Math.hypot(q.x - st.x, q.z - st.z) < 3); L.sites.push({ id: i, kind: st.kind, x: st.x, z: st.z, r: K.r, y: isl ? isl.y : baseH(st.x, st.z) + (RT ? 0 : K.raise), ramp: K.ramp, name: st.name, obj: K.obj, inu: st.inu, add: st.add }); }); }
+      F.sites.forEach((st, i) => { const K = KIND[st.kind], isl = (F.isles || []).find(q => Math.hypot(q.x - st.x, q.z - st.z) < 3); L.sites.push({ id: i, kind: st.kind, x: st.x, z: st.z, r: K.r, y: isl ? isl.y : baseH(st.x, st.z) + (RT ? 0 : K.raise), ramp: K.ramp, name: st.name, obj: st.obj || K.obj, inu: st.inu, add: st.add, ev: st.ev }); }); }
     else {
     { let best = null; for (let t = 0; t < 60; t++) { const x = (r() - .5) * 300, z = -296 + r() * 12, s = Math.min(rivD(x, z), lakeD(x, z)); if (!best || s > best.s) best = { x, z, s }; if (s > 70) break; } L.spawn = { x: best.x, z: best.z, r: 16 }; }
     { let best = null; for (let t = 0; t < 80; t++) { const x = (r() - .5) * 300, z = 228 + r() * 12, s = Math.min(rivD(x, z), lakeD(x, z) + 40); if (!best || s > best.s) best = { x, z, s }; if (s > 110) break; } L.castle = { x: best.x, z: best.z, r: 62 }; }
@@ -360,7 +393,7 @@
     // ---- bases
     const prefixes = def.names;
     for (const st of L.sites) {
-      occ = []; const { x, z, r: R, y } = st, si = { id: st.id, kind: st.kind, name: st.name, obj: st.obj, x, y, z, r: R, guards: [], air: [], piles: [], scroll: null, cage: null, add: st.add };
+      occ = []; const { x, z, r: R, y } = st, si = { id: st.id, kind: st.kind, name: st.name, obj: st.obj, x, y, z, r: R, guards: [], air: [], piles: [], scroll: null, cage: null, add: st.add, ev: st.ev };
       const addG = (type, gx, gz, o = {}) => { if (def.core && type === 'mihari') type = 'kane'; const gy = o.y != null ? o.y : TH(gx, gz); si.guards.push(Object.assign({ type, x: gx, y: gy, z: gz, yaw: r() * Math.PI * 2 }, o)); };
       const spot = (m = 1.2, rr = R * .8) => { for (let t = 0; t < 40; t++) { const a = r() * Math.PI * 2, d = Math.sqrt(r()) * rr, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (free(px, pz, m)) return [px, pz]; } return [x + (r() - .5) * 6, z + (r() - .5) * 6]; };
       const toward = Math.atan2(L.castle.x - x, L.castle.z - z);
@@ -451,6 +484,11 @@
         if (st.kind !== 'mura') { let n = st.kind === 'toride' || st.kind === 'sekisho' ? 2 : 1; for (const g of si.guards) if (n > 0 && g.type === 'ashi' && !g.post) { g.type = 'tate'; n--; } }
         if (st.inu) for (let k = 0; k < 3; k++) { const [kx, kz] = spot(2, R * .6); box(kx - .9, kx + .9, y - .3, y + 1.2, kz - .8, kz + .8, 'wood'); D(G.roof, M.straw, kx, y + 1.6, kz, 0, 2.2, .9, 2); }
         { const [cx, cz] = spot(1.4, R * .5); info.chests.push([cx, y, cz]); }
+        // 天狗の峰：鷹の籠は高い櫓の上、鷹匠は鷹の巣の牢の中（侍大将は天狗面の上忍）
+        if (st.ev === 'hawk') { let best = null; for (let t = 0; t < 40; t++) { const a = r() * Math.PI * 2, d = R * (.45 + r() * .3), tx = x + Math.cos(a) * d, tz = z + Math.sin(a) * d; if (free(tx, tz, 4) && L.inRoute(tx, tz) < .5) { best = [tx, tz]; break; } }
+          if (!best) best = [x + 8, z - 8]; const ty = tower(best[0], y, best[1], 18, { s: 2.4 }); si.hawk = [best[0], ty, best[1]]; }
+        if (st.ev === 'taka') { const cx = x - 9, cz = z + 13; for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; B(cx + Math.cos(a) * 1.9 - .12, cx + Math.cos(a) * 1.9 + .12, y, y + 3, cz + Math.sin(a) * 1.9 - .12, cz + Math.sin(a) * 1.9 + .12, 'wood'); }
+          D(G.cyl, M.wood, cx, y + 3.1, cz, 0, 4.4, .3, 4.4); occ.push([cx - 2.4, cx + 2.4, cz - 2.4, cz + 2.4, y + 3]); si.takaC = [cx, y, cz]; si.boss = [x + 4, y, z + 6]; }
       }
       info.sites.push(si);
     }
@@ -581,6 +619,36 @@
       for (const c of F.curtains || []) { const fl = Math.min(TH(c.x, c.z), TH(c.x + (c.ax === 'x' ? 6 : 0), c.z + (c.ax === 'z' ? 6 : 0)), TH(c.x - (c.ax === 'x' ? 6 : 0), c.z - (c.ax === 'z' ? 6 : 0))), y0 = Math.max(fl + 2.6, WY - 2.4), hw = c.w / 2;
         if (c.ax === 'x') B(c.x - hw, c.x + hw, y0, y0 + 60, c.z - 1.4, c.z + 1.4, 'rock'); else B(c.x - 1.4, c.x + 1.4, y0, y0 + 60, c.z - hw, c.z + hw, 'rock');
         for (let k = 0; k < 6; k++) { const t = (k / 5 - .5) * c.w * .9, px = c.ax === 'x' ? c.x + t : c.x, pz = c.ax === 'z' ? c.z + t : c.z; D(G.ico, M.krock, px, y0 + .4, pz, r() * 6, 3.2, 2, 3.2, false); } }
+      // 低い抜け穴：道をふさぐ岩に、伏せて這えばくぐれる低い穴（高さ1.15m）
+      const holes = [];
+      for (const h of F.holes || []) { const hw = h.w / 2, T = 3, ox = h.ax === 'x', a0 = ox ? [h.x - 1.3, h.x + 1.3, h.z - T, h.z + T] : [h.x - T, h.x + T, h.z - 1.3, h.z + 1.3];
+        let gmax = -1e9, gmin = 1e9; for (let u = a0[0]; u <= a0[1]; u += .5) for (let v = a0[2]; v <= a0[3]; v += .5) { const g = TH(u, v); gmax = Math.max(gmax, g); gmin = Math.min(gmin, g); }
+        const y = gmax + 1.15;
+        if (ox) { B(h.x - hw, h.x - 1.3, gmin - 2, y + 60, h.z - T, h.z + T, 'rock'); B(h.x + 1.3, h.x + hw, gmin - 2, y + 60, h.z - T, h.z + T, 'rock'); }
+        else { B(h.x - T, h.x + T, gmin - 2, y + 60, h.z - hw, h.z - 1.3, 'rock'); B(h.x - T, h.x + T, gmin - 2, y + 60, h.z + 1.3, h.z + hw, 'rock'); }
+        B(a0[0], a0[1], y, y + 60, a0[2], a0[3], 'rock'); holes.push({ x: h.x, z: h.z, x0: a0[0], x1: a0[1], z0: a0[2], z1: a0[3], y });
+        for (let k = 0; k < 7; k++) { const t = (k / 6 - .5) * h.w * .9, px = ox ? h.x + t : h.x, pz = ox ? h.z : h.z + t; D(G.ico, M.krock, px, y + 1 + r() * 2, pz, r() * 6, 3.4, 2.4, 3.4, false); }
+        D(G.box, M.roofDark, h.x, (gmin + y) / 2, h.z, 0, ox ? 2.6 : .06, y - gmin, ox ? .06 : 2.6, false); }
+      // 谷の見た目：崖の面の小さな木と草むら、崖を流れ落ちる滝（info.wfalls、帯は index が作る）、脇道の足跡（隠れた物への手がかり）
+      info.wfalls = [];
+      if (!F.sky) { const ed = (x, z) => L.inRoute(x, z), gr = (x, z) => [TH(x + 1, z) - TH(x - 1, z), TH(x, z + 1) - TH(x, z - 1)];
+        for (let t = 0, n = 0; t < 4000 && n < 260; t++) { const x = (r() * 2 - 1) * PLAY, z = (r() * 2 - 1) * PLAY, o = ed(x, z); if (o < 5 || o > 16) continue; const y = TH(x, z);
+          if (flats.some(f => Math.hypot(x - f[0], z - f[1]) < f[2])) continue; n++; const s = .35 + r() * .35;
+          if (r() < .55) { D(G.cyl6, M.kbark, x, y + 1.2 * s, z, 0, .5 * s, 3 * s, .5 * s, false); for (let i = 0; i < 2; i++) D(G.cone7, M.kleaf, x, y + (3 + i * 1.8) * s, z, r() * 3, (4.4 - i * 1.3) * s, 2.8 * s, (4.4 - i * 1.3) * s, false); }
+          else D(G.ico, r() < .5 ? M.kleaf2 : M.kleaf, x, y + .3, z, r() * 3, 2.2 + r() * 2, 1 + r(), 2.2 + r() * 2, false); }
+        const fs = [];
+        for (let t = 0; t < 8000 && fs.length < 3; t++) { const x = (r() * 2 - 1) * PLAY, z = (r() * 2 - 1) * PLAY, o = ed(x, z); if (o < 9 || o > 15) continue;
+          if (fs.some(f => Math.hypot(f[0][0] - x, f[0][2] - z) < 90) || L.sites.some(q => Math.hypot(q.x - x, q.z - z) < 50) || (F.goal && Math.hypot(F.goal[0] - x, F.goal[2] - z) < 40) || Math.hypot(F.spawn[0] - x, F.spawn[1] - z) < 40) continue;
+          const pts = []; let px = x, pz = z;
+          for (let k = 0; k < 30; k++) { pts.push([px, TH(px, pz), pz]); if (ed(px, pz) < .3) break; const g = gr(px, pz), l = Math.hypot(g[0], g[1]) || 1; px -= g[0] / l; pz -= g[1] / l; }
+          if (pts.length < 6 || pts[0][1] - pts[pts.length - 1][1] < 16 || ed(px, pz) > .5) continue;
+          // 滝の上：落ち口の岩
+          D(G.ico, M.krock, x, pts[0][1] + .4, z, r() * 3, 4.2, 1.6, 4.2, false); fs.push(pts); }
+        info.wfalls = fs;
+        // 足跡：脇道に沿って点々と（右・左を交互に）
+        for (const pth of F.route.slice(1)) for (let i = 0; i < pth.length - 1; i++) { const a = pth[i], b = pth[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, ry = Math.atan2(dx, dz);
+          let w = 0; for (let t = i ? 0 : 14, k = 0; t < l; t += .75, k++) { w += (r() - .5) * .5; w = Math.max(-1.5, Math.min(1.5, w)); const sd = (k % 2 ? .2 : -.2) + w, x = a[0] + dx * t - dz * sd, z = a[1] + dz * t + dx * sd;
+            D(G.box, M.kbark, x, TH(x, z) + .03, z, ry + (r() - .5) * .3, .17, .04, .32, false); } } }
       for (const c of F.chests || []) info.chests.push([c[0], TH(c[0], c[1]), c[1]]);
       // 岩の棚：まわりより高い岩の上の宝箱（壁を覚えてから取りに来る）
       for (const t of F.towers || []) { const g = Math.min(TH(t.x - t.s, t.z - t.s), TH(t.x + t.s, t.z - t.s), TH(t.x - t.s, t.z + t.s), TH(t.x + t.s, t.z + t.s)), top = TH(t.x, t.z) + t.h;
@@ -592,6 +660,9 @@
         D(G.box, M.red, gx, y + 4.1, gz, 0, 4.8, .32, .42); D(G.box, M.roofDark, gx, y + 4.5, gz, 0, 5.4, .28, .55); D(G.box, M.red, gx, y + 3.3, gz, 0, 3.8, .22, .3); }
       info.rt = { fences: (F.fences || []).map(f => Object.assign({ y: Math.min(TH(f.x, f.z), TH(f.x + 4, f.z), TH(f.x - 4, f.z)) }, f)),
         pads: (F.pads || []).map(p => Object.assign({ y: TH(p.x, p.z) }, p)), curtains: F.curtains || [], gates: (F.gates || []).map(g => Object.assign({ y: TH(g.x, g.z) }, g)) };
+      info.rt.winds = F.winds || []; info.rt.holes = holes; info.sky = F.sky || 0; for (const a of F.air || []) info.air.push(a);
+      if (F.chizu) info.chizu = [F.chizu[0], TH(F.chizu[0], F.chizu[1]), F.chizu[1]];
+      if (F.trial) info.trial = Object.assign({ y: TH(F.trial.x, F.trial.z) }, F.trial);
       info.face = F.face;
     }
     return info;
