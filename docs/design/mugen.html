@@ -32,59 +32,35 @@ td,th{border-bottom:1px solid #e6dcc8;padding:5px 7px;text-align:left;vertical-a
 <svg id="ov" viewBox="0 -4 160 132"></svg>
 <div class="lg"><span><i style="background:#e7d4a6"></i>座敷・屋敷型</span><span><i style="background:#d6c6a5"></i>回廊型</span><span><i style="background:#c9b99b"></i>倉庫・兵站型</span><span><i style="background:#b9c7c4"></i>櫓・塔型</span><span><i style="background:#c7b8a3"></i>屋根裏・迷路型</span><span><i style="background:#e9c99c"></i>武道場・大広間型</span><span><i style="background:#d6cfb8"></i>書庫・執務型</span><span><i style="background:#cfe0c4"></i>踊り場</span><span><i style="background:#e9b3a6"></i>将の階</span></div>
 
-<h2>2. 1つの階の設計図：「家老屋敷の階」（最初に作る1フロア）</h2>
-<p class="lead">90m×64m・<b>40部屋</b>・外形は凸凹。天井の高さは2.4m〜7m。階段は3つ（入口・表・裏）。隠し経路17か所、敵32人（女中2人を含む）、目標＝<b>家老を討つ</b>への攻め方7つ。</p>
-<figure class="card" style="margin:8px 0;padding:6px"><img src="mugen-iso.png" alt="家老屋敷の階の俯瞰図" style="width:100%;border-radius:8px;display:block"><figcaption class="note">俯瞰の切断図（天井と上の階を外して斜め上から見た絵。紫＝隠し通路、緑の箱＝隠れ場所、赤＝敵）。<a href="mugen-iso.html">動かして見る</a></figcaption></figure>
-<figure class="card" style="margin:8px 0;padding:6px"><img src="mugen-iso-attic.png" alt="天井裏を重ねた俯瞰図" style="width:100%;border-radius:8px;display:block"><figcaption class="note">同じ階に天井裏（青い板と梁）を重ねた絵。北半分の座敷・書院・書庫の上を這って渡れる。大広間・台所・蔵の上には無い。</figcaption></figure>
-<div class="card"><b>5つの区（建物として何のための場所か）</b>
-<table><tr><th>区</th><th>部屋</th><th>攻略の上での役</th></tr>
-<tr><td>北：家老の区</td><td>次の間・家老の書院（上段・床の間）・茶室・納戸・壁の中の通路</td><td>目標。入口が正面2つ＋隠し3つ（掛け軸・天井板・茶室の躙口）</td></tr>
-<tr><td>西：兵の区</td><td>遠侍（鐘番）・大広間（梁）・武者溜まり・稽古場</td><td>兵が多い。正面突破は不利、梁の上は近道</td></tr>
-<tr><td>中：座敷の迷い</td><td>一〜三の間・控え・囲炉裏の間・寝所・化粧の間・仏間・中の廊下</td><td>襖で田の字につながる。見回りの輪、囲炉裏の下と仏壇の裏</td></tr>
-<tr><td>南：台所と蔵</td><td>台所・女中部屋・湯殿・兵糧蔵・井戸・塩硝蔵・隠し部屋</td><td>暗い・隠れ場所が多い。床下の入口が3つ。火薬で騒ぎを起こせる</td></tr>
-<tr><td>東：書庫と櫓</td><td>書庫・祐筆の間（鍵）・文庫蔵（錠）・櫓の間（2段の床）・武具蔵</td><td>どんでん返し、鍵で開く寄り道（密書）、クナイの段差</td></tr></table></div>
+<h2>2. 1つの階の設計図：「渦の階」（中に入った忍が迷う階）</h2>
+<p class="lead">72m×56m。部屋の数ではなく<b>道の形で迷わせる</b>。目標の家老の書院は階のまん中にあって何度も格子ごしに見えるのに、道は渦を巻いて遠ざかり、床は上がっては下がる。</p>
+<figure class="card" style="margin:8px 0;padding:6px"><img src="mugen-iso.png" alt="渦の階の俯瞰図" style="width:100%;border-radius:8px;display:block"><figcaption class="note">俯瞰の切断図（天井と上の階を外した絵）。床の高さの違い（半地下の内の輪・上段の書院・中二階）がそのまま見える。<a href="mugen-iso.html">動かして見る</a></figcaption></figure>
+<div class="card"><b>迷わせる8つの仕掛け</b>（平面図の丸い記号）
+<table><tr><th>印</th><th>仕掛け</th><th>なぜ迷うか</th></tr>
+<tr><td>A</td><td><b>渦の道</b>：外の輪を左回りに一周→内の輪を右回りに一周→中心</td><td>目標に近づくほど遠回りになる。回る向きが途中で逆になるので、どちらが北か分からなくなる。</td></tr>
+<tr><td>B</td><td><b>上がって下がる床</b>：外の輪は0m→2.8m→0.4m、内の輪は半地下（−0.6m）、書院は+3m</td><td>「上へ行けば近い」が通じない。段差と短い階段で、同じ階なのに上下の感覚が狂う。</td></tr>
+<tr><td>C</td><td><b>八畳の迷い間</b>：同じ八畳が12部屋、四方が同じ襖</td><td>目印が無い。どの部屋にいるか分からない。</td></tr>
+<tr><td>D</td><td><b>見えるのに届かない書院</b>：書院と次の間の壁は格子</td><td>内の輪のどこからでも家老が見える。だから直進したくなるが、入口は南の上がり段だけ。</td></tr>
+<tr><td>E</td><td><b>一方通行</b>：どんでん返し・中二階の落とし口・滑り戸</td><td>来た道を戻れない。近道を使うと自分の位置を見失う。</td></tr>
+<tr><td>F</td><td><b>双子の間</b>：東と西にそっくりな座敷（同じ大屏風）</td><td>迷い間からどちらに出たか取り違える。東の障子は本物、西の同じ場所は偽。</td></tr>
+<tr><td>G</td><td><b>偽の襖</b>：描いただけで開かない襖（迷い間に9枚、輪にも3枚）</td><td>開くと思った所が壁。地図に頼れない。</td></tr>
+<tr><td>H</td><td><b>動く見回り</b>：迷い間を巡る見回りが襖を開け閉めする</td><td>さっき開いていた道が閉じている。</td></tr></table>
+<p class="note">迷いっぱなしにはしない：目印（仏壇・囲炉裏・井戸・大屏風・物見の窓の外の雲）と、天井裏の覗き穴から書院が見えることが手がかり。地図は通った部屋だけ描かれる（今の屋敷と同じ）。</p></div>
 <div class="btns" id="lay">
-<button data-l="gE" class="on">敵と巡回</button><button data-l="gH" class="on">隠れ場所・灯り・クナイ</button><button data-l="gT">天井裏</button><button data-l="gU">床下</button><button data-l="gX" class="on">隠し扉・宝</button>
+<button data-l="gM" class="on">迷う仕掛け A〜H</button><button data-l="gE">敵と巡回</button><button data-l="gH">隠れ場所・灯り</button><button data-l="gT">天井裏</button><button data-l="gU">床下</button><button data-l="gX" class="on">隠し扉・宝</button>
 </div>
 <div class="btns" id="rt">
-<button data-r="0" class="on">攻め方なし</button><button data-r="1">① 正面</button><button data-r="2">② 床下</button><button data-r="3">③ 天井裏</button><button data-r="4">④ 梁とクナイ</button><button data-r="5">⑤ どんでん返し</button><button data-r="6">⑥ 仏壇の裏</button><button data-r="7">⑦ 騒ぎ</button><button data-r="9">全部</button>
+<button data-r="0" class="on">攻め方なし</button><button data-r="1">① 渦をたどる</button><button data-r="2">② 迷い間</button><button data-r="3">③ 中二階</button><button data-r="4">④ 滑り戸</button><button data-r="5">⑤ 天井裏</button><button data-r="6">⑥ 床下</button><button data-r="7">⑦ 東の障子</button><button data-r="9">全部</button>
 </div>
-<svg id="plan" viewBox="-2 -6.5 94 72"></svg>
+<svg id="plan" viewBox="-2 -6.5 76 64"></svg>
 <div class="lg">
-<span><i style="background:#6a8f3a"></i>襖</span><span><i style="background:#fff;border:1px solid #888"></i>障子</span><span><i style="background:#8a5a2b"></i>板戸</span><span><i style="background:#b8342a"></i>錠</span><span><i style="background:#7a3fa0"></i>隠し経路の入口</span>
-<span>● 敵（字＝役目）・扇＝向き・点線＝巡回</span><span><i style="background:#3e8f52"></i>隠れ場所</span><span><i style="background:#f5c542;border-radius:50%"></i>行灯</span><span>◆ クナイの刺し所　━ 梁</span>
+<span><i style="background:#6a8f3a"></i>襖</span><span><i style="background:#6a8f3a;outline:1.5px dashed #b8342a"></i>偽の襖（開かない）</span><span><i style="background:#fff;border:1px solid #888"></i>障子</span><span><i style="background:#8a5a2b"></i>板戸</span><span>┅ 格子（見えるが通れない）</span><span><i style="background:#7a3fa0"></i>隠し・一方通行</span>
+<span>右上の数字＝床の高さ</span><span>● 敵（字＝役目）</span><span><i style="background:#3e8f52"></i>隠れ場所</span>
 </div>
 <div id="rtTxt" class="card note">攻め方のボタンを押すと、その道筋と長所・短所が出る。</div>
-<div class="two">
-<div class="card"><h3 style="margin-top:0">敵の役目と動き</h3>
-<table><tr><th>字</th><th>役目</th><th>動き・攻略のヒント</th></tr>
-<tr><td>標</td><td>家老（目標）</td><td>昼は書院の上段。<b>時々仏間へ拝みに行く</b>（護衛が離れる）。夜の階では寝所で眠る＝攻め方が変わる。</td></tr>
-<tr><td>護</td><td>護衛（2）</td><td>次の間と書院の中。鏑矢・寄せで1人ずつ。</td></tr>
-<tr><td>鐘</td><td>鐘番</td><td>遠侍。鳴らされると西の兵の区（10人以上）が来る。</td></tr>
-<tr><td>見・回</td><td>見張り2・見回り2</td><td>南廊下・東廊下の往復、北入側の往復、座敷の輪。</td></tr>
-<tr><td>侍・足</td><td>兵の区（13）</td><td>大広間の立ち番と休憩、武者溜まりで休む、稽古場で打ち合う2人（動き続ける）。</td></tr>
-<tr><td>侍</td><td>宿直（2）</td><td>寝所の番。仏壇の裏の道の近く。</td></tr>
-<tr><td>忍</td><td>番の忍・天井裏の忍</td><td>書庫と壁の中を往復（仕掛けを見せる役）。天井裏を一周する忍。</td></tr>
-<tr><td>女</td><td>女中（2）</td><td>戦わないが、見つかると叫ぶ（音）。殺さずに眠らせる・隠れてやり過ごす。</td></tr>
-<tr><td>役・番・弓</td><td>祐筆・蔵番・櫓の弓</td><td>祐筆は文庫蔵の鍵を持つ。塩硝蔵と武具蔵の番。櫓の上段の弓兵。</td></tr>
-</table></div>
-<div class="card"><h3 style="margin-top:0">隠し経路の網</h3>
-<table><tr><th>入口</th><th>つながる先</th><th>用途</th></tr>
-<tr><td>書庫の本棚（どんでん返し）</td><td>壁の中の通路→掛け軸の裏・納戸</td><td>家老の背後／札箱</td></tr>
-<tr><td>一の間の押入れの棚・欄間・納戸の天井・文庫蔵の中二階</td><td>天井裏（北半分をおおう）</td><td>真上から／寝所・次の間へ降りる</td></tr>
-<tr><td>兵糧蔵の床板</td><td>長い床下→囲炉裏の下</td><td>南を丸ごと避ける</td></tr>
-<tr><td>囲炉裏の下・湯殿の焚き口</td><td>寝所の畳</td><td>夜の暗殺</td></tr>
-<tr><td>行き止まりの廊下の奥</td><td>寝所の押入れの裏</td><td>寝所・仏間へ</td></tr>
-<tr><td>仏壇の裏（回る）</td><td>仏間⇄化粧の間</td><td>拝みに来た家老の背後</td></tr>
-<tr><td>井戸の横穴</td><td>床下→隠し部屋</td><td>豪華な宝・塩硝蔵の裏</td></tr>
-<tr><td>隠し部屋の扉（内側からだけ）</td><td>東廊下の南の端</td><td>帰りの近道</td></tr>
-<tr><td>大広間の武者隠し</td><td>西廊下</td><td>大広間の兵の背後</td></tr>
-</table>
-<p class="note">どれも行き止まりの飾りにしない。必ず背後・近道・宝のどれか。正面だけでも攻略できる。</p></div>
-</div>
-<h3>断面図（東西、一の間〜三の間の高さで切る）</h3>
-<svg id="sec" viewBox="-1.5 -1 93 22.5"></svg>
-<p class="note">縦は2倍。天井裏は約1.4m＝伏せて這う（今の「伏」の体の高さ0.95m）。床下は約0.8m。大広間（6m）と櫓の間（7m）は天井板がなく梁が見える＝クナイの見せ場。文庫蔵は中二階の棚から天井裏へ。どの部屋も上の階の床梁で閉じている。</p>
+<h3>断面図（南北、書院のまん中で切る）：上がって下がる床</h3>
+<svg id="sec" viewBox="-1.5 -1 59 24"></svg>
+<p class="note">縦は2倍。北の座敷（+2m）→半地下の書庫（−0.6m）→格子の書院（+3m）→上がり段→半地下の湯殿→台所（+0.4m）とその上の中二階（+3.6m）。どこも上の階の床梁で閉じている（吹き抜けなし）。</p>
 
 <h2>3. 階の組み立て方（仕様12：完全ランダムにしない）</h2>
 <div class="flow">
@@ -136,7 +112,7 @@ E(ex,'text',{x:18,y:33,'font-size':2.1,'text-anchor':'middle',fill:'#b8342a'},'�
 
 // 断面の模式（右）
 const F=[ // [階, 型, 色, 目標]
-[1,'倉庫・兵站型','#c9b99b','兵糧蔵を焼け'],[2,'回廊型','#d6c6a5','見つからず抜けろ'],[3,'座敷＋書庫型','#e7d4a6','家老を討て ←2の設計図'],[4,'武道場・大広間型','#e9c99c','師範を全員'],
+[1,'倉庫・兵站型','#c9b99b','兵糧蔵を焼け'],[2,'回廊型','#d6c6a5','見つからず抜けろ'],[3,'渦の階（座敷・迷い型）','#e7d4a6','家老を討て ←2の設計図'],[4,'武道場・大広間型','#e9c99c','師範を全員'],
 [5,'踊り場','#cfe0c4','休む・荷を預ける・やめて帰る'],
 [6,'櫓・塔型','#b9c7c4','警報の鐘を壊せ'],[7,'屋根裏・迷路型','#c7b8a3','鍵を奪え'],[8,'座敷・屋敷型','#e7d4a6','密書を取れ'],[9,'書庫・執務型','#d6cfb8','封印を解け'],
 [10,'将の階','#e9b3a6','将を討て（区切り）']];
@@ -176,41 +152,52 @@ const d=E(s,'defs',{}),m=E(d,'marker',{id:'ar',viewBox:'0 0 10 10',refX:6,refY:5
 
 /* ===== 2. 平面図 ===== */
 const M=window.MF,P=document.getElementById('plan');
-const CL={zashiki:'#ecdcb4',corr:'#d8c7a4',store:'#cbbd9f',hall:'#ead1a0',target:'#f1c2b0',lib:'#dcd4bc',stair:'#bdb3a1',hidden:'#5a3e6b',secret:'#d5c4e0',tower:'#c4d0cc'};
+const CL={zashiki:'#ecdcb4',corr:'#d8c7a4',store:'#cbbd9f',hall:'#ead1a0',target:'#f1c2b0',lib:'#dcd4bc',stair:'#bdb3a1',hidden:'#5a3e6b',secret:'#d5c4e0',tower:'#c4d0cc',maze:'#e6d39f'};
 const dfs=E(P,'defs',{});
 const pat=E(dfs,'pattern',{id:'hat',width:1.4,height:1.4,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'});E(pat,'line',{x1:0,y1:0,x2:0,y2:1.4,stroke:'#2f6db5','stroke-width':.4});
 const mk=E(dfs,'marker',{id:'ar2',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:3,markerHeight:3,orient:'auto'});E(mk,'path',{d:'M0,0 L10,5 L0,10 z',fill:'context-stroke'});
 const gR=G(P);
-M.rooms.forEach(([n,x,y,w,h,t,sub])=>{E(gR,'rect',{x,y,width:w,height:h,fill:CL[t],stroke:'#2b2620','stroke-width':.4});
- if(!n)return;const vert=w<4,fs=vert?1.1:Math.min(1.6,Math.max(1.05,w/7.5));
- E(gR,'text',{x:x+w/2,y:y+h/2+(sub&&!vert?-.2:.45),'font-size':fs,'text-anchor':'middle','font-weight':700,'writing-mode':vert?'tb':'lr'},n);
- if(sub&&!vert)E(gR,'text',{x:x+w/2,y:y+h/2+1.5,'font-size':.9,'text-anchor':'middle',fill:'#5d5348'},sub);});
-E(gR,'rect',{x:49,y:0,width:6,height:14,fill:'#e9b09b',opacity:.55});E(gR,'rect',{x:52.6,y:.2,width:2.2,height:3,fill:'#c9a47a',stroke:'#2b2620','stroke-width':.15});
-E(gR,'rect',{x:80,y:22,width:10,height:14,fill:'#9fb3ad',opacity:.5});E(gR,'text',{x:85,y:35,'font-size':.8,'text-anchor':'middle'},'上段（+2.5m）');
-E(gR,'rect',{x:82,y:10,width:8,height:12,fill:'#a8987a',opacity:.45});
-E(gR,'circle',{cx:47,cy:29,r:1.3,fill:'#6b4a2b',opacity:.5});E(gR,'circle',{cx:45,cy:58.5,r:1.2,fill:'#4a6a8a'});
-E(gR,'text',{x:50.9,y:42,'font-size':.85,'text-anchor':'middle','writing-mode':'tb',fill:'#5d5348'},'行き止まり');
-E(P,'text',{x:90,y:-3.6,'font-size':1.3,'text-anchor':'end'},'北 ↑　1目盛り＝5m');
-for(let i=0;i<=18;i++)E(P,'line',{x1:i*5,y1:-1.4,x2:i*5,y2:-.7,stroke:'#2b2620','stroke-width':.14});
-E(P,'line',{x1:0,y1:-1.05,x2:90,y2:-1.05,stroke:'#2b2620','stroke-width':.14});
-const DC={fu:'#6a8f3a',sh:'#ffffff',it:'#8a5a2b',op:'#d8c7a4',lk:'#b8342a'};
+const lvC=l=>l<0?'#3d6f9e':l>=2.4?'#b8342a':l>=1.2?'#c27b12':'#5d5348';
+M.rooms.forEach(([n,x,y,w,h,t,sub,ceil,lv])=>{E(gR,'rect',{x,y,width:w,height:h,fill:CL[t],stroke:'#2b2620','stroke-width':.4});
+ if(lv<0)E(gR,'rect',{x,y,width:w,height:h,fill:'#3d6f9e',opacity:.13});
+ if(!n)return;const vert=w<4,fs=t==='maze'?1:vert?1:Math.min(1.5,Math.max(1,w/7.5));
+ E(gR,'text',{x:x+w/2,y:y+h/2+(sub&&!vert?-.2:.4),'font-size':fs,'text-anchor':'middle','font-weight':700,'writing-mode':vert?'tb':'lr',fill:t==='maze'?'#7a6a4a':'#2b2620'},n);
+ if(sub&&!vert)E(gR,'text',{x:x+w/2,y:y+h/2+1.4,'font-size':.85,'text-anchor':'middle',fill:'#5d5348'},sub);
+ if(w>=6)E(gR,'text',{x:x+w-.4,y:y+1.2,'font-size':.85,'text-anchor':'end',fill:lvC(lv),'font-weight':700},(lv>0?'+':'')+lv+'m');});
+// 中二階
+M.mezz.forEach(([x,y,w,h,l,t])=>{E(gR,'rect',{x,y:y+.15,width:w,height:h,fill:'#8a6a45',opacity:.35,stroke:'#6b4a2b','stroke-width':.25,'stroke-dasharray':'.8 .4'});E(gR,'text',{x:x+w/2+2,y:y+2.3,'font-size':.85,'text-anchor':'middle',fill:'#4a3420','font-weight':700},t);});
+// 格子
+M.lattice.forEach(([a,b,c,d])=>E(gR,'line',{x1:a,y1:b,x2:c,y2:d,stroke:'#fffaf0','stroke-width':.5,'stroke-dasharray':'.25 .35'}));
+E(gR,'circle',{cx:42,cy:53,r:1,fill:'#6b4a2b',opacity:.5});E(gR,'circle',{cx:58.5,cy:44,r:1,fill:'#4a6a8a'});E(gR,'rect',{x:30,y:.4,width:3,height:1.2,fill:'#2b2620'});
+E(P,'text',{x:72,y:-3.6,'font-size':1.3,'text-anchor':'end'},'北 ↑　1目盛り＝5m');
+for(let i=0;i<=14;i++)E(P,'line',{x1:i*5,y1:-1.4,x2:i*5,y2:-.7,stroke:'#2b2620','stroke-width':.14});
+E(P,'line',{x1:0,y1:-1.05,x2:70,y2:-1.05,stroke:'#2b2620','stroke-width':.14});
+const DC={fu:'#6a8f3a',fk:'#6a8f3a',sh:'#ffffff',it:'#8a5a2b',op:'#d8c7a4',lk:'#b8342a'};
 const gD=G(P);
 M.doors.forEach(([x,y,o,k])=>{const L=2.2,a=o==='h'?{x:x-L/2,y:y-.4,width:L,height:.8}:{x:x-.4,y:y-L/2,width:.8,height:L};
- E(gD,'rect',Object.assign({},a,{fill:DC[k],stroke:k==='sh'?'#888':'none','stroke-width':.12}));});
-M.locks.forEach(([x,y,t])=>E(gD,'text',{x:x+1.4,y:y+.4,'font-size':.85,fill:'#b8342a','font-weight':700},t));
+ E(gD,'rect',Object.assign({},a,{fill:DC[k],stroke:k==='sh'?'#888':k==='fk'?'#b8342a':'none','stroke-width':k==='fk'?.18:.12,'stroke-dasharray':k==='fk'?'.3 .2':'none'}));
+ if(k==='fk')E(gD,'text',{x,y:y+.32,'font-size':.8,'text-anchor':'middle',fill:'#fff','font-weight':700},'×');});
+// 迷う仕掛け
+const gM=G(P,'gM');
+M.maze.forEach(([x,y,c])=>{E(gM,'circle',{cx:x,cy:y,r:1.15,fill:'#2b2620',stroke:'#f5c542','stroke-width':.25});E(gM,'text',{x,y:y+.45,'font-size':1.25,'text-anchor':'middle',fill:'#f5c542','font-weight':700},c);});
+E(gM,'path',{d:'M 30 52 L 60 52',fill:'none',stroke:'#2b2620','stroke-width':.25,'marker-end':'url(#ar2)',opacity:.6});
+E(gM,'path',{d:'M 67 44 L 67 14',fill:'none',stroke:'#2b2620','stroke-width':.25,'marker-end':'url(#ar2)',opacity:.6});
+E(gM,'path',{d:'M 58 7 L 32 7',fill:'none',stroke:'#2b2620','stroke-width':.25,'marker-end':'url(#ar2)',opacity:.6});
+E(gM,'path',{d:'M 27 14 L 27 40',fill:'none',stroke:'#2b2620','stroke-width':.25,'marker-end':'url(#ar2)',opacity:.6});
+E(gM,'path',{d:'M 36 33 L 36 15',fill:'none',stroke:'#3d6f9e','stroke-width':.25,'marker-end':'url(#ar2)',opacity:.8});
+E(gM,'path',{d:'M 40 12 L 54 12',fill:'none',stroke:'#3d6f9e','stroke-width':.25,'marker-end':'url(#ar2)',opacity:.8});
+E(gM,'path',{d:'M 60 15 L 60 36',fill:'none',stroke:'#3d6f9e','stroke-width':.25,'marker-end':'url(#ar2)',opacity:.8});
 // 天井裏
 const gT=G(P,'gT','hide');
 M.attic.forEach(([x,y,w,h])=>E(gT,'rect',{x,y,width:w,height:h,fill:'url(#hat)',opacity:.6}));
 E(gT,'polyline',{points:pts(M.atticFoe.path),fill:'none',stroke:'#1d4f8f','stroke-width':.3,'stroke-dasharray':'.7 .4'});
 E(gT,'circle',{cx:M.atticFoe.at[0],cy:M.atticFoe.at[1],r:.9,fill:'#3a2f4a',stroke:'#9cc3f0','stroke-width':.2});E(gT,'text',{x:M.atticFoe.at[0],y:M.atticFoe.at[1]+.38,'font-size':1,'text-anchor':'middle',fill:'#fff','font-weight':700},'忍');
-E(gT,'rect',{x:46.1,y:28.35,width:1.8,height:1.3,fill:'#2b2620',stroke:'#c9a24a','stroke-width':.28});E(gT,'text',{x:47,y:27.6,'font-size':.85,'text-anchor':'middle',fill:'#8a6a1a','font-weight':700},'宝');
 M.atticMarks.forEach(([x,y,t])=>{E(gT,'circle',{cx:x,cy:y,r:.6,fill:'#2f6db5'});E(gT,'text',{x:x+.9,y:y+1.4,'font-size':.9,fill:'#1d4f8f','font-weight':700},t);});
-E(gT,'text',{x:26,y:-3.6,'font-size':1.1,fill:'#1d4f8f','font-weight':700},'斜線＝天井裏（這う・約1.4m）　忍＝天井裏の見回り');
+E(gT,'text',{x:20,y:-3.6,'font-size':1.1,fill:'#1d4f8f','font-weight':700},'斜線＝天井裏（這う）　忍＝天井裏の見回り');
 // 床下
 const gU=G(P,'gU','hide');
 M.underArea.forEach(([x,y,w,h])=>E(gU,'rect',{x,y,width:w,height:h,fill:'#8b5a2b',opacity:.1}));
 M.under.forEach(p=>E(gU,'polyline',{points:pts(p),fill:'none',stroke:'#8b5a2b','stroke-width':.7,'stroke-dasharray':'.9 .5'}));
-E(gU,'text',{x:26,y:-3.6,'font-size':1.1,fill:'#6b3f1a','font-weight':700,dx:'0',dy:'-1.5'},'茶の点線＝床下を這う道（座敷の下は広く這える）');
 // 隠し・宝
 const gX=G(P,'gX');
 M.hidden.forEach(([x,y,t,an])=>{E(gX,'rect',{x:x-.65,y:y-.65,width:1.3,height:1.3,fill:'#7a3fa0',transform:`rotate(45 ${x} ${y})`});
@@ -218,51 +205,46 @@ M.hidden.forEach(([x,y,t,an])=>{E(gX,'rect',{x:x-.65,y:y-.65,width:1.3,height:1.
 M.treasure.forEach(([x,y,t])=>{E(gX,'rect',{x:x-.9,y:y-.65,width:1.8,height:1.3,fill:'#2b2620',stroke:'#c9a24a','stroke-width':.28});
  E(gX,'text',{x,y:y+1.8,'font-size':.85,'text-anchor':'middle',fill:'#8a6a1a','font-weight':700},t);});
 // 隠れ場所・灯り・クナイ
-const gH=G(P,'gH');
+const gH=G(P,'gH','hide');
 M.lamps.forEach(([x,y])=>{E(gH,'circle',{cx:x,cy:y,r:3,fill:'#f5c542',opacity:.11});E(gH,'circle',{cx:x,cy:y,r:.35,fill:'#e0a820'});});
 M.beams.forEach(([a,b,c,d])=>E(gH,'line',{x1:a,y1:b,x2:c,y2:d,stroke:'#1d9a8a','stroke-width':.35,'stroke-dasharray':'1 .4'}));
-M.hides.forEach(([x,y,t])=>{E(gH,'rect',{x:x-.6,y:y-.6,width:1.2,height:1.2,rx:.2,fill:'#3e8f52'});E(gH,'text',{x,y:y+1.6,'font-size':.75,'text-anchor':'middle',fill:'#2c6b3b'},t);});
+M.hides.forEach(([x,y,t])=>{E(gH,'rect',{x:x-.6,y:y-.6,width:1.2,height:1.2,rx:.2,fill:'#3e8f52'});if(t)E(gH,'text',{x,y:y+1.6,'font-size':.75,'text-anchor':'middle',fill:'#2c6b3b'},t);});
 M.kunai.forEach(([x,y])=>E(gH,'text',{x,y:y+.45,'font-size':1.4,'text-anchor':'middle',fill:'#1d9a8a'},'◆'));
 // 敵
-const gE=G(P,'gE');
+const gE=G(P,'gE','hide');
 M.patrols.forEach(p=>E(gE,'polyline',{points:pts(p),fill:'none',stroke:'#c0392b','stroke-width':.25,'stroke-dasharray':'.7 .45',opacity:.85}));
 M.enemies.forEach(([k,x,y,f])=>{if(f!=null){const a1=(f-35)*Math.PI/180,a2=(f+35)*Math.PI/180,r=k==='標'?3:5;
  E(gE,'path',{d:`M${x},${y} L${x+r*Math.cos(a1)},${y+r*Math.sin(a1)} A${r},${r} 0 0 1 ${x+r*Math.cos(a2)},${y+r*Math.sin(a2)} z`,fill:'#e74c3c',opacity:.15});}
  const big=k==='標',col=big?'#b8342a':k==='忍'?'#3a2f4a':k==='女'?'#a0708a':'#7a2a22';
  E(gE,'circle',{cx:x,cy:y,r:big?1.2:.9,fill:col,stroke:big?'#f5c542':'#fff','stroke-width':big?.32:.15});
  E(gE,'text',{x,y:y+.38,'font-size':big?1.2:1,'text-anchor':'middle',fill:'#fff','font-weight':700},k);});
-E(gE,'text',{x:51,y:8.2,'font-size':.85,'text-anchor':'middle',fill:'#b8342a','font-weight':700},'時々仏間へ');
 // 攻め方
 const RT=M.routes,gR2=G(P,'gR');
 function drawRoutes(k){gR2.innerHTML='';const keys=k==9?[1,2,3,4,5,6,7]:k==0?[]:[k];
  keys.forEach(i=>{const r=RT[i];r.segs.forEach((s,j)=>{const dd=(r.dash||[])[j]||0;
-  E(gR2,'polyline',{points:pts(s),fill:'none',stroke:r.c,'stroke-width':.85,'stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':dd===1?'1.2 .7':dd===2?'.2 .8':'none',opacity:.9,'marker-end':j===r.segs.length-1?'url(#ar2)':''});});});
- document.getElementById('rtTxt').innerHTML=keys.length?keys.map(i=>`<span class="tag" style="background:${RT[i].c}">${RT[i].t}</span>${RT[i].d}`).join('<br>'):'攻め方のボタンを押すと、その道筋と長所・短所が出る。ほかに、鏑矢・寄せで護衛を書院から離す、夜の階なら囲炉裏の下や焚き口から寝所の畳へ、という形も成り立つ。';}
+  E(gR2,'polyline',{points:pts(s),fill:'none',stroke:r.c,'stroke-width':.8,'stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':dd===1?'1.2 .7':dd===2?'.2 .8':'none',opacity:.9,'marker-end':j===r.segs.length-1?'url(#ar2)':''});});});
+ document.getElementById('rtTxt').innerHTML=keys.length?keys.map(i=>`<span class="tag" style="background:${RT[i].c}">${RT[i].t}</span>${RT[i].d}`).join('<br>'):'攻め方のボタンを押すと、その道筋と長所・短所が出る。';}
 drawRoutes(0);
 document.querySelectorAll('#lay button').forEach(b=>b.onclick=()=>{b.classList.toggle('on');document.getElementById(b.dataset.l).classList.toggle('hide',!b.classList.contains('on'))});
 document.querySelectorAll('#rt button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#rt button').forEach(x=>x.classList.remove('on'));b.classList.add('on');drawRoutes(+b.dataset.r)});
-window.__setView=(lay,r)=>{['gE','gH','gT','gU','gX'].forEach(id=>document.getElementById(id).classList.toggle('hide',!lay.includes(id)));drawRoutes(r)};
+window.__setView=(lay,r)=>{['gM','gE','gH','gT','gU','gX'].forEach(id=>document.getElementById(id).classList.toggle('hide',!lay.includes(id)));drawRoutes(r)};
 
-/* ===== 断面図 ===== */
-(()=>{const s=document.getElementById('sec'),Y=h=>(8.2-h)*2;
+/* ===== 断面図（南北） ===== */
+(()=>{const s=document.getElementById('sec'),Y=h=>(9-h)*2;
 const r=(x,h0,w,h1,fill,op)=>E(s,'rect',{x,y:Y(h1),width:w,height:(h1-h0)*2,fill,opacity:op==null?1:op,stroke:'#2b2620','stroke-width':.15});
-r(0,-1.1,90,0,'#5b4a3a');E(s,'text',{x:.5,y:Y(-.75),'font-size':.9,fill:'#fff'},'この階の床梁（下の階の天井）');
-r(0,6.4,90,7.8,'#5b4a3a');E(s,'text',{x:.5,y:Y(6.8),'font-size':.9,fill:'#fff'},'上の階の床梁（厚い・抜けない＝吹き抜けなし）');
-const RM=[[0,26,.4,6.0,'#ead1a0','大広間（6m）'],[26,3,.4,2.6,'#d8c7a4','西'],[29,11,.8,3.0,'#ecdcb4','一の間'],[40,11,.8,3.0,'#ecdcb4','二の間'],[51,11,.8,3.0,'#ecdcb4','三の間'],[62,8,.8,3.0,'#ecdcb4','仏間'],[70,3,.4,2.6,'#d8c7a4','東'],[73,17,.4,4.6,'#cbbd9f','文庫蔵']];
-RM.forEach(([x,w,f,c,col,n])=>{r(x,0,w,f,'#9c8a70');r(x,f,w,c,col);r(x,c,w,6.4,'#efe6d4');E(s,'text',{x:x+w/2,y:Y(f+.6),'font-size':w<4?.8:1,'text-anchor':'middle','font-weight':700},n);});
-r(29,3.2,41,4.6,'#2f6db5',.28);E(s,'text',{x:49.5,y:Y(3.65),'font-size':.95,'text-anchor':'middle',fill:'#1d4f8f','font-weight':700},'天井裏（約1.4m・這う）');
-r(29,0,41,.8,'#8b5a2b',.45);E(s,'text',{x:49.5,y:Y(.15),'font-size':.75,'text-anchor':'middle',fill:'#fff'},'床下（約0.8m・這う）');
-E(s,'line',{x1:.5,y1:Y(4.8),x2:25.5,y2:Y(4.8),stroke:'#6b4a2b','stroke-width':.6});
-[6.5,13,19.5].forEach(x=>E(s,'rect',{x:x-.25,y:Y(6),width:.5,height:(6-.4)*2,fill:'#6b4a2b'}));
-E(s,'text',{x:2,y:Y(5.15),'font-size':.85,fill:'#1d7a6c','font-weight':700},'梁（クナイで乗る）');
-E(s,'rect',{x:25.7,y:Y(4.55),width:.6,height:1.1,fill:'#fffaf0',stroke:'#1d9a8a','stroke-width':.2});
-E(s,'text',{x:25.4,y:Y(5.5),'font-size':.8,fill:'#1d7a6c','text-anchor':'end'},'欄間→天井裏');
-r(80,2.4,10,2.6,'#6b4a2b');E(s,'text',{x:85,y:Y(2.9),'font-size':.75,'text-anchor':'middle'},'中二階の棚→天井裏へ');
-const man=(x,f,h,c)=>E(s,'rect',{x:x-.25,y:Y(f+h),width:.5,height:h*2,rx:.25,fill:c});
-man(9,.4,1.7,'#7a2a22');man(17,.4,1.7,'#7a2a22');man(13,4.8,1.7,'#2b2620');E(s,'text',{x:13.6,y:Y(5.6),'font-size':.7},'自分');
-E(s,'rect',{x:57,y:Y(3.2+.95),width:2,height:.95*2,rx:.4,fill:'#2b2620'});E(s,'text',{x:59.3,y:Y(3.9),'font-size':.7},'伏せ');
-man(46,.8,1.7,'#7a2a22');
-E(s,'text',{x:-1.2,y:Y(-1.6)+.6,'font-size':.8},'西');E(s,'text',{x:91.2,y:Y(-1.6)+.6,'font-size':.8,'text-anchor':'end'},'東');
+r(0,-1.9,56,-.8,'#5b4a3a');E(s,'text',{x:.5,y:Y(-1.55),'font-size':.85,fill:'#fff'},'この階の床梁');
+r(0,7.0,56,8.4,'#5b4a3a');E(s,'text',{x:.5,y:Y(7.4),'font-size':.85,fill:'#fff'},'上の階の床梁（厚い・抜けない）');
+const RM=[[0,10,2.0,2.8,'#dcd4bc','書見の間 +2.0'],[10,7,-.6,2.6,'#dcd4bc','書庫 −0.6'],[17,8,3.0,3.0,'#f1c2b0','書院 +3.0'],[25,8,3.0,3.0,'#ecdcb4','次の間'],[33,6,-.6,3.6,'#bdb3a1','上がり段'],[39,7,-.6,2.6,'#cbbd9f','湯殿 −0.6'],[46,10,.4,5,'#cbbd9f','台所 +0.4']];
+RM.forEach(([x,w,f,c,col,n])=>{r(x,-.8,w,f+.0001-(-0)+0,'#9c8a70');r(x,f,w,f+c,col);r(x,f+c,w,7.0,'#efe6d4');E(s,'text',{x:x+w/2,y:Y(f+.6),'font-size':.85,'text-anchor':'middle','font-weight':700},n);});
+for(let i=0;i<8;i++)r(33+(7-i)*.75,-.6,.75,-.6+(i+1)*.45,'#6b5a45');
+r(17,3,16,6.0,'#fffaf0',0);[17,25,33].forEach(x=>{for(let k=0;k<6;k++)E(s,'line',{x1:x+(x===33?-0.05:0.05),y1:Y(3+k*.5),x2:x,y2:Y(3+k*.5+.3),stroke:'#2b2620','stroke-width':.1})});
+r(46,3.6,3,3.9,'#8a6a45');E(s,'text',{x:47.5,y:Y(4.3),'font-size':.75,'text-anchor':'middle',fill:'#4a3420','font-weight':700},'中二階');
+r(0,4.8+.0,17,6.4,'#2f6db5',.25);r(17,6.1,16,6.9,'#2f6db5',.25);E(s,'text',{x:8,y:Y(5.4),'font-size':.8,'text-anchor':'middle',fill:'#1d4f8f','font-weight':700},'天井裏');
+E(s,'text',{x:21,y:Y(6.5)+.2,'font-size':.7,'text-anchor':'middle',fill:'#1d4f8f'},'天井裏→天井板');
+const man=(x,f,c)=>E(s,'rect',{x:x-.25,y:Y(f+1.7),width:.5,height:3.4,rx:.25,fill:c});
+man(13,-.6,'#2b2620');E(s,'text',{x:13.6,y:Y(1.3),'font-size':.7},'自分');man(21,3,'#b8342a');E(s,'text',{x:21.6,y:Y(4.9),'font-size':.7,fill:'#b8342a'},'家老');
+E(s,'text',{x:14,y:Y(2.6),'font-size':.65,fill:'#5d5348'},'格子ごしに見上げる');
+E(s,'text',{x:-1.2,y:Y(-2.5),'font-size':.8},'北');E(s,'text',{x:57.2,y:Y(-2.5),'font-size':.8,'text-anchor':'end'},'南');
 })();
 </script>
 </body></html>
