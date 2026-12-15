@@ -41,6 +41,7 @@ md だけの変更は 1〜4 不要。
 `enterHub()`、`startRun(任務)`、`talk()`、`hurt()`、`save`、`hub`、`talkSpot`、`renderer`、`stageClear()`、`openPick()`、`kill(e)`、`runEnd(win)`、`run`、`stageInfo`、`enemies`、`SC`（術符のLv）、`sealGet()`、`makeCarrier(e,id)`、`panelMaki()`、`panelShop()`、`damage`、`stunE`、`sealO`、`sealEv`、
 国：`enterKuni(key)`、`kuni`、`step(n,dt)`（更新だけをn回）、`spawnFoe`、`spawnLord`、`siteDone`、`objDone`、`panelMap`、`panelBoard`、`fieldEnd`、`TH`、
 天梯：`enterSora(種)`、`sora`（`.K`＝天守の外の情報、`.door`＝門）、`enterYashiki(null,true)`＝天守の中（`ysk.lord`＝城主）、`skyEnd(how)`、`pl`・`rig`（撮影でプレイヤーを隠すとき）。
+無間城：`enterYashiki(null,false,区画)`、`goMugen(区画)`、`ysk.mu`（区画の状態）・`ysk.mugen`（生成の情報）、`mugenObj()`、`mugenNext()`、`mugenEnd(how)`、`mugenFire()`、`panelMugen()`。
 屋敷：`enterYashiki(key)`、`ysk`、`yskHide(h)`、`yskUnhide()`、`yskPeekDoor(d)`、`yskTalk`、`yskEnd`、`panelYMap`、`yskDon`、`wallNear`、`kakureOn`、`toggleProne`、`cast`、`fbox`、`yFaces`、`Pk`（＝P.kakure）。
 shot.py では「はじめの話」は出ない。
 
@@ -59,7 +60,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `kuni.js` … 国の生成。`KuniMap.build(ctx,key)`：高さマップ（4m格子、`TH(x,z)`）、川・湖、道、拠点、本城、木・岩（`coins` は今は使わない）。6つの国（`DEFS`、`ORDER`）＋メインの霞野（`DEFS.kasumi`、`core:1`、`fixed`＝隠れ家・城・川・6拠点・台地 `mesas` の位置が固定。`ORDER` には入れない）。霞野では奥義の巻 `info.okugi`、宝箱 `info.chests`、祠の岩の柱 `info.steps`、物見櫓 `monomi`、見張り→鐘番・足軽の一部→大盾、赤柵砦に甲賀の牢（`si.koga`）と赤熊の場所（`si.boss`）。
   道筋のあるステージ（`DEFS.michi1`〜`michi4`、`stage:1〜4`、`fixed.route`＝道の点 `[x,z,床,幅]` の列（1点だけの道も可）。道の外は急な崖と台地、`L.inRoute(x,z)`＝道の端からの距離。`fixed.sky`＝空のステージ：道の外は深い谷底）。`isles`（島）・`curtains`（岩の幕）・`towers`（岩の棚）・`holes`（低い抜け穴）・`winds`（強風の帯）・`drafts`・`air`・`fences`・`pads`・`gates`・`camps`・`chizu`（古地図）・`trial`（試しの門）・`goal`。谷の見た目（崖の小さな木・草むら、滝 `info.wfalls`、脇道の足跡）もここ。城は無い（`info.castle.none`）。
 - `sora.js` … 天梯の生成。`SoraMap.build(ctx,{seed,season})`：決まった並びの浮島（でこぼこの輪郭 `outline`、芝・土・地層の岩・苔・垂れた根を頂点色で、当たりは輪郭の内側の帯 `strips`）、雲海から立つ岩の柱（`cliff`）、吊り橋、櫓、小屋、頂上の台地と**天守**（`tenshu`＝当たりと各階、`keepArt`＝外観）。道筋 `route`、砦 `camps`、空の敵 `air`、札箱 `fuda`、滝 `falls`、季節 `season` を返す。
-- `yashiki.js` … 屋敷の生成。`YashikiMap.build(ctx,{seed,kind,lv,plan})`。部屋・階段・屋根（`ctx.R`）・庭・塀・門、襖・どんでん返し・隠れ場所・行灯・見張り・道（`nav`）を返す。`plan:'shiro'` は天梯の天守の中（5階、`info.floorOf` の段の高さも別）。階段の段は1つの当たりの箱（`NB`）。調査は docs/plan-yashiki.md。
+- `yashiki.js` … 屋敷の生成。`YashikiMap.build(ctx,{seed,kind,lv,plan})`。部屋・階段・屋根（`ctx.R`）・庭・塀・門、襖・どんでん返し・隠れ場所・行灯・見張り・道（`nav`）を返す。`plan:'shiro'` は天梯の天守の中（5階、`info.floorOf` の段の高さも別）。`plan:'mugen'`（`ku`＝区画）は無間城の1区画（`planMugen`・`mugenExtras`・`furnishMugen`・`guardsMugen`、返すのは `info.mugen`）。階段の段は1つの当たりの箱（`NB`）。調査は docs/plan-yashiki.md。
 - `foes.js` … 人型の敵（足軽・侍・役人・弓兵・見張り・鐘番（光る鐘と撞木）・大盾（大きな木の盾）・焙烙担ぎ（背中の壺）・鉄砲足軽（火縄銃）・伝令（母衣）・煙使い（腰の壺）・鎖網使い（回す鎖網）・犬使い（引き綱）・火矢櫓の弓兵（矢筒）・敵の忍・上忍）、猟犬（`dog()`、四つ足）、空の敵（凧忍・式神・鬼火）、城主（6種）・侍大将の赤熊（`akakuma`）・鈴蘭（`suzuran`）・城主の鬼灯玄蕃（`genba`）。部位ごとに頂点色で1メッシュ。`Foes.build(type)`。
 - `chars.js` … 4キャラの関節つき3Dモデルと手続き的アニメーション。`window.NinjaRig.build(key, look)` → `rig.update(dt, state)` / `rig.play(action)`。
 - `gfx.js` … 見た目の仕上げ（`three.min.js` の直後に読む）。`Gfx.toonize(mat)`（キャラ・敵の2段の陰影＋縁の光、`SENKU_TOON`）、`Gfx.outline(root)`（輪郭線＝裏返しの殻）、`Gfx.render`（後処理：ブルーム・色調整・周辺減光、MSAA）、画質 `Gfx.q`／`Gfx.setQ`（`senku-gfx`）、`Gfx.perf`（自動で画質を下げる）。
@@ -74,7 +75,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `docs/` … 資料（一覧は docs/README.md）。`docs/concept-for-ai.md` は他のAIに相談するための説明で、仕様が大きく変わったら更新する。プレイ動画 `docs/media/gameplay.mp4` は `tools/record.py`（1/30秒ずつ時計を進めて撮る。台本はJSON）。
 - `tools/` … チェック用スクリプト（Playwright＋ヘッドレスChrome。`/usr/bin/google-chrome` がなければPlaywright同梱のChromium）。`No module named playwright` と出たら `pip install playwright`（ブラウザは入れ直さない）。
 
-## 操作と仕様（現在 Ver 0.80）
+## 操作と仕様（現在 Ver 0.81）
 
 画面：左側ドラッグ＝移動スティック（倒し具合で歩き／走り）、右側ドラッグ＝視点。右下にボタン群（右上の端が固有の技 `#bHawk`、甲賀だけ「替」の上に起爆 `#bBoom`）、左に隠密の構えの列（`#lpad`：伏・隠）、右上「≡」でメニュー。
 登場直後の無敵（`P.inv`）は点滅しない。点滅するのは攻撃を受けたあとの無敵だけ（`P.blink`）。
@@ -150,7 +151,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 ### メイン（Ver 0.70〜、段1。設計は docs/plan-core.md・docs/core/）
 
 - **2つの遊び**：`CORE`（`localStorage` の `senku-mode` が `'old'` でなければ真）＝メイン。セーブは `senku-core`（`SAVE_KEY`）。`'old'` のときは前の遊び（下の「閃の里」「国」「屋敷」「旅」「天梯」）で、セーブは `senku-save`。切り替えはメニューのデバッグ（再読み込みする）。
-  メインのセーブは `save.core={lv,xp,sk,mats,chin,okugi,chars,kr,haul,kasumi,gear,scr,eq,fac,uid}`。メインでは `save.weap=['kunai','shuri']`。行けるのは下の「道筋のあるステージ」3つと鬼灯の城下（`kasumi`）。`save.core.stage[鍵]`＝抜けたステージ。
+  メインのセーブは `save.core={lv,xp,sk,mats,chin,okugi,chars,kr,haul,kasumi,gear,scr,eq,fac,uid,mugen}`。メインでは `save.weap=['kunai','shuri']`。行けるのは下の「道筋のあるステージ」と鬼灯の城下（`kasumi`）、無間城（試作）。`save.core.stage[鍵]`＝抜けたステージ。
 - **焼けた里**（`SatoMap.build({burnt:true,built})`、`THEMES.sato` を夕方・灰色に）：家は焼け跡（`ruin`：石の土台・炭の柱 `char`・崩れた壁・灰・煙 `info.smoke`）。頭領の屋敷・社・塔・大門・温泉は残る。屋台・幟・荷車・洗濯物は無し。
   大門の内側（z −46）に**本陣**（`honjin`、`panelHonjin`）：支度、施設を建てる、出陣（ステージを選ぶ `panelStages`）、位・覚えた奥義・素材・珍品・はじめの話（`STORY.core`）。頭領の屋敷で話しても本陣と同じ。村人3人は `TIPS_CORE`。仲間は `save.core.chars`（伊賀から。甲賀は赤柵砦、くノ一は別邸、鷹匠は天狗の峰で仲間になる。まだの者はタイトルで「？？？」、選べない）。
 - **動きの制限**（`SK(k)`＝覚えたか。前の遊びでは常に真）：クナイは `kCap()`（1＋二の苦無＋三の苦無）本、射程 `K_RANGE=30+6×save.core.kr`。
@@ -217,6 +218,22 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
   - 伊賀：術＝三つ火 `mitsu`・追い火 `oi`・置き火 `oki`（`okis`）／連影＝八つ影 `yatsu`・止め `todome`・癒し影 `iyashi`。
   - 甲賀：術＝輪槍 `wa`・長槍 `naga`・跳ね槍 `hane`／寄せ＝眠り寄せ `nemuri`（`e.lureSleep`）・遠寄せ `hiro`・騙し寄せ `tame`。
   - 分身（共通）：霞 `haze`（消えると爆ぜる）・囮 `otori`（敵が分身を狙う・分身は攻撃しない）・影縫い身 `kage`（斬った敵が1.2秒止まる）。
+
+### 無間城（Ver 0.81〜、試作。図は docs/design/mugen-fukinuke.html、案は ideas.md 1v・docs/core/endless.md）
+
+- 本陣の「出陣」の一番下「無間城【試作】」（`panelMugen`）→ `goMugen(区画)` → `enterYashiki(null,false,区画)`（`run.mode='yashiki'`、`run.mugen={ku,start,seed,top}`、`ysk.mu`）。始められるのは1階と、討った将の先（`save.core.mugen.kiri`＝10・20…の次の階）。
+- **1区画＝5階**（yashiki.js `plan:'mugen'`、種は `run.mugen.seed`＋区画。**毎回ちがう並び**、規則的に並べない）。階の高さ `MY(f)=1+(f−1)×6.5`、建物は±37m、吹き抜けは±22m（`MA`）、回廊は22〜25m（`MG`）、その外の帯12mに部屋。
+  - 1〜4階：吹き抜けを囲む回廊（手すり、所々で切れる・部屋が3.5m張り出す `jut`）、帯の部屋（BSPで毎回ちがう大きさ・種類、廊下が入ることも）。戸は階ごとの木（Kruskal）＋輪で、襖・障子・板戸・欄間・開口。
+    階段は1段ごとに2本（`階段の間`）。隠し階段（どんでん返しの先、上の階の隠し部屋）と隠し通路（壁の中、どんでん返しで出入り）。床下は2つずつつながる。
+  - 吹き抜け：宙に浮く間（`中の塊` と浮き間、上は畳の台。小さい物は屋根の天井板から中へ）、長い階段（`flights`）と橋が回廊と塊をつなぐ。梁（乗れる箱）が渡る。底は霧で、下にも回廊が見える（飾り）。
+  - 天井裏（`天井裏`、各階の部屋の上、高さ1.3m）：部屋の天井板（`info.mugen.hatches`）で「天井裏へ上がる」（伏せる、追っていた敵は見失って調べに来る）／天井裏で「下りる」「天井板の隙間から覗く」（一人称、真下まで見下ろせる `pk.pmin`）。
+  - 五階（±27m の大広間 `hall`）：踊り場（焚き火 `mugenFire`：休む＝全快・踊り場ごとに1回／荷を預ける／術符を1つ／里へ帰る）か、10階ごと（区画が奇数）は将の間（`無間の将`＝上忍の体、体力 36×硬さ＋4×区画、半分で手下3、五階から降りない）。将を討つと焚き火が灯り `kiri` を記録。奥の上り口で「上の区画へ」（`mugenNext`、体力・術符・荷はそのまま）。
+- **目標**（区画ごと）：奉行（`yaku`、護衛2）を討つ／封じ札3枚（一番高い浮き間の屋根・天井裏・隠し部屋など）。果たす（`mugenObj`）と五階への門の階段をふさぐ紫の結界（当たりの箱 `kb`＝苦無が弾かれて落ちる）が解ける。見つかっても失敗にならない（発見の数えなし）。
+- **掟**（2区画目から1つ、`MU_OKITE`）：闇（灯りの6割が消えている）・鶯（回廊が鶯張り）・霞（煙使い+3）・鬼（体力×1.25、結界の褒美が倍）・影（忍+3）。区画が上がると足軽・侍を煙使い・鎖網・鉄砲・犬使い＋犬・大盾に入れ替え。敵の体力×(1＋0.05×区画、最大1.5)。
+- 落ちる（y が1階−12m より下）：最後に立った所へ戻って体力−1。敵は吹き抜けの縁から歩いて落ちない（`foeBlk`）、落ちたら倒れる。
+- 宝箱（隠し部屋は豪華・浮き間・天井裏・部屋）。HUDに `無間城 N階・部屋　掟　目標`、印は 標／封 → 門 → 将／上。見取り図は隠し部屋を見つけるまで描かない。
+- 終わり（`mugenEnd`）：焚き火で帰る＝荷を持ち帰る／倒れる・メニューで帰る＝荷を失う。結果に到達の階。記録 `save.core.mugen={best:{キャラ:階},kiri,runs}`。
+- 重さ：遠い襖・行灯・どんでん返し・敵は描かない（`muSeen`：同じ階の近く、または自分も吹き抜けの側にいて相手も吹き抜けの側）。襖の引手なし、襖とどんでん返しは影を落とさない。部屋の作りは40mの区画ごと（`CHUNK=40`）。
 
 ### 別邸・くノ一・物見・鬼灯城（Ver 0.74〜、段4）
 
@@ -352,7 +369,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 
 ### メニュー
 
-- ゲームを一時停止。キャラ変更、支度、地図、ゲームに戻る、タイトルへ、画質、省電力、デバッグ（無敵、体力全回復、敵を全滅、ステージを飛ばす、術符の3択、封印巻物を得る、巻物持ちを出す、小判+1000、旧い遊び／メインへ切り替え、移動の奥義を全部覚える、位+5、fps表示、セーブを消す、施設の人を並べる、種・生成回数・到達率・術符と巻物の表示）。**今後のデバッグ用ボタンはここに足す**。
+- ゲームを一時停止。キャラ変更、支度、地図、ゲームに戻る、タイトルへ、画質、省電力、デバッグ（無敵、体力全回復、敵を全滅、ステージを飛ばす、術符の3択、封印巻物を得る、巻物持ちを出す、小判+1000、旧い遊び／メインへ切り替え、移動の奥義を全部覚える、位+5、無間城：次の区画へ（無間城の外なら1階から入る）、fps表示、セーブを消す、施設の人を並べる、種・生成回数・到達率・術符と巻物の表示）。**今後のデバッグ用ボタンはここに足す**。
 
 ## キャラクター（決定済み）
 

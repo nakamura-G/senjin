@@ -27,20 +27,21 @@
   };
   const subAll = (r, hs) => { let L = [{ x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1 }]; for (const h of hs) L = L.flatMap(q => sub(q, h)); return L.filter(q => q.x1 - q.x0 > .01 && q.z1 - q.z0 > .01); };
   const grow = (q, m) => ({ x0: q.x0 - m, x1: q.x1 + m, z0: q.z0 - m, z1: q.z1 + m });
-  const BOUND = { x0: -66, x1: 66, z0: -54, z1: 54 }, SBOUND = { x0: -34, x1: 34, z0: -28, z1: 28 };
+  const BOUND = { x0: -66, x1: 66, z0: -54, z1: 54 }, SBOUND = { x0: -34, x1: 34, z0: -28, z1: 28 }, MBOUND = { x0: -38, x1: 38, z0: -38, z1: 38 };
 
   function build(ctx, opt) {
     const seed = opt.seed | 0, kind = opt.kind || 'mitsu', lv = opt.lv || 0, R = makeRng(seed * 31 + 7), pick = a => a[Math.floor(R() * a.length)];
     const SHIRO = opt.plan === 'shiro';                             // the castle keep (天守) instead of the mansion
-    const FX = R() < .5 && !SHIRO ? -1 : 1;
-    const floorOf = SHIRO ? mkFloorOf([-2, 5, 11, 17, 22.5]) : mkFloorOf([-2, 5, 13.5]);                                   // the whole house is mirrored for half of the seeds
+    const MUGEN = opt.plan === 'mugen';                             // one 区画 of the endless castle (無間城)
+    const FX = R() < .5 && !SHIRO && !MUGEN ? -1 : 1;
+    const floorOf = SHIRO ? mkFloorOf([-2, 5, 11, 17, 22.5]) : MUGEN ? mkFloorOf([-30, 7, 13.5, 20, 26.5]) : mkFloorOf([-2, 5, 13.5]);                                   // the whole house is mirrored for half of the seeds
     const gnd = [];                                                 // every solid box at walking height on the ground (for the garden walks)
     const B = (x0, x1, y0, y1, z0, z1, k, o) => { if (x1 - x0 < .005 || y1 - y0 < .005 || z1 - z0 < .005) return; if (!(o && o.nc) && y0 < 1.6 && y1 > .75 && y0 > -1) gnd.push({ x0, x1, z0, z1 }); if (FX > 0) ctx.B(x0, x1, y0, y1, z0, z1, k, o); else ctx.B(-x1, -x0, y0, y1, z0, z1, k, o); };
     const M = (x0, x1, y0, y1, z0, z1, k) => B(x0, x1, y0, y1, z0, z1, k, { nc: true });
     const NB = (x0, x1, y0, y1, z0, z1) => B(x0, x1, y0, y1, z0, z1, 'none');
     const TR = {};
     const tri = (k, ps, uvs) => { const t = TR[k] || (TR[k] = { p: [], uv: [] }); for (const p of ps) t.p.push(FX * p[0], p[1], p[2]); for (const u of uvs) t.uv.push(u[0], u[1]); };
-    const info = { hides: [], dons: [], fusuma: [], lamps: [], coins: [], guards: [], kind, uguisu: [], zones: [], bounds: SHIRO ? SBOUND : BOUND };
+    const info = { hides: [], dons: [], fusuma: [], lamps: [], coins: [], guards: [], kind, uguisu: [], zones: [], bounds: SHIRO ? SBOUND : MUGEN ? MBOUND : BOUND };
     const obst = [];                                                // footprints on the ground (for the garden walks)
 
     // =========================================================== the plan: rooms
@@ -132,9 +133,269 @@
       keep(RM.jodan, { x0: 6, x1: 13, z0: -3, z1: 3 });
       RM.shu.spot = [-2, y5, 0]; RM.goza.spot = [8, y4, 4];
     }
+    // ---- 無間城（Ver 0.81）: one 区画 of the endless castle, the 吹き抜けの層 (docs/design/mugen-fukinuke.html, ideas.md 1v).
+    //      A bottomless square well (44m) in the middle; on four floors, galleries with rails run round it (cut here and there,
+    //      a room juts into the void here and there) and behind them a band of rooms laid out at random (no two floors alike):
+    //      hidden passages behind turning walls, a hidden stair, hatches up into the crawl space under the next floor, floor hatches.
+    //      Rooms float in the void; long stairs and bridges cross it; beams span it. The fifth floor is the hall above the barrier.
+    const MA = 22, MG = 25, MW = 37, MFH = 6.5, MRH = 4.6, MY = f => 1 + (f - 1) * MFH;
+    const flights = [], MZ = { links: [], floors: [], blocks: [], bridges: [], beams: [], secret: [], stairRooms: [], hatches: [], regions: [] };
+    function planMugen() {
+      info.mugen = { ku: opt.ku | 0, kind: R() < .5 ? 'ansatsu' : 'fuda', hatches: [], chests: [], seals: [] };
+      const snap = v => Math.round(v * 2) / 2, rr = (a, b) => a + R() * (b - a);
+      const GS = { n: { ax: 'x', a0: -MG, a1: MG, inS: 's', e0: 'w', e1: 'e', nm: '北' }, s: { ax: 'x', a0: -MG, a1: MG, inS: 'n', e0: 'w', e1: 'e', nm: '南' },
+        w: { ax: 'z', a0: -MA, a1: MA, inS: 'e', e0: 'n', e1: 's', nm: '西' }, e: { ax: 'z', a0: -MA, a1: MA, inS: 'w', e0: 'n', e1: 's', nm: '東' } };
+      const gRect = (sk, u0, u1, jut) => { const J = jut ? 3.5 : 0; return sk === 'n' ? { x0: u0, x1: u1, z0: -MG, z1: -MA + J } : sk === 's' ? { x0: u0, x1: u1, z0: MA - J, z1: MG } : sk === 'w' ? { x0: -MG, x1: -MA + J, z0: u0, z1: u1 } : { x0: MA - J, x1: MG, z0: u0, z1: u1 }; };
+      // the bands of rooms: long axis, the back (the outer wall) and the front (the galleries)
+      const BANDS = [{ k: 'n', q: { x0: -MW, x1: MW, z0: -MW, z1: -MG }, ax: 'x', back: 'n' }, { k: 's', q: { x0: -MW, x1: MW, z0: MG, z1: MW }, ax: 'x', back: 's' },
+        { k: 'w', q: { x0: -MW, x1: -MG, z0: -MG, z1: MG }, ax: 'z', back: 'w' }, { k: 'e', q: { x0: MG, x1: MW, z0: -MG, z1: MG }, ax: 'z', back: 'e' }];
+      MZ.regions = BANDS;
+      // a strip of the band against the back wall: depth d, along the long axis from u0 to u1
+      const backRect = (b, u0, u1, d) => b.ax === 'x' ? (b.back === 'n' ? { x0: u0, x1: u1, z0: b.q.z0, z1: b.q.z0 + d } : { x0: u0, x1: u1, z0: b.q.z1 - d, z1: b.q.z1 })
+        : (b.back === 'w' ? { x0: b.q.x0, x1: b.q.x0 + d, z0: u0, z1: u1 } : { x0: b.q.x1 - d, x1: b.q.x1, z0: u0, z1: u1 });
+      const frontRect = (b, d0, d1) => b.ax === 'x' ? (b.back === 'n' ? { x0: b.q.x0, x1: b.q.x1, z0: b.q.z1 - d1, z1: b.q.z1 - d0 } : { x0: b.q.x0, x1: b.q.x1, z0: b.q.z0 + d0, z1: b.q.z0 + d1 })
+        : (b.back === 'w' ? { x0: b.q.x1 - d1, x1: b.q.x1 - d0, z0: b.q.z0, z1: b.q.z1 } : { x0: b.q.x0 + d0, x1: b.q.x0 + d1, z0: b.q.z0, z1: b.q.z1 });
+      const uOf = (b, q) => b.ax === 'x' ? [q.x0, q.x1] : [q.z0, q.z1], uRange = b => b.ax === 'x' ? [b.q.x0, b.q.x1] : [b.q.z0, b.q.z1];
+      // ---- stairs between the floors: rooms 4.4 deep against the outer wall, the flight along the wall; the same rect on both floors
+      const resv = { 1: [], 2: [], 3: [], 4: [] };                     // per floor: [band, rect, what]
+      const fits = (b, f, u0, u1) => { const [A0, A1] = uRange(b); if (u0 < A0 - .01 || u1 > A1 + .01) return false; if (u0 - A0 > .01 && u0 - A0 < 4.5 || A1 - u1 > .01 && A1 - u1 < 4.5) return false;
+        for (const [b2, q] of resv[f]) { if (b2 !== b) continue; const [v0, v1] = uOf(b, q); if (u1 > v0 - 4.5 && u0 < v1 + 4.5 && !(Math.abs(u1 - v0) < .01 || Math.abs(u0 - v1) < .01)) return false; } return true; };
+      const reserve = (fs, len, d, what) => { for (let t = 0; t < 60; t++) { const b = pick(BANDS), [A0, A1] = uRange(b), u0 = snap(A0 + R() * (A1 - A0 - len)), u1 = u0 + len;
+        if (fs.every(f => fits(b, f, u0, u1))) { const q = backRect(b, u0, u1, d); for (const f of fs) resv[f].push([b, q, what]); return { b, q, u0, u1 }; } } return null; };
+      const stairPlan = [];
+      for (let t = 1; t <= 3; t++) for (let k = 0; k < 2; k++) { const s = reserve([t, t + 1], 11, 4.4, 'stair'); if (s) stairPlan.push(Object.assign(s, { t, secret: false })); }
+      { const t = 1 + Math.floor(R() * 3), s = reserve([t, t + 1], 11, 4.2, 'stair'); if (s) stairPlan.push(Object.assign(s, { t, secret: true })); }
+      for (let f = 1; f <= 4; f++) { const n = R() < .75 ? 1 : 2; for (let k = 0; k < n; k++) { const s = reserve([f], snap(rr(9, 17)), 2.4, 'pass'); if (s) s.f = f, MZ.secret.push(Object.assign(s, { pass: true })); } }
+      const TYPES = [
+        { n: '座敷', look: {}, w: 5 }, { n: '次の間', look: { wall: 'fusuma' }, w: 4 }, { n: '書院', look: { wall: 'shoin', ceil: 'gou' }, w: 2, min: 45 },
+        { n: '広間', look: { wall: 'gold', ceil: 'gou' }, w: 2, min: 80, hi: 1 }, { n: '詰所', look: { wall: 'tora' }, w: 3 }, { n: '控えの間', look: { wall: 'plain' }, w: 3 },
+        { n: '納戸', look: { fl: 'ita', wall: 'kura', ceil: 'beam' }, w: 3, max: 55 }, { n: '書庫', look: { fl: 'ita', wall: 'kura', ceil: 'beam' }, w: 2 },
+        { n: '武具蔵', look: { fl: 'ita', wall: 'kura', ceil: 'beam' }, w: 2 }, { n: '板の間', look: { fl: 'ita', wall: 'ita', ceil: 'beam' }, w: 2 },
+        { n: '仏間', look: { wall: 'plain' }, w: 1, max: 70 }, { n: '茶の間', look: { wall: 'plain' }, w: 2, max: 50 }, { n: '寝所', look: { wall: 'fusuma', ceil: 'gou' }, w: 1, hi: 1 },
+        { n: '女中部屋', look: { wall: 'plain' }, w: 2, max: 50 }, { n: '道場', look: { fl: 'ita', wall: 'ita', ceil: 'beam' }, w: 1, min: 90 }, { n: '御座の間', look: { wall: 'gold', ceil: 'oriage' }, w: 1, min: 60, hi: 2 }];
+      const typeFor = (q, f) => { const a = (q.x1 - q.x0) * (q.z1 - q.z0), s = Math.min(q.x1 - q.x0, q.z1 - q.z0);
+        if (s < 3.2) return { n: '廊下', look: { fl: 'ita', wall: 'roka' }, roka: true };
+        const L = TYPES.filter(t => (!t.min || a >= t.min) && (!t.max || a <= t.max) && (!t.hi || f >= t.hi + 1)); let sum = 0; for (const t of L) sum += t.w; let u = R() * sum; for (const t of L) { u -= t.w; if (u <= 0) return t; } return L[0]; };
+      // BSP: cut a piece of a band into rooms, never in a grid (the cuts fall anywhere)
+      const split = (q, out) => { const w = q.x1 - q.x0, d = q.z1 - q.z0, L = Math.max(w, d), maxL = rr(9.5, 16), maxA = rr(75, 150);
+        if ((L <= maxL && w * d <= maxA) || L < 7) { out.push(q); return; }
+        const along = w >= d ? 'x' : 'z', lo = along === 'x' ? q.x0 : q.z0, c = snap(lo + L * rr(.32, .68));
+        if (along === 'x') { split({ x0: q.x0, x1: c, z0: q.z0, z1: q.z1 }, out); split({ x0: c, x1: q.x1, z0: q.z0, z1: q.z1 }, out); }
+        else { split({ x0: q.x0, x1: q.x1, z0: q.z0, z1: c }, out); split({ x0: q.x0, x1: q.x1, z0: c, z1: q.z1 }, out); } };
+      const UG = [];
+      let gid = 0;
+      for (let f = 1; f <= 4; f++) {
+        const y = MY(f), top = y + MFH - .3, FL = { f, y, bays: [], rooms: [], gal: [] };
+        MZ.floors[f] = FL;
+        // the galleries round the well, cut into bays: most are open galleries with a rail, some rooms jut into the void, some are missing
+        for (const sk of ['n', 's', 'w', 'e']) {
+          const S = GS[sk]; let u = S.a0; const cuts = [];
+          while (u < S.a1 - .01) { let L = snap(rr(7, 13.5)); if (S.a1 - u - L < 6) L = S.a1 - u; cuts.push([u, u + L]); u += L; }
+          cuts.forEach(([u0, u1], i) => {
+            const corner = (sk === 'n' || sk === 's') && (i === 0 || i === cuts.length - 1), q = R();
+            const kind = corner ? 'gal' : q < .66 ? 'gal' : q < .82 ? 'jut' : 'none';
+            const bay = { sk, u0, u1, kind, f };
+            if (kind === 'gal') {
+              const id = 'g' + f + sk + i, ext = { [S.inS]: 'rail', [S.e0]: 'rail', [S.e1]: 'rail' }, r = room(id, S.nm + 'の回廊', f, 0, 0, 0, 0, y, MFH - .6, { fl: 'ita', wall: 'roka', ceil: 'none', top, ext, gal: sk, gaps: {} });
+              Object.assign(r, gRect(sk, u0, u1)); bay.r = r; FL.gal.push(r);
+            } else if (kind === 'jut') {
+              const id = 'j' + f + sk + i, r = room(id, pick(['張り出しの間', '張り出しの間', '宙見の間', '月見の間']), f, 0, 0, 0, 0, y, MRH, Object.assign({ top, jut: sk }, pick([{ wall: 'fusuma' }, { wall: 'shoin', ceil: 'gou' }, { wall: 'plain' }])));
+              Object.assign(r, gRect(sk, u0, u1, true)); bay.r = r; FL.rooms.push(r);
+            }
+            FL.bays.push(bay);
+          });
+        }
+        // the bands: reserved strips first (stairs, hidden passages), sometimes a corridor, then the rooms
+        for (const b of BANDS) {
+          const mine = resv[f].filter(v => v[0] === b).map(v => v[1]);
+          const cuts = mine.slice();
+          if (R() < .5) { const d0 = 4.6 + snap(R() * .6), cr = frontRect(b, d0, d0 + 2.4);   // a corridor along the band (never into the stair rooms at the back)
+            for (const q of subAll(cr, mine)) { if (Math.max(q.x1 - q.x0, q.z1 - q.z0) < 4) continue; cuts.push(q); const r = room('c' + (gid++), '廊下', f, q.x0, q.x1, q.z0, q.z1, y, MRH, { fl: 'ita', wall: 'roka', top, roka: true }); FL.rooms.push(r); if (R() < .5) UG.push(r); } }
+          const pieces = subAll(b.q, cuts), leaves = [];
+          for (const p of pieces) split(p, leaves);
+          for (const q of leaves) { const t = typeFor(q, f); const r = room('m' + (gid++), t.n, f, q.x0, q.x1, q.z0, q.z1, y, MRH, Object.assign({ top, kind: t.n }, t.look)); if (t.roka) r.roka = true; FL.rooms.push(r); }
+        }
+      }
+      // the stair rooms and the hidden ones
+      for (const s of stairPlan) {
+        const lo = room('s' + (gid++), s.secret ? '隠し階段' : '階段の間', s.t, s.q.x0, s.q.x1, s.q.z0, s.q.z1, MY(s.t), MRH, Object.assign({ top: MY(s.t) + MFH - .3 }, s.secret ? { wall: 'secret', fl: 'ita', secret: true } : { fl: 'ita', wall: 'ita', ceil: 'beam' }));
+        const hi = room('s' + (gid++), s.secret ? '隠し階段の上' : '階段の間', s.t + 1, s.q.x0, s.q.x1, s.q.z0, s.q.z1, MY(s.t + 1), MRH, Object.assign({ top: MY(s.t + 1) + MFH - .3 }, s.secret ? { wall: 'secret', fl: 'ita', secret: true } : { fl: 'ita', wall: 'ita', ceil: 'beam' }));
+        const b = s.b, dir = R() < .5 ? 1 : -1, wS = s.secret ? 1.8 : 2.2, c = (b.ax === 'x' ? (b.back === 'n' ? s.q.z0 + wS / 2 + .15 : s.q.z1 - wS / 2 - .15) : (b.back === 'w' ? s.q.x0 + wS / 2 + .15 : s.q.x1 - wS / 2 - .15));
+        const st = b.ax === 'x' ? stair(lo.id, hi.id, dir > 0 ? s.u0 + 2.2 : s.u1 - 2.2, c, [dir, 0], wS) : stair(lo.id, hi.id, c, dir > 0 ? s.u0 + 2.2 : s.u1 - 2.2, [0, dir], wS);
+        st.secret = s.secret;
+        if (s.secret) MZ.secret.push({ lo, hi, b, stair: true }); else { MZ.floors[s.t].rooms.push(lo); MZ.floors[s.t + 1].rooms.push(hi); MZ.stairRooms.push(lo, hi); }
+      }
+      for (const s of MZ.secret) if (s.pass) s.r = room('h' + (gid++), '隠し通路', s.f, s.q.x0, s.q.x1, s.q.z0, s.q.z1, MY(s.f), MRH, { top: MY(s.f) + MFH - .3, wall: 'secret', fl: 'ita', secret: true });
+      for (const id of UG.map(r => r.id)) { const r = RM[id]; info.uguisu.push({ x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, y: r.y }); }
+      if (R() < .6) for (const r of MZ.floors[2 + Math.floor(R() * 3)].gal) info.uguisu.push({ x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, y: r.y });
+      // ---- the doors: a random tree through each floor (every room reachable), then a few more for loops; hidden rooms only by turning walls
+      const shared = (a, b) => { let ax = null, pos, u0, u1;
+        if (Math.abs(a.x1 - b.x0) < .01 || Math.abs(b.x1 - a.x0) < .01) { ax = 'x'; pos = Math.abs(a.x1 - b.x0) < .01 ? a.x1 : a.x0; u0 = Math.max(a.z0, b.z0); u1 = Math.min(a.z1, b.z1); }
+        else if (Math.abs(a.z1 - b.z0) < .01 || Math.abs(b.z1 - a.z0) < .01) { ax = 'z'; pos = Math.abs(a.z1 - b.z0) < .01 ? a.z1 : a.z0; u0 = Math.max(a.x0, b.x0); u1 = Math.min(a.x1, b.x1); }
+        return ax && u1 - u0 > .01 ? { ax, pos, u0, u1, len: u1 - u0 } : null; };
+      const doorT = (a, b) => { if (a.gal && b.gal) return 'open'; const g = a.gal || b.gal ? (a.gal ? b : a) : null;
+        if (g) return g.roka ? 'open' : pick(['shoji', 'shoji', 'fusuma', 'shoji', 'open']);
+        if (a.roka || b.roka) { const o = a.roka ? b : a; return o.roka ? 'open' : o.wall === 'kura' || o.wall === 'ita' ? 'itado' : pick(['fusuma', 'shoji', 'fusuma']); }
+        if (a.wall === 'kura' || b.wall === 'kura' || a.wall === 'ita' || b.wall === 'ita') return 'itado';
+        if (a.wall === 'gold' && b.wall === 'gold') return 'ranma';
+        if (a.wall === 'gold' || b.wall === 'gold') return R() < .5 ? 'gold' : 'fusuma';
+        if (a.fl !== 'ita' && b.fl !== 'ita' && R() < .3) return 'ranma';       // a wide opening under a carved transom (rooms in a row)
+        return pick(['fusuma', 'fusuma', 'fusuma', 'shoji', 'open']); };
+      for (let f = 1; f <= 4; f++) {
+        const FL = MZ.floors[f], all = FL.gal.concat(FL.rooms), P = new Map(all.map(r => [r.id, r.id])), find = x => { while (P.get(x) !== x) { P.set(x, P.get(P.get(x))); x = P.get(x); } return x; };
+        const E = [];
+        for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const s = shared(all[i], all[j]); if (s && s.len >= 2.4) E.push({ a: all[i], b: all[j], s }); }
+        const join = (e, t) => { conn(e.a.id, e.b.id, t || doorT(e.a, e.b)); P.set(find(e.a.id), find(e.b.id)); e.used = true; };
+        for (const e of E) if ((e.a.gal && e.b.gal) || ((e.a.gal || e.b.gal) && (e.a.jut || e.b.jut))) join(e);   // the ring (through the jutting rooms)
+        for (const e of E) e.k = R() + (e.s.len < 3.2 ? 1 : 0) + (e.a.gal || e.b.gal ? .35 : 0);
+        E.sort((p, q) => p.k - q.k);
+        for (const e of E) if (!e.used && find(e.a.id) !== find(e.b.id)) join(e);
+        for (const e of E) if (!e.used && e.s.len >= 3 && R() < (e.a.gal || e.b.gal ? .3 : .22)) join(e);
+        FL.E = E;
+      }
+      // hidden rooms: a turning wall (どんでん返し) to one or two rooms beside them; the floor's tree never runs through them
+      for (const s of MZ.secret) {
+        for (const r of s.stair ? [s.lo, s.hi] : [s.r]) {
+          const FL = MZ.floors[r.lv], cand = FL.rooms.concat(FL.gal).map(o => ({ o, s: shared(r, o) })).filter(c => c.s && c.s.len >= 3.4 && !c.o.gal);
+          cand.sort(() => R() - .5); const n = s.stair ? 1 : Math.min(2, cand.length);
+          for (let k = 0; k < n && k < cand.length; k++) conn(r.id, cand[k].o.id, 'donden');
+          if (!cand.length) { const any = FL.rooms.concat(FL.gal).map(o => ({ o, s: shared(r, o) })).filter(c => c.s && c.s.len >= 2.4); if (any[0]) conn(r.id, any[0].o.id, 'donden'); }
+        }
+      }
+      // ---- the rooms floating in the well (on their own levels: no walls shared with the floors)
+      const BL = MZ.blocks, clear = (q, y0, y1, own) => {
+        for (const b of BL) if (b !== own && ri(grow(b.q, 3), q) && y1 > b.yb - 1.2 && y0 < b.yt + 3) return false;
+        for (const g of flights) if (ri(grow(g.rect, .6), q) && y1 > Math.min(g.foot[1], g.top[1]) - 1.5 && y0 < Math.max(g.foot[1], g.top[1]) + 2.8) return false;
+        for (const g of MZ.bridges) if (ri(grow(g.q, .6), q) && y1 > g.y - 1 && y0 < g.y + 2.8) return false;
+        for (const r of rooms) if (r.jut && ri(grow(r, 1), q) && y1 > r.y - .8 && y0 < r.y + MFH) return false;
+        for (const b of MZ.beams) if (ri(grow(b.q, .3), q) && y1 > b.y - .8 && y0 < b.y + 1.9) return false;
+        return true; };
+      const mkBlock = (cx, cz, w, d, yb, main) => {
+        const q = { x0: snap(cx - w / 2), x1: snap(cx + w / 2), z0: snap(cz - d / 2), z1: snap(cz + d / 2) };
+        if (q.x0 < -MA + 2.5 || q.x1 > MA - 2.5 || q.z0 < -MA + 2.5 || q.z1 > MA - 2.5) return null;
+        const h = 4.2, yt = yb + h + .3; if (!clear(grow(q, .5), yb - .6, yt + 2.5)) return null;
+        const i = BL.length, lv = 10 + i, nm = main ? '中の塊' : pick(['浮き間', '宙の間', '浮き間', '霞の間']);
+        const r = room('bk' + i, nm, lv, q.x0, q.x1, q.z0, q.z1, yb, h, Object.assign({ top: yt, block: true }, main ? { wall: 'gold', ceil: 'gou' } : pick([{ wall: 'fusuma' }, { wall: 'shoin' }, { wall: 'plain' }, { wall: 'secret' }])));
+        const t = room('bt' + i, nm + 'の上', lv, q.x0, q.x1, q.z0, q.z1, yt, 3, { bare: true, terrace: true, gaps: {} });
+        const B0 = { i, q, yb, yt, r, t, main, h };
+        if (Math.max(w, d) >= 9.5) {                                  // a stair up through the ceiling to the roof terrace
+          const alongX = w >= d, dir = R() < .5 ? 1 : -1;
+          B0.st = alongX ? stair(r.id, t.id, dir > 0 ? q.x0 + 2 : q.x1 - 2, q.z0 + 1.2, [dir, 0], 1.6) : stair(r.id, t.id, q.x0 + 1.2, dir > 0 ? q.z0 + 2 : q.z1 - 2, [0, dir], 1.6);
+        }
+        else B0.hatch = [snap((q.x0 + q.x1) / 2 + rr(-1, 1)), snap((q.z0 + q.z1) / 2 + rr(-1, 1))];   // no room for a stair: a hatch in the roof
+        BL.push(B0); return B0; };
+      { const f0 = R() < .5 ? 2 : 3; mkBlock(snap(rr(-3, 3)), snap(rr(-3, 3)), snap(rr(11, 14)), snap(rr(9, 12)), MY(f0), true); }
+      for (let t = 0; t < 90 && BL.length < 5; t++) {
+        const al = R() < .45, f = 1 + Math.floor(R() * 3), yb = al ? MY(f) : snap(MY(f) + rr(2.5, 4)), w = snap(rr(6.5, 10)), d = snap(rr(6, 9));
+        mkBlock(snap(rr(-MA + 3 + w / 2, MA - 3 - w / 2)), snap(rr(-MA + 3 + d / 2, MA - 3 - d / 2)), w, d, yb, false);
+      }
+      // what lies at u along a side of the well on floor f (the gallery bay, a jutting room or nothing)
+      const bayAt = (f, sk, u) => MZ.floors[f].bays.find(b => b.sk === sk && u > b.u0 + .01 && u < b.u1 - .01);
+      const galOK = (f, sk, u, hw) => { const b = bayAt(f, sk, u); return b && b.kind === 'gal' && u - hw > b.u0 + .4 && u + hw < b.u1 - .4 && !(b.r.gaps[GS[sk].inS] || []).some(g => u + hw > g[0] - .6 && u - hw < g[1] + .6) ? b : null; };
+      const sideNorm = { n: [0, -1], s: [0, 1], w: [-1, 0], e: [1, 0] };
+      // a long open stair across the void: from (x,z) on the edge line, going dir; lo/hi = the rooms at its ends
+      const addFlight = (lo, hi, x, z, y0, y1, dir, n, st, w) => {
+        const run = n * st, ex = x + dir[0] * run, ez = z + dir[1] * run, hw = w / 2;
+        const rect = { x0: Math.min(x, ex) - (dir[0] ? 0 : hw), x1: Math.max(x, ex) + (dir[0] ? 0 : hw), z0: Math.min(z, ez) - (dir[1] ? 0 : hw), z1: Math.max(z, ez) + (dir[1] ? 0 : hw) };
+        const F = { lo, hi, x, z, y0, y1, dir, n, st, w, rect, foot: [x - dir[0] * 1.2, y0, z - dir[1] * 1.2], top: [ex + dir[0] * 1.2, y1, ez + dir[1] * 1.2] };
+        flights.push(F); return F; };
+      // stairs from the galleries to the roof terraces of the floating rooms (up from a lower gallery, or down from a higher one)
+      const flightTo = (B0, f, ok) => {
+        const yg = MY(f), up = yg < B0.yt, R0 = Math.abs(B0.yt - yg); if (R0 < 1.5) return false;
+        for (const sk of pickOrder(['n', 's', 'w', 'e'])) {
+          const nrm = sideNorm[sk], q = B0.q, edge = sk === 'n' ? q.z0 : sk === 's' ? q.z1 : sk === 'w' ? q.x0 : q.x1, d = Math.abs((sk === 'n' || sk === 'w' ? -MA : MA) - edge);
+          const n = Math.max(4, Math.round(R0 / .3)), st = d / n; if (st < .34 || st > 1.0 || d < 4) continue;
+          const lat0 = sk === 'n' || sk === 's' ? [q.x0 + 1.4, q.x1 - 1.4] : [q.z0 + 1.4, q.z1 - 1.4];
+          for (let k = 0; k < 6; k++) {
+            const u = snap(rr(lat0[0], lat0[1])), bay = galOK(f, sk, u, 1.3); if (!bay) continue;
+            const tg = B0.t.gaps[sk] || []; if (tg.some(g => u + 1.2 > g[0] - .5 && u - 1.2 < g[1] + .5)) continue;
+            // the low end is the gallery when going up, the terrace when going down
+            const gx = sk === 'w' ? -MA : sk === 'e' ? MA : u, gz = sk === 'n' ? -MA : sk === 's' ? MA : u, tx = sk === 'w' ? q.x0 : sk === 'e' ? q.x1 : u, tz = sk === 'n' ? q.z0 : sk === 's' ? q.z1 : u;
+            const dir = up ? [-nrm[0], -nrm[1]] : [nrm[0], nrm[1]], sx = up ? gx : tx, sz = up ? gz : tz;
+            const run = n * st, ex = sx + dir[0] * run, ez = sz + dir[1] * run, hw = 1.05, rect = { x0: Math.min(sx, ex) - (dir[0] ? 0 : hw), x1: Math.max(sx, ex) + (dir[0] ? 0 : hw), z0: Math.min(sz, ez) - (dir[1] ? 0 : hw), z1: Math.max(sz, ez) + (dir[1] ? 0 : hw) };
+            if (!clear(rect, Math.min(yg, B0.yt), Math.max(yg, B0.yt), B0)) continue;
+            const F = up ? addFlight(bay.r.id, B0.t.id, sx, sz, yg, B0.yt, dir, n, st, 2.1) : addFlight(B0.t.id, bay.r.id, sx, sz, B0.yt, yg, dir, n, st, 2.1);
+            (bay.r.gaps[GS[sk].inS] = bay.r.gaps[GS[sk].inS] || []).push([u - 1.2, u + 1.2]); tg.push([u - 1.2, u + 1.2]); B0.t.gaps[sk] = tg; void ok; return F;
+          }
+        }
+        return false; };
+      function pickOrder(a) { return a.slice().sort(() => R() - .5); }
+      // bridges: a floating room level with a floor gets a flat bridge to the gallery (a door in its wall)
+      const bridgeTo = (B0, f) => {
+        if (Math.abs(MY(f) - B0.yb) > .01) return false;
+        for (const sk of pickOrder(['n', 's', 'w', 'e'])) {
+          const q = B0.q, edge = sk === 'n' ? q.z0 : sk === 's' ? q.z1 : sk === 'w' ? q.x0 : q.x1, d = Math.abs((sk === 'n' || sk === 'w' ? -MA : MA) - edge); if (d < 2) continue;
+          const lat0 = sk === 'n' || sk === 's' ? [q.x0 + 1.6, q.x1 - 1.6] : [q.z0 + 1.6, q.z1 - 1.6];
+          for (let k = 0; k < 6; k++) {
+            const u = snap(rr(lat0[0], lat0[1])), bay = galOK(f, sk, u, 1.4); if (!bay) continue;
+            const bq = sk === 'n' ? { x0: u - 1.1, x1: u + 1.1, z0: -MA, z1: q.z0 } : sk === 's' ? { x0: u - 1.1, x1: u + 1.1, z0: q.z1, z1: MA } : sk === 'w' ? { x0: -MA, x1: q.x0, z0: u - 1.1, z1: u + 1.1 } : { x0: q.x1, x1: MA, z0: u - 1.1, z1: u + 1.1 };
+            if (!clear(bq, B0.yb - .5, B0.yb + 1, B0)) continue;
+            const id = 'br' + MZ.bridges.length, br = room(id, '橋', B0.r.lv, bq.x0, bq.x1, bq.z0, bq.z1, B0.yb, 3, { bare: true });
+            MZ.bridges.push({ q: bq, y: B0.yb, r: br, sk, u, B0, bay });
+            (bay.r.gaps[GS[sk].inS] = bay.r.gaps[GS[sk].inS] || []).push([u - 1.2, u + 1.2]);
+            const ax = sk === 'n' || sk === 's' ? 'z' : 'x';
+            MZ.links.push({ t: 'door', a: bay.r.id, b: id, p: ax === 'z' ? [u, B0.yb, sk === 'n' ? -MA : MA] : [sk === 'w' ? -MA : MA, B0.yb, u], ax, w: 2 });
+            MZ.links.push({ t: 'door', a: id, b: B0.r.id, p: ax === 'z' ? [u, B0.yb, edge] : [edge, B0.yb, u], ax, w: 1.6 });
+            portals.push({ r: B0.r, side: sk, u, w: 1.8, k: 'flat', nolink: true });
+            return true;
+          }
+        }
+        return false; };
+      for (const B0 of BL) {
+        let linked = 0;
+        for (let f = 1; f <= 4; f++) if (Math.abs(MY(f) - B0.yb) < .01 && bridgeTo(B0, f)) { linked++; if (B0.main && R() < .7) bridgeTo(B0, f); }
+        const fs = pickOrder([1, 2, 3, 4]); let nf = 0;
+        for (const f of fs) { if (nf >= (B0.main ? 2 : 1 + (R() < .4 ? 1 : 0))) break; if (flightTo(B0, f)) nf++; }
+        B0.linked = linked + nf;
+      }
+      // one long flight right across the well, from a gallery to the gallery two floors up on the far side
+      for (let t = 0; t < 30; t++) {
+        const f = 1 + Math.floor(R() * 2), sk = pick(['n', 's', 'w', 'e']), op = { n: 's', s: 'n', w: 'e', e: 'w' }[sk], u = snap(rr(-MA + 4, MA - 4));
+        const b0 = galOK(f, sk, u, 1.3), b1 = galOK(f + 2, op, u, 1.3); if (!b0 || !b1) continue;
+        const nrm = sideNorm[sk], dir = [-nrm[0], -nrm[1]], x = sk === 'w' ? -MA : sk === 'e' ? MA : u, z = sk === 'n' ? -MA : sk === 's' ? MA : u, n = Math.round(2 * MFH / .3), st = 2 * MA / n;
+        const ex = x + dir[0] * 2 * MA, ez = z + dir[1] * 2 * MA, rect = { x0: Math.min(x, ex) - (dir[0] ? 0 : 1.05), x1: Math.max(x, ex) + (dir[0] ? 0 : 1.05), z0: Math.min(z, ez) - (dir[1] ? 0 : 1.05), z1: Math.max(z, ez) + (dir[1] ? 0 : 1.05) };
+        if (!clear(rect, MY(f), MY(f + 2))) continue;
+        addFlight(b0.r.id, b1.r.id, x, z, MY(f), MY(f + 2), dir, n, st, 2.1);
+        (b0.r.gaps[GS[sk].inS] = b0.r.gaps[GS[sk].inS] || []).push([u - 1.2, u + 1.2]); (b1.r.gaps[GS[op].inS] = b1.r.gaps[GS[op].inS] || []).push([u - 1.2, u + 1.2]);
+        break;
+      }
+      // beams (梁) across the well a little above the rails: a hidden way for those who can jump (and a perch for the kunai)
+      for (let t = 0; t < 40 && MZ.beams.length < 5; t++) {
+        const f = 1 + Math.floor(R() * 4), ax = pick(['x', 'z']), c = snap(rr(-MA + 3, MA - 3)), y = MY(f) + 3.3;
+        const sA = ax === 'x' ? 'w' : 'n', sB = ax === 'x' ? 'e' : 's', bA = bayAt(f, sA, c), bB = bayAt(f, sB, c);
+        const endOf = b => !b ? MG : b.kind === 'gal' ? MA + .5 : b.kind === 'jut' ? MA - 3.5 : MG;
+        const e0 = -endOf(bA), e1 = endOf(bB), q = ax === 'x' ? { x0: e0, x1: e1, z0: c - .3, z1: c + .3 } : { x0: c - .3, x1: c + .3, z0: e0, z1: e1 };
+        if (!clear(grow(q, .4), y - 1.5, y + .5)) continue;
+        if (MZ.beams.some(b => b.f === f && b.ax === ax && Math.abs(b.c - c) < 6)) continue;
+        MZ.beams.push({ f, ax, c, y, q, e0, e1 });
+      }
+      // ---- the fifth floor: the hall above the barrier (a resting place, or the general's hall every other 区画)
+      const y5 = MY(5), shou = (opt.ku | 0) % 2 === 1;
+      MZ.shou = shou;
+      MZ.hall = room('hall', shou ? '将の間' : '踊り場', 5, -27, 27, -27, 27, y5, 9, shou ? { wall: 'gold', ceil: 'oriage' } : { wall: 'tora', ceil: 'gou' });
+      // the way up to it: the barrier gate, a stair in a long gallery bay of the fourth floor
+      { const F4 = MZ.floors[4]; let best = null; for (const b of F4.bays) if (b.u1 - b.u0 >= 10 && (!best || (b.kind === 'gal') > (best.kind === 'gal') || b.u1 - b.u0 > best.u1 - best.u0)) best = b;
+        if (best.kind !== 'gal') { const S = GS[best.sk]; if (best.r) { rooms.splice(rooms.indexOf(best.r), 1); delete RM[best.r.id]; F4.rooms.splice(F4.rooms.indexOf(best.r), 1); }
+          const r = room('g4gate', S.nm + 'の回廊', 4, 0, 0, 0, 0, MY(4), MFH - .6, { fl: 'ita', wall: 'roka', ceil: 'none', top: MY(4) + MFH - .3, ext: { [S.inS]: 'rail', [S.e0]: 'rail', [S.e1]: 'rail' }, gal: best.sk, gaps: {} });
+          Object.assign(r, gRect(best.sk, best.u0, best.u1)); best.kind = 'gal'; best.r = r; F4.gal.push(r);
+          // join it to whatever it touches (it was not in the tree)
+          for (const o of F4.gal.concat(F4.rooms)) { if (o === r) continue; const s = shared(r, o); if (s && s.len >= 2.4) conn(r.id, o.id, o.gal ? 'open' : doorT(r, o)); } }
+        const S = GS[best.sk], bay = best, len = 6.5, mid = (bay.u0 + bay.u1) / 2, u0 = mid - len / 2;
+        const c = best.sk === 'n' ? -MA - 1.5 : best.sk === 's' ? MA + 1.5 : best.sk === 'w' ? -MA - 1.5 : MA + 1.5;
+        const st = S.ax === 'x' ? stair(bay.r.id, 'hall', u0, c, [1, 0], 2.2, 'gate') : stair(bay.r.id, 'hall', c, u0, [0, 1], 2.2, 'gate');
+        MZ.gate = { st, bay, sk: best.sk };
+      }
+      // the start: a gallery bay of the first floor (you come up from the floor below)
+      { const g = MZ.floors[1].gal.filter(r => r.gal === 's'); const r = pick(g.length ? g : MZ.floors[1].gal); MZ.start = r; }
+      // the crawl spaces (天井裏) between the floors: one walkable sheet over each band (named for the map and the HUD)
+      for (let f = 1; f <= 4; f++) for (const b of BANDS) room('at' + f + b.k, '天井裏', f, b.q.x0, b.q.x1, b.q.z0, b.q.z1, MY(f) + MRH + .3, 1.3, { bare: true, attic: true });
+      // keep the floating rooms' bridge doors clear
+      for (const b of MZ.bridges) keep(b.B0.r, sideRect(b.B0.r, b.sk, b.u - 1.4, b.u + 1.4, 2.4));
+    }
     const A1 = 10.5, B1 = 7.8, C1 = 9.8, D1 = 8.2, D2 = 14.8, E1 = 11.4;   // the house's roof heights
     let portals = [], scrollIn = null, keyIn = null, lordIn = null;
-    if (!SHIRO) {
+    if (MUGEN) planMugen();
+    else if (!SHIRO) {
       // 台所棟 (kitchen wing): the back door (勝手口) is here
       room('doma', '土間', 1, -60, -45, 0, 36, 0, A1, { fl: 'doma', ceil: 'roof', wall: 'doma', top: A1, ext: { n: 'win', w: 'win', s: 'win' } });
       room('ita', '板の間', 1, -45, -30, 15, 36, 1.2, 5.5, { fl: 'ita', ceil: 'beam', wall: 'ita', top: 7, ext: { s: 'win' } });
@@ -214,7 +475,7 @@
     // =========================================================== shared walls between rooms
     const edges = [];
     for (let i = 0; i < rooms.length; i++) for (let j = i + 1; j < rooms.length; j++) {
-      const a = rooms[i], b = rooms[j]; if (a.lv !== b.lv) continue;
+      const a = rooms[i], b = rooms[j]; if (a.lv !== b.lv || a.bare || b.bare) continue;
       let ax = null, pos, u0, u1;
       if (Math.abs(a.x1 - b.x0) < .01 || Math.abs(b.x1 - a.x0) < .01) { ax = 'x'; pos = Math.abs(a.x1 - b.x0) < .01 ? a.x1 : a.x0; u0 = Math.max(a.z0, b.z0); u1 = Math.min(a.z1, b.z1); }
       else if (Math.abs(a.z1 - b.z0) < .01 || Math.abs(b.z1 - a.z0) < .01) { ax = 'z'; pos = Math.abs(a.z1 - b.z0) < .01 ? a.z1 : a.z0; u0 = Math.max(a.x0, b.x0); u1 = Math.min(a.x1, b.x1); }
@@ -332,6 +593,7 @@
       for (let u = a0; u <= a1 + .01; u += 1.5) { const [x, z] = ptOn(ax, o, Math.min(u, a1 - .1)); M(x - .1, x + .1, y, y + 1.2, z - .1, z + .1, 'ydark'); }
     };
     for (const r of rooms) {
+      if (r.bare) continue;
       const ybot = r.lv === 1 ? 0 : r.lv === 0 ? r.y - .5 : r.y - .3, top = r.top != null ? r.top : r.y + r.h + .3;
       for (const [side, ax, pos, s0, s1] of sides(r)) {
         let segs = [[s0, s1]];
@@ -342,10 +604,12 @@
           if (type === 'open' || type === 'rail') {
             keep(r, sideRect(r, side, a0, a1, 1.4));
             const nb = Math.max(1, Math.round((a1 - a0) / 6)), st = (a1 - a0) / nb, ptop = r.ceil === 'roof' || r.ceil === 'none' ? top : r.y + r.h;
-            for (let k = 0; k <= nb; k++) post(...ptOn(ax, pos, a0 + k * st), ybot, ptop, .32);
+            const gp = (r.gaps && r.gaps[side]) || [];
+            for (let k = 0; k <= nb; k++) { const uu = a0 + k * st; if (!gp.some(g => uu > g[0] - .2 && uu < g[1] + .2)) post(...ptOn(ax, pos, uu), ybot, ptop, .32); }
+            for (const g of gp) for (const uu of g) if (uu > a0 + .3 && uu < a1 - .3) post(...ptOn(ax, pos, uu), ybot, r.y + 1.2, .26);
             if (r.ceil !== 'roof' && r.ceil !== 'none') { wallBox(ax, pos, a0, a1, r.y + r.h, top, r.lv === 0 ? 'ystone' : 'yplasterO', th); M(...(ax === 'x' ? [pos - .25, pos + .25, r.y + r.h - .3, r.y + r.h, a0, a1] : [a0, a1, r.y + r.h - .3, r.y + r.h, pos - .25, pos + .25]), 'ydark'); }
             else if (r.ceil === 'none') { if (ax === 'x') M(pos - .2, pos + .2, top - .35, top, a0, a1, 'ydark'); else M(a0, a1, top - .35, top, pos - .2, pos + .2, 'ydark'); }
-            if (type === 'rail') railRun(ax, pos, a0, a1, r.y, sd);
+            if (type === 'rail') { let rs = [[a0, a1]]; for (const g of gp) rs = rs.flatMap(([p, q]) => { const o = []; if (g[0] > p) o.push([p, Math.min(q, g[0])]); if (g[1] < q) o.push([Math.max(p, g[1]), q]); return o.filter(([p2, q2]) => q2 - p2 > .1); }); for (const [p, q] of rs) railRun(ax, pos, p, q, r.y, sd); }
             if (r.lv === 1 && r.y > .5) { plate(ax, pos, -sd, -.02, a0, a1, 0, r.y, 'yunder', .02); }
             continue;
           }
@@ -393,7 +657,7 @@
     const FLM = { tatami: 'ytatami', ita: 'yfloor', doma: 'ydoma', stone: 'ystone' };
     for (const r of rooms) {
       const below = rooms.find(q => q.lv === r.lv - 1 && ri(q, r)), bot = r.lv === 0 ? r.y - .6 : r.lv === 1 ? (below ? below.y + below.h + .3 : 0) : r.y - .3, th = (r.thick || WT) / 2;
-      for (const q of subAll(r, holeUp(r.id))) {
+      if (!r.bare) for (const q of subAll(r, holeUp(r.id))) {
         if (r.y > .05 || r.lv !== 1) B(q.x0, q.x1, bot, r.y, q.z0, q.z1, 'ydark');
         const e = r.fl === 'tatami' ? .25 : 0;
         M(Math.max(q.x0, r.x0 + th + e), Math.min(q.x1, r.x1 - th - e), r.y, r.y + .02, Math.max(q.z0, r.z0 + th + e), Math.min(q.z1, r.z1 - th - e), FLM[r.fl]);
@@ -408,7 +672,7 @@
         for (const [ax, pos, a0, a1, sd] of runs) { const wallNear = ax === 'x' ? Math.min(Math.abs(pos - r.x0), Math.abs(pos - r.x1)) < .6 : Math.min(Math.abs(pos - r.z0), Math.abs(pos - r.z1)) < .6; if (!wallNear) railRun(ax, pos, a0, a1, y, -sd); }
       }
       const top = r.y + r.h, pieces = subAll(r, holeDn(r.id));
-      if (r.ceil === 'roof' || r.ceil === 'none') continue;
+      if (r.bare || r.ceil === 'roof' || r.ceil === 'none') continue;
       for (const q of pieces) B(q.x0, q.x1, top, top + .3, q.z0, q.z1, r.ceil === 'stone' ? 'ystone' : r.ceil === 'oriage' ? 'ydark' : 'yceil');
       const alongX = r.x1 - r.x0 >= r.z1 - r.z0;
       const rib = (q, m, step, dep, both) => {
@@ -509,7 +773,7 @@
         if (low === 's') slab(x0, x1, y, z0 + d0, z0 + d1); else if (low === 'n') slab(x0, x1, y, z1 - d1, z1 - d0); else if (low === 'e') slab(x0 + d0, x0 + d1, y, z0, z1); else slab(x1 - d1, x1 - d0, y, z0, z1); }
     };
     let kitRidge = 0, omoRidge = 0, hallRidge = 0, okuRidge = 0, towerRidge = 0, kuraRidge = 0;
-    if (!SHIRO) {
+    if (!SHIRO && !MUGEN) {
       kitRidge = gable(-60, -30, 0, 36, A1, 6, 'z', 1.6);
       { const y = kitRidge; B(-47, -43, y, y + 1.6, 12, 22, 'ydark'); gable(-47.5, -42.5, 11.5, 22.5, y + 1.6, 1.2, 'z', .5); }        // 煙出し (the smoke vent on the ridge)
       omoRidge = hip(-30, 6, 6, 36, B1, 5.5, [1.8, 1.8, 0, 0]);
@@ -530,7 +794,7 @@
 
     // =========================================================== grounds: the walls around, gardens, the gate, the pond
     if (SHIRO) { B(SBOUND.x0, SBOUND.x1, -2, 0, SBOUND.z0, SBOUND.z1, 'ystone'); info.zones.push({ name: '本丸', x0: SBOUND.x0, x1: SBOUND.x1, z0: SBOUND.z0, z1: SBOUND.z1 }); }
-    else {
+    else if (!MUGEN) {
       const pond = { x0: 22, x1: 46, z0: 39, z1: 49 };
       for (const q of subAll(BOUND, [pond, RM.kura])) B(q.x0, q.x1, -2, 0, q.z0, q.z1, 'ydirt');
       // a real pond: the water lies 1m below the garden (y −1, the game's water level) and is about 2.6m deep (swim, dive, breathe through a bamboo tube)
@@ -677,7 +941,172 @@
       info.lordP = [9.5, 25.1, 0]; info.where = { lord: '五階 上段の間' };
       info.coins.push([-20, 2.4, -14], [20, 8.6, -12]);
     }
+    // ---- 無間城: the things in the well (bridges, open stairs, beams, the roofs of the floating rooms), the hall on top, the floors below
+    const quad = (k, a, b, c, d) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 2.4, H = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]) / 2.4;
+      tri(k, [a, b, c, a, c, d, a, c, b, a, d, c], [[0, 0], [L, 0], [L, H], [0, 0], [L, H], [0, H], [0, 0], [L, H], [L, 0], [0, 0], [0, H], [L, H]]); };
+    const flightGeo = F => {
+      const { x, z, y0, y1, dir, n, st, w } = F, rise = (y1 - y0) / n, hw = w / 2, sx = -dir[1], sz = dir[0], L = n * st, k0 = rise / st;
+      const P = (u, v, y) => [x + dir[0] * u + sx * v, y, z + dir[1] * u + sz * v];
+      const bx2 = (u0, u1, v0, v1, ya, yb, k) => { const a = P(u0, v0, 0), b = P(u1, v1, 0); B(Math.min(a[0], b[0]), Math.max(a[0], b[0]), ya, yb, Math.min(a[2], b[2]), Math.max(a[2], b[2]), k); };
+      const mx2 = (u0, u1, v0, v1, ya, yb, k) => { const a = P(u0, v0, 0), b = P(u1, v1, 0); M(Math.min(a[0], b[0]), Math.max(a[0], b[0]), ya, yb, Math.min(a[2], b[2]), Math.max(a[2], b[2]), k); };
+      for (let k = 0; k < n; k++) {
+        const u0 = k * st, u1 = (k + 1) * st + (k === n - 1 ? .02 : 0), yt = y0 + (k + 1) * rise;
+        bx2(u0, u1, -hw + .1, hw - .1, yt - .32, yt, 'none'); mx2(u0 + .02, u1, -hw + .14, hw - .14, yt - .09, yt, F.look || 'yfloor');
+        for (const s of [-1, 1]) bx2(u0, u1, s < 0 ? -hw : hw - .12, s < 0 ? -hw + .12 : hw, yt, yt + 1.05, 'none');        // the rails (solid, so nobody walks off)
+        if (k % 3 === 1) for (const s of [-1, 1]) mx2(u0 + st * .4, u0 + st * .4 + .09, s * (hw - .06) - .045, s * (hw - .06) + .045, yt - .2, yt + 1.02, 'ydark');
+      }
+      // the stringers and the handrails: sloped planks
+      for (const s of [-1, 1]) {
+        const vo = s * hw, vi = s * (hw - .14), top = u => y0 + u * k0 + .14, bot = u => y0 + u * k0 - .5;
+        quad('ydark', P(0, vo, top(0)), P(L, vo, top(L)), P(L, vo, bot(L)), P(0, vo, bot(0))); quad('ydark', P(0, vi, top(0)), P(L, vi, top(L)), P(L, vi, bot(L)), P(0, vi, bot(0)));
+        quad('ydark', P(0, vo, bot(0)), P(L, vo, bot(L)), P(L, vi, bot(L)), P(0, vi, bot(0))); quad('ydark', P(0, vo, top(0)), P(L, vo, top(L)), P(L, vi, top(L)), P(0, vi, top(0)));
+        const hv0 = s * (hw - .01), hv1 = s * (hw - .13), ht = u => y0 + u * k0 + 1.08;
+        quad('ylacq', P(0, hv0, ht(0)), P(L, hv0, ht(L)), P(L, hv1, ht(L)), P(0, hv1, ht(0))); quad('ylacq', P(0, hv0, ht(0) - .08), P(L, hv0, ht(L) - .08), P(L, hv0, ht(L)), P(0, hv0, ht(0)));
+        quad('ylacq', P(0, hv1, ht(0) - .08), P(L, hv1, ht(L) - .08), P(L, hv1, ht(L)), P(0, hv1, ht(0)));
+      }
+    };
+    function mugenExtras() {
+      info.zones.push({ name: '吹き抜け', x0: -MA, x1: MA, z0: -MA, z1: MA });
+      // the open stairs
+      for (const F of flights) flightGeo(F);
+      // bridges: a plank deck with rails both sides, a beam under it
+      for (const b of MZ.bridges) { const q = b.q, y = b.y, alongX = b.sk === 'w' || b.sk === 'e';
+        B(q.x0, q.x1, y - .3, y, q.z0, q.z1, 'yfloor'); M(q.x0, q.x1, y - .02, y, q.z0, q.z1, 'yfloor');
+        if (alongX) { railRun('z', q.z0, q.x0, q.x1, y, 1); railRun('z', q.z1, q.x0, q.x1, y, -1); M(q.x0, q.x1, y - .75, y - .3, (q.z0 + q.z1) / 2 - .25, (q.z0 + q.z1) / 2 + .25, 'ydark'); }
+        else { railRun('x', q.x0, q.z0, q.z1, y, 1); railRun('x', q.x1, q.z0, q.z1, y, -1); M((q.x0 + q.x1) / 2 - .25, (q.x0 + q.x1) / 2 + .25, y - .75, y - .3, q.z0, q.z1, 'ydark'); } }
+      // the floating rooms: the roof is a terrace with tatami and a rail (gaps where the stairs land), dark beams and a lantern below
+      for (const b of MZ.blocks) { const q = b.q, yt = b.yt, t = b.t;
+        M(q.x0 + .35, q.x1 - .35, yt, yt + .02, q.z0 + .35, q.z1 - .35, b.main ? 'ytatami' : 'yfloor'); M(q.x0, q.x1, yt, yt + .015, q.z0, q.z1, 'ydark');
+        M(q.x0 - .12, q.x1 + .12, yt - .3, yt, q.z0 - .12, q.z1 + .12, 'ylacq');
+        for (const [sk, ax, pos, a0, a1, sd] of [['n', 'z', q.z0, q.x0, q.x1, 1], ['s', 'z', q.z1, q.x0, q.x1, -1], ['w', 'x', q.x0, q.z0, q.z1, 1], ['e', 'x', q.x1, q.z0, q.z1, -1]]) {
+          let segs = [[a0, a1]]; for (const g of t.gaps[sk] || []) segs = segs.flatMap(([p, qq]) => { const o = []; if (g[0] > p) o.push([p, Math.min(qq, g[0])]); if (g[1] < qq) o.push([Math.max(p, g[1]), qq]); return o.filter(([p2, q2]) => q2 - p2 > .15); });
+          for (const [p, qq] of segs) railRun(ax, pos, p, qq, yt, sd); }
+        for (const [x, z] of [[q.x0, q.z0], [q.x1, q.z0], [q.x0, q.z1], [q.x1, q.z1]]) M(x - .2, x + .2, b.yb - 1.2, yt + 1.2, z - .2, z + .2, 'ydark');
+        for (let k = 1; k < 4; k++) { const x = q.x0 + (q.x1 - q.x0) * k / 4; M(x - .18, x + .18, b.yb - .75, b.yb - .3, q.z0, q.z1, 'ydark'); }
+        hang((q.x0 + q.x1) / 2, b.yb - 3.6, (q.z0 + q.z1) / 2);
+        if (b.main) { lampAt(q.x0 + 1.2, yt, q.z1 - 1.2); lampAt(q.x1 - 1.2, yt, q.z0 + 1.2);
+          const cx = (q.x0 + q.x1) / 2, cz = (q.z0 + q.z1) / 2; for (let k = 0; k < 6; k++) { const u = cx - 1.5 + k * .6, v = cz + (k % 2 ? .1 : -.1); M(u - .3, u + .3, yt, yt + 1.9, v - .03, v + .03, 'ygold'); }
+          B(cx - 1.8, cx + 1.8, yt, yt + 1.9, cz - .12, cz + .12, 'none'); hide({ k: 'byobu', name: '屏風の陰', p: [cx, yt, cz - .7], eye: [cx + 1.9, yt + .9, cz - .5], yaw: Math.PI, out: [cx + 2.6, yt, cz - 1.2], f: floorOf(yt), exp: 2.6 }); }
+      }
+      // beams across the well, a post where they meet the galleries, now and then a lantern hanging from one
+      for (const b of MZ.beams) { const q = b.q; B(q.x0, q.x1, b.y - .45, b.y, q.z0, q.z1, 'ydark'); M(q.x0, q.x1, b.y - .02, b.y + .02, q.z0 + .05, q.z1 - .05, 'ylacq');
+        for (const e of [b.e0, b.e1]) if (Math.abs(Math.abs(e) - (MA + .5)) < .01) { const [x, z] = b.ax === 'x' ? [Math.sign(e) * (MA + .1), b.c] : [b.c, Math.sign(e) * (MA + .1)]; post(x, z, MY(b.f) - .3, MY(b.f) + MFH - .3, .42); }
+        if (R() < .7) { const u = rrr(-MA + 5, MA - 5); hang(b.ax === 'x' ? u : b.c, b.y - .45 - 2.6, b.ax === 'x' ? b.c : u); } }
+      // rafters in the crawl spaces under each floor (only to be seen from inside)
+      for (let f = 1; f <= 4; f++) for (const b of MZ.regions) { const q = b.q, y = MY(f) + MFH - .3;
+        if (b.ax === 'x') for (let x = q.x0 + 1.5; x < q.x1; x += 3) M(x - .14, x + .14, y - .3, y, q.z0 + .3, q.z1 - .3, 'ydark'); else for (let z = q.z0 + 1.5; z < q.z1; z += 3) M(q.x0 + .3, q.x1 - .3, y - .3, y, z - .14, z + .14, 'ydark');
+        if (b.ax === 'x') M(q.x0, q.x1, y - .5, y - .3, (q.z0 + q.z1) / 2 - .18, (q.z0 + q.z1) / 2 + .18, 'ydark'); else M((q.x0 + q.x1) / 2 - .18, (q.x0 + q.x1) / 2 + .18, y - .5, y - .3, q.z0, q.z1, 'ydark'); }
+      // ---- the fifth floor: a lid over the bands, pillars in the hall, the stair up to the next 区画, the fire (or the general)
+      const y5 = MY(5);
+      for (const q of subAll({ x0: -MW, x1: MW, z0: -MW, z1: MW }, [{ x0: -27, x1: 27, z0: -27, z1: 27 }])) B(q.x0, q.x1, y5 - .3, y5, q.z0, q.z1, 'ydark');
+      for (const [x, z] of [[-14, -14], [14, -14], [-14, 14], [14, 14], [-21, 0], [21, 0], [0, 21]]) { B(x - .55, x + .55, y5, y5 + 9, z - .55, z + .55, MZ.shou ? 'ylacq' : 'ydark'); M(x - .75, x + .75, y5, y5 + .5, z - .75, z + .75, 'ystone'); }
+      { const F = { x: 0, z: -11, y0: y5, y1: y5 + 4.5, dir: [0, -1], n: 15, st: .6, w: 3.4, look: 'ylacq' }; flightGeo(F);
+        B(-3, 3, y5, y5 + 4.5, -26.85, -20, 'ylacq'); M(-2.8, 2.8, y5 + 4.5, y5 + 4.52, -26.6, -20.2, 'ytatami');
+        for (const x of [-2.4, 2.4]) M(x - .22, x + .22, y5 + 4.5, y5 + 8.6, -25.6, -25.2, 'ylacqr'); M(-3.2, 3.2, y5 + 8.2, y5 + 8.6, -25.7, -25.1, 'ylacqr'); M(-3.6, 3.6, y5 + 8.6, y5 + 8.85, -25.75, -25.05, 'ydark');
+        railRun('x', -3, -26.8, -20, y5 + 4.5, 1); railRun('x', 3, -26.8, -20, y5 + 4.5, -1);
+        info.mugen.up = [0, y5 + 4.5, -24]; }
+      for (const [x, z] of [[-24, -24], [24, -24], [-24, 24], [24, 24], [-8, -24], [8, -24]]) candle(x, y5, z);
+      if (!MZ.shou) { const x = 0, z = 6; for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; M(x + Math.cos(a) * 1.3 - .3, x + Math.cos(a) * 1.3 + .3, y5, y5 + .35, z + Math.sin(a) * 1.3 - .3, z + Math.sin(a) * 1.3 + .3, 'yrock'); } M(x - .9, x + .9, y5, y5 + .06, z - .9, z + .9, 'yash'); info.mugen.fire = [x, y5, z]; info.lamps.push({ p: [x, y5 + .8, z], fire: true }); }
+      else info.mugen.shouP = [0, y5, 8];
+      // ---- the floors below, endlessly: the same galleries and fronts going down into the fog (only to look at)
+      for (let d = 1; d <= 3; d++) { const y = MY(1) - d * MFH;
+        for (const q of [{ x0: -MG, x1: MG, z0: -MG, z1: -MA }, { x0: -MG, x1: MG, z0: MA, z1: MG }, { x0: -MG, x1: -MA, z0: -MA, z1: MA }, { x0: MA, x1: MG, z0: -MA, z1: MA }]) M(q.x0, q.x1, y - .4, y, q.z0, q.z1, 'yfloor');
+        for (const [ax, pos] of [['z', -MA], ['z', MA], ['x', -MA], ['x', MA]]) {
+          if (ax === 'z') { M(-MA, MA, y + .95, y + 1.1, pos - .07, pos + .07, 'ylacq'); M(-MA, MA, y - .7, y - .4, pos - .2, pos + .2, 'ydark'); } else { M(pos - .07, pos + .07, y + .95, y + 1.1, -MA, MA, 'ylacq'); M(pos - .2, pos + .2, y - .7, y - .4, -MA, MA, 'ydark'); }
+          for (let u = -MA; u <= MA; u += 2.2) { const [x, z] = ax === 'z' ? [u, pos] : [pos, u]; M(x - .06, x + .06, y, y + 1.1, z - .06, z + .06, 'ydark'); }
+          for (let u = -MA; u <= MA + .1; u += 5.5) { const [x, z] = ax === 'z' ? [u, pos] : [pos, u]; M(x - .2, x + .2, y - .4, y + MFH - .4, z - .2, z + .2, 'ydark'); } }
+        for (const [ax, pos] of [['z', -MG], ['z', MG], ['x', -MG], ['x', MG]]) for (let u = -MG; u < MG - .1; u += 5) {
+          const m = (Math.abs(u * 7 + d * 3) % 3) < 1 ? 'yfusuma' : 'yshoji', [x0, z0] = ax === 'z' ? [u + .1, pos - .06] : [pos - .06, u + .1], [x1, z1] = ax === 'z' ? [u + 4.9, pos + .06] : [pos + .06, u + 4.9];
+          M(x0, x1, y, y + 4.2, z0, z1, m); M(x0, x1, y + 4.2, y + MFH - .4, z0, z1, 'yjuraku'); M(x0, x1, y + 4.2, y + 4.45, z0, z1, 'ydark'); }
+        for (const [x, z] of [[-MA - 1.4, 0], [MA + 1.4, 8], [6, -MA - 1.4], [-10, MA + 1.4]]) info.lamps.push({ p: [x, y + 1.2, z], andon: true, deco: true }); }
+    }
+    function rrr(a, b) { return a + R() * (b - a); }
+
+    // ---- 無間城の調度・隠し・目標
+    function furnishMugen() {
+      const IM = info.mugen, FUR = {
+        座敷: ['toko', 'oshiire', 'tansu', 'byobu'], 次の間: ['oshiire', 'byobu', 'tansu'], 書院: ['toko', 'tana', 'shoin', 'tsukue'], 広間: ['byobu', 'byobu', 'toko', 'candle', 'candle'],
+        詰所: ['yari', 'katana', 'armor', 'oshiire', 'zen'], 控えの間: ['oshiire', 'byobu', 'tsukue'], 納戸: ['tansu', 'tansu', 'nagamochi', 'chest'], 書庫: ['shelf', 'shelf', 'shelf', 'tsukue'],
+        武具蔵: ['armor', 'armor', 'yari', 'katana', 'nagamochi'], 板の間: ['zen', 'mizuya', 'chest', 'barrel'], 仏間: ['butsudan', 'oshiire'], 茶の間: ['mizuya', 'byobu'],
+        寝所: ['tansu', 'byobu', 'katana'], 女中部屋: ['oshiire', 'tansu'], 道場: ['katana', 'yari', 'armor', 'katana'], 御座の間: ['toko', 'tana', 'byobu', 'candle', 'candle'],
+        張り出しの間: ['byobu', 'tsukue'], 宙見の間: ['byobu'], 月見の間: ['tsukue'], 階段の間: ['barrel'], 廊下: [], 中の塊: ['toko', 'byobu', 'candle'], 浮き間: ['tansu', 'nagamochi'], 宙の間: ['oshiire'], 霞の間: ['byobu', 'tansu'] };
+      const band = [], all = [];
+      for (let f = 1; f <= 4; f++) for (const r of MZ.floors[f].rooms) { all.push(r); if (!r.jut && !r.roka && MZ.stairRooms.indexOf(r) < 0) band.push(r); }
+      // the hatches up into the crawl space (天井板) first, so nothing stands under them
+      for (let f = 1; f <= 4; f++) {
+        const L = band.filter(r => r.lv === f && (r.x1 - r.x0) > 3.4 && (r.z1 - r.z0) > 3.4).sort(() => R() - .5).slice(0, 3 + (R() < .4 ? 1 : 0));
+        for (const r of L) { const x = snapH(rrr(r.x0 + 1.5, r.x1 - 1.5)), z = snapH(rrr(r.z0 + 1.5, r.z1 - 1.5)), yc = r.y + r.h, ya = yc + .3;
+          keep(r, { x0: x - 1.3, x1: x + 1.3, z0: z - 1.3, z1: z + 1.3 });
+          M(x - .62, x + .62, yc - .035, yc, z - .62, z + .62, 'yhatch'); for (const s of [-1, 1]) { M(x - .7, x + .7, yc - .06, yc - .02, z + s * .66 - .05, z + s * .66 + .05, 'ydark'); M(x + s * .66 - .05, x + s * .66 + .05, yc - .06, yc - .02, z - .7, z + .7, 'ydark'); }
+          M(x - .62, x + .62, ya, ya + .02, z - .62, z + .62, 'yhatch');
+          IM.hatches.push({ p: [x, r.y, z], top: ya, f, name: r.name, rid: r.id }); }
+      }
+      for (const b of MZ.blocks) if (b.hatch) { const [x, z] = b.hatch, yc = b.yb + b.h; keep(b.r, { x0: x - 1.3, x1: x + 1.3, z0: z - 1.3, z1: z + 1.3 });
+        M(x - .62, x + .62, yc - .035, yc, z - .62, z + .62, 'yhatch'); M(x - .62, x + .62, b.yt + .02, b.yt + .04, z - .62, z + .62, 'yhatch'); M(x - .7, x + .7, b.yt + .015, b.yt + .03, z - .7, z + .7, 'ydark');
+        IM.hatches.push({ p: [x, b.yb, z], top: b.yt, f: floorOf(b.yb), name: b.r.name, rid: b.r.id, roof: true }); }
+      // floor hatches (床下) in pairs on each floor
+      for (let f = 1; f <= 4; f++) { const L = band.filter(r => r.lv === f).sort(() => R() - .5); let a = null;
+        for (const r of L) { const h = yuka(r.id); if (!h || !h.k) continue; if (!a) { a = h; continue; } a.link = h; h.link = a; a = null; } }
+      // furniture by the kind of room, a lamp in most (some stay dark)
+      for (const r of all.concat(MZ.blocks.map(b => b.r))) {
+        const L = FUR[r.name] || FUR.座敷;
+        for (const it of L) place(r.id, it);
+        if (!r.roka && R() < .78) lampIn(r.id); else if (r.roka && R() < .5) lampIn(r.id);
+        if (r.wall === 'gold' && R() < .6) { const [x, z] = center(r); candle(x + (r.x1 - r.x0) * .3, r.y, z); }
+      }
+      for (let f = 1; f <= 4; f++) for (const g of MZ.floors[f].gal) if (R() < .55) { const S = { n: 'n', s: 's', w: 'w', e: 'e' }[g.gal]; place(g.id, R() < .8 ? 'andon' : 'yari', { side: S }); }
+      for (const s of MZ.secret) for (const r of s.stair ? [s.lo, s.hi] : [s.r]) { if (R() < .6) place(r.id, 'candle'); if (R() < .5) place(r.id, 'shelf'); }
+      for (const r of MZ.stairRooms) lampIn(r.id);
+      lampIn('hall', 2); if (MZ.shou) { place('hall', 'armor', { side: 'n' }); place('hall', 'armor', { side: 'n' }); place('hall', 'yari'); } else { place('hall', 'byobu'); place('hall', 'tansu'); }
+      // a spot on the floor of a room, clear of everything
+      const freeSpot = (r, m = 1.2) => { for (let t = 0; t < 30; t++) { const x = snapH(rrr(r.x0 + m, r.x1 - m)), z = snapH(rrr(r.z0 + m, r.z1 - m)), q = { x0: x - .9, x1: x + .9, z0: z - .9, z1: z + .9 };
+        if (FK(r).keep.some(k => ri(k, q)) || FK(r).used.some(k => ri(k, q))) continue; FK(r).used.push(q); return [x, r.y, z]; } return null; };
+      const atticSpot = () => { const f = 1 + Math.floor(R() * 4), b = pick(MZ.regions), q = b.q, x = snapH(rrr(q.x0 + 2, q.x1 - 2)), z = snapH(rrr(q.z0 + 2, q.z1 - 2));
+        const under = rooms.find(r => r.lv === f && !r.bare && x > r.x0 + .3 && x < r.x1 - .3 && z > r.z0 + .3 && z < r.z1 - .3 && r.ceil !== 'none');
+        if (!under || stairs.some(s => RM[s.lo] === under || RM[s.hi] === under)) return null; return [x, under.y + under.h + .3, z, f]; };
+      // treasure: a rich chest in a hidden room, others in a floating room, the crawl space, the rooms
+      const C = IM.chests, secr = MZ.secret.map(s => s.stair ? s.lo : s.r);
+      { const r = pick(secr); const p = r && freeSpot(r, .9); if (p) C.push([...p, 1]); }
+      { const b = pick(MZ.blocks); const p = freeSpot(b.r); if (p) C.push([...p, b.linked ? 0 : 1]); }
+      for (const b of MZ.blocks) if (!b.linked) C.push([(b.q.x0 + b.q.x1) / 2 + 1, b.yt, (b.q.z0 + b.q.z1) / 2, 1]);
+      for (let k = 0; k < 2; k++) { const p = atticSpot(); if (p) C.push([p[0], p[1], p[2], 0]); }
+      for (let k = 0; k < 2; k++) { const r = pick(band); const p = freeSpot(r); if (p) C.push([...p, 0]); }
+      // the aim of this 区画: strike down the 奉行 / or gather three seals (封じ札) from hard places
+      const kind = IM.kind;
+      if (kind === 'ansatsu') { const L = band.filter(r => r.lv >= 3 && (r.x1 - r.x0) * (r.z1 - r.z0) >= 36).sort(() => R() - .5), r = L[0] || band[band.length - 1], [x, z] = center(r);
+        keep(r, { x0: x - 1.5, x1: x + 1.5, z0: z - 1.5, z1: z + 1.5 }); M(x - .9, x + .9, r.y, r.y + .08, z - .9, z + .9, 'ycloth'); info.lordP = [x, r.y, z]; info.where = { lord: `${r.lv + 5 * IM.ku}階 ${r.name}` }; IM.lordRoom = r.id; }
+      else {
+        const S = IM.seals, tb = MZ.blocks.slice().sort((a, b) => b.yt - a.yt)[0];
+        if (tb) S.push({ p: [(tb.q.x0 + tb.q.x1) / 2 - 1, tb.yt, (tb.q.z0 + tb.q.z1) / 2 + .5], where: tb.r.name + 'の屋根' });
+        for (let t = 0; t < 20; t++) { const p = atticSpot(); if (p) { S.push({ p: [p[0], p[1], p[2]], where: `${p[3] + 5 * IM.ku}階の天井裏` }); break; } }
+        { const r = pick(secr); const p = r && freeSpot(r, .8); if (p) S.push({ p, where: r.name }); }
+        while (S.length < 3) { const r = pick(band); const p = freeSpot(r); if (p) S.push({ p, where: r.name }); }
+      }
+      // where the hatches, the hidden rooms are: for the map and the hints
+      IM.secretRooms = secr.map(r => r.id);
+    }
+    function snapH(v) { return Math.round(v * 2) / 2; }
+    function guardsMugen() {
+      const K = info.mugen.ku, TY = () => { const u = R(); return K >= 3 && u < .08 ? 'jonin' : u < .14 + K * .02 ? 'shino' : u < .55 ? 'samu' : 'ashi'; };
+      const nb = id => { const o = []; for (const [k, v] of CN) { const [a, b] = k.split('|'); if (v.some(d => d.t === 'donden')) continue; if (a === id) o.push(b); else if (b === id) o.push(a); } return o.filter(x => RM[x] && !RM[x].bare); };
+      for (let f = 1; f <= 4; f++) {
+        const FL = MZ.floors[f], G = FL.gal, band = FL.rooms.filter(r => !r.jut);
+        for (let k = 0; k < 2; k++) { let r = pick(G); const ids = [r.id]; for (let s = 0; s < 3; s++) { const nx = nb(r.id).filter(x => RM[x].gal && ids.indexOf(x) < 0); if (!nx.length) break; r = RM[pick(nx)]; ids.push(r.id); } if (ids.length > 1) patrol(ids, k ? TY() : 'samu'); else postAt(...spot(ids[0]), Math.atan2(-(RM[ids[0]].x0 + RM[ids[0]].x1) / 2, -(RM[ids[0]].z0 + RM[ids[0]].z1) / 2), TY()); }
+        if (R() < .75) { const g = pick(G), [x, y, z] = spot(g.id); postAt(x, y, z, Math.atan2(-x, -z), 'yumi'); }
+        for (let k = 0; k < 2; k++) { let r = pick(band); const ids = [r.id]; for (let s = 0; s < 2; s++) { const nx = nb(r.id).filter(x => !RM[x].gal && ids.indexOf(x) < 0); if (!nx.length) break; r = RM[pick(nx)]; ids.push(r.id); } if (ids.length > 1) patrol(ids, TY()); }
+        for (let k = 0; k < 1 + Math.min(3, Math.floor(K / 2)) + (f > 2 ? 1 : 0); k++) { const r = pick(band), [x, y, z] = spot(r.id); postAt(x + rrr(-1, 1), y, z + rrr(-1, 1), R() * TAU, TY()); }
+      }
+      for (const b of MZ.blocks) { const cx = (b.q.x0 + b.q.x1) / 2, cz = (b.q.z0 + b.q.z1) / 2;
+        if (b.main || R() < .5) postAt(cx + 1, b.yb, cz + .5, R() * TAU, TY());
+        if (b.linked && (b.main || R() < .5)) postAt(cx - 1.5, b.yt, cz - 1, Math.atan2(-cx, -cz), b.main ? 'mihari' : 'yumi'); }
+      { const F = flights.find(F => F.n > 20) || flights[0]; if (F) patrol(null, TY(), [F.foot, F.top]); }
+      if (info.mugen.kind === 'ansatsu') { const p = info.lordP, r = RM[info.mugen.lordRoom];
+        info.guards.push({ type: 'yaku', x: p[0], y: p[1], z: p[2], yaw: R() * TAU, post: true, target: true });
+        info.guards.push({ type: K >= 2 ? 'jonin' : 'samu', x: Math.min(r.x1 - 1, p[0] + 2.5), y: r.y, z: p[2] + 1.5, yaw: 0, post: true }); info.guards.push({ type: 'samu', x: Math.max(r.x0 + 1, p[0] - 2.5), y: r.y, z: p[2] - 1.5, yaw: Math.PI, post: true }); }
+      if (MZ.shou) { const y5 = MY(5); for (const [x, z, t] of [[-6, 4, 'samu'], [6, 4, 'samu'], [0, 14, 'shino']]) info.guards.push({ type: t, x, y: y5, z, yaw: Math.PI, post: true, keepY: y5 }); }
+    }
     if (SHIRO) furnishShiro();
+    else if (MUGEN) { mugenExtras(); furnishMugen(); }
     else {
       // 台所: kamado, water jars, the sink, firewood, rice bales; the hearth in the 板の間 with an escape hole beside it
       place('doma', 'kamado', { side: 'w' }); place('doma', 'kame'); place('doma', 'kame'); place('doma', 'nagashi', { side: 'n' }); place('doma', 'tawara'); place('doma', 'barrel');
@@ -756,7 +1185,7 @@
     const nodes = [];
     for (const r of rooms) nodes.push(r.nd = { id: r.id, name: r.name, lv: r.lv, x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, y: r.y, h: r.ceil === 'roof' || r.ceil === 'none' ? (r.top || r.y + r.h) - r.y + 4 : r.h, room: true, L: [] });
     // the gardens: free 1.5m cells merged into rectangles
-    if (!SHIRO) { const S = 1.5, X0 = -64.5, Z0 = -52.5, nx = 86, nz = 70, free = new Uint8Array(nx * nz), id = new Int32Array(nx * nz).fill(-1);
+    if (!SHIRO && !MUGEN) { const S = 1.5, X0 = -64.5, Z0 = -52.5, nx = 86, nz = 70, free = new Uint8Array(nx * nz), id = new Int32Array(nx * nz).fill(-1);
       const blk = rooms.filter(r => r.lv <= 1).map(r => grow(r, .9)).concat(obst.map(q => grow(q, .7)), gnd.map(q => grow(q, .3)), [grow({ x0: -52.5, x1: -47.5, z0: -24, z1: 0 }, -1.2)].filter(() => false));
       for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const c = { x0: X0 + i * S, x1: X0 + (i + 1) * S, z0: Z0 + j * S, z1: Z0 + (j + 1) * S }; free[i * nz + j] = blk.some(q => ri(q, c)) ? 0 : 1; }
       let n = 0;
@@ -781,9 +1210,10 @@
     // the node a walker belongs to: the one it stands in, else the nearest within 2.5m (stepping stones, door frames)
     const nodeAt = (x, y, z) => { const n0 = roomAt(x, y, z); if (n0) return n0; let best = null, bd = 2.5;
       for (const n of nodes) { if (n.y > y - .35 || y - .5 - n.y > 1.5) continue; const d = Math.hypot(Math.max(n.x0 - x, 0, x - n.x1), Math.max(n.z0 - z, 0, z - n.z1)); if (d < bd) { bd = d; best = n; } } return best; };
-    for (const s of stairs) links.push({ t: 'stair', a: s.lo, b: s.hi, lo: s.lo, foot: s.foot, top: s.top, rect: s.rect });
+    for (const s of stairs.concat(flights)) links.push({ t: 'stair', a: s.lo, b: s.hi, lo: s.lo, foot: s.foot, top: s.top, rect: s.rect });
+    for (const l of MZ.links) links.push(l);
     for (const p of portals) {
-      if (p.k === 'none') continue;
+      if (p.k === 'none' || p.nolink) continue;
       const r = p.r, ax = p.side === 'n' || p.side === 's' ? 'z' : 'x', pos = p.side === 'n' ? r.z0 : p.side === 's' ? r.z1 : p.side === 'w' ? r.x0 : r.x1, sd = inward(r, ax, pos);
       const pin = ax === 'x' ? [pos + sd * 1.5, r.y, p.u] : [p.u, r.y, pos + sd * 1.5], pout = ax === 'x' ? [pos - sd * 2.4, 0, p.u] : [p.u, 0, pos - sd * 2.4];
       const g = roomAt(pout[0], .5, pout[2]); if (!g || g.room) continue;
@@ -834,7 +1264,7 @@
     const step0 = (e, fx, fy, fz, gx, gy, gz) => {
       const a = nodeAt(fx, fy + .5, fz), b = nodeAt(gx, gy + .5, gz);
       // halfway up a flight: finish it first (stepping off the side runs into the rails)
-      for (const t of stairs) { const r = t.rect; if (fx > r.x0 - .2 && fx < r.x1 + .2 && fz > r.z0 - .2 && fz < r.z1 + .2 && fy > t.foot[1] + .3 && fy < t.top[1] + .4) { if (e) e._nv = null; return b && hops(t.hi, b.id) <= hops(t.lo, b.id) ? t.top : t.foot; } }
+      for (const t of stairs.concat(flights)) { const r = t.rect; if (fx > r.x0 - .2 && fx < r.x1 + .2 && fz > r.z0 - .2 && fz < r.z1 + .2 && fy > t.foot[1] + .3 && fy < t.top[1] + .4) { if (e) e._nv = null; return b && hops(t.hi, b.id) <= hops(t.lo, b.id) ? t.top : t.foot; } }
       if (!a || !b || a === b) { if (e) e._nv = null; return null; }
       if (!e._nv || e._nv.a !== a || e._nv.b !== b) e._nv = { a, b, l: firstLink(a, b), st: 0 };
       const l = e._nv.l; if (!l) return null;
@@ -872,6 +1302,7 @@
       postAt(-8, 24.8, -6, Math.PI / 2, 'samu'); postAt(-8, 24.8, 6, Math.PI / 2, 'shino'); postAt(1, 24.8, -7, Math.PI / 2, 'samu');   // 側近（五階から降りない）
     }
     if (SHIRO) guardsShiro();
+    else if (MUGEN) guardsMugen();
     else {
       patrol(['toza', 'shiki', 'shisha']); patrol(['h3', 'h2', 'h1']); patrol(['oiri', 'wata', 'nk']); patrol(['ita', 'jochu'], 'ashi'); patrol(['roka2', 'tsugi', 'kita2']);
       patrol(null, 'ashi', [[-8, 0, -12], [14, 0, 1], [-14, 0, -2]]);
@@ -889,10 +1320,13 @@
 
     // =========================================================== the way in (and out): the back door of the kitchen
     if (SHIRO) { info.spawn = [0, 1.25, 19]; info.spawnYaw = Math.PI; info.exit = [0, 1.2, 20.4]; }
+    else if (MUGEN) { const r = MZ.start, x = (r.x0 + r.x1) / 2, z = (r.z0 + r.z1) / 2; info.spawn = [x, r.y + .05, z]; info.spawnYaw = Math.atan2(-x, -z); info.exit = [x, r.y, z];
+      const g = MZ.gate.st; info.mugen.gate = { rect: g.rect, y0: MY(4), y1: MY(5), foot: g.foot, top: g.top }; info.mugen.kekkai = { y: MY(5) - .3, A: MA }; info.mugen.Y = [0, 1, 2, 3, 4, 5].map(MY); info.mugen.FH = MFH; info.mugen.A = MA; info.mugen.G = MG; info.mugen.W = MW; info.mugen.shou = MZ.shou;
+      info.mugen.blocks = MZ.blocks.map(b => ({ q: b.q, yb: b.yb, yt: b.yt, name: b.r.name, linked: b.linked })); }
     else { info.spawn = [-52, .05, 33]; info.spawnYaw = Math.PI; info.exit = [-52, 0, 34.4]; }
-    info.rooms = rooms.map(r => ({ id: r.id, name: r.name, lv: r.lv, x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, y: r.y }));
+    info.rooms = rooms.filter(r => !r.bare).map(r => ({ id: r.id, name: r.name, lv: r.lv, x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, y: r.y }));
     info.stairsMap = stairs.map(s => ({ lv: RM[s.lo].lv, x0: s.rect.x0, x1: s.rect.x1, z0: s.rect.z0, z1: s.rect.z1 }));
-    info.floorOf = floorOf; info.FL = SHIRO ? ['地下', '一階', '二階', '三階', '四階', '五階'] : ['地下', '一階', '二階', '三階']; info.floors = SHIRO ? [1, 2, 3, 4, 5] : [0, 1, 2, 3]; info.shiro = SHIRO;
+    info.floorOf = floorOf; info.FL = SHIRO ? ['地下', '一階', '二階', '三階', '四階', '五階'] : MUGEN ? ['下', 1, 2, 3, 4, 5].map((v, i) => i ? `${5 * (opt.ku | 0) + i}階` : '下') : ['地下', '一階', '二階', '三階']; info.floors = SHIRO || MUGEN ? [1, 2, 3, 4, 5] : [0, 1, 2, 3]; info.shiro = SHIRO;
     info.nav = {
       roomAt: (x, y, z) => roomAt(FX * x, y, z),
       step: (e, fx, fy, fz, gx, gy, gz) => { const r = step(e, FX * fx, fy, fz, FX * gx, gy, gz); return r && [FX * r[0], r[1], r[2]]; },
