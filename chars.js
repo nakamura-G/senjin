@@ -349,6 +349,11 @@
       const pouch = G(J.pelvis, .16, -.02, .03); M(box(.08, .1, .06), std(0x6b4a2c, .7), pouch);
       }
       items.perch = G(J.haL, 0, -.06, .02); items.perch.add(miniHawk()); items.perch.scale.setScalar(1.5); items.perch.rotation.set(1.5, 0, 0);
+      // 半弓：左手に持つ（弓を引くときだけ見える）。弓の反りと弦
+      { const bw = G(J.haL, 0, -.07, 0), wd = std(0x5a3a22, .6), R = .5, A = 1.9;
+        M(new T.TorusGeometry(R, .016, 5, 20, A), wd, bw, -R, 0, 0, { r: [0, 0, -A / 2] });
+        M(cyl(.004, .004, 2 * R * Math.sin(A / 2), 4), std(0xe8e0d0, .8), bw, R * Math.cos(A / 2) - R, 0, 0);
+        bw.rotation.set(PI / 2, 0, 0); bw.visible = false; items.bow = bw; }
     }
 
     // weapons: one on the body (sheathed) and one shown in the hand while attacking
@@ -388,9 +393,14 @@
   // ---------- animation ----------
   const JN = ['pelvis', 'spine', 'chest', 'neck', 'head', 'shL', 'elL', 'haL', 'shR', 'elR', 'haR', 'hipL', 'knL', 'anL', 'hipR', 'knR', 'anR'];
   const pose = () => { const p = { y: 0 }; for (const n of JN) p[n] = [0, 0, 0]; return p; };
+  // 弓を引く形：左手で弓を前へ、右手で弦を頬まで引く（r＝放したあと右手が後ろへ抜ける 0〜1）
+  const bowPose = (pt, r) => ({ chest: [0, -.35, 0], spine: [-pt * .3, -.1, 0], pelvis: [0, -.1, 0], neck: [0, .25, 0], head: [0, .15, 0],
+    shL: [-(1.57 + pt), 0, -.25], elL: [0, 0, 0], haL: [0, 0, 0],
+    shR: [-(1.45 + pt) + .4 * r, 0, .35 - .2 * r], elR: [-2.3 + 1.2 * r, 0, 0], haR: [0, 0, 0] });
   const REST_UP = { chest: [.05, .1, 0], spine: [.08, 0, 0], shR: [-.25, 0, -.15], elR: [-.5, 0, 0], haR: [0, 0, 0], shL: [.05, 0, .18], elL: [-.4, 0, 0], haL: [0, 0, 0], pelvis: [0, 0, 0] };
   const K = (t, p) => ({ t, p });
   const ACT = {
+    loose: { dur: .32, keys: [K(0, {}), K(.32, {})] },
     throw: { dur: .36, keys: [
       K(0, { chest: [.05, -.65, 0], spine: [-.05, -.2, 0], shR: [-2.35, 0, -.45], elR: [-1.75, 0, 0], haR: [-.3, 0, 0], shL: [-1.45, 0, .15], elL: [-.15, 0, 0], haL: [0, 0, 0], pelvis: [0, -.15, 0] }),
       K(.07, { chest: [.15, .38, 0], spine: [.2, .15, 0], shR: [-1.55, 0, -.1], elR: [-.12, 0, 0], haR: [.5, 0, 0], shL: [-.3, 0, .35], elL: [-.6, 0, 0], haL: [0, 0, 0], pelvis: [0, .15, 0] }),
@@ -553,7 +563,8 @@
         set('anL', .6, 0, 0); set('anR', .6, 0, 0); set('neck', -.35, 0, 0); set('head', -.2, 0, 0);
       } else if (m === 'carry') {
         const s = Math.sin(t * 2.2);
-        set('shL', -2.95, 0, .16); set('elL', -.15, 0, 0); set('shR', -2.95, 0, -.16); set('elR', -.15, 0, 0); set('haL', -.3, 0, 0); set('haR', -.3, 0, 0);
+        // 鷹が両肩を足で掴んでいる：手は空いている（腕は少し後ろへ流れる）
+        set('shL', .35 + .08 * s, 0, .3); set('elL', -.35, 0, 0); set('shR', .35 - .08 * s, 0, -.3); set('elR', -.35, 0, 0); set('haL', 0, 0, 0); set('haR', 0, 0, 0);
         set('hipL', .15 + .22 * s, 0, .06); set('knL', .3 + .15 * Math.max(0, s), 0, 0); set('hipR', -.1 - .22 * s, 0, -.06); set('knR', .4 + .15 * Math.max(0, -s), 0, 0);
         set('anL', .45, 0, 0); set('anR', .45, 0, 0); set('spine', -.06, 0, 0); set('head', .15, 0, 0);
       } else if (m === 'pull') {
@@ -591,7 +602,9 @@
       // action layer on top (sharp, not smoothed)
       const out = pose(); for (const n of JN) for (let i = 0; i < 3; i++) out[n][i] = cur[n][i]; out.y = cur.y;
       let act = this.act, ap = null, w = 0;
-      if (st.aim) { ap = Object.assign({}, ACT.throw.keys[0].p); ap.shL = [-(1.57 + st.aimPitch), 0, .08]; ap.spine = [-st.aimPitch * .3, -.2, 0]; w = 1; }
+      if (st.aim && st.bow) { ap = bowPose(st.aimPitch, 0); w = 1; }
+      else if (st.aim) { ap = Object.assign({}, ACT.throw.keys[0].p); ap.shL = [-(1.57 + st.aimPitch), 0, .08]; ap.spine = [-st.aimPitch * .3, -.2, 0]; w = 1; }
+      else if (act && act.name === 'loose') { act.t += dt; if (act.t >= act.dur) this.act = act = null; else { const k = act.t / act.dur; ap = bowPose(st.aimPitch || 0, Math.min(1, k * 4)); w = Math.min(1, (act.dur - act.t) / .1); } }
       else if (act) {
         act.t += dt; if (act.t >= act.dur) this.act = act = null;
         else { ap = sample(ACT[act.name], act.t); w = Math.min(1, act.t / .03 + (act.t < .001 ? 1 : 0), (act.dur - act.t) / .08); }
@@ -610,7 +623,9 @@
       const armed = (act && /slash|spin/.test(act.name)) || st.mode === 'slam' || st.mode === 'lunge';
       this.items.hand.visible = !!armed; if (this.items.handL) this.items.handL.visible = !!armed;
       this.items.back.visible = !armed;
-      this.items.kunai.visible = !!st.aim || !!(act && act.name === 'throw' && act.t < .07);
+      const bowOn = !!st.bow && (!!st.aim || !!(act && act.name === 'loose'));
+      this.items.kunai.visible = !bowOn && (!!st.aim || !!(act && act.name === 'throw' && act.t < .07));
+      if (this.items.bow) this.items.bow.visible = bowOn;
       if (this.items.perch) this.items.perch.visible = st.perch !== false && !armed && st.mode !== 'carry';
       // secondary motion
       let top = this.root; for (let i = 0; i < 6 && top.parent && !top.parent.isScene; i++) top = top.parent; top.updateMatrixWorld(true);
