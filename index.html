@@ -86,7 +86,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）。共通の武器（クナイ／手裏剣：3枚が敵の方へ少し曲がって飛び貫通／鉤縄：刺さった所へ引っ張られる）と、キャラごとの専用武器から選ぶ。伊賀＝風魔手裏剣（前へ飛んで戻る、行きと帰りで当たる）・千本（「投」を押している間、細い針を連射。3秒撃てて、撃ち切ると2秒待つ）・目潰し（約10m先で割れ、半径4mの敵が5秒目が見えない。仲間を呼べず、どこから斬っても不意打ち。10秒待ち）／甲賀＝爆符（ワープ不可。3枚まで仕掛け、敵に当たるか「起」で爆発）・焙烙玉（転がって待ち、敵が触れるか「起」で爆ぜる）・撒菱（踏んだ敵が転ぶ）／くノ一＝吹き矢（気づかれずに眠らせる）・煙玉（煙の中は敵から見えない）・毒針（少しずつ体力が減り、仲間を呼ばない）／鷹匠＝半弓・投網（半径3mの敵を4秒止め、空の敵を落とす）・鏑矢（音で敵を呼ぶ。見張りも持ち場を離れる）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 0.75</p></div>
+</div><p id="ver">Ver 0.76</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -1635,7 +1635,7 @@ function coreField(K){const I=K.info;K.castle.bar.visible=false;K.okugi=[];K.che
   const beam=new THREE.Mesh(sealBeamG,bm(0xffd24a,.28)),root=new THREE.Group();root.add(g,beam);root.position.set(o.x,o.y+1.1,o.z);addDyn(root);K.okugi.push({id:o.id,root,g,p:new V(o.x,o.y+1.1,o.z)})}
  const rich=new Set((I.chests||[]).slice(I.sites.length).map(c=>c.join()));
  for(const c of I.chests||[])K.chests.push(makeChest(new V(c[0],c[1],c[2]),rich.has(c.join())));
- const m=save.core.mis,ms=m&&K.sites[m.site];if(m&&m.kind==='kubi')kubiSpawn(K);if(m&&m.kind==='chosa'&&K.sites[m.cs]&&!K.sites[m.cs].done)chosaSetup(K,K.sites[m.cs]);if(ms&&!ms.done){ms.mis=true;setTimeout(()=>{if(kuni===K&&state==='play')banner(`任務：${MISK[m.kind][0]}・${m.n}（地図の青い印）`)},5200)}
+ const m=K.key==='kasumi'?save.core.mis:null,ms=m&&K.sites[m.site];if(m&&m.kind==='kubi')kubiSpawn(K);if(m&&m.kind==='chosa'&&K.sites[m.cs]&&!K.sites[m.cs].done)chosaSetup(K,K.sites[m.cs]);if(ms&&!ms.done){ms.mis=true;setTimeout(()=>{if(kuni===K&&state==='play')banner(`任務：${MISK[m.kind][0]}・${m.n}（地図の青い印）`)},5200)}
  updCoreHud()}
 function learnOkugi(id){if(save.core.sk[id])return;save.core.sk[id]=true;save.core.okugi.push(id);gainXP(30);saveNow();const[n,d]=OKUGI[id];flash('fl',.8);sfx('boom');ringFX(P.pos.clone().add(new V(0,1,0)),6,0xffd24a);burst(P.pos.clone().add(new V(0,1.2,0)),40,14);
  if(kuni&&kuni.okugi)for(const o of kuni.okugi.filter(o=>o.id===id)){scene.remove(o.root);kuni.okugi.splice(kuni.okugi.indexOf(o),1)}applyUpgrades();
@@ -1650,6 +1650,45 @@ function coreFieldTick(dt){const K=kuni;if(!K||!K.okugi)return;coreHazTick(dt);c
  for(const c of K.chests){if(c.open){c.lid.rotation.x+=(-1.6-c.lid.rotation.x)*Math.min(1,dt*6);continue}if(Math.hypot(P.pos.x-c.p.x,P.pos.z-c.p.z)<1.7&&Math.abs(P.pos.y-c.p.y)<2.2)openChest(c)}
  updCoreHud()}
 
+// ==== 道筋のあるステージ（Ver 0.76〜、docs/plan-stage.md）：竹の柵（斬ると開く）・竹の跳ね板・門（拠点の目標を果たすと開く）・焚き火・ゴールの鳥居 ====
+const MICHI=['michi1','michi2','michi3','kasumi'],STAGE_D={michi1:'谷の一本道を歩いて抜ける。村・陣・物見櫓。竹の柵は斬って開け。終わりは崖の祠（壁の巻）',
+ michi2:'崖を登って進む。関所と赤柵砦（侍大将・赤熊と甲賀の牢）。滝の上に水蜘蛛の巻',michi3:'湖を泳いで進む。岩の幕は潜ってくぐる。船着き場と別邸の島（鈴蘭・くノ一）。水の中の洞に二の苦無、岬に天狗の巻',
+ kasumi:'鬼灯城のある広い野。拠点・任務・宝。天守で鬼灯玄蕃が待つ'};
+function stageLock(k){const c=save.core;if(k==='michi2'&&!SK('kabe'))return'壁の巻が要る（霞野の崖の祠）';if(k==='michi3'&&!(SK('mizu')&&c.chars.includes('koga')))return'水蜘蛛の巻と甲賀が要る（赤柵の谷）';if(k==='kasumi'&&!c.chars.includes('kuno'))return'くノ一を助けてから（鬼灯の湖）';return null}
+const stageNext=()=>MICHI.find(k=>!stageLock(k)&&!(save.core.stage||{})[k])||'kasumi';
+const panelStages=navW('stages',function(){const c=save.core,cl=c.stage||{};
+ openDlg('出陣','頭領「どこへ行く」',[...MICHI.map((k,i)=>{const D=KuniMap.DEFS[k],lk=stageLock(k);return{name:`${['一','二','三','四'][i]}　${D.name}${cl[k]?'（抜けた）':''}`,desc:lk?`<span style="color:#b8321f">${lk}</span>`:STAGE_D[k],btn:lk?'封':'出陣',hot:!lk&&k===stageNext(),off:!!lk,fn:()=>{if(lk)return;closeDlg();goKuni(k)}}}),{name:'',desc:'',fn:panelHonjin}])});
+const rtM={};
+function rtSetup(K){const R=K.info.rt;if(!R)return;if(!rtM.bam){rtM.bam=MSM(0x8fae4a,{roughness:.6});rtM.door=MSM(0x5a3a22,{roughness:.8})}const F={fences:[],pads:[],gates:[]};K.rtf=F;
+ const wall=(x,z,ax,w,y0,h,t)=>{const hw=w/2,b=ax==='x'?{min:new V(x-hw,y0,z-t),max:new V(x+hw,y0+h,z+t),s:false}:{min:new V(x-t,y0,z-hw),max:new V(x+t,y0+h,z+hw),s:false};boxes.push(b);bGen++;return b};
+ for(const f of R.fences){const g=addDyn(new THREE.Group()),y0=f.y-1.2,n=Math.round(f.w/.62);for(let i=0;i<n;i++){const t=(i/(n-1)-.5)*f.w,m=new THREE.Mesh(HG.cyl,rtM.bam);m.scale.set(.22,5.2+Math.sin(i*2.3)*.5,.22);m.position.set(f.ax==='x'?t:0,1.4,f.ax==='z'?t:0);m.castShadow=true;g.add(m)}
+  for(const yy of[1.3,2.9]){const m=new THREE.Mesh(HG.box,HM.wood);m.scale.set(f.ax==='x'?f.w:.18,.16,f.ax==='z'?f.w:.18);m.position.set(f.ax==='x'?0:.18,yy,f.ax==='z'?0:.18);g.add(m)}
+  g.position.set(f.x,f.y-1.2,f.z);F.fences.push({...f,g,box:wall(f.x,f.z,f.ax,f.w,y0,5.4,.35),hp:1})}
+ for(const p of R.pads){const g=addDyn(new THREE.Group()),m=new THREE.Mesh(HG.cyl,rtM.bam);m.scale.set(2.6,.3,2.6);m.position.y=.15;g.add(m);for(let k=0;k<6;k++){const s=new THREE.Mesh(HG.box,rtM.bam);s.scale.set(.16,.18,2.4);s.rotation.y=k/6*Math.PI;s.position.y=.34;g.add(s)}
+  const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xb8ff7a,blending:add,depthWrite:false,transparent:true,opacity:.6}));gl.scale.setScalar(4);gl.position.y=.8;g.add(gl);g.position.set(p.x,p.y,p.z);F.pads.push({...p,g,gl,cd:0})}
+ for(const q of R.gates){const s=K.sites[q.site],g=addDyn(new THREE.Group()),d=new THREE.Mesh(HG.box,rtM.door);d.scale.set(q.ax==='x'?q.w:.5,6,q.ax==='z'?q.w:.5);d.position.y=2.6;d.castShadow=true;g.add(d);
+  for(let k=1;k<4;k++){const b=new THREE.Mesh(HG.box,HM.metal);b.scale.set(q.ax==='x'?q.w+.04:.56,.14,q.ax==='z'?q.w+.04:.56);b.position.y=k*1.5;g.add(b)}
+  for(const sg of[-1,1]){const pst=addDyn(new THREE.Mesh(HG.box,HM.wood));pst.scale.set(.9,8.6,.9);pst.position.set(q.x+(q.ax==='x'?sg*(q.w/2+.2):0),q.y+3.3,q.z+(q.ax==='z'?sg*(q.w/2+.2):0));pst.castShadow=true}
+  {const bm2=addDyn(new THREE.Mesh(HG.box,HM.roofDark));bm2.scale.set(q.ax==='x'?q.w+3:1.6,.6,q.ax==='z'?q.w+3:1.6);bm2.position.set(q.x,q.y+7.6,q.z)}
+  g.position.set(q.x,q.y-.4,q.z);F.gates.push({...q,s,g,box:wall(q.x,q.z,q.ax,q.w,q.y-1,8,.4),open:0})}
+ for(const c of K.info.camps||[]){K.homes.push({p:new V(c[0]+2,c[1],c[2]),n:'焚き火',camp:1})}
+ {const G=K.info.goal,root=addDyn(new THREE.Group()),beam=new THREE.Mesh(sealBeamG,bm(0xffd24a,.22));root.add(beam);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffe08a,blending:add,depthWrite:false,transparent:true}));sp.scale.setScalar(5);sp.position.y=2;root.add(sp);root.position.set(G[0],G[1],G[2]);F.goal={p:new V(G[0],G[1],G[2]),root}}}
+function rtFenceHit(c,r){if(!kuni||!kuni.rtf||r<1.2)return;for(const f of kuni.rtf.fences){if(f.hp<=0)continue;const b=f.box,q=c.clone().clamp(b.min,b.max);if(q.distanceTo(c)>r+.8)continue;f.hp=0;const i=boxes.indexOf(b);if(i>=0)boxes.splice(i,1);bGen++;
+ sfx('hit');burst(q.clone().add(new V(0,1,0)),26,10);noiseAt(q,10);f.g.children.forEach((m,k)=>{if(k%2)m.visible=false;else{m.rotation.z=(Math.random()-.5)*1.6;m.rotation.x=(Math.random()-.5)*1.2;m.position.y=.6}});popText(q.clone().add(new V(0,2,0)),'竹の柵を斬り払った',0xc8e6a0)}}
+function backSafe(msg){if(carrying())releaseHawk();if(hook)removeHook();Object.assign(P,{cling:null,glide:false,slam:false,lunge:0,hang:0,dash:0,dsh:0});P.vel.set(0,0,0);P.pos.copy(lastSafe).add(new V(0,.05,0));camPos.copy(P.pos).add(new V(-Math.sin(yaw)*6,3,-Math.cos(yaw)*6));rig.teleport();flash('fl',.5);sfx('warp');banner(msg)}
+function rtTick(dt){const K=kuni,F=K&&K.rtf;if(!F)return;
+ for(const p of F.pads){p.cd-=dt;p.gl.material.opacity=.45+Math.sin(K.t*4)*.2;if(p.cd>0||!P.onGround||Math.hypot(P.pos.x-p.x,P.pos.z-p.z)>1.7||Math.abs(P.pos.y-p.y)>1.2)continue;
+  p.cd=.6;const dh=TH(p.to[0],p.to[1])-p.y,t=(p.vy+Math.sqrt(Math.max(0,p.vy*p.vy-64*dh)))/32,dx=p.to[0]-P.pos.x,dz=p.to[1]-P.pos.z,l=Math.hypot(dx,dz)||1;
+  P.vel.set(dx/l*(l/t),p.vy,dz/l*(l/t));P.onGround=false;P.air=1;sfx('jump');ringFX(new V(p.x,p.y+.3,p.z),2.5,0xb8ff7a);p.g.children[0].scale.y=.12;setTimeout(()=>{p.g.children[0].scale.y=.3},180)}
+ for(const q of F.gates){if(q.open>=1)continue;if(q.open===0&&!(q.s&&(q.s.objDone||q.s.done)))continue;if(q.open===0){const i=boxes.indexOf(q.box);if(i>=0)boxes.splice(i,1);bGen++;sfx('boom');banner(`${q.s.si.name}の先の門が開いた`)}
+  q.open=Math.min(1,q.open+dt*.5);q.g.position.y=q.y-.4-q.open*7.2;if(q.open>=1)q.g.visible=false}
+ {const g=F.goal;g.root.rotation.y+=dt*.6;if(!run.goalT&&Math.hypot(P.pos.x-g.p.x,P.pos.z-g.p.z)<2.6&&Math.abs(P.pos.y-g.p.y)<3){const S=save.core;S.stage=S.stage||{};const first=!S.stage[K.key];S.stage[K.key]=1;run.goalT=2.4;
+   flash('fl',.8);sfx('warp');ringFX(g.p.clone().add(new V(0,1,0)),7,0xffd24a);burst(g.p.clone().add(new V(0,1.5,0)),40,14);banner(`${K.def.name}を抜けた！`);
+   if(first){run.koban+=150;gainXP(80);for(let i=0;i<2;i++)dropItem('rich',g.p.clone().add(new V(0,.6+i*.5,0)))}saveNow()}
+  if(run.goalT){run.goalT-=dt;if(run.goalT<=0){run.goalT=0;fieldEnd('goal');return}}}
+ if(P.water==='swim'&&!K.curT)for(const c of K.info.rt.curtains)if(Math.hypot(P.pos.x-c.x,P.pos.z-c.z)<14){K.curT=1;say(SK('mizu')?'岩の幕が水の中まで下りている。視点を思い切り下げて進むと、潜ってくぐれる':'岩の幕が水の中まで下りている。水蜘蛛の巻があれば潜ってくぐれる');break}
+ // 道の外（崖の上の台地）には道がない：立つと道へ戻す
+ if(P.onGround&&P.water==='none'&&(K.info.L.inRoute(P.pos.x,P.pos.z)>10||P.pos.y-TH(P.pos.x,P.pos.z)>26)){K.offT=(K.offT||0)+dt;if(K.offT>.4){K.offT=0;backSafe('崖の上は深い山で道がない。道へ戻った')}}else K.offT=0}
 // ==== 段3：拠点の役・中継の隠れ家・赤柵砦の侍大将「赤熊」・甲賀の救出 ====
 // 拠点の役：立っている間は霞野じゅうに効き、落とすと消える（落とした拠点は次の遠征でも落ちたまま＝隠れ家。城主を討つと残党が戻る）
 const ROLE={hyoro:{n:'兵糧蔵',on:'拠点と城の兵が多い',off:'兵が減った'},kayaku:{n:'火薬蔵',on:'焙烙担ぎが出る',off:'焙烙担ぎが出なくなった'},kaji:{n:'鍛冶場',on:'侍の鎧が硬く、大盾が出る',off:'侍の鎧が薄くなり、大盾が出なくなった'},
@@ -1661,6 +1700,9 @@ function coreFlag(s){const si=s.si,fl=addDyn(new THREE.Group());fl.position.set(
  const mk=new THREE.Mesh(new THREE.CircleGeometry(.5,20),MSM(0xff5a36));mk.position.set(.85,7,.04);fl.add(pole,cl,mk);s.flag=fl}
 function coreSpawn(K){const add=(s,type,n)=>{const base=s.foes.filter(e=>e.foe&&!e.F.air&&!e.post&&!e.boss);for(let i=0;i<n;i++){const b=base.length?base[(Math.random()*base.length)|0].feet:new V(s.si.x,s.si.y,s.si.z);let x=b.x,z=b.z;
    for(let t=0;t<12;t++){const a=Math.random()*TAU,d=2+Math.random()*3,qx=b.x+Math.cos(a)*d,qz=b.z+Math.sin(a)*d;if(!foeBlk(qx,qz,foeGround(qx,qz,b.y+1))){x=qx;z=qz;break}}s.foes.push(spawnFoe(type,x,foeGround(x,z,b.y+1),z,{site:s}))}};
+ if(K.def.stage){for(const s of K.sites){if(s.done)continue;const a=s.si.add||{};for(const t in a){if(t==='inu')for(let i=0;i<a[t];i++){add(s,'inu',1);const h=s.foes[s.foes.length-1],d=spawnFoe('dog',h.feet.x+1.4,h.feet.y,h.feet.z,{site:s});s.foes.push(d);pairDog(h,d)}
+   else if(t==='hiya'){for(const e of s.foes.filter(e=>e.type==='yumi'&&e.post&&!e.dead).slice(0,a[t]))coreConvert(s,e,'hiya')}else add(s,t,a[t])}}
+  K.roleSee=1;K.alert=0;K.seeMul=1;K.hz=[];K.homes=[];return}
  for(const s of[...K.sites,K.castle]){if(s.done)continue;const k=s.si.kind,c=!!s.isCastle;
   if(roleUp('hyoro'))add(s,'ashi',c?3:2);if(roleUp('kayaku'))add(s,'horo',c||k==='toride'?2:1);if(roleUp('seki')&&!c)add(s,'denrei',1);if(k!=='mura')add(s,'teppo',c||k==='toride'?2:1)}
  for(const s of[...K.sites,K.castle]){if(s.done)continue;const k=s.si.kind,c=!!s.isCastle;
@@ -1673,9 +1715,9 @@ function coreSpawn(K){const add=(s,type,n)=>{const base=s.foes.filter(e=>e.foe&&
 function coreHome(s){const K=kuni,c=K.info.chests[s.si.id];if(!c||s.hide)return;const p=new V(c[0]+2.2,0,c[2]);p.y=foeGround(p.x,p.z,c[1]+1.5);s.hide=p;K.homes.push({p,n:s.si.name});
  const g=new THREE.Group();g.position.copy(p);for(const a of[0,1.1,2.2]){const l=new THREE.Mesh(HG.cyl,HM.wood);l.scale.set(.14,1.1,.14);l.rotation.set(Math.PI/2,a,0);l.position.y=.1;g.add(l)}
  const f=new THREE.Mesh(flameG,flameM);f.scale.setScalar(.6);f.position.y=.05;g.add(f);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffa050,blending:add,depthWrite:false,transparent:true,opacity:.7}));sp.scale.setScalar(3.2);sp.position.y=.7;g.add(sp);addDyn(g);s.homeFire=f}
-function coreSiteDone(s){const S=save.core,id=s.si.id;if(!S.fallen.includes(id))S.fallen.push(id);coreHome(s);
+function coreSiteDone(s){const S=save.core,id=s.si.id,old=!kuni.def.stage;if(old&&!S.fallen.includes(id))S.fallen.push(id);coreHome(s);
  if(s.role){const r=ROLE[s.role];if(s.role==='monomi'){kuni.roleSee=1;kuni.seeMul=1+.12*(kuni.alert||0)}setTimeout(()=>{if(kuni)banner(`${r.n}を落とした：${r.off}`)},3000)}
- if(s.si.koga&&run.kogaFree)rescueKoga();if(s.si.kunoS&&run.kunoFree)rescueKuno();misCheck(s);saveNow();setTimeout(()=>{if(kuni&&state==='play')say(`${s.si.name}は隠れ家になった。焚き火で預ける・休む・里へ帰るができる（地図から早駆けも）`)},s.role?6200:3200)}
+ if(s.si.koga&&run.kogaFree)rescueKoga();if(s.si.kunoS&&run.kunoFree)rescueKuno();if(old)misCheck(s);saveNow();setTimeout(()=>{if(kuni&&state==='play')say(`${s.si.name}は隠れ家になった。焚き火で預ける・休む・里へ帰るができる（地図から早駆けも）`)},s.role?6200:3200)}
 // 赤柵砦：侍大将・赤熊（大太刀で地面ごと叩き斬り、火の筋が走る。叩きつけた刀が地面に刺さっている間は背後ががら空き）と、甲賀の牢
 function coreFort(s){const si=s.si;if(!save.core.chars.includes('koga')){const g=new THREE.Group(),rg=NinjaRig.build('koga',0);g.add(rg.root);addDyn(g);addDyn(rg.chainGroup);g.position.set(...si.koga);g.rotation.y=-Math.PI*.6;s.kcage={g,rig:rg,p:new V(...si.koga)}}
  const B=BOSSA.akakuma,rig=Foes.build('boss','akakuma'),g=rig.root;scene.add(g);const h=new V(...si.boss),hp=B.hp;
@@ -2071,19 +2113,21 @@ function panelMis(sel){uiOpen();const L=misList(),S=save.core;if(sel!==undefined
   <div class="gda">${on?`${UI.sumib('やめる',()=>{S.mis=null;saveNow();panelMis(m.site)})}${UI.inkan('出陣',()=>{closeDlg();goKuni('kasumi')})}`:UI.inkan('受けて出陣',()=>{S.mis={site:m.site,kind:m.kind,n:m.n,cs:m.cs};S.misR=(S.misR||0)+1;saveNow();closeDlg();goKuni('kasumi')})}</div>`}
  UI.screen({title:'任務',mark:'任',say:['頭領','受けた任務の拠点を落とせば、褒美を上乗せしよう。'],...HEAD(),back:['本陣',panelHonjin],body:`<div class="kake mb"><div class="mfs">${boardsH}</div></div><div class="kake md">${det}</div>`})}
 // ---- 本陣 ----
-function honjinMap(){const D=KuniMap.DEFS.kasumi.fixed,S=save.core,W=330,H=210,X=x=>((x+330)/660*W).toFixed(0),Y=z=>((300-z)/620*H).toFixed(0),mis=S.mis;
- const rv=`<path d="M${D.river.map(p=>X(p[0])+' '+Y(p[1])).join(' L')}" stroke="#24405f" stroke-width="5" fill="none" opacity=".4" stroke-linecap="round" stroke-linejoin="round"/>`;
+function honjinMap(key='kasumi'){const D=KuniMap.DEFS[key].fixed,S=save.core,W=330,H=210,X=x=>((330-x)/660*W).toFixed(0),Y=z=>((335-z)/670*H).toFixed(0),mis=key==='kasumi'?S.mis:null;
+ const rv=D.route?D.route.map((pth,i)=>`<path d="M${pth.map(p=>X(p[0])+' '+Y(p[1])).join(' L')}" stroke="${pth.some(p=>p[2]<-1.5)?'#24405f':'#8a6a3a'}" stroke-width="${i?4:7}" fill="none" opacity="${i?.45:.7}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')+(D.isles||[]).map(q=>`<circle cx="${X(q.x)}" cy="${Y(q.z)}" r="${(q.r/660*W).toFixed(1)}" fill="#5b8a3a" opacity=".6"/>`).join('')
+  :`<path d="M${D.river.map(p=>X(p[0])+' '+Y(p[1])).join(' L')}" stroke="#24405f" stroke-width="5" fill="none" opacity=".4" stroke-linecap="round" stroke-linejoin="round"/>`;
  const mt=`<path d="M0 ${H*.3} L40 ${H*.12} L70 ${H*.24} L120 ${H*.02} L160 ${H*.18} L205 ${H*.04} L250 ${H*.2} L300 ${H*.1} L${W} ${H*.22}" fill="none" stroke="#3a322a" stroke-width="2" opacity=".55" stroke-linejoin="round"/>`;
- const KC={yaei:'陣',mura:'村',monomi:'物',toride:'砦',sekisho:'関',tera:'邸'},st=D.sites.map((s,i)=>{const f=S.fallen.includes(i),mi=mis&&mis.site===i,c=mi?'#24405f':f?'#b8321f':'#1c1814';return`<g transform="translate(${X(s.x)} ${Y(s.z)})"><circle r="9" fill="${c}" opacity="${f||mi?1:.75}"/><text y="4.5" fill="#fff" text-anchor="middle" font-family="Daiji,serif" font-size="11">${mi?'任':f?'落':KC[s.kind]||s.name[0]}</text></g>`}).join('');
- const cs=`<g transform="translate(${X(D.castle[0])} ${Y(D.castle[1])})" fill="#1c1814"><rect x="-11" y="2" width="22" height="9"/><path d="M-16 4 L0 -6 L16 4Z"/><rect x="-6" y="-9" width="12" height="5"/><path d="M-11 -7 L0 -15 L11 -7Z"/></g>`;
+ const KC={yaei:'陣',mura:'村',monomi:'物',toride:'砦',sekisho:'関',tera:'邸',yagura:'船'},st=D.sites.map((s,i)=>{const f=!D.route&&S.fallen.includes(i),mi=mis&&mis.site===i,c=mi?'#24405f':f?'#b8321f':'#1c1814';return`<g transform="translate(${X(s.x)} ${Y(s.z)})"><circle r="9" fill="${c}" opacity="${f||mi?1:.75}"/><text y="4.5" fill="#fff" text-anchor="middle" font-family="Daiji,serif" font-size="11">${mi?'任':f?'落':KC[s.kind]||s.name[0]}</text></g>`}).join('');
+ const cs=D.route?`<g transform="translate(${X(D.goal[0])} ${Y(D.goal[2])})"><circle r="10" fill="#c29a3a"/><text y="4.5" fill="#fff" text-anchor="middle" font-family="Daiji,serif" font-size="12">終</text></g>`:`<g transform="translate(${X(D.castle[0])} ${Y(D.castle[1])})" fill="#1c1814"><rect x="-11" y="2" width="22" height="9"/><path d="M-16 4 L0 -6 L16 4Z"/><rect x="-6" y="-9" width="12" height="5"/><path d="M-11 -7 L0 -15 L11 -7Z"/></g>`;
  const sp=`<g transform="translate(${X(D.spawn[0])} ${Y(D.spawn[1])})"><path d="M-7 4 L0 -5 L7 4Z" fill="#5b8a3a"/></g>`;
  return`<svg class="hmap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${mt}${rv}${cs}${st}${sp}</svg>`}
 function panelHonjin(){uiOpen();const c=save.core,ks=save.kuni.kasumi||{done:[]},ok=c.okugi,E=eqOf(),L=misList(),newI=c.gear.some(g=>g.nw)||c.scr.some(s=>s.nw)||(c.parts||[]).some(p=>p.nw);
- const line=ks.boss?'霞野は取り戻した。腕を磨くなら、また行くがいい。':(ks.done||[]).length>=3||c.fallen.length>=3?'霞野の守りは崩れた。北の鬼灯城で、玄蕃を討て。':ok.length?'巻物を取り戻したな。前に届かなかった所を、もう一度見てこい。':'霞野の南の隠れ家から入れ。拠点を落とし、巻物を取り戻せ。';
+ const nx0=stageNext(),line=ks.boss?'玄蕃は討った。腕を磨くなら、また行くがいい。':nx0==='michi1'?'霞野の谷を抜けよ。崖の祠に、壁の巻がある。':nx0==='michi2'?'赤柵の谷の砦に、甲賀が捕らわれている。崖を登って行け。':nx0==='michi3'?'鬼灯の湖の別邸に、くノ一が潜っている。水を渡れ。':(ks.done||[]).length>=3||c.fallen.length>=3?'城下の守りは崩れた。鬼灯城で、玄蕃を討て。':'鬼灯の城下へ。拠点を落とし、天守の玄蕃を討て。';
  const fac=['smith','lib','saiku','mono'].map(k=>{const l=facLv(k),cst=FAC[k].cost[l],avail=k==='smith'||k==='lib'&&facLv('smith')||k==='saiku'&&c.chars.includes('koga')||k==='mono'&&c.chars.includes('kuno'),can=avail&&cst&&haveCost(cst);
   const col={smith:'#4f5761',lib:'#24405f',saiku:'#4d6b34',mono:'#6a3a5a'}[k];return`<div class="fc tile${avail?'':' dim'}"${avail?UI.f(()=>l?({smith:panelSmith2,lib:panelLib,saiku:()=>panelSaiku(),mono:panelMono})[k]():panelBuild(k,panelHonjin)):''}><div class="maru" style="background:${avail?col:'#1c1814'}${can?';box-shadow:0 0 0 3px #c29a3a':''}">${avail?FAC[k].n[0]:'封'}</div><span>${avail?(l?`段${KAN[l]}`:'焼け跡'):'まだ'}</span>${can?UI.kaku('可',{style:'right:-6px;top:-6px'}):''}</div>`}).join('');
  const wi=[E.blade,E.kunai,...E.thr].map(gearOf).filter(Boolean).slice(0,4).map(g=>`<div class="hwi">${UI.wIcon(g.w,{mei:g.mei})}</div>`).join('');
- const body=`<div class="kake hj tile"${UI.f(()=>{closeDlg();goKuni('kasumi')})}>${honjinMap()}<div class="hjt">出陣</div><div class="hjn">霞野<small>　落とした拠点 ${c.fallen.length}/6　奥義 ${ok.length}/5</small></div>${c.mis?`<div class="hjm">任務　${MISK[c.mis.kind][0]}・${c.mis.n}</div>`:''}<div class="hjb">${UI.inkan('出陣',null)}</div></div>
+ const nx=stageNext(),nD=KuniMap.DEFS[nx],ncl=Object.keys(c.stage||{}).length;
+ const body=`<div class="kake hj tile"${UI.f(()=>panelStages())}>${honjinMap(nx)}<div class="hjt">出陣</div><div class="hjn">${nD.name}<small>　${nx==='kasumi'?`落とした拠点 ${c.fallen.length}/6`:`抜けた道 ${ncl}/3`}　奥義 ${ok.length}</small></div>${c.mis?`<div class="hjm">任務　${MISK[c.mis.kind][0]}・${c.mis.n}</div>`:''}<div class="hjb">${UI.inkan('出陣',null)}</div></div>
   <div class="hr"><div class="kake ht tile"${UI.f(()=>panelGear())}><div class="htt">支度</div><div class="hws">${wi}</div><div class="lbl htl">武器・巻物${facLv('saiku')?'・忍具':''}</div>${newI?UI.kaku('新',{style:'right:-6px;top:-8px'}):''}</div>
    <div class="kake ht tile"${UI.f(()=>panelMis())}><div class="htt">任務</div><div class="hms">${L.slice(0,3).map((m,i)=>`<div class="shiraki" style="transform:rotate(${[-3,2,-1][i]}deg);color:${m.kind==='kyushutsu'||m.kind==='mitsu'?'#24405f':'#b8321f'}">${MISK[m.kind][0]}</div>`).join('')}</div><div class="lbl htl">${L.length}件${c.mis?'　受けている 1':''}</div></div>
    <div class="kake hf"><div class="htt">里の再建</div><div class="fcs">${fac}</div></div></div>`;
@@ -2104,9 +2148,9 @@ function panelHome(){uiOpen();const hp=P.hp<P.hpMax,n=CORE?run.haul.length:0;
 function itemIc(it){if(typeof it==='string')return`<span class="mat m-ur">漆</span>`;if(it.t==='gear')return`<div class="bi xs">${UI.wIcon(it.g.w,{mei:it.g.mei})}</div>`;if(it.t==='scr')return scrF(it.s,{sm:1,nw:0,c:null});if(it.t==='part')return partF(it.p,{sm:1,nw:0});return''}
 // ---- 帰り（結果）：巻物に稼ぎ・素材・荷 ----
 function coreResult(how,R,K,k,haul,lost){uiOpen();const KD=K.def,mats=R.mats||{};
- const head=how==='win'?`${KD.name}を平定した`:how==='down'?'倒れた… 里に運ばれた':'里に帰ってきた';
+ const head=how==='win'?`${KD.name}を平定した`:how==='goal'?`${KD.name}を抜けた`:how==='down'?'倒れた… 里に運ばれた':'里に帰ってきた';
  const items=haul.map(it=>`<div class="ri${lost?' lost':''}">${itemIc(it)}</div>`).join('');
- UI.screen({title:head,mark:how==='win'?'平':how==='down'?'倒':'帰',back:null,body:`<div class="makimono rs"><div class="jiku l"></div><div class="jiku r"></div><div class="body scrl">
+ UI.screen({title:head,mark:how==='win'?'平':how==='goal'?'抜':how==='down'?'倒':'帰',back:null,body:`<div class="makimono rs"><div class="jiku l"></div><div class="jiku r"></div><div class="body scrl">
   <div class="rr"><span class="k">小判</span><span class="nn2">${UI.mat('koban')}+${fmtK(k)}</span><span class="k">位</span><span class="nn2">${save.core.lv}<small>　経験 +${R.xp||0}</small></span><span class="k">拠点</span><span class="nn2">${R.sites}</span></div>
   <div class="rr"><span class="k">素材</span>${MATK.filter(m=>mats[m]).map(m=>`${UI.mat(m)}<b>${mats[m]}</b>`).join('')||'<span class="lbl">なし</span>'}</div>
   <div class="rr"><span class="k">荷</span>${haul.length?(lost?`<span class="dn">${how==='down'?'落とした':'置いてきた'}</span>`:'<span class="up">蔵に入った</span>'):'<span class="lbl">なし</span>'}</div><div class="rit">${items}</div>
@@ -2235,7 +2279,7 @@ function scatterGrass(T,A){for(const m of grassMs)scene.remove(m);grassMs.length
 function oob(){const L=TER?KuniMap.PLAY+3:sora?SoraMap.L:run?ARENA:170,p=P.pos;
  for(const k of kunais)if(k.state==='fly'&&(Math.abs(k.pos.x)>L-1||Math.abs(k.pos.z)>L-1)){k.state='hover'}
  const out=Math.abs(p.x)>L+1||Math.abs(p.z)>L+1||p.y<(sora?SoraMap.CLOUD-4:-30)||p.y>(TER||sora?420:220);
- if(!out){if(P.onGround&&P.water==='none'&&Math.abs(p.x)<L-3&&Math.abs(p.z)<L-3)lastSafe.copy(p);return}
+ if(!out){if(P.onGround&&P.water==='none'&&Math.abs(p.x)<L-3&&Math.abs(p.z)<L-3&&!(kuni&&kuni.rt&&kuni.info.L.inRoute(p.x,p.z)>3))lastSafe.copy(p);return}
  if(carrying())releaseHawk();if(hook)removeHook();Object.assign(P,{cling:null,glide:false,slam:false,lunge:0,hang:0,dash:0,dsh:0});P.vel.set(0,0,0);
  p.copy(lastSafe).add(new V(0,.05,0));camPos.copy(p).add(new V(-Math.sin(yaw)*6,3,-Math.cos(yaw)*6));rig.teleport();flash('fl',.5);sfx('warp');if(sora&&p.y<200){banner('雲海に落ちた…　最後に立っていた所へ戻った');if(!godMode){P.hp-=1;run.hitStage=true;if(P.hp<=0){P.hp=0;gameOver()}}}else banner('場外へ出たので戻りました')}
 function leaveKuni(){clearFuses();if(kogaNpc){scene.remove(kogaNpc.g);kogaNpc=null}if(kunoNpc){scene.remove(kunoNpc.g);kunoNpc=null}esmokes.forEach(c=>c.sp.forEach(o=>scene.remove(o)));esmokes.length=0;P.netT=0;leaveYashiki();kuni=null;sora=null;if(fgrass)fgrass.forEach(m=>m.visible=false);setWeather(null);$('cmp').hidden=true;corpses.length=0}
@@ -2514,7 +2558,7 @@ function gunFire(e,mz){const d=e.gt.clone().sub(mz).normalize(),pc=P.pos.clone()
  for(const c of clones)if(!c.gone&&c.pos.clone().add(new V(0,.9,0)).distanceTo(mz.clone().addScaledVector(d,Math.max(0,c.pos.clone().sub(mz).dot(d))))<1)poofClone(c);
  e.gl.visible=false;e.st='reload';e.at=3;popText(e.pos.clone().add(new V(0,.4,0)),'弾込め',0xbfd0e0)}
 // 伝令：気づくと、近くのまだ立っている拠点（なければ城）へ走る。届くとその拠点が騒ぎ、霞野の警戒が1段上がる
-function denreiDest(e){if(!kuni)return null;let best=null,bd=1e9;for(const s of[...kuni.sites,kuni.castle]){if(s===e.site||s.done)continue;const d=Math.hypot(s.si.x-e.feet.x,s.si.z-e.feet.z);if(d<bd){bd=d;best=s}}return best?{s:best,c:new V(best.si.x,best.si.y,best.si.z)}:null}
+function denreiDest(e){if(!kuni)return null;let best=null,bd=1e9;for(const s of[...kuni.sites,kuni.castle]){if(s===e.site||s.done||s.none)continue;const d=Math.hypot(s.si.x-e.feet.x,s.si.z-e.feet.z);if(d<bd){bd=d;best=s}}return best?{s:best,c:new V(best.si.x,best.si.y,best.si.z)}:null}
 function denreiArrive(e,to){e.arrived=true;const s=to.s;if(s.isCastle){for(const o of s.foes)if(!o.dead){o.aware=true;o.sus=1}banner(`伝令が${s.si.name}に知らせを届けた`)}else siteAlarm(s,'伝令が知らせを届けた！');alertUp()}
 // ---- 段4の敵：煙使い（煙の中の仲間は見えない・飛び道具が当たらない。壺を割ると晴れる）・鎖網使い（クナイを絡め取る・網で2秒動けない）
 //      犬使い＋猟犬（犬は伏せ・隠れ身・隠れ場所を嗅ぎ出して吠える。犬使いを倒すと逃げる）・火矢櫓（篝火が灯っている間は火矢。下からは硬い）
@@ -2612,10 +2656,10 @@ function enterKuni(key){initAudio();if(!AW().includes(wi))setW(0);try{ac&&ac.res
  applyTheme(THEMES['k_'+key]);const info=buildKuni(key);
  kuni={key,def:KD,info,lv:lvl,flats:[...info.sites.map(s=>[s.x,s.z,s.r+2]),[info.castle.x,info.castle.z,info.castle.r-8]],dark:KD.time==='night'||KD.time==='nightcity',sites:[],castle:null,sv:kuSave(key),coins:[],t:0,road:roadMask(info.L),boss:null,lordDone:false};
  fgCell='';resetPlayer();P.hp=10;score=0;chain=0;playT=0;applyUpgrades();P.hp=P.hpMax;
- P.pos.set(info.spawn[0],info.spawn[1]+.05,info.spawn[2]);lastSafe.copy(P.pos);yaw=Math.atan2(info.castle.x-P.pos.x,info.castle.z-P.pos.z);camPos.copy(P.pos).add(new V(-Math.sin(yaw)*6,3,-Math.cos(yaw)*6));
+ P.pos.set(info.spawn[0],info.spawn[1]+.05,info.spawn[2]);lastSafe.copy(P.pos);{const f=info.face?[info.face[0],0,info.face[1]]:[info.castle.x,0,info.castle.z];yaw=Math.atan2(f[0]-P.pos.x,f[2]-P.pos.z)}camPos.copy(P.pos).add(new V(-Math.sin(yaw)*6,3,-Math.cos(yaw)*6));kuni.rt=!!info.rt;
  // bases
  for(const si of info.sites){const s={si,foes:[],alarm:false,seen:false,objDone:false,done:false,escape:false,first:!kuni.sv.done.includes(si.id),objs:[]};kuni.sites.push(s);
-  if(KD.core){s.role=ROLE_OF[si.kind]||null;if(si.koga)si.obj=save.core.chars.includes('koga')?'ansatsu':'koga';if(si.kind==='tera'){si.kunoS=1;si.obj=save.core.chars.includes('kuno')?'ansatsu':'kuno'}if(save.core.fallen.includes(si.id)){s.done=s.fallen=true;s.piles=[];coreFlag(s);continue}}
+  if(KD.core){s.role=KD.stage?null:ROLE_OF[si.kind]||null;if(si.koga)si.obj=save.core.chars.includes('koga')?'ansatsu':'koga';if(si.kind==='tera'){si.kunoS=1;si.obj=save.core.chars.includes('kuno')?'ansatsu':'kuno'}if(!KD.stage&&save.core.fallen.includes(si.id)){s.done=s.fallen=true;s.piles=[];coreFlag(s);continue}}
   for(const g of si.guards){const e=spawnFoe(KD.core?coreType(g.type):g.type==='samu'&&g.hat?'yaku':g.type==='shino'&&g.jonin?'jonin':g.type,g.x,g.y,g.z,{yaw:g.yaw,post:g.post,site:s,target:g.target,leader:g.leader});s.foes.push(e)}
   for(const a of si.air)for(let k=0;k<(a.n||1);k++){const e=spawnFoe(a.type,a.x,a.y,a.z,{center:new V(a.x,a.y+k*1.5,a.z),R:a.R*(1-k*.12),site:s});e.ang=k/(a.n||1)*TAU;s.foes.push(e)}
   if(si.scroll){const g=addDyn(scrollG.clone());g.position.set(...si.scroll);g.scale.setScalar(1.2);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd24a,blending:add,depthWrite:false,transparent:true}));sp.scale.setScalar(2.4);g.add(sp);s.scroll={g,p:new V(...si.scroll)}}
@@ -2628,10 +2672,10 @@ function enterKuni(key){initAudio();if(!AW().includes(wi))setW(0);try{ac&&ac.res
  {const C=info.castle,s={si:{name:KD.sub,x:C.x,y:C.y,z:C.z,r:C.r},foes:[],alarm:false,isCastle:true};kuni.castle=s;
   for(const g of C.guards){const e=spawnFoe(g.type,g.x,g.y,g.z,{yaw:g.yaw,post:g.post,site:s});s.foes.push(e)}
   const bar=addDyn(new THREE.Mesh(new THREE.CylinderGeometry(C.barrier,C.barrier,90,48,1,true),new THREE.MeshBasicMaterial({color:0x7a2aff,transparent:true,opacity:.14,side:THREE.DoubleSide,depthWrite:false,blending:add})));
-  bar.position.set(C.x,C.y+30,C.z);s.bar=bar;bar.visible=kuni.sv.done.length<3&&!kuni.sv.boss}
+  bar.position.set(C.x,C.y+30,C.z);s.bar=bar;bar.visible=kuni.sv.done.length<3&&!kuni.sv.boss&&!C.none;s.none=!!C.none}
  for(const a of info.air)if(!a.site){for(let k=0;k<(a.n||1);k++){const e=spawnFoe(a.type,a.x,a.y,a.z,{center:new V(a.x,a.y,a.z),R:a.R});e.ang=k*2}}
  for(const p of info.patrols)for(let k=0;k<p.n;k++){const q=p.pts[0];const e=spawnFoe(k===2?'samu':'ashi',q[0]+k*1.2,q[1],q[2]+k*.8,{path:p.pts});e.pi=Math.min(p.pts.length-1,k)}
- if(KD.core)coreSpawn(kuni);
+ if(KD.core)coreSpawn(kuni);if(kuni.rt)rtSetup(kuni);
  // hidden koban of this land, fire glows, the seal (25% → 45%: it's a big land)
  (info.fuda||[]).forEach(c=>dropFuda(new V(c[0],c[1]+.3,c[2]),'',true));
 
@@ -2645,7 +2689,7 @@ function enterKuni(key){initAudio();if(!AW().includes(wi))setW(0);try{ac&&ac.res
   const cs=enemies.filter(e=>e.foe&&!e.F.air&&e.site&&!e.target&&!e.post);if(rarePool().length&&cs.length&&sr()<.5){const pool=rarePool();makeCarrier(cs[Math.floor(sr()*cs.length)],pool[Math.floor(sr()*pool.length)].id)}}
  setWeather(KD.time==='rain'?'rain':KD.snow?'snow':null);if(KD.time==='mist'){scene.fog.near=12}
  state='play';$('ov').hidden=true;$('dlg').hidden=true;$('howto').hidden=true;$('ov').classList.remove('help');$('helpBtn').textContent='操作説明';$('hud').hidden=false;$('cmp').hidden=false;last=performance.now();
- $('scr').textContent='';fieldGrass(true);if(KD.core)coreField(kuni);banner(`${KD.name}　隠れ家に着いた`);setTimeout(()=>{if(kuni&&kuni.key===key&&state==='play')say(KD.core?(kuni.sv.boss?`${KD.name}は取り戻した。巻物と宝箱を探し、腕を磨け`:`拠点を落とし、奪われた奥義の巻（上の「奥」）を取り戻せ。北の${KD.sub}にはいつでも挑める`):kuni.sv.boss?`${KD.name}はもう平定した。拠点を落として小判や術符を集められる。`:kuni.sv.done.length>=3?`結界は解けている。北の${KD.sub}で${KD.bossName}が待つ。`:`拠点を3つ落とすと、北の${KD.sub}を覆う結界が解ける（拠点 ${kuni.sv.done.length}/3）。地図はメニューか上の方位から`)},2600);
+ $('scr').textContent='';fieldGrass(true);if(KD.core)coreField(kuni);banner(`${KD.name}　隠れ家に着いた`);setTimeout(()=>{if(kuni&&kuni.key===key&&state==='play')say(KD.stage?`${KD.name}：谷の道を進み、${KD.sub}を目指せ（上の帯の「終」）`:KD.core?(kuni.sv.boss?`${KD.name}は取り戻した。巻物と宝箱を探し、腕を磨け`:`拠点を落とし、奪われた奥義の巻（上の「奥」）を取り戻せ。北の${KD.sub}にはいつでも挑める`):kuni.sv.boss?`${KD.name}はもう平定した。拠点を落として小判や術符を集められる。`:kuni.sv.done.length>=3?`結界は解けている。北の${KD.sub}で${KD.bossName}が待つ。`:`拠点を3つ落とすと、北の${KD.sub}を覆う結界が解ける（拠点 ${kuni.sv.done.length}/3）。地図はメニューか上の方位から`)},2600);
  if(run.copy)openPick(false,'術符の写し：最初の術符を1つ選ぶ')}
 function siteOf(p,m=0){if(!kuni)return null;let best=null,bd=1e9;for(const s of kuni.sites){const d=Math.hypot(p.x-s.si.x,p.z-s.si.z)-s.si.r;if(d<m&&d<bd){bd=d;best=s}}return best}
 function siteObjMark(s){const si=s.si;if(s.objDone)return null;if(si.obj==='kuno'){if(s.ksc)return[s.ksc.p,'密'];return null}if(si.obj==='ansatsu'&&si.kunoS){const b=s.foes.find(e=>e.mid&&!e.dead);if(b)return[b.pos.clone().add(new V(0,1.5,0)),'将']}if(si.obj==='koga'){if(run.kogaKey&&s.kcage)return[s.kcage.p.clone().add(new V(0,1.4,0)),'牢'];const b=s.foes.find(e=>e.mid&&!e.dead);if(b)return[b.pos.clone().add(new V(0,1.5,0)),'将'];return null}if(si.obj==='ansatsu'&&si.koga){const b=s.foes.find(e=>e.mid&&!e.dead);if(b)return[b.pos.clone().add(new V(0,1.5,0)),'将']}if(si.obj==='mitsu'&&s.scroll)return[s.scroll.p,'密'];if(si.obj==='kyushutsu'&&s.cage)return[s.cage.p.clone().add(new V(0,1.4,0)),'牢'];
@@ -2663,7 +2707,7 @@ const STORY={
  heitei:['鬼灯玄蕃を討ったか……よくやった。霞野は鬼灯の手から離れた。','だが鬼灯の旗は、まだ他の国にも立っている。散った仲間も、全員は戻っておらぬ。','里を建て直し、腕を磨け。霞野の残党は落とした拠点にまた戻ってくる。巻物と宝は、何度でも取りに行ける。'],
  core:['……目が覚めたか。昨夜、霞野の鬼灯家が夜討ちをかけてきた。里は焼かれ、仲間は散り散りになり、何人かは連れ去られた。','残ったのは、わしとおぬしと、この本陣だけだ。忍の奥義を記した巻物も、霞野のあちこちに持ち去られた。','まずは霞野へ。巻物を取り戻せば、届かなかった所へ届くようになる。宝箱の荷は、隠れ家に預けるか無事に帰るまで、おぬしの物ではない。倒れれば落とす。','出陣は本陣のわしに言え。'],
  pro:['六つの国に城主を置き、民から米も刀も取り上げている者がいる。自らを「天下人」と名乗る魔王だ。','閃の里の忍よ。国々に忍び込み、拠点を落として城の結界を解け。そして城主を討て。','まずは山の国。任務所の天下絵図から出陣せよ。'],
- order:{kasumi:'霞野は鬼灯家の地だ。南の隠れ家から入り、拠点を落とせ。崖の上の祠、物見の大櫓、滝の上……奪われた巻物は、届きにくい所に置かれている。',yama:'山の国は鬼武者・岩鉄が砦で街道を塞いでいる。拠点を3つ落とし、城の結界を破れ。',
+ order:{michi1:'霞野の谷を北へ抜けよ。道は一本だが、鬼灯の兵が村と陣を押さえている。竹の柵は斬れ。谷の果ての崖の祠に、壁の巻がある。',michi2:'赤柵の谷は崖また崖だ。壁の巻で登れ。砦の牢に甲賀が捕らわれている。鍵は侍大将の赤熊が持つ。',michi3:'鬼灯の湖は水の道だ。岩の幕は潜ってくぐれ。島の別邸に、くノ一が女中に化けて潜っている。',kasumi:'鬼灯の城下は鬼灯家の地だ。南の隠れ家から入り、拠点を落とせ。天守で鬼灯玄蕃が待つ。',yama:'山の国は鬼武者・岩鉄が砦で街道を塞いでいる。拠点を3つ落とし、城の結界を破れ。',
   take:'竹の国の剣豪・刃風は、関所で旅人を斬っているという。夕暮れの竹林に紛れて行け。',
   mizu:'湖の国では水軍が舟を押さえ、里に米が届かぬ。雨音がおぬしの足音を消してくれよう。',
   kiri:'霧の国の山には天狗が棲む。空からも見張られていると思え。',
@@ -2763,12 +2807,12 @@ function fieldTick(dt,rdt){const K=kuni;if(!K)return;K.t+=dt;fieldGrass();updCor
  // the mark: the current objective (inside a base) / escape / the castle
  {const s=siteOf(P.pos,60);let m=null;if(s&&!s.done){if(s.escape)m=null;else m=siteObjMark(s)}
   if(!m&&K.boss&&!K.boss.dead)m=null;if(m)markAt(m[0].clone().add(new V(0,1.2,0)),m[1]);else if(!sealO)$('exk').hidden=true}
- coreFieldTick(dt);updCompass();updSeal(dt);updDrafts(dt);updFlames(K.t);
+ coreFieldTick(dt);rtTick(dt);if(!kuni)return;updCompass();updSeal(dt);updDrafts(dt);updFlames(K.t);
  const done=K.sites.filter(s=>s.done).length,cur=siteOf(P.pos,30);
  $('wv').textContent=`${K.def.name}　`+(cur&&!cur.done?`${cur.si.name}${cur.role?`【${ROLE[cur.role].n}】`:''}${cur.mis?'【任務】':''}：${cur.escape?'脱出せよ':OBJ[cur.si.obj]}${cur.mm&&!K.sv.mm?(cur.seen?'（密命失敗）':'（密命：見つかるな）'):''}`:K.boss&&!K.boss.dead?`${K.def.bossName}を討て`:`拠点 ${done}/${K.sites.length}`)+`　小判${fmtK(run.koban)}`}
 function pileHit(s,p,n){if(p.burnt)return;p.hp-=n;burst(p.p,8,6);sfx('hit');if(p.hp<=0){p.burnt=true;p.g.children.forEach(m=>m.material=HM.roofDark);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xff6a1a,blending:add,depthWrite:false,transparent:true}));sp.scale.setScalar(6);sp.position.y=1.5;p.g.add(sp);
   ringFX(p.p,4,0xff6a1a);burst(p.p,24,12);noiseAt(p.p,22);const left=s.piles.filter(q=>!q.burnt).length;if(left)banner(`兵糧に火を放った（残り${left}）`);else objDone(s,'兵糧を焼き払った！')}}
-function fieldPotHit(c,r){if(ysk){beamHit(c,r);for(const l of ysk.lamps)if(!l.out&&!l.hang&&l.v.distanceTo(c)<r+1)yLampOut(l);return}if(!kuni)return;for(const f of kuni.bonfires||[])if(!f.out&&Math.hypot(f[0]-c.x,f[2]-c.z)<r+1&&Math.abs(f[1]-c.y)<2.5)putOut(f);for(const g of kuni.kegs||[])if(!g.lit&&g.p.distanceTo(c)<r+1.2){g.lit='wait';sparks.push({sp:null,a:g.p.clone(),b:g.p.clone(),t:0,q:{k:'keg',o:g,p:g.p},m:1})}for(const s of kuni.sites){if(s.si.obj!=='yakiuchi'||s.objDone)continue;for(const p of s.piles)if(!p.burnt&&p.p.distanceTo(c)<r+1.8)pileHit(s,p,r>3?3:1)}}
+function fieldPotHit(c,r){if(ysk){beamHit(c,r);for(const l of ysk.lamps)if(!l.out&&!l.hang&&l.v.distanceTo(c)<r+1)yLampOut(l);return}if(!kuni)return;for(const f of kuni.bonfires||[])if(!f.out&&Math.hypot(f[0]-c.x,f[2]-c.z)<r+1&&Math.abs(f[1]-c.y)<2.5)putOut(f);for(const g of kuni.kegs||[])if(!g.lit&&g.p.distanceTo(c)<r+1.2){g.lit='wait';sparks.push({sp:null,a:g.p.clone(),b:g.p.clone(),t:0,q:{k:'keg',o:g,p:g.p},m:1})}for(const s of kuni.sites){if(s.si.obj!=='yakiuchi'||s.objDone)continue;for(const p of s.piles)if(!p.burnt&&p.p.distanceTo(c)<r+1.8)pileHit(s,p,r>3?3:1)}rtFenceHit(c,r)}
 // ---- 屋敷 (the story's 密命): sneak through a mansion of several floors (yashiki.js) without being found.
 // Hide in chests and closets (P.hide), peek through sliding doors (P.peek), turn hidden doors (どんでん返し).
 const YM=(()=>{const cv=(f)=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');f(g);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;t.encoding=THREE.sRGBEncoding;return t};
@@ -2880,7 +2924,7 @@ function soraTalk(s){
  if(s.kind==='home')openDlg('雲上の祠',`稼ぎ 小判${fmtK(run.koban)}　落とした砦 ${run.sites}`,[{name:'里へ帰る',desc:'稼いだ小判を持って帰る（術符はここまで）',btn:'帰る',hot:true,fn:()=>{closeDlg();skyEnd('home')}},
   {name:'祠で休む',desc:P.hp<P.hpMax?`体力を全快する（${P.hp}/${P.hpMax}）`:'体力は満ちている',btn:'休む',off:P.hp>=P.hpMax,fn:()=>{P.hp=P.hpMax;closeDlg();banner('体力が全快した')}}],'')}
 // ---- 段4：鬼灯城の天守（中は屋敷の仕組みの5階、最上階に城主・鬼灯玄蕃） ----
-function coreKeepDoor(K){if(!K.def.core||!K.info.castle)return;const C=K.info.castle,z=C.z+8,g=addDyn(new THREE.Group());g.position.set(C.x,C.y,z-.06);
+function coreKeepDoor(K){if(!K.def.core||!K.info.castle||K.info.castle.none)return;const C=K.info.castle,z=C.z+8,g=addDyn(new THREE.Group());g.position.set(C.x,C.y,z-.06);
  for(const s of[-1,1]){const d=new THREE.Mesh(HG.box,MSM(0x2a1810,{roughness:.7}));d.scale.set(1.5,3.8,.14);d.position.set(s*.78,1.9,0);g.add(d);for(let u=0;u<3;u++){const b=new THREE.Mesh(HG.box,MSM(0xc8a040,{metalness:.6,roughness:.35}));b.scale.set(1.3,.1,.06);b.position.set(s*.78,.7+u*1.2,-.09);g.add(b)}}
  const fr=new THREE.Mesh(HG.box,MSM(0x1a100a,{roughness:.7}));fr.scale.set(3.6,.4,.3);fr.position.set(0,4,0);g.add(fr);
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xff7a3a,blending:add,depthWrite:false,transparent:true,opacity:.45}));sp.scale.setScalar(5);sp.position.set(0,2,-.4);g.add(sp);K.keepDoor=new V(C.x,C.y,z-1.2)}
@@ -3099,7 +3143,7 @@ function updCompass(){const box=$('cmp');if(!kuni){box.hidden=true;return}const 
  // items: [angle, text, class, priority(lower first), distance]; overlapping labels give way to closer/more important ones
  const put=(a,txt,cls,pr,d)=>{let da=a-yw;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>1.25)return;its.push({x:W/2-da/1.25*W/2,txt:txt+(d!=null&&Math.abs(da)<.35?`<b>${Math.round(d)}</b>`:''),cls,pr})};
  for(const s of kuni.sites){const dx=s.si.x-P.pos.x,dz=s.si.z-P.pos.z,d=Math.hypot(dx,dz);if(d<s.si.r*.6)continue;put(Math.atan2(dx,dz),KMARK[s.si.kind],s.done?'done':s.mm&&!kuni.sv.mm?'mm':kuni.sv.done.includes(s.si.id)?'old':'foe',s.done?2000+d:d,d)}
- {const C=kuni.info.castle,dx=C.x-P.pos.x,dz=C.z-P.pos.z,d=Math.hypot(dx,dz);if(d>40)put(Math.atan2(dx,dz),'城',kuni.castle.bar.visible?'lock':'foe',kuni.castle.bar.visible?1500:-1,d)}
+ {const C=kuni.info.castle,dx=C.x-P.pos.x,dz=C.z-P.pos.z,d=Math.hypot(dx,dz);if(C.none){if(d>8)put(Math.atan2(dx,dz),'終','oku',-3,d)}else if(d>40)put(Math.atan2(dx,dz),'城',kuni.castle.bar.visible?'lock':'foe',kuni.castle.bar.visible?1500:-1,d)}
  {const h=kuni.info.home,dx=h[0]-P.pos.x,dz=h[2]-P.pos.z,d=Math.hypot(dx,dz);if(d>25)put(Math.atan2(dx,dz),'家','home',2500,d)}
  if(kuni.okugi){for(const o of kuni.okugi){const dx=o.p.x-P.pos.x,dz=o.p.z-P.pos.z,d=Math.hypot(dx,dz);if(d>6)put(Math.atan2(dx,dz),'奥','oku',-2,d)}for(const c of kuni.chests){if(c.open)continue;const dx=c.p.x-P.pos.x,dz=c.p.z-P.pos.z,d=Math.hypot(dx,dz);if(d>4&&d<90)put(Math.atan2(dx,dz),'宝','chest',d+500,d)}}
  [['北',0],['東',-Math.PI/2],['南',Math.PI],['西',Math.PI/2]].forEach(([t,a])=>put(a,t,'dir',3000));
@@ -3114,13 +3158,14 @@ function panelMap(){if(!kuni)return;const T=TER,N=T.N,c=document.createElement('
  g.putImageData(im,0,0);const X=x=>(N-1-(x-T.X0)/T.S)*S,Z=z=>(N-1-(z-T.X0)/T.S)*S;g.font='bold 15px sans-serif';g.textAlign='center';g.textBaseline='middle';
  const tag=(x,z,t,bg)=>{g.fillStyle=bg;g.beginPath();g.arc(X(x),Z(z),10,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();g.fillStyle='#fff';g.fillText(t,X(x),Z(z)+1)};
  for(const s of kuni.sites)tag(s.si.x,s.si.z,KMARK[s.si.kind],s.done?'#c8a020':s.mis?'#2a7ad8':s.mm&&!kuni.sv.mm?'#7a3ac8':kuni.sv.done.includes(s.si.id)?'#8a7a40':'#b03020');
- tag(kuni.info.castle.x,kuni.info.castle.z,'城',kuni.castle.bar.visible?'#6a3a9a':'#b03020');tag(kuni.info.home[0],kuni.info.home[2],'家','#2b6a4a');
+ if(kuni.info.castle.none){tag(kuni.info.castle.x,kuni.info.castle.z,'終','#c8a020');for(const c of kuni.info.camps||[])tag(c[0],c[2],'火','#2b6a4a')}else tag(kuni.info.castle.x,kuni.info.castle.z,'城',kuni.castle.bar.visible?'#6a3a9a':'#b03020');tag(kuni.info.home[0],kuni.info.home[2],'家','#2b6a4a');
  for(const d of kuni.drafts||[]){g.fillStyle='rgba(120,220,255,.85)';g.strokeStyle='#fff';g.lineWidth=1;g.beginPath();g.arc(X(d.x),Z(d.z),5,0,TAU);g.fill();g.stroke()}
  if(sealO)tag(sealO.pos.x,sealO.pos.z,'封','#7a2aff');
  if(CORE&&kuni.def.core){if(facLv('mono')>=1)for(const c of kuni.chests||[])if(!c.open)tag(c.p.x,c.p.z,'宝',c.rich?'#b8862a':'#8a6a3a');if(facLv('mono')>=2)for(const o of kuni.okugi||[])tag(o.p.x,o.p.z,'奥','#c8a020');if(kuni.kubi&&!kuni.kubi.dead)tag(kuni.kubi.pos.x,kuni.kubi.pos.z,'首','#8a1a1a');for(const q of kuni.chosa||[])if(!q.done)tag(q.p.x,q.p.z,'見','#2a7ad8');
   if(facLv('mono')>=2){g.font='bold 12px sans-serif';for(const s of kuni.sites)if(!s.done){const n=s.foes.filter(e=>!e.dead).length;g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=3;g.strokeText(`兵${n}`,X(s.si.x),Z(s.si.z)+20);g.fillText(`兵${n}`,X(s.si.x),Z(s.si.z)+20)}g.font='bold 15px sans-serif'}}
  g.save();g.translate(X(P.pos.x),Z(P.pos.z));g.rotate(-yaw);g.fillStyle='#ff5a36';g.strokeStyle='#fff';g.beginPath();g.moveTo(0,-11);g.lineTo(7,8);g.lineTo(0,4);g.lineTo(-7,8);g.closePath();g.fill();g.stroke();g.restore();
  const rows=[{name:'隠れ家へ戻る',desc:'地図の「家」へ一瞬で移動する',btn:'移動',fn:()=>{closeDlg();fastTo(kuni.info.home)}}];
+ for(const c of kuni.info.camps||[])rows.push({name:'焚き火へ',desc:'道の途中の焚き火へ一瞬で移動する（預ける・休む・帰る）',btn:'移動',fn:()=>{closeDlg();fastTo([c[0]+2,c[1],c[2]+1.5])}});
  for(const s of kuni.sites)if(s.done)rows.push({name:`${s.si.name}へ`,desc:CORE?'落とした拠点の隠れ家へ一瞬で移動する（預ける・休む・帰る）':'落とした拠点へ一瞬で移動する',btn:'移動',fn:()=>{closeDlg();const h=s.hide;fastTo(h?[h.x+1.8,h.y,h.z]:[s.si.x,s.si.y,s.si.z-4])}});
  openDlg(`${kuni.def.name}の地図`,`拠点 ${kuni.sites.filter(s=>s.done).length}/${kuni.sites.length}（平定まで ${Math.min(3,kuni.sv.done.length)}/3）`,rows,'赤＝敵の拠点　紫の拠点＝密命（見つからずに落とす）　金＝今回落とした拠点　紫＝結界　家＝隠れ家　水色の点＝上昇気流（凧で乗ると高く昇る）');
  // landscape: the map on the left (as tall as the screen allows), the fast-travel list on the right
@@ -3201,7 +3246,7 @@ function update(dt,rdt){if(P.hide||P.peek||P.don){playT+=rdt;P.inv-=dt;chainT-=d
   updExit(dt);updSeal(dt)}else hubTick(dt,rdt);
  if(state!=='play')return;
  $('hp').style.width=P.hp/P.hpMax*100+'%';$('sc').textContent=score.toLocaleString();$('ch').textContent=chain>1?chain+'連':'';
- if(run){if(!run.mode)$('bTalk').hidden=true;const boss=enemies.find(e=>e.boss&&!e.dead);$('bbw').hidden=!boss;if(boss)$('bb').style.width=boss.hp/boss.max*100+'%';
+ if(run){if(!run.mode)$('bTalk').hidden=true;const boss=enemies.find(e=>e.boss&&!e.dead&&(!e.mid||e.awake||e.aware));$('bbw').hidden=!boss;if(boss)$('bb').style.width=boss.hp/boss.max*100+'%';
   if(!run.mode)$('wv').textContent=`${run.i+1}/${STAGES} ${theme().name}　`+(exitO?'出口へ':waveT>0&&wave===0?'':`第${wave}/${stageWaves()}波　残り${enemies.filter(e=>!e.dead).length}`)+`　小判${fmtK(run.koban)}`}$('bSkill').style.setProperty('--c',Math.max(0,skCd/2.2))}
 
 const portrait=matchMedia('(orientation: portrait)');
