@@ -1,55 +1,56 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>無間城 継ぎ接ぎの階（俯瞰図）</title><style>
+<title>無間城 御殿の階（俯瞰図）</title><style>
 html,body{margin:0;height:100%;background:#f4efe4;overflow:hidden;font-family:"Hiragino Sans",sans-serif}
 #v{position:fixed;inset:0}#lb{position:fixed;inset:0;pointer-events:none}
 .l{position:absolute;transform:translate(-50%,-50%);font-weight:700;color:#2b2620;font-size:13px;white-space:nowrap;text-shadow:0 0 3px #fffaf0,0 0 3px #fffaf0,0 0 2px #fffaf0}
-.l.s{font-size:10.5px;color:#5a2a7a}.l.t{color:#b8342a;font-size:15px}
+.l.s{font-size:10.5px;color:#5a2a7a}.l.t{color:#b8342a;font-size:15px}.l.m{color:#1f4f8a;font-size:11px}
 #ui{position:fixed;left:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap}
 #ui button{font:13px "Hiragino Sans",sans-serif;border:1.5px solid #2b2620;background:#fffaf0;border-radius:14px;padding:3px 10px}
 #ui button.on{background:#2b2620;color:#fffaf0}
 #cap{position:fixed;right:10px;bottom:8px;font-size:12px;color:#5d5348;background:#fffaf0cc;padding:4px 8px;border-radius:6px}
 </style></head><body><div id="v"></div><div id="lb"></div>
 <div id="ui"><button id="bR">回す</button><a href="mugen.html" style="font-size:13px;align-self:center">← 構造図へ</a></div>
-<div id="cap">無間城「継ぎ接ぎの階」俯瞰の切断図（天井と上の階を外した図）　紫＝隠し通路　緑＝隠れ場所　赤＝敵　金の輪＝家老　×の襖＝偽の襖</div>
+<div id="cap">無間城「御殿の階」俯瞰の切断図（天井と上の階を外した図）　紫＝隠し通路・隠し扉　茶の点線＝床下の道　青＝中二階と天井裏の道　緑＝隠れ場所　赤＝敵　金の輪＝城主</div>
 <script src="../../three.min.js"></script><script src="mugen-floor.js"></script>
 <script>
 const M=window.MF,q=new URLSearchParams(location.search);
 const W=innerWidth,H=innerHeight;
 const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(devicePixelRatio);R.setSize(W,H);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 document.getElementById('v').appendChild(R.domElement);
-const S=new THREE.Scene();S.background=new THREE.Color('#2a2420');
+const S=new THREE.Scene();S.background=new THREE.Color('#b9c4a2');
 const cx=M.W/2,cz=M.H/2;
-const asp=W/H,vh=q.get('z')?+q.get('z'):60;
+const asp=W/H,vh=q.get('z')?+q.get('z'):74;
 const C=new THREE.OrthographicCamera(-vh*asp/2,vh*asp/2,vh/2,-vh/2,1,500);
 let ang=+(q.get('a')||-0.42);
-function place(){C.position.set(cx+Math.sin(ang)*110,95,cz+Math.cos(ang)*110);C.lookAt(cx,0,cz);}
+function place(){C.position.set(cx-4+Math.sin(ang)*110,95,cz+Math.cos(ang)*110);C.lookAt(cx-4,0,cz);}
 place();
 S.add(new THREE.HemisphereLight(0xfff6e6,0x8a7a66,0.75));
 const sun=new THREE.DirectionalLight(0xffffff,0.55);sun.position.set(cx-40,90,cz+30);sun.target.position.set(cx,0,cz);S.add(sun.target);
 sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-70,right:70,top:70,bottom:-70,near:1,far:250});sun.shadow.bias=-0.0006;S.add(sun);
 const mat={};const M_=(c,o)=>{const k=c+(o||'');if(!mat[k]){mat[k]=new THREE.MeshLambertMaterial({color:c});if(o){mat[k].transparent=true;mat[k].opacity=o;mat[k].depthWrite=false;}}return mat[k]};
 function box(x,y,z,w,h,d,c,o,sh=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M_(c,o));m.position.set(x+w/2,y+h/2,z+d/2);m.castShadow=sh&&!o;m.receiveShadow=!o;S.add(m);return m}
-const FC={zashiki:'#d9c48a',corr:'#b9996b',store:'#a8987e',target:'#e2a58e',stair:'#9e9484',fan:'#d8bd72',hub:'#c9ad62',odd:'#b9a0a0',gap:'#6d5f50'};
+const FC={zashiki:'#d9c48a',corr:'#b9996b',store:'#a8987e',target:'#e2a58e',stair:'#9e9484',yard:'#e4ddc9',jodan:'#e8c870',secret:'#c09ad0'};
 const labels=[];
 function floorMesh(p,y0,y1,col){const sh=new THREE.Shape(p.map(([x,y])=>new THREE.Vector2(x,-y)));const g=new THREE.ExtrudeGeometry(sh,{depth:y1-y0,bevelEnabled:false});g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,M_(col));m.position.y=y0;m.receiveShadow=true;m.castShadow=false;S.add(m);return m}
 function wall(a,b,y0,h,th,col){const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.05)return;const m=new THREE.Mesh(new THREE.BoxGeometry(L,h,th),M_(col));m.position.set((a[0]+b[0])/2,y0+h/2,(a[1]+b[1])/2);m.rotation.y=-Math.atan2(dz,dx);m.castShadow=true;m.receiveShadow=true;S.add(m);return m}
-const ord=r=>r.t==='gap'?0:r.line?1:2;
-[...M.rooms].sort((a,b)=>ord(a)-ord(b)).forEach((r,ri)=>{
+const ord=r=>r.t==='yard'?0:r.t==='corr'?1:2;
+M.rooms.filter(r=>r.over).forEach(r=>{const sh=new THREE.Shape(r.p.map(([x,y])=>new THREE.Vector2(x,-y)));const g=new THREE.ExtrudeGeometry(sh,{depth:.2,bevelEnabled:false});g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,M_('#3d7fd0',.4));m.position.y=r.lv;S.add(m);const c=r.p.reduce((s,q)=>[s[0]+q[0]/4,s[1]+q[1]/4],[0,0]);labels.push([r.n+'（中二階）',c[0],r.lv+.4,c[1]+2,'m']);});
+[...M.rooms].filter(r=>!r.over).sort((a,b)=>ord(a)-ord(b)).forEach((r,ri)=>{
  const f=r.lv+.1+ord(r)*.01;floorMesh(r.p,-1.6,f-.03,'#5b4a3a');floorMesh(r.p,f-.03,f,FC[r.t]||'#ccc');
  const c=r.line?r.line[Math.floor(r.line.length/2)]:r.p.reduce((s,q)=>[s[0]+q[0]/r.p.length,s[1]+q[1]/r.p.length],[0,0]);
- if(r.n&&r.t!=='fan'&&r.t!=='gap')labels.push([r.n,c[0],f+.3,c[1],r.t==='target'?'t':'']);
- const wh=r.t==='gap'?1.4:2.2,col=r.t==='gap'?'#4a4038':r.t==='odd'?'#d9c9c9':'#efe6d0';
+ if(r.n&&!(r.t==='corr'&&!r.n))labels.push([r.n,c[0],f+.3,c[1],r.t==='target'?'t':'']);
+ const yard=r.t==='yard';if(yard&&!r.fence)return;const wh=yard?1.5:2.2,col=yard?'#8a7a45':r.t==='store'?'#e6dccb':'#efe6d0';
  for(let i=0;i<r.p.length;i++){if(r.open&&r.open.includes(i))continue;const a=r.p[i],b=r.p[(i+1)%r.p.length],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);
   const gs=M.doors.map(d=>{let t=((d.x-a[0])*dx+(d.y-a[1])*dy)/(L*L);const dd=Math.hypot(a[0]+t*dx-d.x,a[1]+t*dy-d.y);return dd<.45&&t>0&&t<1?[t*L-1.1,t*L+1.1,d.k]:null}).filter(Boolean).sort((p,q)=>p[0]-q[0]);
   let s0=0;const P=t=>[a[0]+dx*t/L,a[1]+dy*t/L];
   gs.forEach(g=>{if(g[2]==='fk'){wall(P(g[0]+.1),P(g[1]-.1),f+.2,1.7,.34,'#8fa860');return;}wall(P(s0),P(g[0]),f,wh,.25,col);s0=g[1];
-   const dc=g[2]==='fu'?'#8fa860':g[2]==='sh'?'#ffffff':g[2]==='it'?'#8a5a2b':g[2]==='hd'||g[2]==='ow'?'#b06ad0':null;if(dc)wall(P(g[0]),P(g[1]),f,.06,.3,dc);});
+   const dc=g[2]==='fu'?'#8fa860':g[2]==='sh'?'#ffffff':g[2]==='it'?'#8a5a2b':g[2]==='hd'?'#b06ad0':g[2]==='lk'?'#c9a24a':null;if(dc)wall(P(g[0]),P(g[1]),f,.06,.3,dc);});
   wall(P(s0),P(L),f,wh,.25,col);}
  if(r.t==='stair'){const c2=c;for(let k=0;k<6;k++)box(c2[0]-2,f+k*.3,c2[1]-2+k*.6,4,.3,.6,'#6b5a45');}
 });
-const lvAt=(x,y)=>{let l=0;M.rooms.forEach(r=>{let ins=false;for(let i=0,j=r.p.length-1;i<r.p.length;j=i++){const a=r.p[i],b=r.p[j];if((a[1]>y)!=(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])ins=!ins;}if(ins)l=r.lv;});return l};
+const lvAt=(x,y,ov)=>{let l=0;M.rooms.forEach(r=>{if(r.over&&!ov)return;let ins=false;for(let i=0,j=r.p.length-1;i<r.p.length;j=i++){const a=r.p[i],b=r.p[j];if((a[1]>y)!=(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])ins=!ins;}if(ins)l=r.lv;});return l};
 M.hides.forEach(([x,y])=>box(x-.5,lvAt(x,y)+.1,y-.5,1,1.3,1,'#3e8f52'));
-M.treasure.forEach(([x,y])=>{const l=lvAt(x,y)+.1;box(x-.7,l,y-.45,1.4,.8,.9,'#2b2620');box(x-.72,l+.7,y-.47,1.44,.12,.94,'#c9a24a');});
+M.treasure.forEach(([x,y])=>{const l=lvAt(x,y,1)+.1;box(x-.7,l,y-.45,1.4,.8,.9,'#2b2620');box(x-.72,l+.7,y-.47,1.44,.12,.94,'#c9a24a');});
 M.hidden.forEach(([x,y])=>{const l=lvAt(x,y);box(x-.12,l,y-.12,.24,3.2,.24,'#b06ad0',.55);});
 M.lamps.forEach(([x,y])=>{const l=lvAt(x,y)+.1;box(x-.2,l,y-.2,.4,.7,.4,'#f5c542');const c=new THREE.Mesh(new THREE.CircleGeometry(2.6,24),M_('#ffd76a',.22));c.rotation.x=-Math.PI/2;c.position.set(x,l+.03,y);S.add(c);});
 // 敵
@@ -65,12 +66,10 @@ M.patrols.forEach(p=>{const g=new THREE.BufferGeometry().setFromPoints(p.map(([x
 // 床下の道
 const um=new THREE.LineDashedMaterial({color:0x8b5a2b,dashSize:.8,gapSize:.4});
 M.under.forEach(p=>{const g=new THREE.BufferGeometry().setFromPoints(p.map(([x,y])=>new THREE.Vector3(x,-.5,y)));const l=new THREE.Line(g,um);l.computeLineDistances();S.add(l);});
-// 天井裏（重ねる）
-const attic=new THREE.Group();S.add(attic);
-M.attic.forEach(([x,y,w,h])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,.15,h),M_('#3d7fd0',.35));m.position.set(x+w/2,5.4,y+h/2);attic.add(m);
- for(let i=2;i<w;i+=3){const b=new THREE.Mesh(new THREE.BoxGeometry(.3,.3,h),M_('#5a4630'));b.position.set(x+i,5.6,y+h/2);attic.add(b);}});
-if(M.atticFoe){const f=M.atticFoe.at;const b=new THREE.Mesh(cyl,M_('#3a2f4a'));b.scale.y=.5;b.position.set(f[0],5.9,f[1]);attic.add(b);}
-attic.visible=q.get('attic')==='1';
+// 天井裏の道（梁の上）
+const am=new THREE.LineDashedMaterial({color:0x2f6db5,dashSize:.8,gapSize:.4});
+M.attic.forEach(p=>{const g=new THREE.BufferGeometry().setFromPoints(p.map(([x,y])=>new THREE.Vector3(x,4.2,y)));const l=new THREE.Line(g,am);l.computeLineDistances();S.add(l);
+ p.forEach(([x,y])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.3,8,6),M_('#2f6db5'));m.position.set(x,4.2,y);S.add(m);});});
 // 名前
 const lb=document.getElementById('lb');
 function drawLabels(){lb.innerHTML='';const v=new THREE.Vector3();
