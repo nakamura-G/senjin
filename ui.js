@@ -28,7 +28,13 @@ function fit(){const root=$('dlg'),st=$('uiS');if(!root||root.hidden||!st)return
  if(st._k!==`${W}|${H}`){st._k=`${W}|${H}`;st.style.width=W+'px';st.style.height=H+'px';st.style.transform=`scale(${s})`;st.style.left=pl+'px';st.style.top=pt+'px';requestAnimationFrame(()=>paint(st))}}
 function render(html,cls){const st=$('uiS');FN=PEN;PEN=[];st.className=cls||'';st.innerHTML=html;st._k='';fit();paint(st);const sc=st.querySelector('.scrl[data-keep]');return st}
 document.addEventListener('DOMContentLoaded',()=>{});
-function bind(){const root=$('dlg');if(!root||root._b)return;root._b=1;root.addEventListener('click',e=>{const t=e.target.closest('[data-f]');if(!t||!root.contains(t))return;if(t.classList.contains('off')&&!t.hasAttribute('data-offok'))return;const fn=FN[+t.dataset.f];if(fn){e.preventDefault();UI.tap&&UI.tap(t);fn(e,t)}});
+// 押した物は指を離した時に動かす（iPhoneでは click が遅れたり来なかったりする）。少しでも動かしたら（なぞって巻物を送った時）押さない
+function bind(){const root=$('dlg');if(!root||root._b)return;root._b=1;let dn=null,lastT=0;
+ const fire=(e,t)=>{if(!t||!root.contains(t))return;if(t.classList.contains('off')&&!t.hasAttribute('data-offok'))return;const fn=FN[+t.dataset.f];if(fn){e.preventDefault();lastT=performance.now();UI.tap&&UI.tap(t);fn(e,t)}};
+ root.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-f]');dn=t?{t,x:e.clientX,y:e.clientY,id:e.pointerId}:null});
+ root.addEventListener('pointerup',e=>{const d=dn;dn=null;if(!d||d.id!==e.pointerId||Math.hypot(e.clientX-d.x,e.clientY-d.y)>14)return;const t=e.target.closest('[data-f]')||d.t;if(t!==d.t)return;fire(e,t)});
+ root.addEventListener('pointercancel',()=>{dn=null});
+ root.addEventListener('click',e=>{if(performance.now()-lastT<700){e.preventDefault();return}fire(e,e.target.closest('[data-f]'))});
  addEventListener('resize',fit)}
 // ---- 部品（HTML の文字列を返す） ----
 const SHU=`<i></i>`;
@@ -49,7 +55,7 @@ function need(rows){return`<table class="need"><tr><th></th><th>手持ち／入�
 const fmt=n=>(+n).toLocaleString('ja-JP');
 // 画面の骨組み：o={title,mark,say:[who,text],rank,money,back:[lab,fn]|null,foot,body,cls}
 function screen(o){const hd=`<div class="hd">${o.title?`<div class="title" data-brush>${esc(o.title)}${o.mark?`<span class="rakkan">${esc(o.mark)}</span>`:''}</div>`:''}${o.say?`<div class="say"><span class="who">${esc(o.say[0])}</span><span class="ln">${o.say[1]}</span></div>`:'<div class="sp"></div>'}${o.rank!=null?`<div class="rank wood">位<b>${o.rank}</b></div>`:''}${o.money!=null?`<div class="money wood"><span class="koban"></span>${fmt(o.money)}</div>`:''}</div>`;
- const ft=`<div class="ft">${o.back!==null?`<span class="back wood"${f(o.back?o.back[1]:UI.close)}><span>←</span>${o.back?o.back[0]:'閉じる'}</span>`:''}<div class="sp"></div>${o.foot||''}</div>`;
+ const ft=`<div class="ft">${o.back!==null?`<span class="back wood"${f(()=>{const g=o.back?o.back[1]:UI.close;UI.back?UI.back(g):g()})}><span>←</span>${o.back?o.back[0]:'閉じる'}</span>`:''}<div class="sp"></div>${o.foot||''}</div>`;
  return render(`${hd}<div class="bd">${o.body||''}</div>${ft}`,o.cls)}
 // ---- 武器の絵（墨の輪郭＋鋼の階調。★5の銘は火の色） ----
 const DEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
