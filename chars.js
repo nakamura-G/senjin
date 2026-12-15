@@ -149,14 +149,9 @@
     M(cyl(.012, .012, .09, 6), mdk, g, 0, -.02, 0); M(new T.TorusGeometry(.022, .007, 6, 12), mm, g, 0, -.08, 0);
     return g;
   }
+  // 籠手の上の鷹：art/ninja.js の鷹（翼をたたんだ形）を小さく。足が原点
   function miniHawk() {
-    const g = new T.Group(), bm = std(0x6b4a2e, .7), wm = std(0x4a3220, .8), hm = std(0xe8e0d0, .6);
-    M(sph(.07, 12, 10), bm, g, 0, .07, 0, { s: [.8, 1, 1.25] });
-    M(sph(.045, 10, 8), hm, g, 0, .15, .05);
-    M(new T.ConeGeometry(.015, .04, 6), std(0xf2b33a, .5), g, 0, .14, .1, { r: [PI / 2, 0, 0] });
-    M(box(.02, .1, .12), wm, g, .065, .07, -.01, { r: [.25, 0, .1] }); M(box(.02, .1, .12), wm, g, -.065, .07, -.01, { r: [.25, 0, -.1] });
-    M(box(.07, .015, .1), wm, g, 0, .02, -.1, { r: [-.4, 0, 0] });
-    return g;
+    const g = new T.Group(), h = window.ArtNinja.hawk({ fold: true, line: false }); h.scale.setScalar(.19); h.position.set(0, .17, 0); h.rotation.x = -.3; g.add(h); return g;
   }
 
   // ---------- body ----------

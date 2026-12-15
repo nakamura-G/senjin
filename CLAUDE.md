@@ -64,7 +64,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `chars.js` … 4キャラの関節つき3Dモデルと手続き的アニメーション。`window.NinjaRig.build(key, look)` → `rig.update(dt, state)` / `rig.play(action)`。
 - `gfx.js` … 見た目の仕上げ（`three.min.js` の直後に読む）。`Gfx.toonize(mat)`（キャラ・敵の2段の陰影＋縁の光、`SENKU_TOON`）、`Gfx.outline(root)`（輪郭線＝裏返しの殻）、`Gfx.render`（後処理：ブルーム・色調整・周辺減光、MSAA）、画質 `Gfx.q`／`Gfx.setQ`（`senku-gfx`）、`Gfx.perf`（自動で画質を下げる）。
   背景の陰影は `lights_physical_pars_fragment` を差し替えて全体に効かせている。計画は docs/plan-graphics.md。
-- `art/` … 手続き的モデリング（画像なし・頂点色）。`kit.js`＝道具（`ArtKit`：rbox・lathe・tube・blob・roof（寄棟 `hip`）・`builder`）、`nature.js`＝木・岩・植え込み（`ArtNature`）、`arch.js`＝建物・小物（`ArtArch`：`house`・`hipRoof`・`gate`・`torii`・`stall`・`bridge` など）、`ninja.js`＝キャラの服と村人（`ArtNinja`）。方針は docs/art-direction.md。
+- `art/` … 手続き的モデリング（画像なし・頂点色）。`kit.js`＝道具（`ArtKit`：rbox・lathe・tube・blob・roof（寄棟 `hip`）・`builder`）、`nature.js`＝木・岩・植え込み（`ArtNature`）、`arch.js`＝建物・小物（`ArtArch`：`house`・`hipRoof`・`gate`・`torii`・`stall`・`bridge` など）、`ninja.js`＝キャラの服と村人・鷹（`ArtNinja`、鷹は `hawk({fold})`・羽ばたき `hawkFlap`）。方針は docs/art-direction.md。
   里では sato.js が `ctx.art`（`artPut`）で置き、`artBake()` が材質×64m区画ごとに1メッシュへまとめる。当たり判定は見えない箱（`{ghost:true}`、隠れ身用に材質だけ持つ）。天梯の浮島・天守は sora.js が ArtKit で作る。国・屋敷・敵はまだ旧来の見た目。
 - `ui.js` … 画面の部品（`window.UI`）：墨の刷毛・判子の絵（SVG）、舞台の大きさ（`UI.fit`）、押した時の関数（`UI.f(fn)`）、部品（`screen`・`fuda`・`masu`・`inkan`・`sumib`・`kofuda`・`need`・`mat`・`shu`・`notice`）、武器の絵 `UI.wIcon(種類,{mei,bg})`。どの画面を出すかはメインスクリプト。
 - `fonts/` … 同梱の日本語フォント（SIL OFL、`OFL.txt`）。ゲームで使う字だけに絞ってある。**画面に新しい漢字を足したら `python3 tools/fonts.py`**（足りない字を足して作り直す。`--check` で確かめるだけ）。元のフォントは `tools/.fontsrc/`（無ければ GitHub の google/fonts から取る）。
@@ -74,7 +74,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `docs/` … 資料（一覧は docs/README.md）。`docs/concept-for-ai.md` は他のAIに相談するための説明で、仕様が大きく変わったら更新する。プレイ動画 `docs/media/gameplay.mp4` は `tools/record.py`（1/30秒ずつ時計を進めて撮る。台本はJSON）。
 - `tools/` … チェック用スクリプト（Playwright＋ヘッドレスChrome。`/usr/bin/google-chrome` がなければPlaywright同梱のChromium）。`No module named playwright` と出たら `pip install playwright`（ブラウザは入れ直さない）。
 
-## 操作と仕様（現在 Ver 0.79）
+## 操作と仕様（現在 Ver 0.80）
 
 画面：左側ドラッグ＝移動スティック（倒し具合で歩き／走り）、右側ドラッグ＝視点。右下にボタン群（右上の端が固有の技 `#bHawk`、甲賀だけ「替」の上に起爆 `#bBoom`）、左に隠密の構えの列（`#lpad`：伏・隠）、右上「≡」でメニュー。
 登場直後の無敵（`P.inv`）は点滅しない。点滅するのは攻撃を受けたあとの無敵だけ（`P.blink`）。
@@ -89,7 +89,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - **跳**：ジャンプ（空中で1回）。**押し続けると凧で滑空**（凧の下で手足を広げる。落下 秒速1.1m）。
 - **駆**：小さな爆風とともに約0.16秒で約6m踏み込む（空中可）。スティック方向、なければ向いている方向。中は敵弾が当たらない。0.55秒ごと。
 - **壁張り付き**：空中で壁に触れると張り付く。跳で壁蹴り、駆で壁から飛び出す。
-- **鷹**（鷹匠だけ）：固有ボタンを押すと鷹に掴まって飛ぶ（待ち15秒、`hawkBtn`/`summonHawk`）。**試作のあいだだけ時間の限りなし**（`HAWK_INF`=true。本番では false に戻して約7秒、作者の指示）。鷹は足で両肩を掴む（手は空く）。視点の向きの横の方向へ進み、高さは保つ（視点を±0.7より大きく上げ下げしたときだけ昇り降り、弓を構えている間は保つ）。跳か、もう一度押すと離す。掴まったまま弓を構えると時間×0.3。
+- **鷹**（鷹匠だけ）：固有ボタンを押すと鷹に掴まって飛ぶ（待ち15秒、`hawkBtn`/`summonHawk`）。**試作のあいだだけ時間の限りなし**（`HAWK_INF`=true。本番では false に戻して約7秒、作者の指示）。鷹は足で両肩を掴む（手は空く）。視点の向きの横の方向へ進む。視点を上げると昇る（上げた分だけ、まっすぐ前でも少し昇る）。下げるのは−0.7より下のときだけ降り、それまでは高さを保つ。弓を構えている間は高さを保つ。見た目（art/ninja.js の `ArtNinja.hawk`）：焦げ茶の大鷹、金の目と張り出した眉、鉤くちばし、雨覆と尖った初列風切り6枚、帯のある扇の尾、足首に緋の足緒と鈴。籠手の上と天狗の陣の籠は翼をたたんだ形（`fold`）。跳か、もう一度押すと離す。掴まったまま弓を構えると時間×0.3。
 - **弓を引く形**（鷹匠、chars.js の `bowPose`、`st.bow`、放すと `loose`）：左手に弓（`items.bow`）、右手で弦を頬まで引く。
 - **替**：投げる武器の切り替え。すぐ離す＝次、押したまま滑らせる＝武器の輪（`#wheel`）。回るのは支度で選んだ武器のうち、共通か今のキャラの専用のものだけ（`AW()`・`wOK`、`save.weap`、クナイ＋3つまで `WMAX=4`）。
 - **術**（`#bJutsu`、字は `JUTSU[charKey].ic`、`jutsu()`、待ち11秒 `JUTSU_CD`。泳ぎ中は鷹匠以外使えない）：

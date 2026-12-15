@@ -283,5 +283,81 @@
       b.add(lathe([[.001, .16], [.05, .15], [.2, .08], [.3, .015], [.31, .005], [.29, .002], [.2, .06], [.05, .12], [.001, .13]], 24), 0xc9a95a, { p: [0, hy + .17, 0], paint: kasa }); }
     const g = b.build('villager'); if (window.Gfx) Gfx.outline(g); return g;
   }
-  window.ArtNinja = { build, dress, blade, pose, palFrom, PAL, villager };
+
+  // ---- 鷹（鷹匠の相棒）。前は +z、翼は ±x。o.fold＝翼をたたんだ形（籠手の上）
+  //   返り値 g.userData.wing＝{L:[内,外],R:[内,外]}（羽ばたきは内の z 回転、外は少し遅れて）
+  function hawk(o = {}) {
+    const L = K.lin, D = L(0x120c09), D2 = L(0x241911), M2 = L(0x45301f), CR = L(0xe6dac2), BR = L(0x4a3020), PR = L(0x0b0807);
+    const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    // 体：背は濃い焦げ茶、腹は生成りに横縞（大鷹の胸）
+    const bodyP = (c, x, y, z, nx, ny) => { const d = sm(-.35, .35, ny); c.copy(CR).lerp(D2, d); if (d < .6 && Math.sin(z * 46 + Math.abs(x) * 8) > .35) c.lerp(BR, .65 * (1 - d)); if (d > .5 && K.noise(x * 9, y * 9, z * 9) > .3) c.lerp(M2, .35); };
+    // 翼の上：雨覆（前の縁）は明るく羽の縁取り、風切り（後ろ）は暗く帯。下は淡く横縞
+    const wingP = (z0, z1) => (c, x, y, z, nx, ny) => {
+      if (ny < -.2) { const f = (z - z1) / (z0 - z1); c.copy(L(0x5e4a3a)).lerp(CR, sm(.55, .95, f) * .55); if (Math.sin(x * 22 + z * 4) > .35) c.lerp(PR, .6); if (f < .12) c.lerp(PR, .8); return; }
+      const f = (z - z1) / (z0 - z1); c.copy(PR).lerp(D2, sm(.15, .5, f)).lerp(M2, sm(.65, .9, f) * .8);
+      if (f > .55 && frac(x * 7) < .12) c.lerp(L(0xb89a6e), .5); if (f < .45 && Math.sin(x * 18) > .7) c.lerp(L(0x6b5440), .5); };
+    const featherP = (len) => (c, x, y, z, nx, ny) => { const t = (x + len / 2) / len; c.copy(D2).lerp(PR, sm(.3, .9, t)); if (ny < -.2) c.copy(L(0x5a4c40)).lerp(PR, sm(.6, .95, t)); if (Math.sin(t * 26) > .6) c.lerp(ny < -.2 ? PR : L(0x9c8466), .45); if (t > .95 && ny >= -.2) c.lerp(CR, .35); };
+    const B = K.builder({ toon: true }), g = new T.Group();
+    const lb = lathe([[.001, -.5], [.11, -.42], [.2, -.22], [.26, .02], [.25, .22], [.19, .38], [.13, .48], [.001, .52]], 18); lb.rotateX(PI / 2);
+    B.add(lb, 0xffffff, { p: [0, 0, 0], s: [.9, 1, 1], paint: bodyP });
+    // 頭：低く鋭い頭。黒い頭頂、白い眉斑、黒い頬
+    const hp = (c, x, y, z, nx, ny) => { c.copy(CR); if (ny > .25) c.copy(D); if (ny < .25 && ny > -.1 && Math.abs(nx) > .5 && z < .12) c.copy(D); };
+    B.add(blob(.15, { det: 3, amp: 0 }), 0xffffff, { p: [0, .12, .58], s: [.85, .82, 1.12], paint: hp });
+    for (const sg of [1, -1]) {
+      B.add(rbox(.03, .022, .2, .01, 2), 0xf4eee0, { p: [sg * .11, .175, .56], r: [-.18, sg * .12, sg * .35] });                     // 白い眉斑
+      B.add(rbox(.05, .028, .09, .012, 2), 0x1a1310, { p: [sg * .105, .2, .66], r: [-.3, sg * -.35, sg * .55] });                    // 張り出した眉（鋭い目つき）
+      B.add(blob(.032, { det: 2, amp: 0 }), 0xe8a820, { m: 'glow', p: [sg * .11, .145, .66], s: [.55, .9, 1] });                  // 金の目
+      B.add(blob(.016, { det: 1, amp: 0 }), 0x0a0808, { p: [sg * .125, .145, .67], s: [.5, 1, 1] });
+    }
+    B.add(blob(.045, { det: 2, amp: 0 }), 0xe8b830, { p: [0, .135, .71], s: [1, .8, 1] });                                                // 蝋膜
+    B.add(tube([[0, .14, .7], [0, .13, .8], [0, .08, .86], [0, .01, .855]], t => .048 * (1 - t) + .006, 8, 10), 0x2b2a30, { m: 'metal' }); // 鉤くちばし
+    // 尾：帯のある扇
+    for (let i = -3; i <= 3; i++) { const a = i * .12, ln = .58 - Math.abs(i) * .02;
+      B.add(rbox(ln, .022, .13, .01, 1, .04), 0xffffff, { p: [-Math.sin(a) * ln / 2, .02 - Math.abs(i) * .006, -.36 - Math.cos(a) * ln / 2], r: [0, PI / 2 + a, 0], paint: featherP(ln) }); }
+    // 脚：羽毛の脛当て・黄の脚・黒い爪。足首に緋の足緒（組紐）と金の鈴
+    for (const sg of [1, -1]) {
+      B.add(blob(.08, { det: 2, amp: .1, seed: sg + 3 }), 0xffffff, { p: [sg * .12, -.25, .03], s: [.9, 1.9, 1], paint: bodyP });
+      B.add(new T.CylinderGeometry(.03, .027, .3, 8), 0xcf9e2c, { p: [sg * .13, -.56, .05] });
+      for (const [a, ln] of [[-.35, .16], [0, .18], [.35, .16], [PI, .12]]) {
+        const dx = Math.sin(a) * ln, dz = Math.cos(a) * ln;
+        B.add(tube([[sg * .13, -.7, .05], [sg * .13 + dx * .6, -.72, .05 + dz * .6], [sg * .13 + dx, -.8, .05 + dz]], [.022, .012], 6, 6), 0xcf9e2c);
+        B.add(tube([[sg * .13 + dx, -.8, .05 + dz], [sg * .13 + dx * 1.15, -.86, .05 + dz * 1.15], [sg * .13 + dx * 1.05, -.92, .05 + dz * 1.05]], [.014, .002], 5, 5), 0x141010, { m: 'metal' });
+      }
+      B.add(new T.TorusGeometry(.04, .012, 5, 12), 0xb01e28, { p: [sg * .13, -.62, .05], r: [PI / 2, 0, 0] });
+      if (!o.fold) B.add(tube([[sg * .13, -.62, .02], [sg * .11, -.8, -.2], [sg * .07, -.95, -.48], [sg * .05, -1.02, -.7]], [.016, .012], 6, 10), 0xb01e28);   // 足緒
+      else B.add(tube([[sg * .13, -.62, .02], [sg * .14, -.78, -.03], [sg * .12, -.95, .02]], [.016, .012], 6, 6), 0xb01e28);
+      if (sg > 0) B.add(blob(.035, { det: 2, amp: 0 }), 0xd8b040, { m: 'metal', p: [sg * .16, -.66, .1] });                     // 鈴
+    }
+    if (o.fold) {                                                                                              // たたんだ翼：体の横に沿い、風切りが尾の上へ
+      for (const sg of [1, -1]) {
+        const sh = K.extrude([[0, .22], [.05, .3], [.06, .05], [.05, -.35], [0, -.62], [-.03, -.3], [-.04, .1]].map(([a, b]) => [b, a]), .05, .006); sh.rotateY(-PI / 2);
+        B.add(sh, 0xffffff, { p: [sg * .2, .06, .05], r: [0, 0, sg * -.2], s: [1, 2.2, 1], paint: (c, x, y, z, nx, ny) => { const f = (z + .62) / .9; c.copy(PR).lerp(D2, sm(.2, .6, f)).lerp(M2, sm(.75, .95, f) * .8); if (Math.sin(z * 30) > .8) c.lerp(L(0x9c8466), .4); } });
+      }
+      const bg = B.build('hawk'); g.add(bg); g.userData.wing = null; if (window.Gfx && o.line !== false) Gfx.outline(g); return g;
+    }
+    g.add(B.build('hawk'));
+    // 翼：内（腕＝次列風切りの丸い鋸の後縁）と外（手と6枚の尖った初列風切り）。上に雨覆を重ねる（淡い縁取り）
+    const W = { L: [], R: [] }, vane = (ln, w) => { const v = K.extrude([[0, -w * .45], [ln * .55, -w * .5], [ln * .88, -w * .3], [ln, 0], [ln * .8, w * .42], [0, w * .45]], .016, .004); v.rotateX(-PI / 2); return v; };
+    const cov = (c, x, y, z, nx, ny) => { if (ny < -.2) { c.copy(CR); if (Math.sin(x * 26) > .4) c.lerp(BR, .7); return; } c.copy(M2); if (K.noise(x * 14, 0, z * 14) > .2) c.lerp(D2, .5); };
+    for (const sg of [1, -1]) {
+      const inner = new T.Group(), outer = new T.Group(); inner.position.set(sg * .2, .1, .1); outer.position.set(sg * .98, .02, .02); inner.add(outer); g.add(inner);
+      const bi = K.builder({ toon: true }), bo = K.builder({ toon: true }), ad = (b, geo, col, op) => b.add(geo, col, Object.assign({}, op, { p: [sg * op.p[0], op.p[1], op.p[2]], r: [op.r ? op.r[0] : 0, op.r ? sg * op.r[1] : 0, op.r ? sg * op.r[2] : 0], s: [sg, 1, 1] }));
+      const pl = (pts, th) => { const q = K.extrude(pts.map(([x, z]) => [x, -z]), th, .006); q.rotateX(-PI / 2); return q; };
+      const io = [[0, .16], [.3, .24], [.7, .23], [1.0, .2]]; for (let i = 8; i >= 0; i--) { const x = i / 8, z = -.5 + x * .08; io.push([x, z + .05]); if (i) io.push([x - .0625, z - .03]); }
+      ad(bi, pl(io, .04), 0xffffff, { p: [0, 0, 0], paint: wingP(.24, -.5) });
+      const ic = [[0, .17], [.3, .25], [.7, .24], [1.0, .21]]; for (let i = 8; i >= 0; i--) { const x = i / 8; ic.push([x, -.08]); if (i) ic.push([x - .0625, -.16]); }
+      ad(bi, pl(ic, .03), 0xffffff, { p: [0, .03, .005], paint: cov });                                                                     // 雨覆
+      ad(bo, pl([[0, .2], [.3, .17], [.5, .08], [.48, -.12], [.3, -.38], [0, -.46]], .035), 0xffffff, { p: [0, 0, 0], paint: wingP(.2, -.46) });
+      ad(bo, pl([[0, .21], [.3, .18], [.42, .1], [.3, -.05], [0, -.12]], .026), 0xffffff, { p: [0, .028, 0], paint: cov });
+      for (let i = 0; i < 6; i++) { const ln = .95 - i * .08, a = -.02 - i * .13, bz = .1 - i * .085;
+        ad(bo, vane(ln, .13 - i * .005), 0xffffff, { p: [.28 + i * .015, -.006 * i, bz], r: [0, -a, .03 * i], paint: (c, x, y, z, nx, ny) => featherP(ln)(c, x - ln / 2, y, z, nx, ny) }); }
+      const ib = bi.build('wi'), ob = bo.build('wo'); inner.add(ib); outer.add(ob); if (window.Gfx) { Gfx.outline(ib); Gfx.outline(ob); }
+      W[sg > 0 ? 'L' : 'R'] = [inner, outer]; inner.name = sg > 0 ? 'wL' : 'wR'; outer.name = sg > 0 ? 'wLo' : 'wRo';
+    }
+    if (window.Gfx) Gfx.outline(g.children[0]);
+    g.userData.wing = W; return g;
+  }
+  // 羽ばたき：f＝-1〜1（上〜下）。外は遅れて大きく
+  function hawkFlap(g, f, t = 0) { for (const sg of [1, -1]) { const i = g.getObjectByName(sg > 0 ? 'wL' : 'wR'), o = g.getObjectByName(sg > 0 ? 'wLo' : 'wRo'); if (!i) continue; i.rotation.z = sg * (f * .55 + .14); o.rotation.z = sg * (f * .35 + Math.sin(t) * .1 - .12); } }
+  window.ArtNinja = { build, dress, blade, pose, palFrom, PAL, villager, hawk, hawkFlap };
 })();
