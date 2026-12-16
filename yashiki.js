@@ -27,21 +27,29 @@
   };
   const subAll = (r, hs) => { let L = [{ x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1 }]; for (const h of hs) L = L.flatMap(q => sub(q, h)); return L.filter(q => q.x1 - q.x0 > .01 && q.z1 - q.z0 > .01); };
   const grow = (q, m) => ({ x0: q.x0 - m, x1: q.x1 + m, z0: q.z0 - m, z1: q.z1 + m });
-  const BOUND = { x0: -66, x1: 66, z0: -54, z1: 54 }, SBOUND = { x0: -34, x1: 34, z0: -28, z1: 28 }, MBOUND = { x0: -38, x1: 38, z0: -38, z1: 38 };
+  const BOUND = { x0: -66, x1: 66, z0: -54, z1: 54 }, SBOUND = { x0: -34, x1: 34, z0: -28, z1: 28 }, MBOUND = { x0: -38, x1: 38, z0: -38, z1: 38 }, MSBOUND = { x0: -54, x1: 54, z0: -42, z1: 42 }, MSYC = 6.3;
+
+  // 無間城・城の層の3つの階（docs/design/mugen-floor-shiro*.js から写した。座標は m、x＝東・y＝南、80×60）
+  const MFLOORS = [
+    {"name":"城の階","rooms":[["",0,0,80,3,"corr","",3.4,0],["",0,57,80,3,"corr","",3.4,0],["",0,3,3,54,"corr","",3.4,0],["",77,3,3,54,"corr","",3.4,0],["破風の間",34,-4,12,4,"zashiki","",2.2,0.8],["破風の間",80,22,4,10,"zashiki","",2.2,0.8],["破風の間",-4,36,4,10,"secret","隠し",2.2,0.8],["",18,60,6,2,"hidden","",1,0],["武者隠し",3,3,4,10,"secret","",2.4,0.5],["武具の間",7,3,17,10,"store","槍・弓の棚",3,0.5],["",24,3,3,24,"corr","",2.6,0.5],["鉄砲の間",3,13,12,14,"store","鉄砲の棚",3,0.5],["番所",15,13,9,14,"zashiki","",2.8,0.5],["中廊下",3,27,53,3,"corr","",2.6,0.5],["武者溜まり",3,30,14,14,"hall","休む兵",3,0.5],["遠侍",17,30,10,14,"zashiki","詰めの侍",3,0.5],["階段の間",3,44,10,13,"stair","下の階から",3,0.5],["詰所",13,44,14,13,"zashiki","",2.8,0.5],["御用部屋",27,3,12,10,"lib","",3,0.5],["祐筆の間",39,3,9,10,"lib","",3,0.5],["書庫",48,3,8,10,"lib","本棚",2.8,0.5],["入側",27,13,29,2,"corr","",2.6,0.5],["次の間",27,15,10,12,"zashiki","",3,0.5],["老中の間",37,15,12,12,"zashiki","錠口の鍵",3,0.8],["納戸",49,15,7,12,"store","長持",2.4,0.5],["茶坊主部屋",27,30,9,10,"zashiki","",2.6,0.5],["囲炉裏の間",36,30,12,10,"zashiki","囲炉裏",2.8,0.5],["御膳所",48,30,8,10,"store","",2.8,0.5],["南の廊下",27,40,29,2,"corr","",2.6,0.5],["物置",27,42,10,15,"store","",2.6,0.5],["塩硝蔵",37,42,10,15,"store","火薬",3,0.5],["兵糧蔵",47,42,9,15,"store","俵",3,0.5],["物置",56,3,4,8,"store","",2.4,0.5],["上り階段",60,3,13,8,"stair","結界",3,0.5],["武者隠し",73,3,4,8,"secret","",2.4,0.5],["奥の入側",56,11,21,2,"corr","",2.6,0.5],["御次の間",56,13,6,10,"zashiki","",3,0.5],["御座の間",62,13,15,10,"target","上段",3.4,0.8],["茶道具",56,23,6,4,"store","",2.4,0.5],["御鈴廊下",56,27,6,3,"corr","",2.6,0.5],["",62,23,2,34,"corr","",2.6,0.5],["局",56,30,6,10,"zashiki","女中",2.6,0.5],["局",56,40,6,9,"zashiki","女中",2.6,0.5],["物置",56,49,6,8,"store","",2.4,0.5],["御寝所",64,23,13,10,"zashiki","",3,0.6],["御化粧の間",64,33,9,8,"zashiki","",2.6,0.5],["隠し部屋",73,33,4,12,"secret","",2.4,0.5],["御納戸",64,41,9,8,"store","",2.4,0.5],["宿直の間",64,49,9,8,"zashiki","",2.6,0.5],["武者隠し",73,45,4,12,"secret","",2.4,0.5]],"doors":[[1.5,3,"h","op"],[78.5,3,"h","op"],[1.5,57,"h","op"],[78.5,57,"h","op"],[40,0,"h","it"],[80,27,"v","it"],[0,41,"v","it"],[21,60,"h","op"],[3,20,"v","fu"],[3,37,"v","fu"],[3,28.5,"v","op"],[3,50,"v","op"],[20,57,"h","it"],[32,57,"h","it"],[51,57,"h","it"],[15,3,"h","it"],[52,3,"h","fk"],[24,8,"v","fu"],[10,13,"h","it"],[20,13,"h","fk"],[15,20,"v","fu"],[24,20,"v","sh"],[25.5,27,"h","op"],[27,8,"v","fu"],[27,21,"v","fu"],[27,14,"v","op"],[9,27,"h","fu"],[19,27,"h","sh"],[10,30,"h","fu"],[22,30,"h","fu"],[17,37,"v","fu"],[8,44,"h","fu"],[22,44,"h","fu"],[13,50,"v","fu"],[27,35,"v","fk"],[39,8,"v","fu"],[48,8,"v","fu"],[33,13,"h","sh"],[43,13,"h","sh"],[52,13,"h","it"],[32,15,"h","sh"],[43,15,"h","sh"],[37,21,"v","fu"],[49,21,"v","it"],[32,27,"h","fu"],[31,30,"h","fu"],[42,30,"h","fu"],[52,30,"h","it"],[36,35,"v","fu"],[48,35,"v","fu"],[31,40,"h","fu"],[52,40,"h","it"],[32,42,"h","it"],[42,42,"h","it"],[51,42,"h","it"],[27,41,"v","op"],[56,41,"v","fk"],[56,28.5,"v","lk"],[62,28.5,"v","op"],[63,23,"h","fu"],[64,28,"v","fu"],[64,37,"v","fu"],[64,45,"v","it"],[64,53,"v","fu"],[62,35,"v","fu"],[62,44,"v","fu"],[62,53,"v","it"],[59,27,"h","it"],[59,13,"h","sh"],[68,13,"h","sh"],[70,11,"h","lk"],[58,11,"h","it"],[56,12,"v","fk"],[62,18,"v","fu"],[59,23,"h","fu"],[70,23,"h","fu"],[68,33,"h","fu"],[68,41,"h","fu"],[68,49,"h","fu"],[75,45,"h","it"],[5,3,"h","it"],[77,7,"v","it"],[77,51,"v","it"],[77,43,"v","it"]],"hidden":[[5,3,"隠し戸→武者隠し"],[77,7,""],[77,51,""],[77,43,"内からだけ開く戸","end"],[56,16.5,"どんでん返し","end"],[73,35,"どんでん返し","end"],[0,41,"破風の間の隠し戸"],[10,5,"槍棚の裏→屋根裏"],[21,60,"石落とし↓（一方通行）"],[74.5,15,"天井板","end"]],"mezz":[[5,0,26,1.2,1.2,"石打棚（+1.2m）"],[44,58.8,30,1.2,1.2,"石打棚（+1.2m）"]],"enemies":[["足",20,50,null],["足",24,54,null],["侍",10,37,0],["足",6,40,null],["足",13,41,null],["侍",22,36,90],["回",30,1.5,0],["回",78.5,45,90],["見",9,20,90],["侍",19,20,180],["回",20,28.5,0],["役",43,20,90],["女",31,35,null],["足",42,35,null],["女",52,35,null],["番",53.5,28.5,0],["役",44,7,90],["護",59,17,0],["護",64,15.5,90],["標",71,18,180],["女",59,35,null],["女",59,44,null],["侍",68,53,270],["忍",75,51,270],["侍",66,7,90]],"patrols":[[[1.5,1.5],[78.5,1.5],[78.5,58.5],[1.5,58.5],[1.5,1.5]],[[4,28.5],[55,28.5]],[[63,24],[63,56]],[[28,14],[55,14]]],"atticFoe":{"at":[50,2],"path":[[4,2],[78,2],[78,22],[78,2]]},"hides":[[8,4,"槍棚"],[22,11,"鎧櫃"],[4,25,"鉄砲棚"],[23,14,"衝立"],[4,31,"屏風"],[26,56,"押入れ"],[28,4,"書棚"],[55,4,"書棚"],[28,26,"屏風"],[55,16,"長持"],[28,39,"押入れ"],[47,31,"衝立"],[28,56,"俵"],[46,56,"樽"],[55,56,"俵"],[20,0.6,"石打棚"],[-3,37,""],[83,23,""],[35,-3,""],[61,31,"押入れ"],[76,24,"屏風"],[72,42,"長持"],[65,56,"押入れ"]],"lamps":[[8,50],[20,50],[10,36],[22,34],[20,20],[9,18],[33,8],[44,8],[32,21],[43,21],[31,35],[42,35],[52,35],[69,18],[60,18],[70,28],[68,37],[68,53],[59,35],[59,44],[66,7]],"treasure":[[5,11.6,"宝"],[75,10.1,"宝"],[75,55.4,"宝"],[75,34.6,"豪華"],[35.5,-2.2,"札箱"],[44,51,"宝"]],"attic":[[0,0,80,6],[74.5,6,5.5,54],[62,13,12.5,10]],"atticMarks":[[10,5,"↑槍棚の裏から"],[40,-1,"↑破風の間の梯子"],[74.5,15,"↓天井板から御座の間へ"]]},
+    {"name":"城の階・二（大広間の階）","rooms":[["",0,0,80,3,"corr","",3.4,0],["",0,57,80,3,"corr","",3.4,0],["",0,3,3,54,"corr","",3.4,0],["",77,3,3,54,"corr","",3.4,0],["破風の間",46,-4,12,4,"zashiki","",2.2,0.8],["破風の間",80,40,4,10,"secret","隠し",2.2,0.8],["破風の間",-4,22,4,10,"zashiki","",2.2,0.8],["",-2,38,2,6,"hidden","",1,0],["武者隠し",3,3,4,9,"secret","",2.4,0.5],["上り階段",7,3,12,9,"stair","結界",3,0.5],["御納戸",19,3,6,9,"store","長持",2.4,0.5],["御座の間",25,3,16,9,"target","上段",3.4,0.8],["御次の間",41,3,9,9,"zashiki","",3,0.5],["御寝所",50,3,12,9,"zashiki","",3,0.6],["御化粧の間",62,3,7,9,"zashiki","",2.6,0.5],["隠し部屋",69,3,4,9,"secret","",2.4,0.5],["武者隠し",73,3,4,9,"secret","",2.4,0.5],["奥の入側",7,12,66,2,"corr","鶯張り",2.6,0.5],["物置",3,12,4,8,"store","",2.4,0.5],["物置",73,12,4,8,"store","",2.4,0.5],["局",7,14,9,6,"zashiki","女中",2.6,0.5],["局",16,14,9,6,"zashiki","女中",2.6,0.5],["宿直の間",25,14,10,6,"zashiki","",2.6,0.5],["御鈴廊下",35,14,3,6,"corr","",2.6,0.5],["茶道具",38,14,7,6,"store","",2.4,0.5],["御湯殿",45,14,9,6,"store","",2.6,0.5],["女中部屋",54,14,10,6,"zashiki","",2.6,0.5],["長局",64,14,9,6,"zashiki","",2.6,0.5],["北の入側",11,20,62,2,"corr","",2.6,0.5],["東の入側",73,20,4,20,"corr","",2.6,0.5],["武者隠しの間",3,20,8,10,"secret","帳台構えの裏",2.6,0.5],["納戸",3,30,8,6,"store","",2.4,0.5],["一の間",11,22,16,14,"hall","上段",3.4,0.8],["二の間",27,22,16,14,"hall","",3.2,0.5],["三の間",43,22,16,14,"zashiki","",3,0.5],["四の間",59,22,14,14,"zashiki","",3,0.5],["南の入側",3,36,70,2,"corr","",2.6,0.5],["遠侍",3,38,12,9,"zashiki","詰めの侍",3,0.5],["老中の間",15,38,10,9,"zashiki","錠口の鍵",3,0.8],["使者の間",25,38,10,9,"zashiki","",3,0.5],["式台",35,38,12,9,"hall","",3.2,0.5],["番所",47,38,9,9,"zashiki","",2.8,0.5],["武具の間",56,38,9,9,"store","槍・弓の棚",3,0.5],["鉄砲の間",65,38,8,9,"store","鉄砲の棚",3,0.5],["物置",73,40,4,7,"store","梯子",2.4,0.5],["表廊下",3,47,62,2,"corr","",2.6,0.5],["武者隠し",3,49,4,8,"secret","",2.4,0.5],["武者溜まり",7,49,14,8,"hall","休む兵",3,0.5],["詰所",21,49,11,8,"zashiki","",2.8,0.5],["塩硝蔵",32,49,10,8,"store","火薬",3,0.5],["兵糧蔵",42,49,10,8,"store","俵",3,0.5],["御膳所",52,49,13,8,"store","",2.8,0.5],["階段の間",65,47,12,10,"stair","下の階から",3,0.5]],"doors":[[1.5,3,"h","op"],[78.5,3,"h","op"],[1.5,57,"h","op"],[78.5,57,"h","op"],[52,0,"h","it"],[80,45,"v","it"],[0,27,"v","it"],[0,41,"v","op"],[3,42,"v","fu"],[14,57,"h","it"],[37,57,"h","it"],[58,57,"h","it"],[77,52,"v","op"],[77,30,"v","op"],[77,44,"v","it"],[9,47,"h","fu"],[20,47,"h","fu"],[30,47,"h","fu"],[41,47,"h","op"],[51,47,"h","fu"],[60,47,"h","it"],[14,49,"h","fu"],[26,49,"h","fu"],[37,49,"h","it"],[47,49,"h","it"],[58,49,"h","it"],[65,48,"v","op"],[69,47,"h","fu"],[15,42,"v","fu"],[25,42,"v","fk"],[35,42,"v","fu"],[47,42,"v","fu"],[56,42,"v","it"],[65,42,"v","it"],[73,44,"v","it"],[9,38,"h","sh"],[30,38,"h","sh"],[41,38,"h","op"],[51,38,"h","sh"],[69,38,"h","it"],[61,38,"h","fk"],[21,53,"v","fu"],[32,53,"v","it"],[42,53,"v","it"],[52,53,"v","it"],[65,53,"v","fu"],[7,36,"h","fu"],[15,36,"h","sh"],[23,36,"h","sh"],[31,36,"h","sh"],[39,36,"h","sh"],[47,36,"h","sh"],[55,36,"h","sh"],[66,36,"h","sh"],[19,22,"h","sh"],[35,22,"h","sh"],[51,22,"h","sh"],[66,22,"h","sh"],[27,29,"v","ra"],[43,29,"v","ra"],[59,29,"v","fu"],[11,25,"v","ch"],[11,33,"v","fu"],[73,29,"v","sh"],[73,21,"v","op"],[73,37,"v","op"],[75,40,"h","it"],[36.5,20,"h","lk"],[36.5,14,"h","op"],[13,12,"h","it"],[22,12,"h","fu"],[29,12,"h","sh"],[37,12,"h","sh"],[45,12,"h","sh"],[56,12,"h","fu"],[65,12,"h","fu"],[11,14,"h","fu"],[20,14,"h","fu"],[30,14,"h","fu"],[41,14,"h","it"],[49,14,"h","it"],[59,14,"h","fu"],[68,14,"h","fu"],[7,13,"v","it"],[73,13,"v","it"],[41,7,"v","go"],[50,7,"v","fu"],[62,7,"v","fu"],[16,17,"v","fu"],[25,17,"v","fu"],[35,17,"v","fk"],[45,17,"v","it"],[64,17,"v","fu"],[7,17,"v","fu"],[5,3,"h","it"],[77,8,"v","it"],[7,7,"v","it"],[73,7,"v","it"],[3,53,"v","it"],[7,53,"v","it"],[69,7.5,"v","dn"],[25,7.5,"v","dn"],[5,20,"h","dn"]],"hidden":[[5,3,"隠し戸→武者隠し"],[77,8,"隠し戸→武者隠し","end"],[7,7,"隠し戸→上り階段"],[73,7,"","end"],[69,7.5,"どんでん返し","end"],[25,7.5,"どんでん返し（御納戸）"],[5,20,"どんでん返し（帳台構えの裏）"],[3,53,"隠し戸→武者隠し"],[7,53,""],[80,45,"破風の間の隠し戸","end"],[0,41,"石落とし↓（一方通行）"],[75.5,43,"物置の梯子→屋根裏","end"],[33,4.5,"天井板"]],"mezz":[[6,0,20,1.2,1.2,"石打棚（+1.2m）"],[40,58.8,24,1.2,1.2,"石打棚（+1.2m）"]],"enemies":[["足",10,52,null],["足",16,53,null],["侍",14,51,270],["侍",26,53,0],["侍",9,42,0],["役",20,42,90],["侍",41,42,270],["足",51,42,null],["見",60,42,180],["鉄",69,42,270],["侍",19,29,90],["侍",35,27,90],["足",35,32,null],["役",51,29,null],["女",66,29,null],["番",36.5,21.2,90],["標",33,6,90],["護",30,10,270],["護",38,10,270],["女",11,17,null],["女",20,17,null],["侍",30,17,0],["女",59,17,null],["女",68,17,null],["侍",45,7,180],["忍",75,8,180],["侍",13,8,0]],"patrols":[[[1.5,1.5],[78.5,1.5],[78.5,58.5],[1.5,58.5],[1.5,1.5]],[[4,48],[64,48]],[[4,37],[72,37],[75,30]],[[12,21],[72,21]],[[8,13],[72,13]]],"atticFoe":{"at":[40,2],"path":[[4,2],[78,2],[78,40],[78,2]]},"hides":[[10,56,"押入れ"],[31,56,"押入れ"],[4,46,"屏風"],[24,39,"衝立"],[26,46,"屏風"],[46,39,"屏風"],[33,56,"樽"],[51,56,"俵"],[64,56,"俵"],[64,39,"鎧櫃"],[72,46,"鉄砲棚"],[12,23,"屏風"],[42,23,"屏風"],[58,35,"屏風"],[72,23,"押入れ"],[4,35,"長持"],[8,19,"押入れ"],[34,19,"押入れ"],[44,15,"長持"],[63,15,"押入れ"],[20,4,"長持"],[49,4,"屏風"],[61,4,"押入れ"],[20,0.6,"石打棚"],[83,41,""],[-3,23,""],[47,-3,""]],"lamps":[[10,53],[26,53],[9,43],[20,43],[30,43],[41,43],[51,43],[60,43],[19,29],[35,29],[51,29],[66,29],[30,48],[50,37],[20,21],[50,21],[11,17],[30,17],[59,17],[33,8],[45,7],[56,7],[13,8]],"treasure":[[5,10,"宝"],[75,10.5,"宝"],[71,10,"豪華"],[5,55,"宝"],[82,48,"札箱"],[37,55,"宝"],[6,27,"宝"]],"attic":[[0,0,80,6],[74,6,6,51]],"atticMarks":[[75.5,43,"↑物置の梯子から"],[52,-1,"↑破風の間の梯子"],[33,4.5,"↓天井板から御座の間へ"]]},
+    {"name":"城の階・三（奥の院の階）","rooms":[["",0,0,80,3,"corr","",3.4,0],["",0,57,80,3,"corr","",3.4,0],["",0,3,3,54,"corr","",3.4,0],["",77,3,3,54,"corr","",3.4,0],["破風の間",30,-4,12,4,"zashiki","",2.2,0.8],["破風の間",80,26,4,10,"zashiki","",2.2,0.8],["破風の間",-4,30,4,10,"secret","隠し",2.2,0.8],["",60,60,6,2,"hidden","",1,0],["階段の間",3,3,12,11,"stair","下の階から",3,0.5],["番所",15,3,7,11,"zashiki","",2.8,0.5],["武者溜まり",3,14,9,14,"hall","休む兵",3,0.5],["表の縦廊下",12,14,2,43,"corr","",2.6,0.5],["遠侍",14,14,8,14,"zashiki","詰めの侍",3,0.5],["鉄砲の間",3,28,9,12,"store","鉄砲の棚",3,0.5],["詰所",14,28,8,12,"zashiki","",2.8,0.5],["槍の間",3,40,9,8,"store","槍棚",3,0.5],["中の廊下",14,40,8,2,"corr","",2.6,0.5],["御用部屋",14,42,8,15,"lib","",3,0.5],["武者隠し",3,48,4,9,"secret","",2.4,0.5],["物置",7,48,5,9,"store","",2.4,0.5],["祐筆の間",22,3,9,11,"lib","書棚",3,0.5],["書庫",31,3,8,11,"lib","本棚",2.8,0.5],["次の間",39,3,9,11,"zashiki","",3,0.5],["老中の間",48,3,10,11,"zashiki","錠口の鍵",3,0.8],["北の入側",22,14,36,3,"corr","鶯張り",2.6,0.5],["南の入側",22,43,36,3,"corr","鶯張り",2.6,0.5],["西の入側",22,17,3,26,"corr","鶯張り",2.6,0.5],["東の入側",55,17,3,26,"corr","鶯張り",2.6,0.5],["御化粧の間",25,17,8,9,"zashiki","",2.6,0.5],["上り階段",33,17,13,9,"stair","結界",3,0.5],["御寝所",46,17,9,9,"zashiki","",3,0.6],["奥の廊下",25,26,30,2,"corr","",2.6,0.5],["局",25,28,8,8,"zashiki","女中",2.6,0.5],["宿直の間",25,36,8,7,"zashiki","",2.6,0.5],["御座の間",33,28,15,15,"target","上段",3.4,0.8],["御次の間",48,28,7,15,"zashiki","",3,0.5],["東の縦廊下",58,14,2,43,"corr","",2.6,0.5],["台所",58,3,15,11,"store","囲炉裏",3.2,0.5],["武者隠し",73,3,4,11,"secret","",2.4,0.5],["囲炉裏の間",60,14,9,12,"zashiki","囲炉裏",2.8,0.5],["御膳所",69,14,8,12,"store","",2.8,0.5],["茶坊主部屋",60,26,9,10,"zashiki","",2.6,0.5],["女中部屋",69,26,8,10,"zashiki","",2.6,0.5],["塩硝蔵",60,36,10,11,"store","火薬",3,0.5],["物置",70,36,7,11,"store","",2.4,0.5],["兵糧蔵",60,47,13,10,"store","俵",3,0.5],["武者隠し",73,47,4,10,"secret","",2.4,0.5],["物置",22,46,8,11,"store","",2.6,0.5],["納戸",30,46,10,11,"store","長持",2.4,0.5],["茶室",40,46,8,11,"zashiki","",2.6,0.5],["武具の間",48,46,10,11,"store","槍・弓の棚",3,0.5]],"doors":[[1.5,3,"h","op"],[78.5,3,"h","op"],[1.5,57,"h","op"],[78.5,57,"h","op"],[36,0,"h","it"],[80,31,"v","it"],[0,35,"v","it"],[63,60,"h","op"],[15,8,"v","fu"],[7,14,"h","fu"],[3,21,"v","fu"],[3,34,"v","it"],[9,57,"h","it"],[13,57,"h","op"],[26,57,"h","it"],[52,57,"h","it"],[59,57,"h","op"],[66,57,"h","it"],[77,31,"v","sh"],[65,3,"h","it"],[26,3,"h","fk"],[44,3,"h","it"],[22,8,"v","fu"],[18,14,"h","fu"],[12,21,"v","fu"],[14,21,"v","sh"],[22,22,"v","fk"],[12,34,"v","it"],[14,34,"v","fu"],[7,28,"h","fu"],[18,28,"h","fu"],[12,44,"v","it"],[7,40,"h","it"],[14,41,"v","op"],[14,50,"v","fu"],[22,51,"v","fu"],[12,52,"v","it"],[22,41,"v","lk"],[31,8,"v","fu"],[39,8,"v","fu"],[48,8,"v","fu"],[58,8,"v","it"],[35,14,"h","fk"],[59,14,"h","op"],[64,14,"h","fu"],[71,14,"h","it"],[60,20,"v","fu"],[60,31,"v","fu"],[60,41,"v","it"],[60,52,"v","it"],[58,51,"v","it"],[69,20,"v","it"],[64,26,"h","fu"],[69,31,"v","fu"],[73,26,"h","it"],[73,36,"h","it"],[70,41,"v","it"],[65,47,"h","it"],[58,22,"v","lk"],[30,51,"v","it"],[40,51,"v","fu"],[48,51,"v","it"],[44,46,"h","fk"],[23.5,17,"h","op"],[56.5,17,"h","op"],[23.5,43,"h","op"],[56.5,43,"h","op"],[29,17,"h","sh"],[39.5,17,"h","it"],[50,17,"h","sh"],[25,27,"v","op"],[25,32,"v","sh"],[25,39,"v","sh"],[25,21,"v","sh"],[55,27,"v","op"],[55,35,"v","sh"],[55,21,"v","fu"],[29,43,"h","fu"],[37,43,"h","sh"],[44,43,"h","sh"],[51,43,"h","fu"],[29,26,"h","fu"],[50,26,"h","fu"],[29,28,"h","fu"],[40,28,"h","go"],[51,28,"h","fu"],[29,36,"h","fu"],[48,35,"v","go"],[77,8,"v","it"],[73,8,"v","it"],[3,52,"v","it"],[7,52,"v","it"],[77,52,"v","it"],[73,52,"v","it"],[35,46,"h","dn"],[33,40,"v","dn"]],"hidden":[[77,8,"隠し戸→武者隠し","end"],[73,8,"",""],[3,52,"隠し戸→武者隠し"],[7,52,""],[77,52,"隠し戸→武者隠し","end"],[73,52,""],[0,35,"破風の間の隠し戸"],[35,46,"どんでん返し（長持の奥）"],[33,40,"どんでん返し（御座の間からだけ）","end"],[63,60,"石落とし↓（一方通行）"],[24,5,"書棚の裏→天井裏"],[53,8,"天井板"],[52,15.5,"天井板"]],"mezz":[[25,0,30,1.2,1.2,"石打棚（+1.2m）"],[14,58.8,26,1.2,1.2,"石打棚（+1.2m）"]],"enemies":[["足",7,21,null],["足",9,24,null],["侍",6,18,90],["侍",18,21,180],["足",18,34,null],["侍",17,31,0],["鉄",7,34,0],["見",18,8,90],["役",18,50,null],["番",18,41,0],["役",53,9,180],["役",26,8,null],["侍",43,8,180],["女",64,20,null],["足",73,20,null],["女",64,31,null],["女",73,31,null],["足",65,41,null],["番",59,24,180],["侍",66,8,180],["標",40,34,90],["護",37,31,90],["護",44,31,90],["女",29,32,null],["侍",29,39,0],["侍",51,35,180],["女",29,21,null],["侍",39,22,270],["忍",75,52,180],["足",26,51,null],["侍",53,51,180]],"patrols":[[[1.5,1.5],[78.5,1.5],[78.5,58.5],[1.5,58.5],[1.5,1.5]],[[23.5,15.5],[56.5,15.5],[56.5,44.5],[23.5,44.5],[23.5,15.5]],[[13,15],[13,56]],[[59,15],[59,56]],[[26,27],[54,27]]],"atticFoe":{"at":[40,8],"path":[[24,2],[56,2],[56,15.5],[24,15.5],[24,2]]},"hides":[[20,4,"押入れ"],[4,15,"屏風"],[21,26,"押入れ"],[4,38,"鉄砲棚"],[21,38,"押入れ"],[4,46,"槍棚"],[21,56,"書棚"],[23,4,"書棚"],[38,4,"書棚"],[40,13,"屏風"],[57,4,"長持"],[72,4,"樽"],[68,25,"衝立"],[76,15,"樽"],[61,35,"押入れ"],[76,35,"押入れ"],[61,46,"樽"],[72,56,"俵"],[76,40,"長持"],[23,56,"俵"],[34,56,"長持"],[47,47,"屏風"],[57,56,"鎧櫃"],[26,18,"屏風"],[54,18,"押入れ"],[26,35,"押入れ"],[26,42,"押入れ"],[47,29,"屏風"],[54,42,"押入れ"],[30,0.6,"石打棚"],[83,27,""],[-3,31,""],[31,-3,""]],"lamps":[[8,8],[7,22],[18,20],[7,33],[18,33],[18,49],[26,8],[35,8],[43,8],[53,8],[65,8],[64,20],[73,20],[64,31],[73,31],[65,41],[29,21],[29,32],[29,39],[40,32],[51,35],[40,27],[26,51],[44,51],[53,51]],"treasure":[[5,55,"宝"],[75,5,"宝"],[75,55,"豪華"],[-2.5,38,"札箱"],[66,45,"宝"],[44,8,"宝（天井裏）"],[27,41.5,"宝"]],"attic":[[22,0,36,17]],"atticMarks":[[24,5,"↑書棚の裏から"],[36,-1,"↑破風の間の梯子"],[53,8,"↕老中の間の天井板"],[52,15.5,"↓天井板から内の入側へ"]]}
+  ];
 
   function build(ctx, opt) {
     const seed = opt.seed | 0, kind = opt.kind || 'mitsu', lv = opt.lv || 0, R = makeRng(seed * 31 + 7), pick = a => a[Math.floor(R() * a.length)];
     const SHIRO = opt.plan === 'shiro';                             // the castle keep (天守) instead of the mansion
     const MUGEN = opt.plan === 'mugen';                             // one 区画 of the endless castle (無間城)
-    const FX = R() < .5 && !SHIRO && !MUGEN ? -1 : 1;
-    const floorOf = SHIRO ? mkFloorOf([-2, 5, 11, 17, 22.5]) : MUGEN ? mkFloorOf([-30, 7, 13.5, 20, 26.5]) : mkFloorOf([-2, 5, 13.5]);                                   // the whole house is mirrored for half of the seeds
+    const MSH = opt.plan === 'mshiro';                              // one floor of the endless castle's 城の層 (no well)
+    const FX = R() < .5 && !SHIRO && !MUGEN && !MSH ? -1 : 1;
+    const floorOf = SHIRO ? mkFloorOf([-2, 5, 11, 17, 22.5]) : MSH ? mkFloorOf([-30, MSYC - .6]) : MUGEN ? mkFloorOf([-30, 7, 13.5, 20, 26.5]) : mkFloorOf([-2, 5, 13.5]);                                   // the whole house is mirrored for half of the seeds
     const gnd = [];                                                 // every solid box at walking height on the ground (for the garden walks)
     const B = (x0, x1, y0, y1, z0, z1, k, o) => { if (x1 - x0 < .005 || y1 - y0 < .005 || z1 - z0 < .005) return; if (!(o && o.nc) && y0 < 1.6 && y1 > .75 && y0 > -1) gnd.push({ x0, x1, z0, z1 }); if (FX > 0) ctx.B(x0, x1, y0, y1, z0, z1, k, o); else ctx.B(-x1, -x0, y0, y1, z0, z1, k, o); };
     const M = (x0, x1, y0, y1, z0, z1, k) => B(x0, x1, y0, y1, z0, z1, k, { nc: true });
     const NB = (x0, x1, y0, y1, z0, z1) => B(x0, x1, y0, y1, z0, z1, 'none');
     const TR = {};
     const tri = (k, ps, uvs) => { const t = TR[k] || (TR[k] = { p: [], uv: [] }); for (const p of ps) t.p.push(FX * p[0], p[1], p[2]); for (const u of uvs) t.uv.push(u[0], u[1]); };
-    const info = { hides: [], dons: [], fusuma: [], lamps: [], coins: [], guards: [], kind, uguisu: [], zones: [], bounds: SHIRO ? SBOUND : MUGEN ? MBOUND : BOUND };
+    const info = { hides: [], dons: [], fusuma: [], lamps: [], coins: [], guards: [], kind, uguisu: [], zones: [], bounds: SHIRO ? SBOUND : MUGEN ? MBOUND : MSH ? MSBOUND : BOUND };
     const obst = [];                                                // footprints on the ground (for the garden walks)
 
     // =========================================================== the plan: rooms
@@ -392,9 +400,262 @@
       // keep the floating rooms' bridge doors clear
       for (const b of MZ.bridges) keep(b.B0.r, sideRect(b.B0.r, b.sk, b.u - 1.4, b.u + 1.4, 2.4));
     }
+    // ---- 無間城・城の層（Ver 0.83）: one floor of the castle with no well, made from a plan in MFLOORS
+    //      (docs/design/mugen-shiro.html and its two siblings). The plan is 80×60m; here ×1.2 (96×72), mirrored at random.
+    //      A ring of 武者走り round the outside, 表 / 中奥 / 奥 inside; the lord's 御錠口 is locked (the 老中 or the 番 has the key);
+    //      hidden doors, turning walls, the crawl space over part of the rooms, a 石落とし. The way up is a short stair behind a barrier.
+    const MSQ = { S: 1.2, Y0: 1, YC: MSYC, AH: 2.0, CH: 1.3 };
+    function planMShiro() {
+      const fi = opt.fi || 1, ku = opt.ku | 0, N = 4 * ku + fi, RL = makeRng(((opt.base | 0) + ku * 7919 + 5) >>> 0);
+      // the plans of this 区画: the three in a shuffled order, then the general's floor (not the plan just before it)
+      const ord = [0, 1, 2].sort(() => RL() - .5); ord.push([0, 1, 2].filter(i => i !== ord[2])[RL() < .5 ? 0 : 1]);
+      const lay = opt.lay != null ? opt.lay : ord[(fi - 1) % 4], D = MFLOORS[lay], mx = opt.mx != null ? opt.mx : R() < .5, mz = opt.mz != null ? opt.mz : R() < .5;
+      const S = MSQ.S, Y0 = MSQ.Y0, YC = MSQ.YC, shou = fi === 4, kind = shou ? 'shou' : R() < .5 ? 'ansatsu' : 'fuda';
+      const tx = x => ((mx ? 80 - x : x) - 40) * S, tz = y => ((mz ? 60 - y : y) - 30) * S;
+      const tr = (x, y, w, d) => { const a = tx(x), b = tx(x + w), c = tz(y), e = tz(y + d); return { x0: Math.min(a, b), x1: Math.max(a, b), z0: Math.min(c, e), z1: Math.max(c, e) }; };
+      const tside = s => s === 'n' ? (mz ? 's' : 'n') : s === 's' ? (mz ? 'n' : 's') : s === 'w' ? (mx ? 'e' : 'w') : (mx ? 'w' : 'e');
+      const yawOf = f => { const a = f * Math.PI / 180; return Math.atan2((mx ? -1 : 1) * Math.cos(a), (mz ? -1 : 1) * Math.sin(a)); };
+      const IM = info.mugen = { sh: true, ku, fi, N, lay, mx, mz, name: D.name, kind, shou, hatches: [], chests: [], seals: [], fakes: [], ochi: null, keyRoom: null, corr: [], Y: [0, Y0], YC };
+      MZ.ms = { D, tx, tz, tr, tside, yawOf, rooms: [], doorPts: {}, guards: [], jobs: [] };
+      const MS = MZ.ms;
+      // ---- the rooms (all on one level; the floor heights by rank, the ceilings raised to the crawl space where it lies above)
+      const ATT = D.attic.map(a => tr(...a));
+      const lookOf = (t, nm) => {
+        if (t === 'corr') return { fl: 'ita', wall: 'roka', ceil: 'sao' };
+        if (t === 'store') return { fl: 'ita', wall: 'kura', ceil: 'beam' };
+        if (t === 'stair') return { fl: 'ita', wall: 'ita', ceil: 'beam' };
+        if (t === 'lib') return { wall: 'shoin', ceil: 'gou' };
+        if (t === 'secret') return { fl: 'ita', wall: /武者隠し/.test(nm) ? 'dark' : 'secret', ceil: 'sao' };
+        if (t === 'target') return { wall: 'gold', ceil: 'oriage' };
+        if (t === 'hall') return nm === '武者溜まり' ? { fl: 'ita', wall: 'ita', ceil: 'beam' } : nm === '一の間' ? { wall: 'gold', ceil: 'oriage' } : nm === '式台' ? { fl: 'ita', wall: 'gold', ceil: 'sao' } : { wall: 'gold', ceil: 'gou' };
+        if (/局|女中|宿直|茶坊主|茶室/.test(nm)) return { wall: 'plain' };
+        if (/遠侍|番所|詰所/.test(nm)) return { wall: 'tora' };
+        if (/老中/.test(nm)) return { wall: 'shoin', ceil: 'gou' };
+        if (/御寝所|御化粧/.test(nm)) return { wall: 'fusuma', ceil: 'gou' };
+        if (/破風/.test(nm)) return { fl: 'ita', wall: 'ita', ceil: 'beam' };
+        if (/囲炉裏/.test(nm)) return { fl: 'ita', wall: 'plain', ceil: 'beam' };
+        return { wall: 'fusuma' };
+      };
+      D.rooms.forEach(([nm, x, y, w, d, t, note, c, o], i) => {
+        if (t === 'hidden') return;
+        const q = tr(x, y, w, d), yy = Y0 + o * .7, name = nm || (t === 'corr' ? (o === 0 ? '武者走り' : '廊下') : '間');
+        let h = c * MSQ.CH; if (ATT.some(a => ri(a, q)) || yy + h > YC - .3) h = YC - .3 - yy;
+        const r = room('r' + i, name, 1, q.x0, q.x1, q.z0, q.z1, yy, h, Object.assign(lookOf(t, name), { t, note: note || '', d: { x0: x, x1: x + w, z0: y, z1: y + d } }));
+        if (t === 'stair') r.ceil = 'none';
+        MS.rooms.push(r);
+        if (t === 'corr') { IM.corr.push({ x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, y: r.y }); if (/鶯/.test(note)) info.uguisu.push({ x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, y: r.y }); }
+        if (t === 'stair' && /結界/.test(note)) MS.up = r;
+        if (t === 'stair' && /下の階/.test(note)) MS.down = r;
+        if (t === 'target') MS.target = r;
+        if (/錠口の鍵/.test(note)) { MS.rou = r; IM.keyRoom = name; }
+      });
+      const rAt = (px, py) => MS.rooms.find(r => px > r.d.x0 + 1e-6 && px < r.d.x1 - 1e-6 && py > r.d.z0 + 1e-6 && py < r.d.z1 - 1e-6);
+      MS.rAt = rAt;
+      MS.yAt = (px, py) => { const r = rAt(px, py); return r ? r.y : Y0; };
+      // ---- the doors: by their kind in the plan; several on one pair of rooms go together (conn keeps one list per pair)
+      const shE = (a, b) => { let ax = null, pos, u0, u1;
+        if (Math.abs(a.x1 - b.x0) < .01 || Math.abs(b.x1 - a.x0) < .01) { ax = 'x'; pos = Math.abs(a.x1 - b.x0) < .01 ? a.x1 : a.x0; u0 = Math.max(a.z0, b.z0); u1 = Math.min(a.z1, b.z1); }
+        else if (Math.abs(a.z1 - b.z0) < .01 || Math.abs(b.z1 - a.z0) < .01) { ax = 'z'; pos = Math.abs(a.z1 - b.z0) < .01 ? a.z1 : a.z0; u0 = Math.max(a.x0, b.x0); u1 = Math.min(a.x1, b.x1); }
+        return ax && u1 - u0 > .01 ? { ax, pos, u0, u1, len: u1 - u0 } : null; };
+      const hid = new Map(D.hidden.map(h => [h[0] + ',' + h[1], h]));
+      const PAIR = new Map(), addOp = (a, b, op) => { const k = [a.id, b.id].sort().join('|'); if (!PAIR.has(k)) PAIR.set(k, { a, b, ops: [] }); PAIR.get(k).ops.push(op); };
+      const W = { fu: 2.6, sh: 2.6, it: 2, go: 3.4, ch: 3, lk: 2, dn: 2.2 }, T = { fu: 'fusuma', sh: 'shoji', it: 'itado', go: 'gold', ch: 'chodai', lk: 'itado', dn: 'donden' };
+      const dpt = (r, x, z) => (MS.doorPts[r.id] = MS.doorPts[r.id] || []).push([x, z]);
+      for (const [x, y, o, t] of D.doors) {
+        const a = rAt(...(o === 'h' ? [x, y - .3] : [x - .3, y])), b = rAt(...(o === 'h' ? [x, y + .3] : [x + .3, y])), H = hid.get(x + ',' + y);
+        if (!a || !b) {                                                     // the 石落とし: a hole in the floor by the outer wall
+          const r = a || b; if (r && H && /石落とし/.test(H[2])) { const s = a ? 1 : -1, px = o === 'h' ? x : x - s * 1.1, py = o === 'h' ? y - s * 1.1 : y; IM.ochi = { p: [tx(px), r.y, tz(py)], rid: r.id }; }
+          continue; }
+        const e = shE(a, b); if (!e) continue;
+        let u = o === 'h' ? tx(x) : tz(y);
+        const [px, pz] = e.ax === 'x' ? [e.pos, u] : [u, e.pos];
+        if (t === 'fk') { MS.jobs.push({ fake: true, ax: e.ax, pos: e.pos, u, a, b }); continue; }
+        dpt(a, px, pz); dpt(b, px, pz);
+        if (t === 'ra') { addOp(a, b, { t: 'ranma' }); continue; }
+        if (t === 'op') { if (e.len <= 4.5) addOp(a, b, { t: 'open' }); else addOp(a, b, { t: 'open', u: Math.max(e.u0 + 1.9, Math.min(e.u1 - 1.9, u)), w: 3.2 }); continue; }
+        let tt = T[t] || 'fusuma', w = W[t] || 2.6, one = null;
+        if (H && (t === 'it' || t === 'dn')) { tt = 'donden'; w = 2.2; if (/からだけ/.test(H[2])) { const sa = a.t === 'secret' || a.t === 'target', sb = b.t === 'secret' || b.t === 'target'; one = sa && !sb ? a.id : sb && !sa ? b.id : /内から/.test(H[2]) ? (a.t === 'secret' ? a.id : b.id) : null; } }
+        const lock = t === 'lk' && a.t !== 'stair' && b.t !== 'stair';
+        w = Math.min(w, e.len - 1.2); u = Math.max(e.u0 + w / 2 + .3, Math.min(e.u1 - w / 2 - .3, u));
+        addOp(a, b, Object.assign({ t: tt, u, w }, lock ? { lock: true } : {}, one ? { one } : {}));
+      }
+      // turning walls marked only in the list of hidden things (plan A): find the wall they stand in
+      for (const [x, y, lab] of D.hidden) { if (!/どんでん/.test(lab) || D.doors.some(d => d[0] === x && d[1] === y)) continue;
+        let a = rAt(x - .3, y), b = rAt(x + .3, y), o = 'v'; if (!a || !b || a === b) { a = rAt(x, y - .3); b = rAt(x, y + .3); o = 'h'; } if (!a || !b || a === b) continue;
+        const e = shE(a, b); if (!e) continue; const w = Math.min(2.2, e.len - 1.2); let u = o === 'h' ? tx(x) : tz(y); u = Math.max(e.u0 + w / 2 + .3, Math.min(e.u1 - w / 2 - .3, u));
+        const sa = a.t === 'secret' || a.t === 'target', sb = b.t === 'secret' || b.t === 'target', one = /からだけ/.test(lab) ? (sa && !sb ? a.id : sb && !sa ? b.id : null) : null;
+        addOp(a, b, Object.assign({ t: 'donden', u, w }, one ? { one } : {})); }
+      for (const { a, b, ops } of PAIR.values()) conn(a.id, b.id, ...ops);
+      // ---- the crawl space (天井裏): walkable sheets at YC, joined where they touch
+      ATT.forEach((q, i) => { const r = room('at' + i, '天井裏', 2, q.x0, q.x1, q.z0, q.z1, YC, MSQ.AH, { bare: true, attic: true }); MS.attic = MS.attic || []; MS.attic.push(r); });
+      for (let i = 0; i < ATT.length; i++) for (let j = i + 1; j < ATT.length; j++) { const e = shE(ATT[i], ATT[j]); if (!e || e.len < 1.4) continue;
+        MZ.links.push({ t: 'door', a: 'at' + i, b: 'at' + j, p: e.ax === 'x' ? [e.pos, YC, (e.u0 + e.u1) / 2] : [(e.u0 + e.u1) / 2, YC, e.pos], ax: e.ax, w: e.len }); }
+      // ---- the way up (a short stair against a wall with no door, under a dark shaft) and the way you came (a stairwell going down)
+      const freeSide = r => { const used = new Set((MS.doorPts[r.id] || []).map(([x, z]) => Math.abs(z - r.z0) < .05 ? 'n' : Math.abs(z - r.z1) < .05 ? 's' : Math.abs(x - r.x0) < .05 ? 'w' : 'e'));
+        const L = s => s === 'n' || s === 's' ? r.x1 - r.x0 : r.z1 - r.z0, all = ['n', 's', 'w', 'e'].sort((p, q) => L(q) - L(p));
+        return all.find(s => !used.has(s) && L(s) >= 5.5) || all[0]; };
+      const band = (r, side, len, dep) => { const ns = side === 'n' || side === 's', c = ns ? (r.x0 + r.x1) / 2 : (r.z0 + r.z1) / 2;
+        return sideRect(r, side, c - len / 2, c + len / 2, dep + .15); };
+      if (MS.up) { const r = MS.up, side = freeSide(r), n = 5, rise = .45, tread = .55, run = n * tread, q = band(r, side, run, 2.2), ns = side === 'n' || side === 's';
+        const dir = ns ? [1, 0] : [0, 1], u0 = ns ? q.x0 : q.z0, c = ns ? (side === 'n' ? q.z0 + .15 + 1.1 : q.z1 - .15 - 1.1) : (side === 'w' ? q.x0 + .15 + 1.1 : q.x1 - .15 - 1.1);
+        const P = (u, v) => ns ? [u, v] : [v, u], top = P(u0 + run - .35, c), foot = P(u0 - 1.2, c);
+        const hole = ns ? { x0: u0 + 2 * tread, x1: q.x1 + .25, z0: c - 1.25, z1: c + 1.25 } : { x0: c - 1.25, x1: c + 1.25, z0: u0 + 2 * tread, z1: q.z1 + .25 };
+        MS.upSt = { r, side, n, rise, tread, run, u0, c, dir, ns, q, hole };
+        IM.up = [top[0], r.y + n * rise, top[1]]; IM.gate = { rect: grow(q, .1), y0: r.y, y1: r.y + n * rise, foot: [foot[0], r.y, foot[1]], top: IM.up.slice() };
+        keep(r, grow(q, .4)); keep(r, grow({ x0: foot[0], x1: foot[0], z0: foot[1], z1: foot[1] }, 1.2)); }
+      if (MS.down) { const r = MS.down, side = freeSide(r), q = band(r, side, Math.min(4, (side === 'n' || side === 's' ? r.x1 - r.x0 : r.z1 - r.z0) - 2), 2.4);
+        const cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2, qx = (q.x0 + q.x1) / 2, qz = (q.z0 + q.z1) / 2, L = Math.hypot(cx - qx, cz - qz) || 1, k = Math.min(3, L);
+        MS.downQ = { r, side, q }; keep(r, grow(q, .5));
+        const sx = qx + (cx - qx) / L * (k + 1.2), sz = qz + (cz - qz) / L * (k + 1.2); MS.spawn = [sx, r.y + .05, sz];
+        const dp = (MS.doorPts[r.id] || [])[0]; MS.spawnYaw = dp ? Math.atan2(dp[0] - sx, dp[1] - sz) : Math.atan2(cx - qx, cz - qz); keep(r, grow({ x0: sx, x1: sx, z0: sz, z1: sz }, 1.2)); }
+      // ---- the guards of the plan (kept clear of the furniture). 回 = a walker of the patrols below; 標 = the man to strike (or the general)
+      const TYP = { 足: 'ashi', 侍: 'samu', 見: 'mihari', 鉄: 'teppo', 役: 'yaku', 女: 'yaku', 番: 'samu', 護: ku >= 2 ? 'jonin' : 'samu', 忍: 'shino', 標: 'yaku' };
+      for (const [c, x, y, f] of D.enemies) {
+        if (c === '回') continue;
+        const r = rAt(x, y), X = tx(x), Z = tz(y), yy = r ? r.y : Y0;
+        if (r) keep(r, { x0: X - 1.1, x1: X + 1.1, z0: Z - 1.1, z1: Z + 1.1 });
+        if (c === '標') { IM.lordP = [X, yy, Z]; IM.lordYaw = f == null ? 0 : yawOf(f); if (shou) { IM.shouP = [X, yy, Z]; continue; } if (kind === 'ansatsu') { MS.guards.push({ type: 'yaku', x: X, y: yy, z: Z, yaw: IM.lordYaw, post: true, target: true }); continue; } }
+        const g = { type: TYP[c] || 'ashi', x: X, y: yy, z: Z };
+        if (c === '番') g.key = 'ban'; else if (c === '役' && r && r === MS.rou) g.key = 'rou';
+        if (f != null) Object.assign(g, { yaw: yawOf(f), post: true });
+        else if (r) { const cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2, d = Math.hypot(cx - X, cz - Z);   // a short walk in the room
+          let p2 = d > 2.5 ? [cx, yy, cz] : (r.x1 - r.x0 > r.z1 - r.z0 ? [X + (X < cx ? 3 : -3), yy, Z] : [X, yy, Z + (Z < cz ? 3 : -3)]);
+          p2 = [Math.max(r.x0 + 1, Math.min(r.x1 - 1, p2[0])), yy, Math.max(r.z0 + 1, Math.min(r.z1 - 1, p2[2]))]; g.path = [[X, yy, Z], p2]; g.pi = 0; }
+        MS.guards.push(g);
+      }
+      D.patrols.forEach((path, i) => { const pts = path.map(([x, y]) => [tx(x), MS.yAt(x, y), tz(y)]);
+        if (i === 0) { MS.guards.push({ type: 'samu', x: pts[0][0], y: pts[0][1], z: pts[0][2], path: pts, pi: 0 }); const rv = pts.slice().reverse(), k = Math.floor(rv.length / 2); MS.guards.push({ type: 'ashi', x: rv[k][0], y: rv[k][1], z: rv[k][2], path: rv, pi: k }); }
+        else { const k = Math.floor(R() * pts.length); MS.guards.push({ type: R() < .5 ? 'samu' : 'ashi', x: pts[k][0], y: pts[k][1], z: pts[k][2], path: pts, pi: k }); } });
+      if (D.atticFoe) { const pts = D.atticFoe.path.map(([x, y]) => [tx(x), YC, tz(y)]), a = D.atticFoe.at; MS.guards.push({ type: 'shino', x: tx(a[0]), y: YC, z: tz(a[1]), path: pts, pi: 0 }); }
+      info.where = { lord: `${N}階 ${MS.target ? MS.target.name : ''}` };
+    }
+    // the furniture, the hiding places, the way up and down, the crawl space, the hatches, the treasure and the seals
+    function furnishMShiro() {
+      const MS = MZ.ms, IM = info.mugen, { tx, tz, tside, rAt } = MS, YC = MSQ.YC, AH = MSQ.AH;
+      // the way up: five steps against the wall, a dark shaft above the upper ones
+      if (MS.upSt) { const s = MS.upSt, r = s.r, P = (u, v) => s.ns ? [u, v] : [v, u];
+        for (let k = 0; k < s.n; k++) { const a = s.u0 + k * s.tread, b = a + s.tread + (k === s.n - 1 ? .01 : 0), yt = r.y + (k + 1) * s.rise, [x0, z0] = P(a, s.c - 1.1), [x1, z1] = P(b, s.c + 1.1);
+          const q = { x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) };
+          if (yt - .45 > r.y + .05) M(q.x0, q.x1, r.y, yt - .45, q.z0, q.z1, 'ydark'); M(q.x0, q.x1, yt - .45, yt, q.z0, q.z1, 'yfloor'); NB(q.x0, q.x1, r.y, yt, q.z0, q.z1); }
+        const top = r.y + r.h, h = s.hole, sh = YC + AH + .3;
+        for (const q of subAll(r, [h])) B(q.x0, q.x1, top, top + .3, q.z0, q.z1, 'yceil');
+        for (const [x0, x1, z0, z1] of [[h.x0 - .3, h.x0, h.z0 - .3, h.z1 + .3], [h.x1, h.x1 + .3, h.z0 - .3, h.z1 + .3], [h.x0, h.x1, h.z0 - .3, h.z0], [h.x0, h.x1, h.z1, h.z1 + .3]]) B(x0, x1, top, sh, z0, z1, 'ydark');
+        B(h.x0 - .3, h.x1 + .3, sh, sh + .3, h.z0 - .3, h.z1 + .3, 'ydark');
+        for (let k = 0; k < 3; k++) { const [x, z] = P(s.u0 + s.run - .4, s.c + (k - 1) * .9); M(x - .05, x + .05, top - 1.2 - k * .2, top + .3, z - .05, z + .05, 'ylacqr'); }   // 注連縄 hanging from the hole
+        lampAt(...(() => { const [x, z] = P(s.u0 - .7, s.c + 1.6 * (s.side === 'n' || s.side === 'w' ? 1 : -1)); return [x, r.y, z]; })(), false); }
+      // the way you came: a stairwell going down (rails round it)
+      if (MS.downQ) { const { r, side, q } = MS.downQ, y = r.y;
+        M(q.x0 + .1, q.x1 - .1, y + .01, y + .03, q.z0 + .1, q.z1 - .1, 'ydark');
+        for (let k = 0; k < 3; k++) { const f = .25 + k * .55; if (side === 'n') M(q.x0 + .3, q.x1 - .3, y + .03, y + .05, q.z1 - f - .35, q.z1 - f, 'yfloor'); else if (side === 's') M(q.x0 + .3, q.x1 - .3, y + .03, y + .05, q.z0 + f, q.z0 + f + .35, 'yfloor'); else if (side === 'w') M(q.x1 - f - .35, q.x1 - f, y + .03, y + .05, q.z0 + .3, q.z1 - .3, 'yfloor'); else M(q.x0 + f, q.x0 + f + .35, y + .03, y + .05, q.z0 + .3, q.z1 - .3, 'yfloor'); }
+        if (side === 'n' || side === 's') { railRun('x', q.x0, q.z0, q.z1, y, -1); railRun('x', q.x1, q.z0, q.z1, y, 1); railRun('z', side === 'n' ? q.z1 : q.z0, q.x0, q.x1, y, side === 'n' ? 1 : -1); }
+        else { railRun('z', q.z0, q.x0, q.x1, y, -1); railRun('z', q.z1, q.x0, q.x1, y, 1); railRun('x', side === 'w' ? q.x1 : q.x0, q.z0, q.z1, y, side === 'w' ? 1 : -1); }
+      }
+      // the crawl space: a floor of boards (with the shaft cut out), low walls round it, a lid of rafters
+      const hole = MS.upSt ? [MS.upSt.hole] : [];
+      for (const a of MS.attic || []) {
+        for (const q of subAll(a, hole.map(h => grow(h, .3)))) { NB(q.x0, q.x1, YC - .3, YC, q.z0, q.z1); M(q.x0, q.x1, YC, YC + .02, q.z0, q.z1, 'yfloor'); }
+        B(a.x0, a.x1, YC + AH, YC + AH + .3, a.z0, a.z1, 'ydark');
+        const alongX = a.x1 - a.x0 >= a.z1 - a.z0;
+        if (alongX) for (let x = a.x0 + 1.2; x < a.x1; x += 2.4) M(x - .12, x + .12, YC + AH - .28, YC + AH, a.z0 + .2, a.z1 - .2, 'ylacq'); else for (let z = a.z0 + 1.2; z < a.z1; z += 2.4) M(a.x0 + .2, a.x1 - .2, YC + AH - .28, YC + AH, z - .12, z + .12, 'ylacq');
+        if (alongX) M(a.x0, a.x1, YC + AH - .5, YC + AH - .28, (a.z0 + a.z1) / 2 - .16, (a.z0 + a.z1) / 2 + .16, 'ydark'); else M((a.x0 + a.x1) / 2 - .16, (a.x0 + a.x1) / 2 + .16, YC + AH - .5, YC + AH - .28, a.z0, a.z1, 'ydark');
+        for (const [ax, pos, a0, a1] of [['z', a.z0, a.x0, a.x1], ['z', a.z1, a.x0, a.x1], ['x', a.x0, a.z0, a.z1], ['x', a.x1, a.z0, a.z1]]) {
+          let segs = [[a0, a1]];
+          for (const o of MS.attic) { if (o === a) continue; const e = ax === 'z' ? (Math.abs((pos === a.z0 ? o.z1 : o.z0) - pos) < .01 ? [Math.max(a0, o.x0), Math.min(a1, o.x1)] : null) : (Math.abs((pos === a.x0 ? o.x1 : o.x0) - pos) < .01 ? [Math.max(a0, o.z0), Math.min(a1, o.z1)] : null);
+            if (e && e[1] > e[0]) segs = segs.flatMap(([p, q]) => { const r = []; if (e[0] > p) r.push([p, Math.min(q, e[0])]); if (e[1] < q) r.push([Math.max(p, e[1]), q]); return r.filter(([p2, q2]) => q2 - p2 > .05); }); }
+          const sd = pos === a.z0 || pos === a.x0 ? 1 : -1, o0 = pos, o1 = pos + sd * .3;
+          for (const [p, q] of segs) { if (ax === 'z') B(p, q, YC, YC + AH, Math.min(o0, o1), Math.max(o0, o1), 'yfloor'); else B(Math.min(o0, o1), Math.max(o0, o1), YC, YC + AH, p, q, 'yfloor'); }
+        }
+        for (let k = 0; k < 2; k++) info.lamps.push({ p: [a.x0 + (a.x1 - a.x0) * (k ? .75 : .25), YC + .6, (a.z0 + a.z1) / 2], andon: true, dim: true });
+      }
+      // the hatches: ceiling boards in the rooms (and ladders from the gable rooms and the closets)
+      const inAtt = (x, z) => (MS.attic || []).find(a => x > a.x0 + .3 && x < a.x1 - .3 && z > a.z0 + .3 && z < a.z1 - .3);
+      for (const [dx, dy, lab] of MS.D.atticMarks) {
+        const r = rAt(dx, dy) || rAt(dx, dy + .5) || rAt(dx, dy - .5); if (!r) continue;
+        const x = tx(dx), z = tz(dy), ladder = /梯子/.test(lab), yc = r.y + r.h;
+        let tp = null;
+        if (!inAtt(x, z)) { let best = null, bd = 1e9; for (const a of MS.attic || []) { const px = Math.max(a.x0 + 1.2, Math.min(a.x1 - 1.2, x)), pz = Math.max(a.z0 + 1.2, Math.min(a.z1 - 1.2, z)), d = Math.hypot(px - x, pz - z); if (d < bd) { bd = d; best = [px, pz]; } } tp = best; }
+        keep(r, { x0: x - 1.3, x1: x + 1.3, z0: z - 1.3, z1: z + 1.3 });
+        M(x - .62, x + .62, yc - .035, yc, z - .62, z + .62, 'yhatch'); for (const s of [-1, 1]) { M(x - .7, x + .7, yc - .06, yc - .02, z + s * .66 - .05, z + s * .66 + .05, 'ydark'); M(x + s * .66 - .05, x + s * .66 + .05, yc - .06, yc - .02, z - .7, z + .7, 'ydark'); }
+        if (ladder) { for (const s of [-1, 1]) M(x + s * .32 - .05, x + s * .32 + .05, r.y, yc, z - .05, z + .05, 'ydark'); for (let yy = r.y + .35; yy < yc - .1; yy += .4) M(x - .32, x + .32, yy, yy + .05, z - .05, z + .05, 'yfloor'); }
+        const t2 = tp || [x, z]; M(t2[0] - .62, t2[0] + .62, YC + .02, YC + .04, t2[1] - .62, t2[1] + .62, 'yhatch');
+        IM.hatches.push(Object.assign({ p: [x, r.y, z], top: YC, f: 1, name: r.name, rid: r.id }, ladder ? { ladder: true } : {}, tp ? { tp } : {}));
+      }
+      // the 石落とし: a trap in the floor by the outer wall (drop out, run round below, come back up the stair)
+      if (IM.ochi) { const [x, y, z] = IM.ochi.p, r = RM[IM.ochi.rid]; keep(r, { x0: x - 1.2, x1: x + 1.2, z0: z - 1.2, z1: z + 1.2 }); M(x - .65, x + .65, y + .01, y + .03, z - .65, z + .65, 'ydark'); for (const s of [-1, 1]) { M(x - .75, x + .75, y + .01, y + .05, z + s * .7 - .06, z + s * .7 + .06, 'ylacq'); M(x + s * .7 - .06, x + s * .7 + .06, y + .01, y + .05, z - .75, z + .75, 'ylacq'); } }
+      // fake sliding doors (偽の襖): painted on a wall that does not open
+      for (const j of MS.jobs) if (j.fake) { const { ax, pos, u, a, b } = j, base = Math.max(a.y, b.y), ht = base + Math.min(2.9, Math.min(a.y + a.h, b.y + b.h) - base - .6), w = 2.6;
+        for (const [r, sd] of [[a, (ax === 'x' ? (Math.abs(pos - a.x0) < .01 ? 1 : -1) : (Math.abs(pos - a.z0) < .01 ? 1 : -1))], [b, (ax === 'x' ? (Math.abs(pos - b.x0) < .01 ? 1 : -1) : (Math.abs(pos - b.z0) < .01 ? 1 : -1))]]) {
+          plate(ax, pos, sd, WT / 2 + .06, u - w / 2, u + w / 2, base, ht, 'yfusuma', .03); plate(ax, pos, sd, WT / 2 + .09, u - .03, u + .03, base, ht, 'ydark', .02);
+          plate(ax, pos, sd, WT / 2 + .06, u - w / 2 - .12, u - w / 2, base, ht + .18, 'ydark', .06); plate(ax, pos, sd, WT / 2 + .06, u + w / 2, u + w / 2 + .12, base, ht + .18, 'ydark', .06); plate(ax, pos, sd, WT / 2 + .06, u - w / 2 - .12, u + w / 2 + .12, ht, ht + .18, 'ydark', .06);
+          keep(r, sideRect(r, sideOf(r, ax, pos), u - w / 2 - .4, u + w / 2 + .4, 1.6)); }
+        const p = ax === 'x' ? [pos, base, u] : [u, base, pos]; IM.fakes.push({ p, ax, w }); }
+      // 石打棚: a raised shelf along the outer wall to shoot from (and to lie on)
+      for (const [x, y, w, d, h] of MS.D.mezz) { const q = MS.tr(x, y, w, d), r = rAt(x + w / 2, y + d / 2); if (!r) continue; B(q.x0, q.x1, r.y, r.y + h, q.z0, q.z1, 'yfloor'); M(q.x0 - .02, q.x1 + .02, r.y + h - .08, r.y + h, q.z0 - .02, q.z1 + .02, 'ydark'); keep(r, grow(q, .3)); MS.mezz = (MS.mezz || []).concat([[q, r.y + h, r]]); }
+      // the hiding places of the plan (each against the nearest wall of its room)
+      const ITEM = { 押入れ: 'oshiire', 屏風: 'byobu', 衝立: 'byobu', 長持: 'nagamochi', 鎧櫃: 'nagamochi', 俵: 'tawara', 樽: 'kame', 鉄砲棚: 'tansu', 槍棚: 'tansu', 書棚: 'tansu' };
+      const REN = { 鉄砲棚: '鉄砲棚の陰', 槍棚: '槍棚の陰', 書棚: '書棚の裏', 鎧櫃: '鎧櫃の中', 樽: '大樽の中' };
+      for (const [dx, dy, nm] of MS.D.hides) {
+        if (nm === '石打棚') { const m = (MS.mezz || []).find(([q]) => { const x = tx(dx), z = tz(dy); return x > q.x0 - .5 && x < q.x1 + .5 && z > q.z0 - .5 && z < q.z1 + .5; }); if (!m) continue;
+          const [q, top] = m, x = Math.max(q.x0 + .8, Math.min(q.x1 - .8, tx(dx))), cz = (q.z0 + q.z1) / 2, cx = (q.x0 + q.x1) / 2, alongX = q.x1 - q.x0 > q.z1 - q.z0, r = m[2];
+          const into = alongX ? Math.sign((r.z0 + r.z1) / 2 - cz) : Math.sign((r.x0 + r.x1) / 2 - cx), p = alongX ? [x, top, cz] : [cx, top, Math.max(q.z0 + .8, Math.min(q.z1 - .8, tz(dy)))];
+          hide({ k: 'byobu', name: '石打棚の上', p, eye: alongX ? [p[0], top + .45, cz + into * .5] : [cx + into * .5, top + .45, p[2]], yaw: alongX ? (into > 0 ? 0 : Math.PI) : (into > 0 ? Math.PI / 2 : -Math.PI / 2), out: alongX ? [p[0], r.y, cz + into * 1.6] : [cx + into * 1.6, r.y, p[2]], f: 1, exp: 2.2 }); continue; }
+        const r = rAt(dx, dy); if (!r) continue;
+        const it = ITEM[nm] || 'nagamochi', dd = r.d, ds = [['n', dy - dd.z0], ['s', dd.z1 - dy], ['w', dx - dd.x0], ['e', dd.x1 - dx]].sort((p, q) => p[1] - q[1]);
+        const n0 = info.hides.length; let ok = false;
+        for (const [s0] of ds.slice(0, 2)) { const s = tside(s0), ns = s === 'n' || s === 's', wI = ITEMS[it][0], lo = (ns ? r.x0 : r.z0) + wI / 2 + .6, hi = (ns ? r.x1 : r.z1) - wI / 2 - .6; if (hi < lo) continue;
+          const u = Math.max(lo, Math.min(hi, ns ? tx(dx) : tz(dy))); if (place(r.id, it, { side: s, u })) { ok = true; break; } }
+        if (!ok) place(r.id, it, { side: tside(ds[0][0]) }) || place(r.id, it);
+        if (REN[nm] && info.hides.length > n0) info.hides[info.hides.length - 1].name = REN[nm];
+      }
+      // lamps of the plan
+      for (const [dx, dy] of MS.D.lamps) { const r = rAt(dx, dy); if (!r) continue; const x = tx(dx), z = tz(dy); lampAt(x, r.y, z, false); keep(r, { x0: x - .6, x1: x + .6, z0: z - .6, z1: z + .6 }); }
+      // the treasure of the plan (chests, a talisman box, a chest in the crawl space)
+      for (const [dx, dy, t] of MS.D.treasure) { const x = tx(dx), z = tz(dy);
+        if (/天井裏/.test(t)) { IM.chests.push([x, YC, z, 0]); continue; }
+        const r = rAt(dx, dy) || rAt(dx + .5, dy) || rAt(dx - .5, dy); if (!r) continue;
+        keep(r, { x0: x - 1.2, x1: x + 1.2, z0: z - 1.2, z1: z + 1.2 });
+        if (t === '札箱') info.coins.push([x, r.y + .6, z]); else IM.chests.push([x, r.y, z, t === '豪華' ? 1 : 0]); }
+      // the furniture by the kind of room
+      const FURN = r => { const n = r.name, t = r.t;
+        if (t === 'corr' || t === 'stair') return [];
+        if (t === 'store') return /武具/.test(n) ? ['armor', 'armor', 'yari', 'katana'] : /鉄砲/.test(n) ? ['shelf', 'chest', 'katana'] : /槍/.test(n) ? ['yari', 'yari', 'armor'] : /塩硝/.test(n) ? ['barrel', 'barrel', 'chest'] : /兵糧/.test(n) ? ['tawara', 'barrel', 'kame'] : /膳所|台所/.test(n) ? ['zen', 'mizuya', 'kame', 'nagashi'] : /湯殿/.test(n) ? ['kame', 'nagashi'] : /茶道具/.test(n) ? ['mizuya'] : /納戸/.test(n) ? ['tansu', 'nagamochi', 'chest'] : ['shelf', 'nagamochi', 'barrel'];
+        if (t === 'lib') return ['shelf', 'shelf', 'tsukue', 'shoin'];
+        if (t === 'secret') return ['candle', 'shelf', 'katana'];
+        if (t === 'target') return ['toko', 'tana', 'byobu', 'candle', 'candle'];
+        if (t === 'hall') return /武者溜/.test(n) ? ['armor', 'katana', 'yari', 'zen'] : /一の間/.test(n) ? ['toko', 'tana', 'candle', 'candle'] : ['byobu', 'candle'];
+        if (/遠侍|番所|詰所/.test(n)) return ['katana', 'yari', 'zen', 'oshiire'];
+        if (/老中/.test(n)) return ['toko', 'tana', 'tsukue'];
+        if (/局|女中|長局/.test(n)) return ['oshiire', 'tansu'];
+        if (/寝所/.test(n)) return ['byobu', 'tansu', 'katana'];
+        if (/化粧/.test(n)) return ['tansu', 'byobu'];
+        if (/宿直/.test(n)) return ['katana', 'oshiire'];
+        if (/茶坊主|茶室/.test(n)) return ['mizuya', 'zen'];
+        if (/囲炉裏/.test(n)) return ['zen', 'mizuya'];
+        if (/破風/.test(n)) return ['nagamochi'];
+        return ['oshiire', 'byobu']; };
+      for (const r of MS.rooms) {
+        if (/囲炉裏/.test(r.note)) { const [x, z] = center(r), y = r.y; M(x - 1.2, x + 1.2, y, y + .06, z - 1.2, z + 1.2, 'ydark'); M(x - 1, x + 1, y + .02, y + .07, z - 1, z + 1, 'yash'); M(x - .3, x + .3, y + .07, y + .3, z - .3, z + .3, 'yfire'); M(x - .03, x + .03, y + .3, r.y + r.h, z - .03, z + .03, 'ydark'); M(x - .35, x + .35, y + 1.1, y + 1.6, z - .35, z + .35, 'ymetal');
+          info.lamps.push({ p: [x, y + .5, z], fire: true }); keep(r, { x0: x - 1.6, x1: x + 1.6, z0: z - 1.6, z1: z + 1.6 }); }
+        for (const it of FURN(r)) place(r.id, it);
+        if (r.t === 'target') { const [x, z] = IM.lordP ? [IM.lordP[0], IM.lordP[2]] : center(r); M(x - .9, x + .9, r.y, r.y + .08, z - .9, z + .9, 'ycloth'); }
+      }
+      // a few pairs of floor hatches (床下) between rooms of the same wing
+      { const L = MS.rooms.filter(r => r.t === 'zashiki' || r.t === 'hall').sort(() => R() - .5); let a = null, n = 0;
+        for (const r of L) { if (n >= 2) break; const h = yuka(r.id); if (!h || !h.k) continue; if (!a) { a = h; continue; } a.link = h; h.link = a; a = null; n++; } }
+      // the seals (封じ札): in the crawl space, a hidden room and by the lord's seat
+      const freeSpot = (r, m = 1.2) => { for (let t = 0; t < 30; t++) { const x = snapH(rrr(r.x0 + m, r.x1 - m)), z = snapH(rrr(r.z0 + m, r.z1 - m)), q = { x0: x - .9, x1: x + .9, z0: z - .9, z1: z + .9 };
+        if (FK(r).keep.some(k => ri(k, q)) || FK(r).used.some(k => ri(k, q))) continue; FK(r).used.push(q); return [x, r.y, z]; } return null; };
+      if (IM.kind === 'fuda') { const S = IM.seals, A = MS.attic || [];
+        if (A.length) { const a = pick(A); S.push({ p: [snapH(rrr(a.x0 + 1.5, a.x1 - 1.5)), YC, snapH(rrr(a.z0 + 1.5, a.z1 - 1.5))], where: '天井裏' }); }
+        const sec = MS.rooms.filter(r => r.t === 'secret').sort(() => R() - .5); for (const r of sec) { const p = freeSpot(r, .8); if (p) { S.push({ p, where: r.name }); break; } }
+        if (MS.target) { const p = freeSpot(MS.target); if (p) S.push({ p, where: MS.target.name }); }
+        while (S.length < 3) { const r = pick(MS.rooms.filter(r => r.t !== 'corr' && r.t !== 'stair')); const p = freeSpot(r); if (p) S.push({ p, where: r.name }); } }
+    }
+    function guardsMShiro() { for (const g of MZ.ms.guards) info.guards.push(Object.assign({}, g)); }
     const A1 = 10.5, B1 = 7.8, C1 = 9.8, D1 = 8.2, D2 = 14.8, E1 = 11.4;   // the house's roof heights
     let portals = [], scrollIn = null, keyIn = null, lordIn = null;
     if (MUGEN) planMugen();
+    else if (MSH) planMShiro();
     else if (!SHIRO) {
       // 台所棟 (kitchen wing): the back door (勝手口) is here
       room('doma', '土間', 1, -60, -45, 0, 36, 0, A1, { fl: 'doma', ceil: 'roof', wall: 'doma', top: A1, ext: { n: 'win', w: 'win', s: 'win' } });
@@ -542,9 +803,9 @@
       const sA = inward(a, ax, pos), sB = inward(b, ax, pos), sideA = sideOf(a, ax, pos), sideB = sideOf(b, ax, pos);
       const holes = [];                                              // [u0, u1, type, opening top]
       for (const o of e.ops) {
-        if (o.t === 'open' || o.t === 'ranma' || o.t === 'agari') { holes.push([e.u0 + .2, e.u1 - .2, o.t, o.t === 'agari' ? Math.min(a.y + a.h, b.y + b.h) : o.t === 'ranma' ? base + dh + .4 : Math.min(a.y + a.h, b.y + b.h)]); continue; }
+        if ((o.t === 'open' && !o.w) || o.t === 'ranma' || o.t === 'agari') { holes.push([e.u0 + .2, e.u1 - .2, o.t, o.t === 'agari' ? Math.min(a.y + a.h, b.y + b.h) : o.t === 'ranma' ? base + dh + .4 : Math.min(a.y + a.h, b.y + b.h)]); continue; }
         const w = Math.min(o.w || DW[o.t], e.u1 - e.u0 - 1), u = o.u != null ? o.u : (e.u0 + e.u1) / 2;
-        holes.push([u - w / 2, u + w / 2, o.t, base + (o.t === 'donden' ? 3.2 : dh)]);
+        holes.push([u - w / 2, u + w / 2, o.t, base + (o.t === 'donden' ? 3.2 : dh), o]);
       }
       holes.sort((p, q) => p[0] - q[0]);
       const m = a.lv === 0 ? 'ystone' : a.thick ? 'yplaster' : 'yjuraku';
@@ -552,7 +813,7 @@
       const solid = (p0, p1, v0, v1) => { wallBox(ax, pos, p0, p1, v0, v1, m); face(a, ax, pos, p0, p1, sA, v0, v1); face(b, ax, pos, p0, p1, sB, v0, v1); };
       for (const h of holes) { solid(u, h[0], y0, y1); u = h[1]; }
       solid(u, e.u1, y0, y1);
-      for (const [h0, h1, t, ht] of holes) {
+      for (const [h0, h1, t, ht, o5] of holes) {
         const mid = (h0 + h1) / 2, w = h1 - h0;
         for (const r of [a, b]) keep(r, sideRect(r, sideOf(r, ax, pos), h0 - .6, h1 + .6, t === 'open' || t === 'ranma' || t === 'agari' ? 1.6 : 2.4));
         if (base - y0 > .05) wallBox(ax, pos, h0, h1, y0, base, t === 'agari' ? 'ydark' : m);          // the sill (or the 上がり框)
@@ -561,7 +822,7 @@
         if (t === 'donden') {
           const n = ax === 'x' ? [1, 0] : [0, 1], ya = a.y, yb = b.y;        // one point on each side, 1.6m from the wall
           const pa = [px + n[0] * 1.6 * sA, ya, pz + n[1] * 1.6 * sA], pb = [px + n[0] * 1.6 * sB, yb, pz + n[1] * 1.6 * sB];
-          info.dons.push({ p: [px, Math.min(ya, yb), pz], ax, w, h: 3.2, f: floorOf(base), a: pa, b: pb, tA: ftype(a), tB: ftype(b), short: a.id !== 'kakushi' && b.id !== 'kakushi', ra: a.id, rb: b.id });
+          info.dons.push({ p: [px, Math.min(ya, yb), pz], ax, w, h: 3.2, f: floorOf(base), a: pa, b: pb, tA: ftype(a), tB: ftype(b), short: a.id !== 'kakushi' && b.id !== 'kakushi', ra: a.id, rb: b.id, one: o5 && o5.one ? (o5.one === a.id ? 'a' : 'b') : null });
           continue;
         }
         // frame posts and lintel (鴨居); a carved transom (欄間) over doors between grand rooms
@@ -579,7 +840,7 @@
         }
         // a sill step when the floors differ a lot (土間 → 女中部屋)
         if (Math.abs(a.y - b.y) > .8) { const lowR = a.y < b.y ? a : b, sd = lowR === a ? sA : sB, o0 = pos + sd * (WT / 2), o1 = pos + sd * (WT / 2 + .9); if (ax === 'x') B(Math.min(o0, o1), Math.max(o0, o1), lowR.y, lowR.y + (base - lowR.y) / 2, h0, h1, 'ystone'); else B(h0, h1, lowR.y, lowR.y + (base - lowR.y) / 2, Math.min(o0, o1), Math.max(o0, o1), 'ystone'); }
-        info.fusuma.push({ p: [px, base, pz], ax, w, h: ht - base, f: floorOf(base), m: MAT[t], lord: t === 'gold' || t === 'chodai' });
+        info.fusuma.push({ p: [px, base, pz], ax, w, h: ht - base, f: floorOf(base), m: MAT[t], lord: t === 'gold' || t === 'chodai', lock: !!(o5 && o5.lock) });
         if (t === 'chodai') { for (const s2 of [-1, 1]) { const [qx, qz] = ptOn(ax, pos, s2 < 0 ? h0 - .25 : h1 + .25); M(qx - .22, qx + .22, base, ht + .3, qz - .22, qz + .22, 'ylacqr'); } const [qx, qz] = ptOn(ax, pos, mid); if (ax === 'x') M(qx - .25, qx + .25, ht, ht + .35, qz - w / 2 - .3, qz + w / 2 + .3, 'ylacqr'); else M(qx - w / 2 - .3, qx + w / 2 + .3, ht, ht + .35, qz - .25, qz + .25, 'ylacqr'); for (let k = -1; k <= 1; k += 2) { const [tx, tz] = ptOn(ax, pos, mid + k * w * .32); M(tx - .07, tx + .07, ht - 1.2, ht, tz - .07, tz + .07, 'ycloth'); } }
         links.push({ t: 'door', a: a.id, b: b.id, p: [px, base, pz], ax, w });
       }
@@ -773,7 +1034,7 @@
         if (low === 's') slab(x0, x1, y, z0 + d0, z0 + d1); else if (low === 'n') slab(x0, x1, y, z1 - d1, z1 - d0); else if (low === 'e') slab(x0 + d0, x0 + d1, y, z0, z1); else slab(x1 - d1, x1 - d0, y, z0, z1); }
     };
     let kitRidge = 0, omoRidge = 0, hallRidge = 0, okuRidge = 0, towerRidge = 0, kuraRidge = 0;
-    if (!SHIRO && !MUGEN) {
+    if (!SHIRO && !MUGEN && !MSH) {
       kitRidge = gable(-60, -30, 0, 36, A1, 6, 'z', 1.6);
       { const y = kitRidge; B(-47, -43, y, y + 1.6, 12, 22, 'ydark'); gable(-47.5, -42.5, 11.5, 22.5, y + 1.6, 1.2, 'z', .5); }        // 煙出し (the smoke vent on the ridge)
       omoRidge = hip(-30, 6, 6, 36, B1, 5.5, [1.8, 1.8, 0, 0]);
@@ -794,7 +1055,7 @@
 
     // =========================================================== grounds: the walls around, gardens, the gate, the pond
     if (SHIRO) { B(SBOUND.x0, SBOUND.x1, -2, 0, SBOUND.z0, SBOUND.z1, 'ystone'); info.zones.push({ name: '本丸', x0: SBOUND.x0, x1: SBOUND.x1, z0: SBOUND.z0, z1: SBOUND.z1 }); }
-    else if (!MUGEN) {
+    else if (!MUGEN && !MSH) {
       const pond = { x0: 22, x1: 46, z0: 39, z1: 49 };
       for (const q of subAll(BOUND, [pond, RM.kura])) B(q.x0, q.x1, -2, 0, q.z0, q.z1, 'ydirt');
       // a real pond: the water lies 1m below the garden (y −1, the game's water level) and is about 2.6m deep (swim, dive, breathe through a bamboo tube)
@@ -1107,6 +1368,7 @@
     }
     if (SHIRO) furnishShiro();
     else if (MUGEN) { mugenExtras(); furnishMugen(); }
+    else if (MSH) furnishMShiro();
     else {
       // 台所: kamado, water jars, the sink, firewood, rice bales; the hearth in the 板の間 with an escape hole beside it
       place('doma', 'kamado', { side: 'w' }); place('doma', 'kame'); place('doma', 'kame'); place('doma', 'nagashi', { side: 'n' }); place('doma', 'tawara'); place('doma', 'barrel');
@@ -1185,7 +1447,7 @@
     const nodes = [];
     for (const r of rooms) nodes.push(r.nd = { id: r.id, name: r.name, lv: r.lv, x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, y: r.y, h: r.ceil === 'roof' || r.ceil === 'none' ? (r.top || r.y + r.h) - r.y + 4 : r.h, room: true, L: [] });
     // the gardens: free 1.5m cells merged into rectangles
-    if (!SHIRO && !MUGEN) { const S = 1.5, X0 = -64.5, Z0 = -52.5, nx = 86, nz = 70, free = new Uint8Array(nx * nz), id = new Int32Array(nx * nz).fill(-1);
+    if (!SHIRO && !MUGEN && !MSH) { const S = 1.5, X0 = -64.5, Z0 = -52.5, nx = 86, nz = 70, free = new Uint8Array(nx * nz), id = new Int32Array(nx * nz).fill(-1);
       const blk = rooms.filter(r => r.lv <= 1).map(r => grow(r, .9)).concat(obst.map(q => grow(q, .7)), gnd.map(q => grow(q, .3)), [grow({ x0: -52.5, x1: -47.5, z0: -24, z1: 0 }, -1.2)].filter(() => false));
       for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const c = { x0: X0 + i * S, x1: X0 + (i + 1) * S, z0: Z0 + j * S, z1: Z0 + (j + 1) * S }; free[i * nz + j] = blk.some(q => ri(q, c)) ? 0 : 1; }
       let n = 0;
@@ -1303,6 +1565,7 @@
     }
     if (SHIRO) guardsShiro();
     else if (MUGEN) guardsMugen();
+    else if (MSH) guardsMShiro();
     else {
       patrol(['toza', 'shiki', 'shisha']); patrol(['h3', 'h2', 'h1']); patrol(['oiri', 'wata', 'nk']); patrol(['ita', 'jochu'], 'ashi'); patrol(['roka2', 'tsugi', 'kita2']);
       patrol(null, 'ashi', [[-8, 0, -12], [14, 0, 1], [-14, 0, -2]]);
@@ -1323,10 +1586,12 @@
     else if (MUGEN) { const r = MZ.start, x = (r.x0 + r.x1) / 2, z = (r.z0 + r.z1) / 2; info.spawn = [x, r.y + .05, z]; info.spawnYaw = Math.atan2(-x, -z); info.exit = [x, r.y, z];
       const g = MZ.gate.st; info.mugen.gate = { rect: g.rect, y0: MY(4), y1: MY(5), foot: g.foot, top: g.top }; info.mugen.kekkai = { y: MY(5) - .3, A: MA }; info.mugen.Y = [0, 1, 2, 3, 4, 5].map(MY); info.mugen.FH = MFH; info.mugen.A = MA; info.mugen.G = MG; info.mugen.W = MW; info.mugen.shou = MZ.shou;
       info.mugen.blocks = MZ.blocks.map(b => ({ q: b.q, yb: b.yb, yt: b.yt, name: b.r.name, linked: b.linked })); }
+    else if (MSH) { const MS = MZ.ms; info.spawn = MS.spawn || [0, 1.05, 0]; info.spawnYaw = MS.spawnYaw || 0; info.exit = info.spawn.slice(); }
     else { info.spawn = [-52, .05, 33]; info.spawnYaw = Math.PI; info.exit = [-52, 0, 34.4]; }
     info.rooms = rooms.filter(r => !r.bare).map(r => ({ id: r.id, name: r.name, lv: r.lv, x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, y: r.y }));
     info.stairsMap = stairs.map(s => ({ lv: RM[s.lo].lv, x0: s.rect.x0, x1: s.rect.x1, z0: s.rect.z0, z1: s.rect.z1 }));
-    info.floorOf = floorOf; info.FL = SHIRO ? ['地下', '一階', '二階', '三階', '四階', '五階'] : MUGEN ? ['下', 1, 2, 3, 4, 5].map((v, i) => i ? `${5 * (opt.ku | 0) + i}階` : '下') : ['地下', '一階', '二階', '三階']; info.floors = SHIRO || MUGEN ? [1, 2, 3, 4, 5] : [0, 1, 2, 3]; info.shiro = SHIRO;
+    info.floorOf = floorOf; info.FL = SHIRO ? ['地下', '一階', '二階', '三階', '四階', '五階'] : MUGEN ? ['下', 1, 2, 3, 4, 5].map((v, i) => i ? `${5 * (opt.ku | 0) + i}階` : '下') : ['地下', '一階', '二階', '三階']; info.floors = SHIRO || MUGEN ? [1, 2, 3, 4, 5] : MSH ? [1] : [0, 1, 2, 3];
+    if (MSH) info.FL = ['下', `${info.mugen.N}階`, '天井裏']; info.shiro = SHIRO;
     info.nav = {
       roomAt: (x, y, z) => roomAt(FX * x, y, z),
       step: (e, fx, fy, fz, gx, gy, gz) => { const r = step(e, FX * fx, fy, fz, FX * gx, gy, gz); return r && [FX * r[0], r[1], r[2]]; },
