@@ -62,28 +62,32 @@
     m.castShadow = o.shadow !== false; p.add(m); return m;
   }
   const box = (w, h, d) => new T.BoxGeometry(w, h, d);
-  function bangsGeo() { // a shell over the forehead whose lower edge falls in soft pointed clumps
-    const R = .118, ts = .1 * PI, tl = .28 * PI, ps = PI * .5 - 1.55, pl = 3.1;
-    const g = new T.SphereGeometry(R, 48, 10, ps, pl, ts, tl), p = g.attributes.position;
+  function faceGeo() { // 大人びた面長：頬から顎へ細く、顎は少し長く前へ。小さな鼻筋の盛り上がり
+    const R = .108, g = new T.SphereGeometry(R, 40, 32), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
-      let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      const t = (Math.acos(cl(y / R, -1, 1)) - ts) / tl, k = (Math.atan2(z, -x) - ps) / pl, c = Math.abs(k - .5);
-      const tooth = 1 - Math.pow(Math.abs(Math.sin((k - .03) * PI * 9)), .45);
-      y -= t * t * (.006 + .022 * tooth * (1 - c * .8) + (c > .3 ? .07 * (c - .3) / .2 : 0));
-      const h = Math.hypot(x, z) || 1e-6, need = Math.sqrt(Math.max(0, .1145 * .1145 - y * y)) + .003 * t, f = Math.max(1, need / h);
-      p.setXYZ(i, x * f, y, z * f);
-    }
-    g.computeVertexNormals(); return g;
-  }
-  function faceGeo() { // head with softer cheeks and a small, slightly forward chin (instead of a plain ball)
-    const g = new T.SphereGeometry(.108, 28, 22), p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const t = Math.max(0, -y / .108), f = Math.max(0, z / .108);
-      x *= 1 - .3 * t * t; z *= 1 - .14 * t * t; z += .012 * t * t * f; y += .006 * t * t;
+      let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const t = Math.max(0, -y / R), f = Math.max(0, z / R);
+      x *= (1 - .42 * Math.pow(t, 1.5)) * (y > 0 ? 1 - .03 * y / R : 1); z *= 1 - .16 * t * t; z += .016 * t * t * f; y -= .02 * t * t * (.4 + .6 * f);
+      const nb = Math.exp(-(x * x) / (2 * .006 * .006)) * Math.exp(-Math.pow((y + .02) / .016, 2)) * f;   // 鼻
+      z += .007 * nb * (1 - Math.max(0, (y + .006) / .02));
       p.setXYZ(i, x, y, z);
     }
     g.computeVertexNormals(); return g;
   }
+  // 髪の房：頭のまわりを通る点の列に沿った、先の尖ったレンズ形の断面の束
+  function lockGeo(pts, w0, th, o = {}) {
+    const c = new T.CatmullRomCurve3(pts.map(q => new V(q[0], q[1], q[2]))), N = o.n || 14, S = 6, ctr = new V(0, o.cy == null ? .1 : o.cy, 0);
+    const pos = [], idx = [], P = new V(), Tg = new V(), Nn = new V(), B = new V();
+    for (let i = 0; i <= N; i++) {
+      const t = i / N; c.getPointAt(t, P); c.getTangentAt(t, Tg);
+      Nn.copy(P).sub(ctr); Nn.addScaledVector(Tg, -Nn.dot(Tg)).normalize(); B.crossVectors(Tg, Nn).normalize();
+      const w = w0 * Math.min(1, (1 - t) * (o.tip || 1.5)) * (.8 + .2 * Math.min(1, t * 4)), h = th * Math.max(.25, w / w0);
+      for (let j = 0; j < S; j++) { const a = j / S * TAU; pos.push(P.x + B.x * Math.cos(a) * w / 2 + Nn.x * Math.sin(a) * h / 2, P.y + B.y * Math.cos(a) * w / 2 + Nn.y * Math.sin(a) * h / 2, P.z + B.z * Math.cos(a) * w / 2 + Nn.z * Math.sin(a) * h / 2); }
+    }
+    for (let i = 0; i < N; i++) for (let j = 0; j < S; j++) { const a = i * S + j, b = i * S + (j + 1) % S, c2 = a + S, d = b + S; idx.push(a, c2, b, b, c2, d); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+  }
+  // 顔の上に貼る平らな形（目・眉・口）。法線の向きに合わせて置く
+  function shapeGeo(pts) { const sh = new T.Shape(pts.map(q => new T.Vector2(q[0], q[1]))); return new T.ShapeGeometry(sh); }
   const sph = (r, ws = 16, hs = 12, ps = 0, pl = TAU, ts = 0, tl = PI) => new T.SphereGeometry(r, ws, hs, ps, pl, ts, tl);
   const cyl = (rt, rb, h, s = 12, open = false) => new T.CylinderGeometry(rt, rb, h, s, 1, open);
 
@@ -219,29 +223,58 @@
       M(cyl(.148 * B, .145 * B, .06, 20), key === 'taka' ? std(0x5a3a22, .7) : key === 'koga' ? ma : mw, J.spine, 0, .01, 0, { s: [1, 1, .84] });
       if (key === 'iga') M(box(.05, .05, .02), ma, J.spine, .06, .01, .125, { r: [0, 0, .3] });
     }
+    // くノ一の顔（参考画：切れ長の目・太い眉・小さな鼻と口）。顔の面を探って貼る
+    function kunoFace(face) {
+      const rc = new T.Raycaster(), tmp = new T.Group(), fm = new T.Mesh(face.geometry); fm.position.copy(face.position); fm.scale.copy(face.scale); tmp.add(fm); tmp.updateMatrixWorld(true);
+      const bm = c => new T.MeshBasicMaterial({ color: new T.Color(c).convertSRGBToLinear(), side: T.DoubleSide });
+      const Z = new V(0, 0, 1);
+      const put = (x, y, sg = 1) => {   // 顔の (x,y) の面の点に、外向きの面の向きで置く群
+        rc.set(new V(x, y, .4), new V(0, 0, -1)); const h = rc.intersectObject(fm)[0], g = G(J.head, x, y, .1);
+        if (!h) return g; const n = h.face.normal.clone().transformDirection(fm.matrixWorld);
+        g.position.copy(h.point).addScaledVector(n, .0012); g.quaternion.setFromUnitVectors(Z, n); g.scale.x = sg; return g;
+      };
+      const dec = (pts, c, g, z = 0, o = {}) => { const m = M(shapeGeo(pts), bm(c), g, 0, 0, z, o); m.castShadow = false; m.userData.noLine = true; return m; };
+      const circ = (cx, cy, r, n = 16) => { const a = []; for (let i = 0; i < n; i++) a.push([cx + Math.cos(i / n * TAU) * r, cy + Math.sin(i / n * TAU) * r]); return a; };
+      for (const sg of [1, -1]) {
+        // 目：外の端が上がった切れ長（形は外の端を +x で作り、右目は鏡に）
+        const ey = put(sg * .039, .094, sg); ey.scale.multiplyScalar(1.18);
+        const up = [[-.016, -.0008], [-.011, .0052], [-.004, .0082], [.004, .0082], [.011, .0068], [.0175, .0042]];
+        const lo = [[.0175, .0042], [.013, -.001], [.006, -.0058], [-.002, -.0068], [-.009, -.0055], [-.014, -.0028]];
+        dec(up.concat(lo), 0xf1e6de, ey, 0);                                                           // 白目
+        dec(circ(.0005, .0006, .0074), 0x5a2c1a, ey, .0002);                                           // 茶の瞳
+        dec(circ(.0012, -.0022, .0046), 0x9a5630, ey, .0003);                                          // 瞳の下の明るみ
+        dec(circ(.0005, .0012, .0034), 0x1e0d08, ey, .0004);                                           // 瞳孔
+        dec(circ(sg * -.0028, .0038, .0019, 10), 0xffffff, ey, .0006);   // 両目とも同じ側                // 光
+        // 上まぶたの太い線（外の端で尖って跳ねる）
+        const lash = up.concat([[.0215, .0068], [.0235, .0082], [.0165, .0076], [.011, .0098], [.004, .0114], [-.004, .0112], [-.011, .0082], [-.0165, .0015]]);
+        dec(lash, 0x1a100c, ey, .0007);
+        dec([[.0175, .0042], [.013, -.001], [.007, -.0052], [.0068, -.0062], [.0128, -.0022], [.0176, .0032]], 0x4a2a20, ey, .0005);  // 下まぶた（外の半分）
+        dec([[-.009, .0128], [0, .0142], [.01, .0126], [.0095, .0118], [0, .0133], [-.009, .0121]], 0x9a6050, ey, .0002);           // 二重の線
+        // 眉：太くまっすぐ、内側へ下がる
+        const br = put(sg * .041, .114, sg); br.scale.set(sg * 1.05, 1.25, 1);
+        dec([[-.019, -.0055], [-.006, -.0022], [.008, .0008], [.021, .0032], [.0205, .0052], [.008, .0036], [-.006, .0028], [-.0185, -.0002]], 0x2a1812, br, 0, { r: [0, 0, -.06] });
+      }
+      // 鼻：鼻筋の片側の影と鼻の下
+      const ns = put(.006, .078); dec([[-.0012, .01], [.0008, .01], [.0016, -.004], [-.0008, -.004]], 0xd39a82, ns, 0);
+      const nt = put(0, .066); dec([[-.006, .0005], [-.003, -.0012], [.003, -.0012], [.006, .0005], [.003, -.0003], [-.003, -.0003]], 0xb87866, nt, 0);
+      // 口：小さく結んだ線、口の端は少し下がる。下唇のほのかな色
+      const mo = put(0, .049); dec([[-.0095, -.0012], [-.004, .0006], [.004, .0006], [.0095, -.0012], [.009, -.0022], [.004, -.0006], [-.004, -.0006], [-.009, -.0022]], 0x7a3632, mo, 0);
+      dec([[-.006, -.003], [0, -.0028], [.006, -.003], [.004, -.0055], [-.004, -.0055]], 0xdc9a88, mo, -.0002);
+    }
     // neck and head
     if (!AN) M(cyl(.045, .052, .1, 10), key === 'kuno' ? ms : mc, J.neck, 0, .02, 0);
     if (!AN || !d.male) {
-    M(d.male ? sph(.108, 20, 16) : faceGeo(), ms, J.head, 0, .1, 0, { s: [.93, 1.05, 1] });
+    const face = M(d.male ? sph(.108, 20, 16) : faceGeo(), ms, J.head, 0, .1, 0, { s: d.male ? [.93, 1.05, 1] : [.9, 1.06, 1] });
     for (const sg of [1, -1]) {
       if (d.male) {
         M(sph(.012, 10, 8), meye, J.head, sg * .037, .098, .101, { s: [1.15, .85, .45] });
         M(sph(.0035, 6, 5), mwhite, J.head, sg * .037 + .004, .101, .106);
         M(box(.04, .012, .012), std(0x1a1418, .6), J.head, sg * .04, .116, .101, { r: [0, 0, sg * .32] });          // heavy angled brow
       } else {
-        const ey = G(J.head, sg * .037, .09, .098); ey.rotation.set(0, sg * .3, 0);                            // eye follows the curve of the face
-        M(sph(.0148, 12, 10), std(0x4a2418, .3), ey, 0, 0, 0, { s: [1, 1.3, .32] });                             // brown oval eye
-        M(sph(.0042, 6, 5), mwhite, ey, .004, .007, .005);   // 両目とも同じ側                                               // one highlight
-        M(new T.TorusGeometry(.0175, .0024, 4, 12, PI * .8), meye, ey, 0, .002, .003, { r: [0, 0, PI * .1], s: [1, 1.12, .5] });   // upper lid line
-        M(box(.008, .0026, .004), meye, ey, sg * .019, .006, .001, { r: [0, 0, sg * .45] });                      // small outer flick
-        M(box(.03, .0034, .004), mhair, J.head, sg * .039, .111, .1, { r: [0, sg * .3, sg * -.22] });         // straight brow, inner end lowered (a firm look)
-        M(sph(.01, 8, 6), std(0xf0a8a0, .9), J.head, sg * .054, .068, .088, { s: [1.3, .5, .25], r: [0, sg * .5, 0] }); // faint blush
+        // 目・眉は下でまとめて貼る
       }
     }
-    if (!d.male) {
-      M(sph(.005, 6, 5), std(0xe8b8a0, .7), J.head, 0, .077, .107, { s: [.8, .7, .5] });                                         // tiny nose
-      M(box(.014, .0035, .004), std(0xb04a55, .6), J.head, 0, .058, .1);                                         // small closed mouth
-    }
+    if (!d.male) kunoFace(face);
     }
 
     if (!AN && (d.head === 'hood' || d.head === 'kasa')) {
@@ -261,19 +294,27 @@
     if (d.head === 'hair') {
       M(sph(.122, 24, 14, 0, TAU, 0, PI * .36), mhair, J.head, 0, .098, -.004, { s: [.98, 1.08, 1.05] });       // cap
       M(sph(.122, 24, 14, PI * .95, PI * 1.1, PI * .3, PI * .55), mhair, J.head, 0, .1, -.006, { s: [.98, 1.05, 1.05] });  // back and sides
-      // bangs: soft strands fanned across the forehead, parted a little off center
-      const strand = prof([[0, .01], [.02, 0], [.024, -.03], [.016, -.065], [.004, -.09], [0, -.094]], 8);
-      M(bangsGeo(), mhair, J.head, 0, .1, 0, { s: [.95, 1.05, 1.02] });
-      // side locks framing the face
-      for (const sg of [1, -1]) {
-        const lk = G(J.head, sg * .088, .125, .045); lk.rotation.set(-.1, sg * .35, sg * .03);
-        M(strand, mhair, lk, 0, .02, 0, { s: [1, 2.3, .5], r: [0, 0, -sg * .04] });
-        const lk2 = G(J.head, sg * .1, .14, -.0); lk2.rotation.set(-.05, sg * .6, sg * .08); M(strand, mhair, lk2, 0, .02, 0, { s: [.9, 1.8, .45] });
+      // 頭の面の点（θ＝てっぺんからの角、φ＝正面から +x へ）
+      const hp = (th, ph, r) => [r * Math.sin(th) * Math.sin(ph) * .97, .1 + r * Math.cos(th) * 1.07, r * Math.sin(th) * Math.cos(ph)];
+      const lock = (pts, w, th = .012, o) => M(lockGeo(pts, w, th, o), mhair, J.head, 0, 0, 0);
+      // 前髪：少し横で分け、先の尖った房が額にかかる（額は房のあいだから見える）
+      const part = -.3;
+      for (const [t1, p1, w, s0] of [[.47 * PI, .08, .034, 1], [.43 * PI, .38, .036, 1], [.46 * PI, .72, .034, 1], [.5 * PI, 1.0, .03, 1],
+                                     [.42 * PI, -.55, .034, -1], [.46 * PI, -.86, .032, -1], [.5 * PI, -1.12, .03, -1]]) {
+        const p0 = part + s0 * .12;
+        lock([hp(.06 * PI, p0, .125), hp(.2 * PI, p0 + (p1 - p0) * .35, .131), hp(.34 * PI, p0 + (p1 - p0) * .78, .127), hp(t1, p1, .116)], w, .013);
       }
-      // high ponytail knot with a ribbon bow
+      // 顔の横に垂れる長い房（顎の下まで）
+      for (const sg of [1, -1]) {
+        lock([hp(.2 * PI, sg * 1.1, .124), hp(.42 * PI, sg * 1.25, .124), [sg * .092, .07, .05], [sg * .084, .015, .052], [sg * .074, -.035, .058]], .036, .013, { n: 18, tip: 1.3 });
+        lock([hp(.25 * PI, sg * 1.55, .124), hp(.48 * PI, sg * 1.6, .124), [sg * .106, .05, .016], [sg * .1, -.01, .02], [sg * .092, -.05, .03]], .034, .013, { n: 18, tip: 1.3 });
+      }
+      // high ponytail knot, red cord and loose spiky strands at the root
       M(sph(.045, 12, 10), mhair, J.head, 0, .205, -.085);
       M(cyl(.03, .034, .04, 12), ma, J.head, 0, .205, -.118, { r: [1.1, 0, 0] });                  // red cord wound round the tie
       for (const sg of [1, -1]) M(sph(.016, 8, 6), ma, J.head, sg * .022, .215, -.13, { s: [1.3, .8, .7] });
+      for (const [sx, sy, sz] of [[.05, .26, -.15], [-.06, .25, -.14], [.02, .28, -.13]])
+        lock([[0, .22, -.11], [sx * .6, sy, sz - .01], [sx, sy - .04, sz - .07]], .028, .012, { cy: .1 });
     }
     if (!AN && d.head === 'kasa') {
       const hat = G(J.head, 0, .2, 0); hat.rotation.x = -.08;
