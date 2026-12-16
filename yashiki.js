@@ -1258,6 +1258,16 @@
     function rrr(a, b) { return a + R() * (b - a); }
 
     // ---- 無間城の調度・隠し・目標
+    // every room of the endless castle gets enough lamps for its size (no pitch-dark rooms)
+    function lightRooms() {
+      for (const r of rooms) { if (r.bare) continue; const a = (r.x1 - r.x0) * (r.z1 - r.z0), need = Math.min(4, Math.max(1, Math.round(a / 70)));
+        const has = () => info.lamps.filter(l => l.p[0] > r.x0 && l.p[0] < r.x1 && l.p[2] > r.z0 && l.p[2] < r.z1 && l.p[1] > r.y - .3 && l.p[1] < r.y + 6).length;
+        for (let t = 0; t < need * 3 && has() < need; t++) place(r.id, 'andon');
+        // walls full of doors: hang paper lanterns from the ceiling instead
+        const top = r.y + (r.h || 3.2), ly = Math.max(r.y + 2.4, top - 1.6), ns = (r.x1 - r.x0) >= (r.z1 - r.z0);
+        for (let k = has(); k < need; k++) { const f = (k + .5) / need, x = ns ? r.x0 + (r.x1 - r.x0) * f : (r.x0 + r.x1) / 2, z = ns ? (r.z0 + r.z1) / 2 : r.z0 + (r.z1 - r.z0) * f;
+          M(x - .02, x + .02, ly + .9, top, z - .02, z + .02, 'ydark'); M(x - .4, x + .4, ly - .2, ly + .9, z - .4, z + .4, 'ypaperL'); M(x - .3, x + .3, ly - .3, ly - .2, z - .3, z + .3, 'ydark'); info.lamps.push({ p: [x, ly + .3, z], hang: true }); } }
+    }
     function furnishMugen() {
       const IM = info.mugen, FUR = {
         座敷: ['toko', 'oshiire', 'tansu', 'byobu'], 次の間: ['oshiire', 'byobu', 'tansu'], 書院: ['toko', 'tana', 'shoin', 'tsukue'], 広間: ['byobu', 'byobu', 'toko', 'candle', 'candle'],
@@ -1277,7 +1287,7 @@
       for (const r of all.concat(MZ.blocks.map(b => b.r))) {
         const L = FUR[r.name] || FUR.座敷;
         for (const it of L) place(r.id, it);
-        if (!r.roka && R() < .78) lampIn(r.id); else if (r.roka && R() < .5) lampIn(r.id);
+        lampIn(r.id);
         if (r.wall === 'gold' && R() < .6) { const [x, z] = center(r); candle(x + (r.x1 - r.x0) * .3, r.y, z); }
       }
       for (let f = 1; f <= 4; f++) for (const g of MZ.floors[f].gal) if (R() < .55) { const S = { n: 'n', s: 's', w: 'w', e: 'e' }[g.gal]; place(g.id, R() < .8 ? 'andon' : 'yari', { side: S }); }
@@ -1327,8 +1337,8 @@
       if (MZ.shou) { const y5 = MY(5); for (const [x, z, t] of [[-6, 4, 'samu'], [6, 4, 'samu'], [0, 14, 'shino']]) info.guards.push({ type: t, x, y: y5, z, yaw: Math.PI, post: true, keepY: y5 }); }
     }
     if (SHIRO) furnishShiro();
-    else if (MUGEN) { mugenExtras(); furnishMugen(); }
-    else if (MSH) furnishMShiro();
+    else if (MUGEN) { mugenExtras(); furnishMugen(); lightRooms(); }
+    else if (MSH) { furnishMShiro(); lightRooms(); }
     else {
       // 台所: kamado, water jars, the sink, firewood, rice bales; the hearth in the 板の間 with an escape hole beside it
       place('doma', 'kamado', { side: 'w' }); place('doma', 'kame'); place('doma', 'kame'); place('doma', 'nagashi', { side: 'n' }); place('doma', 'tawara'); place('doma', 'barrel');
