@@ -86,7 +86,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）。共通の武器（クナイ／手裏剣：3枚が敵の方へ少し曲がって飛び貫通／鉤縄：刺さった所へ引っ張られる）と、キャラごとの専用武器から選ぶ。伊賀＝風魔手裏剣（前へ飛んで戻る、行きと帰りで当たる）・千本（「投」を押している間、細い針を連射。3秒撃てて、撃ち切ると2秒待つ）・目潰し（約10m先で割れ、半径4mの敵が5秒目が見えない。仲間を呼べず、どこから斬っても不意打ち。10秒待ち）／甲賀＝爆符（ワープ不可。3枚まで仕掛け、敵に当たるか「起」で爆発）・焙烙玉（転がって待ち、敵が触れるか「起」で爆ぜる）・撒菱（踏んだ敵が転ぶ）／くノ一＝吹き矢（気づかれずに眠らせる）・煙玉（煙の中は敵から見えない）・毒針（少しずつ体力が減り、仲間を呼ばない）／鷹匠＝半弓・投網（半径3mの敵を4秒止め、空の敵を落とす）・鏑矢（音で敵を呼ぶ。見張りも持ち場を離れる）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 0.83</p></div>
+</div><p id="ver">Ver 0.84</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -418,6 +418,7 @@ body.hiding #pad,body.hiding #joy,body.peeking #pad,body.donning #pad,body.donni
 #load b{font:34px var(--daiji);letter-spacing:.3em;font-weight:400}#load p{font:15px/1.9 var(--fude)}#load i{font-family:var(--na)}
 #bTalk{font:17px var(--daiji);letter-spacing:.06em;background:var(--shu);border:2px solid #f3d27a;border-radius:3px}
 #bTalk2{font:15px var(--na);border-radius:3px}
+#bTalk.prs,#bTalk2.prs{filter:brightness(1.25);transform:translateX(-50%) scale(.95)}
 </style>
 <div id="pick" hidden><div class="panel" role="dialog" aria-label="術符を選ぶ"><h2>術符を1つ選ぶ</h2><p id="pkS"></p><div id="pkC"></div></div></div>
 <div id="load" hidden><div><b id="loadT"></b><p id="loadP"></p><i>忍び込んでいる…</i></div></div>
@@ -735,17 +736,20 @@ function cast(o,d,tm,en){let best=null;for(const b of rayB(o,d,tm)){const h=rayB
 let yaw=0,pitch=.12,fovKick=0,shake=0;const camPos=new V(0,3,-6);
 const camDir=()=>new V(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
 const fwd=()=>new V(Math.sin(yaw),0,Math.cos(yaw)),rgt=()=>new V(-Math.cos(yaw),0,Math.sin(yaw));
-let camLook=null;
+let camLook=null,camDist=5.4;
+// 床・天井だけに当たる線（屋敷の中のカメラ：壁はくり抜くので、床と天井だけでカメラを寄せる）
+function castY(o,d,tm){let best=null;for(const b of rayB(o,d,tm)){const h=rayBox(o,d,b,tm);if(h&&h.ax==='y'&&(best===null||h.t<best))best=h.t}return best}
 function lookToward(p){const h=P.pos.clone().add(new V(0,1.55,0)),d=p.clone().sub(h),hd=Math.hypot(d.x,d.z);camLook={yaw:Math.atan2(d.x,d.z),pitch:Math.max(-.75,Math.min(.6,Math.atan2(d.y,hd)*.8)),t:.32}}
-function updateCamera(dt){if(P.don){const D=P.don,sd=D.t<.35+DON_T*.5?1:-1,cp=D.piv.clone().addScaledVector(D.n,sd*2.7).add(new V(0,(sd>0?D.y0:D.y1)+2.3,0));camLook=null;
+function updateCamera(dt){CUT.on.value=0;if(P.don){const D=P.don,sd=D.t<.35+DON_T*.5?1:-1,cp=D.piv.clone().addScaledVector(D.n,sd*2.7).add(new V(0,(sd>0?D.y0:D.y1)+2.3,0));camLook=null;
   camPos.copy(cp);camera.position.copy(cp);camera.lookAt(D.piv.x,(sd>0?D.y0:D.y1)+1.2,D.piv.z);camera.fov+=(72-camera.fov)*(1-Math.exp(-8*dt));camera.updateProjectionMatrix();return}
  if(P.peek){const pk=P.peek;let d=yaw-pk.yaw0;d=Math.atan2(Math.sin(d),Math.cos(d));d=Math.max(-pk.lim,Math.min(pk.lim,d));yaw=pk.yaw0+d;pitch=Math.max(pk.pmin||-.7,Math.min(.55,pitch));camLook=null;
   camPos.copy(pk.eye);camera.position.copy(pk.eye);if(shake>0){camera.position.add(new V(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(shake*.3));shake=Math.max(0,shake-dt*2.5)}camera.lookAt(pk.eye.clone().add(camDir()));camera.fov+=(72-camera.fov)*(1-Math.exp(-8*dt));camera.updateProjectionMatrix();return}
  if(scope&&state==='play'){scopeCam(dt);return}
  if(camLook){camLook.t-=dt;let dy=camLook.yaw-yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));const a=1-Math.exp(-16*dt);yaw+=dy*a;pitch+=(camLook.pitch-pitch)*(1-Math.exp(-10*dt));if(camLook.t<=0)camLook=null}
-const tg=P.pos.clone().add(new V(0,P.prone?.8:1.55,0)),d=camDir(),back=d.clone().negate(),o=tg.addScaledVector(rgt(),.65);
- let dist=5.4;const h=cast(o,back,dist+.3,false);if(h)dist=Math.max(.5,h.t-.3);
+const tg=P.pos.clone().add(new V(0,P.prone?.8:1.55,0)),d=camDir(),back=d.clone().negate(),IN=!!ysk&&state==='play',o=tg.addScaledVector(rgt(),IN?.45:.65);
+ let dist=IN?4.6:5.4;if(IN){const hv=castY(o,back,dist+.3);if(hv)dist=Math.max(.8,hv-.3);camDist+=(dist-camDist)*(1-Math.exp(-(dist<camDist?14:4)*dt));dist=camDist}else{const h=cast(o,back,dist+.3,false);if(h)dist=Math.max(.5,h.t-.3);camDist=dist}
  camPos.lerp(o.clone().addScaledVector(back,dist),1-Math.exp(-22*dt));
+ CUT.on.value=IN?1:0;if(IN){CUT.a.value.copy(camPos);CUT.b.value.set(P.pos.x,P.pos.y+(P.prone?.5:1.15),P.pos.z);if(P.onGround||P.pos.y<CUT.fl.value)CUT.fl.value=P.pos.y+.12}
  camera.position.copy(camPos);if(shake>0){camera.position.add(new V(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(shake));shake=Math.max(0,shake-dt*2.5)}
  camera.lookAt(camera.position.clone().add(d));
  const hs=Math.hypot(P.vel.x,P.vel.z);fovKick*=Math.exp(-5*dt);
@@ -834,7 +838,9 @@ function kill(e){e.dead=true;lastKill=(e.pos||e.feet).clone();if(e.foe)foeGone(e
 const eSee=()=>(mk('ongyo')?.6:1)*(kuni&&kuni.seeMul||1),efwd=e=>new V(Math.sin(e.yaw),0,Math.cos(e.yaw));
 function behind(e){const d=P.pos.clone().sub(e.pos);d.y=0;if(d.lengthSq()<1e-4)return false;return efwd(e).dot(d.normalize())<-.3}
 function alertE(e,quiet){if(e.dead||e.aware||e.tgt)return;if(e.blind>0){e.aware=true;e.lost=0;return}e.aware=true;kehaiLost();e.lost=0;e.cd=Math.max(e.cd,.9);if(!quiet)popText(e.pos,'！',0xff5a36);
- if(e.poison>0)return;for(const o of enemies)if(!o.dead&&!o.aware&&!o.tgt&&o!==e&&o.pos.distanceTo(e.pos)<20&&!(o.stun>0&&o.sleep)){o.aware=true;o.cd=Math.max(o.cd,1.3)}}
+ if(e.poison>0)return;for(const o of enemies)if(!o.dead&&!o.aware&&!o.tgt&&o!==e&&o.pos.distanceTo(e.pos)<20&&!(o.stun>0&&o.sleep)&&(!ysk||seeEach(o,e))){o.aware=true;o.cd=Math.max(o.cd,1.3)}}
+// 屋敷・城の中：壁・閉じた襖の向こうの仲間には声が届かない（音として調べに来るだけ）
+function seeEach(o,e){const a=eyeOf(o),b=eyeOf(e),d=b.clone().sub(a),l=d.length();if(l<.5)return true;if(cast(a,d.divideScalar(l),l-.3,false)){o.sus=Math.max(o.sus,.7);o.look=e.pos.clone();return false}return true}
 function stunE(e,t,sleep){e.stun=Math.max(e.stun||0,e.boss?Math.min(t,1.5):t);e.sleep=!!sleep;if(sleep)popText(e.pos,'Zz',0x9fd8ff)}
 function updEnemies(dt){const pc=P.pos.clone().add(new V(0,.9,0)),sm=inSmoke(P.pos);updEsmoke(dt);
  const left=enemies.filter(e=>!e.dead&&!e.tgt);if(run&&!run.mode&&left.length&&left.length<=3&&left.some(e=>!e.aware)){for(const e of left)e.aware=true;banner('残りの敵がこちらに気づいた')}
@@ -1576,7 +1582,12 @@ function runEnd(win){const R=run,k=Math.round((R.koban+(win?100:0))*R.mult);save
  $('pick').hidden=true;enterHub();openDlg(win?'任務達成！ 城主を討ち取った':'倒れた… 里に戻ってきた',`${stars(R.star)} ${R.name}`,[
   {name:where,desc:`時間 ${t}　得点 ${pts.toLocaleString()}`},{name:`小判 +${fmtK(k)}`,desc:`稼ぎ ${fmtK(R.koban)}${win?'＋達成 100':''}　×${+R.mult.toFixed(2)}（★と おみくじ）`},{name:'取った術符',desc:sc}],`種 ${R.seed}`)}
 function gameOver(){if(!run||run.over||run.done)return;run.over=true;run.endT=1.4;P.inv=9;banner('倒れた…');rig.play('hurt')}
-$('go').addEventListener('click',()=>enterHub());$('bTalk').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();talk()});$('bTalk2').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(ysk&&ysk.alt&&state==='play')yskTalk(ysk.alt)});
+$('go').addEventListener('click',()=>enterHub());// 話す・開ける・隠れる：押した時ではなく、ボタンの上で指を離した時に動く（離す前に指をボタンの外へ出せばやめられる）
+function upBtn(id,fn){const b=$(id);let pid=null;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pid=e.pointerId;b.classList.add('prs')});
+ const off=()=>{pid=null;b.classList.remove('prs')};
+ b.addEventListener('pointerup',e=>{e.preventDefault();e.stopPropagation();if(pid!==e.pointerId)return;off();const r=b.getBoundingClientRect(),m=10;if(!b.hidden&&e.clientX>=r.left-m&&e.clientX<=r.right+m&&e.clientY>=r.top-m&&e.clientY<=r.bottom+m)fn()});
+ b.addEventListener('pointercancel',off)}
+upBtn('bTalk',()=>talk());upBtn('bTalk2',()=>{if(ysk&&ysk.alt&&state==='play')yskTalk(ysk.alt)});
 
 // ---- save (端末内): 小判, 鍛冶の強化, 持ち物, 隠し小判, 記録
 const SAVE_KEY=CORE?'senku-core':'senku-save';
@@ -1655,7 +1666,7 @@ const MICHI=['michi1','michi2','michi3','michi4','kasumi'],STAGE_D={michi1:'谷�
 function stageLock(k){const c=save.core;if(k==='michi2'&&!SK('kabe'))return'壁の巻が要る（霞野の崖の祠）';if(k==='michi3'&&!(SK('mizu')&&c.chars.includes('koga')))return'水蜘蛛の巻と甲賀が要る（赤柵の谷）';if(k==='michi4'&&!(c.chars.includes('kuno')&&SK('ni')&&SK('tengu')))return'くノ一と、二の苦無・天狗の巻が要る（鬼灯の湖）';if(k==='kasumi'&&!c.chars.includes('kuno'))return'くノ一を助けてから（鬼灯の湖）';return null}
 const stageNext=()=>MICHI.find(k=>!stageLock(k)&&!(save.core.stage||{})[k])||'kasumi';
 const panelStages=navW('stages',function(){const c=save.core,cl=c.stage||{};
- openDlg('出陣','頭領「どこへ行く」',[...MICHI.map((k,i)=>{const D=KuniMap.DEFS[k],lk=stageLock(k);return{name:`${['一','二','三','四','五'][i]}　${D.name}${cl[k]?'（抜けた）':''}`,desc:lk?`<span style="color:#b8321f">${lk}</span>`:STAGE_D[k],btn:lk?'封':'出陣',hot:!lk&&k===stageNext(),off:!!lk,fn:()=>{if(lk)return;closeDlg();goKuni(k)}}}),{name:'無間城【試作】',desc:'吹き抜けを囲む城を上へ上へ。五階ごとに形の変わる区画、十階ごとに将。最高の階をキャラごとに記録',btn:'入る',fn:panelMugen},{name:'無間城・城の層【試作】',desc:'吹き抜けの無い城。一つの階ごとに場面が変わる。錠口・隠し戸・天井裏・石落とし。四階ごとに将',btn:'入る',fn:panelMugen2},{name:'',desc:'',fn:panelHonjin}])});
+ openDlg('出陣','頭領「どこへ行く」',[...MICHI.map((k,i)=>{const D=KuniMap.DEFS[k],lk=stageLock(k);return{name:`${['一','二','三','四','五'][i]}　${D.name}${cl[k]?'（抜けた）':''}`,desc:lk?`<span style="color:#b8321f">${lk}</span>`:STAGE_D[k],btn:lk?'封':'出陣',hot:!lk&&k===stageNext(),off:!!lk,fn:()=>{if(lk)return;closeDlg();goKuni(k)}}}),{name:'無間城【試作】',desc:'吹き抜けを囲む城を上へ上へ。五階ごとに形の変わる区画、十階ごとに将。最高の階をキャラごとに記録',btn:'入る',fn:panelMugen},{name:'無間城・城の層【試作】',desc:'吹き抜けの無い城。一つの階ごとに場面が変わる。錠口・隠し戸・石落とし。四階ごとに将',btn:'入る',fn:panelMugen2},{name:'',desc:'',fn:panelHonjin}])});
 const rtM={};
 function rtSetup(K){const R=K.info.rt;if(!R)return;if(!rtM.bam){rtM.bam=MSM(0x8fae4a,{roughness:.6});rtM.door=MSM(0x5a3a22,{roughness:.8})}const F={fences:[],pads:[],gates:[]};K.rtf=F;
  const wall=(x,z,ax,w,y0,h,t)=>{const hw=w/2,b=ax==='x'?{min:new V(x-hw,y0,z-t),max:new V(x+hw,y0+h,z+t),s:false}:{min:new V(x-t,y0,z-hw),max:new V(x+t,y0+h,z+hw),s:false};boxes.push(b);bGen++;return b};
@@ -2570,7 +2581,7 @@ function foeBlk(x,z,y,wet){if(ysk&&ysk.mugen&&foeGround(x,z,y)<y-1.3)return true
 function foeMove(e,dx,dz){const f=e.feet,wet=TER&&TH(f.x,f.z)<WY-1.2,Y=(x,z)=>ysk?Math.max(f.y,foeGround(x,z,f.y)):f.y,kb=e.keepY!=null?(x,z)=>foeGround(x,z,f.y+.5)<e.keepY-.6:null,foeBlocked=kb?(x,z,y,w)=>kb(x,z)||foeBlk(x,z,y,w):foeBlk;if(!foeBlocked(f.x+dx,f.z+dz,Y(f.x+dx,f.z+dz),wet)){f.x+=dx;f.z+=dz;return true}if(dx&&!foeBlocked(f.x+dx,f.z,Y(f.x+dx,f.z),wet)){f.x+=dx;return false}if(dz&&!foeBlocked(f.x,f.z+dz,Y(f.x,f.z+dz),wet)){f.z+=dz;return false}return false}
 function nearFire(p){if(ysk){for(const l of ysk.lamps)if(!l.out&&Math.abs(l.v.x-p.x)<5.5&&Math.abs(l.v.z-p.z)<5.5&&Math.abs(l.v.y-p.y)<3)return true;return false}if(!kuni)return false;for(const f of kuni.info.fires)if(!f.out&&Math.abs(f[0]-p.x)<9&&Math.abs(f[2]-p.z)<9&&Math.abs(f[1]-p.y)<6)return true;return false}
 // noise (a fight, an explosion): unaware foes nearby turn and come to look
-function noiseAt(p,r){for(const e of enemies){if(e.dead||!e.foe||e.aware||e.stun>0)continue;const d=e.pos.distanceTo(p);if(d>r)continue;const was=e.sus;e.sus=Math.min(1.2,e.sus+.75*(1-d/r)+.35);e.look=p.clone();if(e.sus>=1)alertE(e);else if(was<.3)popText(e.pos,'？',0xffe08a)}}
+function noiseAt(p,r){for(const e of enemies){if(e.dead||!e.foe||e.aware||e.stun>0)continue;const d=e.pos.distanceTo(p);if(d>r)continue;const was=e.sus;e.sus=Math.min(1.2,e.sus+.75*(1-d/r)+.35);if(ysk&&e.sus>=1){const a=eyeOf(e),q=p.clone(),v=q.sub(a),l=v.length();if(l>.5&&cast(a,v.divideScalar(l),l-.3,false))e.sus=.95}e.look=p.clone();if(e.sus>=1)alertE(e);else if(was<.3)popText(e.pos,'？',0xffe08a)}}
 function siteAlarm(s,why){if(!s||s.alarm||s.done)return;kehaiLost();s.alarm=true;s.seen=true;banner(`${s.si.name}：${why||'鐘が鳴った！'}　敵が集まってくる`);sfx('boom');
  for(const e of enemies)if(!e.dead&&e.site===s&&!e.aware){e.aware=true;e.sus=1;e.cd=Math.max(e.cd,1.2)}
  const gx=s.si.x+(Math.random()-.5)*8,gz=s.si.z-s.si.r*.7;for(let k=0;k<2+kuni.lv;k++){const e=spawnFoe(k%3===2?'samu':'ashi',gx+(k-1)*2,foeGround(gx,gz,s.si.y+2),gz,{site:s});e.aware=true;e.sus=1;burst(e.pos,8,6)}}
@@ -2588,15 +2599,15 @@ function updFoe(e,dt,pc,sm){const dx=e.pos.x-P.pos.x,dz=e.pos.z-P.pos.z,d2=Math.
  if(e.stun>0){e.stun-=dt;if(e.stun<=0){e.sleep=false;e.st='idle'}}const stun=e.stun>0||e.blind>0;
  const tg=decoyFor(e,pc),toP=tg.clone().sub(e.pos),dP=toP.length(),hz=new V(toP.x,0,toP.z),hd=hz.length();if(hd>1e-4)hz.divideScalar(hd);
  const ang=Math.acos(Math.max(-1,Math.min(1,efwd(e).dot(hz))));
- e.losT-=dt;if(e.losT<=0){e.losT=.22+Math.random()*.12;e.los=dP<95&&!cast(eyeOf(e),toP.clone().normalize(),Math.max(0,dP-.8),false)}
+ e.losT-=dt;if(e.losT<=0){e.losT=.22+Math.random()*.12;e.los=dP<95&&!cast(eyeOf(e),toP.clone().normalize(),Math.max(0,dP-.3),false)}
  // perception: suspicion fills while it sees you (faster when close, in front, near a fire, in daylight); full = alerted
  if(!e.aware&&!stun){const dark=kuni&&kuni.dark||!!ysk,range=(dark?17:28)*eSee()*(e.type==='mihari'||e.type==='kane'?1.35:1)*(nearFire(P.pos)?1.5:1)*(e.F.air?1.2:1);let gain=0;
   if(!P.hidden&&!sm&&e.los){const rg=range*(P.prone?.8:1);if(dP<(P.prone?3:4.5))gain=2.4;else if(ang<(e.F.air?1.6:.95)&&dP<rg)gain=.45+2.6*(1-dP/rg);if(!e.F.air&&P.pos.y-e.feet.y>6)gain*=.45;if(P.prone)gain*=.6;
    if(P.kakure&&dP>2.2&&new V(e.feet.x-P.pos.x,0,e.feet.z-P.pos.z).normalize().dot(P.kakure.n)>.45)gain=0}
-  if(e.F.dog&&dP<9&&Math.abs(P.pos.y-e.feet.y)<4){if(gain<1.5&&(P.hidden||sm||P.prone||P.kakure)&&!e.sniff){e.sniff=1;popText(e.pos.clone().add(new V(0,.3,0)),'クン…クン…',0xffe08a)}gain=Math.max(gain,1.5);e.look=pc.clone()}
+  if(e.F.dog&&dP<9&&Math.abs(P.pos.y-e.feet.y)<4&&(e.los||dP<3)){if(gain<1.5&&(P.hidden||sm||P.prone||P.kakure)&&!e.sniff){e.sniff=1;popText(e.pos.clone().add(new V(0,.3,0)),'クン…クン…',0xffe08a)}gain=Math.max(gain,1.5);e.look=pc.clone()}
   if(gain>0){const was=e.sus;e.sus+=gain*dt;e.look=pc.clone();if(was<.3&&e.sus>=.3&&e.sus<1)popText(e.pos,'？',0xffe08a);if(e.sus>=1)alertE(e)}
   else e.sus=Math.max(0,e.sus-dt*.22)}
- if(e.aware&&!e.boss){if((P.hidden||sm||!e.los)&&!(e.F.dog&&dP<9)){e.lost+=dt;if(e.lost>(P.hidden||sm?2.5:6)){e.aware=false;e.sus=.6;e.look=pc.clone();e.st='idle';popText(e.pos,'？',0xbfd0e0)}}else e.lost=0}
+ if(e.aware&&!e.boss){if((P.hidden||sm||!e.los)&&!(e.F.dog&&dP<9&&e.los)){e.lost+=dt;if(e.lost>(P.hidden||sm?2.5:6)){e.aware=false;e.sus=.6;e.look=pc.clone();e.st='idle';popText(e.pos,'？',0xbfd0e0)}}else e.lost=0}
  {const c=stun?0x6c7c96:e.aware?0xff4a2a:e.sus>.3?0xffd24a:0xdde6ee;if(e.ringC!==c){e.ringC=c;e.ring.material.color.setHex(c);e.ring.material.opacity=e.aware?.95:.7}e.ring.rotation.z+=dt*(e.aware?4:1.5)}
  if(e.F.air&&e.netted>0){e.netted-=dt;const gy=groundY(e.pos)+.6;e.pos.y=Math.max(gy,e.pos.y-16*dt);e.g.position.copy(e.pos).add(new V(0,e.type==='tako'?-1:0,0));e.rig.update(dt,{mode:'hang'});return}
  if(e.F.air){updAirFoe(e,dt,pc,stun,dP,toP);return}
@@ -2957,6 +2968,20 @@ const YM=(()=>{const cv=(f)=>{const c=document.createElement('canvas');c.width=c
   ysand:mat(natTex('soil',[40,8,78],{seed:55}),1),ysandL:MSM(0xb8b4a6),ymoss:mat(natTex('grass',[100,30,26],{seed:57}),1),ywater:MSM(0x16283a,{roughness:.08,metalness:.5}),ymud:MSM(0x1e1a14),ymaple:MSM(0x8a2a1a,{roughness:.9}),ybamboo:MSM(0x5a7a3a),
   yfuton:MSM(0xb8c4d8),ykame:MSM(0x4a3020,{roughness:.3}),ydoma:mat(natTex('soil',[28,20,22],{seed:59}),1),yceilg:M(natTex('plank',[34,36,48],{seed:61}),.85),ywinO:MSM(0xf0c080,{emissive:0x8a5a20}),yunder:MSM(0x0e0b08)}})();
 LIGHT.ysk=[0x7f90c4,0x2a2218,.5,0x000000,0];
+// 屋敷・城の中のカメラ：カメラと自分の間の壁・襖・柱をくり抜いて自分を映す（壁でカメラが前へ跳ばないので酔いにくい）。
+// くり抜くのは、カメラから自分の胸までの線のまわり（カメラ側は広く、自分の側は狭い）と、カメラのすぐそば。足元より下（床）はくり抜かない。
+const CUT={on:{value:0},a:{value:new V()},b:{value:new V()},fl:{value:0}};
+function cutMat(m){if(!m||m.userData.cut)return;m.userData.cut=1;const prev=m.onBeforeCompile;
+ m.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);sh.uniforms.uCutOn=CUT.on;sh.uniforms.uCutA=CUT.a;sh.uniforms.uCutB=CUT.b;sh.uniforms.uCutF=CUT.fl;
+  sh.vertexShader='varying vec3 vCutW;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 cw=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\ncw=instanceMatrix*cw;\n#endif\nvCutW=(modelMatrix*cw).xyz;}');
+  sh.fragmentShader='varying vec3 vCutW;uniform float uCutOn;uniform vec3 uCutA;uniform vec3 uCutB;uniform float uCutF;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+vec3 cN=normalize(cross(dFdx(vCutW),dFdy(vCutW)));
+if(uCutOn>0.5&&vCutW.y>uCutF&&(abs(cN.y)<0.7||vCutW.y<uCutA.y-0.2)){vec3 ab=uCutB-uCutA;float L=length(ab);vec3 dr=ab/max(L,1e-3);vec3 ap=vCutW-uCutA;float t=dot(ap,dr);float k=0.0;
+ if(t>-0.5&&t<L-0.35){float rr=length(ap-dr*t);float R=mix(2.6,1.05,clamp(t/max(L,1e-3),0.0,1.0));k=smoothstep(R,R*0.86,rr);}
+ k=max(k,smoothstep(1.4,1.15,length(ap)));
+ float ign=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))));if(k>ign)discard;}`)};
+ m.extensions=Object.assign(m.extensions||{},{derivatives:true});m.customProgramCacheKey=()=>'cut2';m.needsUpdate=true}
+for(const m of new Set([...Object.values(YM),...Object.values(HM)]))cutMat(m);
 let ysk=null;const yLights=[],yFaces=[];
 const YDONE={mitsu:'密書を盗んだ',ansatsu:'標的を討った',kyushutsu:'捕らわれ人を救った'},YKIND={shiro:'天守の城主を討つ',mitsu:'密書を盗め',ansatsu:'標的を討て',kyushutsu:'捕らわれ人を救え'},MMK={yama:'mitsu',take:'kyushutsu',mizu:'ansatsu',kiri:'mitsu',yuki:'kyushutsu',miyako:'ansatsu'},
  YNAME={yama:'山奉行の下屋敷',take:'竹林の隠れ屋敷',mizu:'舟奉行の屋敷',kiri:'霧の寺屋敷',yuki:'雪見の屋敷',miyako:'都の御殿'},FLN=['地下','一階','二階','三階'];
@@ -3144,6 +3169,8 @@ function yskHide(h){const Y=ysk;P.hide=h;P.hidden=true;P.vel.set(0,0,0);P.pos.se
  P.peek={eye:new V(...h.eye),yaw0:h.yaw,lim:h.k==='yuka'?1.2:h.k==='tsukue'?1.1:.8};const pv=$('peekV');pv.className=PEEKC[h.k];pv.hidden=false;$('peekT').textContent=`${h.name}に隠れている`;document.body.classList.add('hiding');sfx('throw');
  let seen=0;for(const e of enemies)if(!e.dead&&e.foe&&!e.F.air&&e.aware&&e.los&&e.stun<=0&&e.pos.distanceTo(P.pos)<18){e.sawHide=h;seen++}
  if(seen)popText(P.pos.clone().add(new V(0,1.8,0)),'見られた…',0xff8a5a,true);}
+// 屋敷：その場所まで、胸の高さで壁や閉じた襖にさえぎられていないか（壁ごしに隠れる・盗むのボタンを出さない）
+function yReach(x,z){const a=P.pos.clone();a.y+=.9;const d=new V(x-a.x,0,z-a.z),l=d.length();if(l<.25)return true;return !cast(a,d.divideScalar(l),l,false)}
 function yskUnhide(to){const h=P.hide;if(!h)return;P.hide=null;P.peek=null;P.hidden=false;pl.visible=true;$('peekV').hidden=true;$('bTalk2').hidden=true;document.body.classList.remove('hiding');
  P.pos.set(...(to||h.out));P.pos.y+=.05;P.vel.set(0,0,0);rig.teleport();camPos.copy(P.pos).add(new V(-Math.sin(yaw)*4,2.5,-Math.cos(yaw)*4));for(const e of enemies)if(e.sawHide===h)e.sawHide=null;sfx('throw')}
 function yskCrawl(){const h=P.hide;if(!h||!h.link||state!=='play')return;releaseInputs();const to=h.link;flash('fl',.35);sfx('swish');
@@ -3217,9 +3244,9 @@ function yskTick(dt,rdt){const Y=ysk;if(!Y)return;Y.t+=dt;updCorpses(dt);
  // what can be done here: hide, peek, turn a hidden door, open the cell
  {let best=null,bd=1e9;const cand=(d,s)=>{if(d<bd){bd=d;best=s}};
   if(P.hide)best={ysk:1,kind:'unhide',label:'出る'};else if(P.peek)best={ysk:1,kind:'unpeek',label:'戻る',alt:P.peek.hatch&&muDropT(P.peek.hatch)};
-  else if(P.onGround){for(const h of Y.info.hides){if(Math.abs(P.pos.y-h.out[1])>1.2)continue;const d=Math.min(Math.hypot(P.pos.x-h.out[0],P.pos.z-h.out[2]),Math.hypot(P.pos.x-h.p[0],P.pos.z-h.p[2])+.4);if(d<1.7)cand(d,{ysk:1,kind:'hide',h,label:`隠れる（${h.name}）`})}
+  else if(P.onGround){for(const h of Y.info.hides){if(Math.abs(P.pos.y-h.out[1])>1.2)continue;const d=Math.min(Math.hypot(P.pos.x-h.out[0],P.pos.z-h.out[2]),Math.hypot(P.pos.x-h.p[0],P.pos.z-h.p[2])+.4);if(d<1.7&&yReach(h.out[0],h.out[2]))cand(d,{ysk:1,kind:'hide',h,label:`隠れる（${h.name}）`})}
    for(const d of Y.fus){if(Math.abs(P.pos.y-d.c.y)>1.5)continue;const across=d.ax==='x'?P.pos.x-d.c.x:P.pos.z-d.c.z,along=d.ax==='x'?P.pos.z-d.c.z:P.pos.x-d.c.x,nm=DOORN[d.m]||'襖';
-    if(Math.abs(along)<d.w/2&&Math.abs(across)<1.9&&Math.abs(across)>.5){if(d.open){if(!enemies.some(e=>!e.dead&&e.foe&&Math.hypot(e.feet.x-d.c.x,e.feet.z-d.c.z)<2.4))cand(Math.abs(across)+.4,{ysk:1,kind:'fclose',d,label:`${nm}を閉める`})}else if(d.lock)cand(Math.abs(across)+.2,Y.mu&&Y.mu.key?{ysk:1,kind:'unlock',d,label:'鍵で御錠口を開ける'}:{ysk:1,kind:'locked',d,label:'御錠口（錠が下りている）'});else cand(Math.abs(across)+.2,{ysk:1,kind:'fopen',d,label:`${nm}を開ける`,alt:d.m==='yitado'?null:{ysk:1,kind:'peek',d,label:'隙間から覗く'}})}}
+    if(Math.abs(along)<d.w/2+.15&&Math.abs(across)<1.9&&(!d.open||Math.abs(across)>.85)){if(d.open){if(!enemies.some(e=>!e.dead&&e.foe&&Math.hypot(e.feet.x-d.c.x,e.feet.z-d.c.z)<2.4))cand(Math.abs(across)+.4,{ysk:1,kind:'fclose',d,label:`${nm}を閉める`})}else if(d.lock)cand(Math.abs(across)+.2,Y.mu&&Y.mu.key?{ysk:1,kind:'unlock',d,label:'鍵で御錠口を開ける'}:{ysk:1,kind:'locked',d,label:'御錠口（錠が下りている）'});else cand(Math.abs(across)+.2,{ysk:1,kind:'fopen',d,label:`${nm}を開ける`,alt:d.m==='yitado'?null:{ysk:1,kind:'peek',d,label:'隙間から覗く'}})}}
    if(Y.cage&&!Y.cage.open&&P.pos.distanceTo(Y.cage.door)<2.2)cand(0,{ysk:1,kind:'cage',label:Y.hasKey?'牢を開ける':'牢（錠が下りている）'});if(Y.mugen)mugenCand(Y,cand)}
   talkSpot=best;const tb=$('bTalk');tb.hidden=!best;if(best&&tb.textContent!==best.label)tb.textContent=best.label;
   Y.alt=P.hide?(P.hide.k==='yuka'&&P.hide.link?{ysk:1,kind:'crawl',label:'床下を這う'}:null):best&&best.alt||null;const t2=$('bTalk2');t2.hidden=!Y.alt;if(Y.alt&&t2.textContent!==Y.alt.label)t2.textContent=Y.alt.label}
@@ -3240,19 +3267,19 @@ function yskEnd(how){const R=run,Y=ysk,win=how==='win',KD=Y.def;R.ended=true;let
   {name:win?YDONE[MMK[key]]:'目標は果たせなかった',desc:`見つかった回数 ${found}/3　時間 ${t}`},{name:`小判 +${fmtK(k)}`,desc:`稼ぎ ${fmtK(R.koban)}${win?`　達成 +${120+40*Y.lv}`:''}${perfect?'　完全隠密×1.5':''}${first?'　初めての密命 +200':''}`},
   ...(first?[{name:`頭領「見事だ。${STORY.mmDone[key]}」`,desc:`${KD.bossName}の弱みを掴んだ：城主の体力−25%`}]:[])],'')}
 // ==== 無間城（Ver 0.81〜、試作。docs/design/mugen-fukinuke.html・ideas.md 1v・docs/core/endless.md）：吹き抜けを囲む5階の区画を、上へ上へと繰り返す ====
-// 一区画＝5階。1〜4階は吹き抜け（井戸）を囲む回廊と部屋、宙に浮いた間・長い階段・橋・梁、天井裏。区画の目標（奉行を討つ／封じ札3枚）で五階への結界が解ける。
+// 一区画＝5階。1〜4階は吹き抜け（井戸）を囲む回廊と部屋、宙に浮いた間・長い階段・橋・梁。区画の目標（奉行を討つ／封じ札3枚）で五階への結界が解ける。
 // 五階は踊り場（焚き火：休む・荷を預ける・術符・里へ）か、10階ごとに将の間（無間の将）。上り口から次の区画へ（毎回ちがう並び）
 const MU_HP=ku=>Math.min(1.5,1+.05*ku),MU_OKITE={
  yami:['闇の掟','灯りが少ない。影に紛れやすいが、先も見えにくい'],uguisu:['鶯の掟','回廊がすべて鶯張り。走ると鳴る'],
  kasumi:['霞の掟','煙使いが多い。煙の中の敵には苦無が当たらぬ'],oni:['鬼の掟','敵が硬い（体力×1.25）。そのぶん結界の褒美が倍'],kage:['影の掟','敵の忍が多い']};
 function muSave(k){const c=save.core,K=k||(run&&run.mugen&&run.mugen.sh?'mugen2':'mugen');c[K]=c[K]||{best:{},kiri:0,runs:0};c[K].best=c[K].best||{};return c[K]}
-// 無間城・城の層（Ver 0.83）：吹き抜けの無い城の一つの階を一つの場面に。四階で一区画（一〜三階は忍び込む階、四階は将の階）
+// 無間城・城の層（Ver 0.84）：吹き抜けの無い城の一つの階を一つの場面に。四階で一区画（一〜三階は忍び込む階、四階は将の階）
 const MS_FN=(ku,fi)=>4*ku+fi;
 function goMugen2(ku,fi,cont){$('dlg').hidden=true;$('hud').hidden=true;state='load';const N=MS_FN(ku,fi);$('loadT').textContent=`無間城・城の層　${N}階${fi===4?'　将の階':''}`;
- $('loadP').textContent=(cont?`${N}階へ上った。${fi===1?'新しい区画。城の形が変わる。\n':'\n'}`:'頭領「無間城の城の層。吹き抜けは無いが、奥ほど守りが堅い」\n')+(fi===4?'将の階。無間の将を討てば焚き火が灯り、上り階段の結界が解ける。':'階ごとの目標（標的を討つか、封じ札を三枚）を果たすと、上り階段の結界が解ける。')+'御錠口は鍵（老中か番が持つ）か、見張りの後ろについて抜けろ。天井板・梯子から天井裏、壁の隠し扉、石落とし。偽の襖に気をつけろ。';$('load').hidden=false;
+ $('loadP').textContent=(cont?`${N}階へ上った。${fi===1?'新しい区画。城の形が変わる。\n':'\n'}`:'頭領「無間城の城の層。吹き抜けは無いが、奥ほど守りが堅い」\n')+(fi===4?'将の階。無間の将を討てば焚き火が灯り、上り階段の結界が解ける。':'階ごとの目標（標的を討つか、封じ札を三枚）を果たすと、上り階段の結界が解ける。')+'御錠口は鍵（老中か番が持つ）か、見張りの後ろについて抜けろ。壁の隠し扉、石落とし。偽の襖に気をつけろ。';$('load').hidden=false;
  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{try{state='play';enterYashiki(null,false,ku,{fi})}finally{state='load';setTimeout(()=>{$('load').hidden=true;$('hud').hidden=false;state='play';last=performance.now()},1500)}},30)))}
 function goMugen(ku,cont){$('dlg').hidden=true;$('hud').hidden=true;state='load';$('loadT').textContent=`無間城　${5*ku+1}階〜${5*ku+5}階`;
- $('loadP').textContent=(cont?`${5*ku+1}階へ上った。城は来るたびに形を変える。\n`:'頭領「無間城。上へ行くほど深くなる城だ。引き際を誤るな」\n')+'吹き抜けを囲む回廊と部屋。落ちれば奈落（体力−1で戻る）。区画の目標（奉行を討つか、封じ札を三枚）を果たすと五階への結界が解ける。天井板から天井裏へ上がれ、壁の隠し扉の先には隠し通路。';$('load').hidden=false;
+ $('loadP').textContent=(cont?`${5*ku+1}階へ上った。城は来るたびに形を変える。\n`:'頭領「無間城。上へ行くほど深くなる城だ。引き際を誤るな」\n')+'吹き抜けを囲む回廊と部屋。落ちれば奈落（体力−1で戻る）。区画の目標（奉行を討つか、封じ札を三枚）を果たすと五階への結界が解ける。壁の隠し扉の先には隠し通路。';$('load').hidden=false;
  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{try{state='play';enterYashiki(null,false,ku)}finally{state='load';setTimeout(()=>{$('load').hidden=true;$('hud').hidden=false;state='play';last=performance.now()},1500)}},30)))}
 // 入ってすぐ：敵の入れ替え・硬さ、掟、封じ札・宝箱・結界・五階（焚き火か将）
 function mugenSetup(Y,ku,cont){const I=Y.info,M=I.mugen,R=run.mugen,rnd=makeRng(hashSeed(R.seed,ku,31));Y.mugen=M;
@@ -3268,7 +3295,7 @@ function mugenSetup(Y,ku,cont){const I=Y.info,M=I.mugen,R=run.mugen,rnd=makeRng(
  for(const e of enemies)if(e.foe&&!e.dead){e.hp=e.max=Math.round(e.max*hm*2)/2}
  if(U.okite==='yami')for(const l of Y.lamps)if(!l.fire&&!l.deco&&rnd()<.6){l.out=true;l.sp.visible=false}
  if(U.okite==='uguisu')for(const r of(M.corr||I.rooms.filter(r=>/の回廊$/.test(r.name))))I.uguisu.push({x0:r.x0,x1:r.x1,z0:r.z0,z1:r.z1,y:r.y});
- // 封じ札（三枚。高い所・天井裏・隠し部屋）
+ // 封じ札（三枚。高い所・隠し部屋・部屋）
  if(M.kind==='fuda'){const pm=MSM(0xf2e8c8,{roughness:.8}),rm=MSM(0xb8321f,{roughness:.6});
   for(const s of M.seals){const g=new THREE.Group(),a=new THREE.Mesh(HG.box,pm),b=new THREE.Mesh(HG.box,rm);a.scale.set(.42,.95,.04);b.scale.set(.2,.6,.05);g.add(a,b);
    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xc08aff,blending:add,depthWrite:false,transparent:true,opacity:.8}));sp.scale.setScalar(2.4);g.add(sp);
@@ -3349,9 +3376,9 @@ function mugenCand(Y,cand){const M=Y.mugen,U=Y.mu,p=P.pos;
  for(const h of M.hatches){const d=Math.hypot(p.x-h.p[0],p.z-h.p[2]),t=h.tp||[h.p[0],h.p[2]],dt2=Math.hypot(p.x-t[0],p.z-t[1]);
   if(Math.abs(p.y-h.p[1])<.8&&d<1.6)cand(d+.3,{ysk:1,mu:'hup',h,label:h.ladder?'梯子で天井裏へ':h.roof?'天井板を外して屋根へ':'天井裏へ上がる'});
   else if(Math.abs(p.y-h.top)<.8&&dt2<1.5)cand(dt2+.3,{ysk:1,mu:'hdown',h,label:h.ladder?'梯子を下りる':'天井板から下りる',alt:h.roof||h.tp||h.ladder?null:{ysk:1,mu:'hpeek',h,label:'天井板の隙間から覗く'}})}
- if(U.sh){for(const f of M.fakes){if(Math.abs(p.y-f.p[1])>1.5)continue;const across=f.ax==='x'?p.x-f.p[0]:p.z-f.p[2],along=f.ax==='x'?p.z-f.p[2]:p.x-f.p[0];if(Math.abs(along)<f.w/2&&Math.abs(across)<1.9&&Math.abs(across)>.4)cand(Math.abs(across)+.2,{ysk:1,mu:'fake',f,label:'襖を開ける'})}
+ if(U.sh){for(const f of M.fakes){if(Math.abs(p.y-f.p[1])>1.5)continue;const across=f.ax==='x'?p.x-f.p[0]:p.z-f.p[2],along=f.ax==='x'?p.z-f.p[2]:p.x-f.p[0];if(Math.abs(along)<f.w/2+.15&&Math.abs(across)<1.9)cand(Math.abs(across)+.2,{ysk:1,mu:'fake',f,label:'襖を開ける'})}
   const o=M.ochi;if(o&&Math.abs(p.y-o.p[1])<1&&Math.hypot(p.x-o.p[0],p.z-o.p[2])<1.5)cand(.2,{ysk:1,mu:'ochi',label:'石落としから飛び降りる'});
-  if(!U.key)for(const e of U.holders){if(e.dead)continue;const v=new V(p.x-e.feet.x,0,p.z-e.feet.z),d=v.length();if(d>1.9||Math.abs(p.y-e.feet.y)>1)continue;if(e.stun>0||!e.aware&&efwd(e).dot(v.normalize())<-.2)cand(d,{ysk:1,mu:'steal',e,label:'鍵を盗む'})}}
+  if(!U.key)for(const e of U.holders){if(e.dead)continue;const v=new V(p.x-e.feet.x,0,p.z-e.feet.z),d=v.length();if(d>1.9||Math.abs(p.y-e.feet.y)>1)continue;if((e.stun>0||!e.aware&&efwd(e).dot(v.normalize())<-.2)&&yReach(e.feet.x,e.feet.z))cand(d,{ysk:1,mu:'steal',e,label:'鍵を盗む'})}}
  if(U.fire&&Math.abs(p.y-U.fire.p.y)<1.6&&Math.hypot(p.x-U.fire.p.x,p.z-U.fire.p.z)<3.2)cand(.4,{ysk:1,mu:'fire',label:'焚き火'});
  const u=M.up;if(Math.abs(p.y-u[1])<1.6&&Math.hypot(p.x-u[0],p.z-u[2])<3.4)cand(0,{ysk:1,mu:'up',label:U.sh?'上の階へ':U.shou&&!U.shouDone?'上り口（閉じている）':'上の区画へ'})}
 function mugenTalk(s){const Y=ysk,U=Y.mu;releaseInputs();
@@ -3387,11 +3414,11 @@ function mugenEnd(how){const R=run,k=Math.round(R.koban*R.mult),hv=R.haul.slice(
  const top=R.mugen.top||0;leaveYashiki();$('pick').hidden=true;enterHub();coreResult(how,R,{def:{name:R.mugen.sh?'無間城・城の層':'無間城'},mugen:{top}},k,hv,lost)}
 const panelMugen=navW('mugen',function(){const S=muSave('mugen'),b=S.best[charKey]||0,starts=[0];for(let f=10;f<=(S.kiri||0);f+=10)starts.push(f/5);
  openDlg('無間城【試作】','頭領「上へ行くほど、城は深くなる」',[
-  {name:`${NinjaRig.DEFS[charKey].name}の最高　${b?b+'階':'まだ無い'}`,desc:'五階で一区画。吹き抜けを囲む回廊と部屋、宙に浮いた間、長い階段と橋、天井裏と隠し通路。区画の目標（奉行を討つか封じ札三枚）で五階への結界が解ける。五階の踊り場で休んで上へ。十階ごとに将'},
+  {name:`${NinjaRig.DEFS[charKey].name}の最高　${b?b+'階':'まだ無い'}`,desc:'五階で一区画。吹き抜けを囲む回廊と部屋、宙に浮いた間、長い階段と橋、隠し通路。区画の目標（奉行を討つか封じ札三枚）で五階への結界が解ける。五階の踊り場で休んで上へ。十階ごとに将'},
   ...starts.map(ku=>({name:`${5*ku+1}階から`,desc:ku?`討った将の先から（${5*ku}階まで抜けた）`:'はじめから',btn:'入る',hot:ku===starts[starts.length-1],fn:()=>{closeDlg();goMugen(ku)}})),{name:'',desc:'',fn:panelStages}])});
 const panelMugen2=navW('mugen2',function(){const S=muSave('mugen2'),b=S.best[charKey]||0,starts=[0];for(let f=4;f<=(S.kiri||0);f+=4)starts.push(f/4);
  openDlg('無間城・城の層【試作】','頭領「奥ほど守りが堅い」',[
-  {name:`${NinjaRig.DEFS[charKey].name}の最高　${b?b+'階':'まだ無い'}`,desc:'一つの階が一つの城。外を巡る武者走り、表・中奥・奥の部屋、錠の下りた御錠口、隠し戸とどんでん返し、天井裏、石落とし、偽の襖。階の目標（標的か封じ札三枚）で上り階段の結界が解ける。四階で一区画、四階ごとに将と焚き火'},
+  {name:`${NinjaRig.DEFS[charKey].name}の最高　${b?b+'階':'まだ無い'}`,desc:'一つの階が一つの城。外を巡る武者走り、表・中奥・奥の部屋、錠の下りた御錠口、隠し戸とどんでん返し、石落とし、偽の襖。階の目標（標的か封じ札三枚）で上り階段の結界が解ける。四階で一区画、四階ごとに将と焚き火'},
   ...starts.map(ku=>({name:`${4*ku+1}階から`,desc:ku?`討った将の先から（${4*ku}階まで抜けた）`:'はじめから',btn:'入る',hot:ku===starts[starts.length-1],fn:()=>{closeDlg();goMugen2(ku,1)}})),{name:'',desc:'',fn:panelStages}])});
 function panelYMap(){const Y=ysk;if(!Y)return;const I=Y.info,b=I.bounds,here=yskWhere(P.pos),cur=Y.mu&&Y.mu.sh?1:here?here.lv:1,S=4.6,W=(b.x1-b.x0)*S+10,Hh=(b.z1-b.z0)*S+10,s2=1.15,w2=(b.x1-b.x0)*s2,h2=(b.z1-b.z0)*s2;
  const c=document.createElement('canvas'),CW=W+(I.floors.length>1?w2+16:0);c.width=CW*2;c.height=Math.max(Hh,(h2+16)*(I.floors.length-1))*2;const g=c.getContext('2d');g.scale(2,2);g.fillStyle='#efe4c8';g.fillRect(0,0,CW,Math.max(Hh,(h2+16)*(I.floors.length-1)));
@@ -3407,7 +3434,7 @@ function panelYMap(){const Y=ysk;if(!Y)return;const I=Y.info,b=I.bounds,here=ysk
   const ob=!Y.objDone?(Y.kind==='mitsu'&&Y.scroll?Y.scroll.p:Y.kind==='ansatsu'&&Y.target?Y.target.pos:Y.kind==='kyushutsu'?(Y.hasKey?Y.cage.p:Y.keyO.p):null):null;if(ob&&I.floorOf(ob.y+.3)===lv)dot(ob,'#d0a000',big?5:3);
   g.fillStyle='#4a3a28';g.font=`bold ${big?14:10}px sans-serif`;g.textAlign='left';g.textBaseline='top';g.fillText(I.FL[lv],ox+4,oy+3)};
  plan(cur,5,5,S,true);let k=0;for(const lv of I.floors){if(lv===cur)continue;plan(lv,W+10,8+k*(h2+16),s2,false);k++}
- openDlg(`${Y.name}の見取り図`,Y.mu&&Y.mu.sh?'通った部屋だけ色と名前がつく。赤＝自分　金＝目標　紫の点＝上り階段　紫＝隠し部屋（見つけたものだけ）。天井裏は描かない':Y.mugen?'いる階を大きく描く。通った部屋だけ色と名前がつく。赤＝自分　金＝目標　紫の点＝五階への門　紫＝隠し部屋（見つけたものだけ）。真ん中の空きは吹き抜け':`いる階を大きく描く。通った部屋だけ色と名前がつく。赤＝自分　金＝目標　青＝勝手口（出口）　紫＝隠し部屋`,[],'');c.style.cssText='width:100%;max-width:760px;border-radius:8px;border:1.5px solid #c9b58a';$('dlgB').prepend(c)}
+ openDlg(`${Y.name}の見取り図`,Y.mu&&Y.mu.sh?'通った部屋だけ色と名前がつく。赤＝自分　金＝目標　紫の点＝上り階段　紫＝隠し部屋（見つけたものだけ）':Y.mugen?'いる階を大きく描く。通った部屋だけ色と名前がつく。赤＝自分　金＝目標　紫の点＝五階への門　紫＝隠し部屋（見つけたものだけ）。真ん中の空きは吹き抜け':`いる階を大きく描く。通った部屋だけ色と名前がつく。赤＝自分　金＝目標　青＝勝手口（出口）　紫＝隠し部屋`,[],'');c.style.cssText='width:100%;max-width:760px;border-radius:8px;border:1.5px solid #c9b58a';$('dlgB').prepend(c)}
 // compass across the top: directions, bases (red = still held, gold = fallen), the castle
 function updCompass(){const box=$('cmp');if(!kuni){box.hidden=true;return}const W=box.clientWidth||300;const yw=yaw,its=[];
  // items: [angle, text, class, priority(lower first), distance]; overlapping labels give way to closer/more important ones
