@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>閃駆 無間城の構造図（たたき台）</title><style>
+body{margin:0;background:#f4efe4;color:#2b2620;font:15px/1.6 "Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;padding:14px 16px 40px}
+h1{font-size:24px;margin:2px 0 2px}h2{font-size:19px;margin:30px 0 6px;border-left:6px solid #b8342a;padding-left:8px}h3{font-size:16px;margin:16px 0 4px}
+p.lead{margin:0 0 10px;color:#5d5348}.note{font-size:13px;color:#5d5348}
+.card{background:#fffaf0;border-radius:10px;padding:10px 12px;margin:8px 0;box-shadow:0 1px 0 #e2d7c2}
+svg{display:block;width:100%;height:auto;background:#fffaf0;border-radius:10px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.btns button{font:inherit;font-size:13px;border:1.5px solid #2b2620;background:#fffaf0;border-radius:16px;padding:4px 11px;color:#2b2620}
+.btns button.on{background:#2b2620;color:#fffaf0}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin:6px 0}
+.lg i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:#fffaf0;border-radius:10px;overflow:hidden}
+td,th{border-bottom:1px solid #e6dcc8;padding:5px 7px;text-align:left;vertical-align:top}th{background:#efe4cc;font-weight:600}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}.flow div{flex:1 1 150px;background:#fffaf0;border-radius:10px;padding:8px 10px;font-size:13px;border-top:4px solid #b8342a}
+.flow b{display:block;font-size:14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.hide{display:none}
+.tag{display:inline-block;font-size:12px;background:#2b2620;color:#fffaf0;border-radius:4px;padding:0 6px;margin-right:4px}
+</style></head><body>
+<h1>無間城　1フロアの設計図「城の階」</h1>
+<p class="note"><a href="mugen.html">← 無間城の構造図に戻る</a>　／　<a href="mugen-iso-shiro.html">俯瞰図を動かして見る</a></p>
+<p class="lead"><b>城の中の1つの階</b>として1から設計した（庭は無い）。80m×60m。本物の天守の作り（真ん中の「身舎」と、それを囲む廊下「武者走り」、四隅の武者隠し、外壁沿いの天井の低い武器倉庫、破風の間、石落とし）に、本丸御殿の<b>表・中奥・奥</b>の分け方（間を仕切る御錠口と御鈴廊下）を重ねた。無間城なので本物より大きく、1つの階に御殿が丸ごと入っている。</p>
+<figure class="card" style="margin:8px 0;padding:6px"><img src="mugen-shiro-iso.png" alt="城の階の俯瞰図" style="width:100%;border-radius:8px;display:block"><figcaption class="note">俯瞰の切断図（天井と上の階を外した絵）。外周の格子窓の廊下が武者走り。紫＝隠し通路・隠し扉、緑＝隠れ場所、赤＝敵。</figcaption></figure>
+<div class="card"><b>調べた本物の作りと、この階での使い方</b>
+<table><tr><th>本物の作り</th><th>この階では</th><th>隠密でどう効くか</th></tr>
+<tr><td><b>身舎と入側・武者走り</b>（天守は真ん中の部屋群を、外壁沿いの広い廊下が一周する。廊下は身舎より一段低いことがある）</td><td>外周に幅3mの武者走り（身舎より0.5m低い）。外壁は格子窓</td><td>窓の光で<b>明るい</b>。見回り2人が逆回り。身舎の中へ入れる戸は少ない。</td></tr>
+<tr><td><b>武者隠し</b>（姫路城の三階の四隅にある、兵が隠れて待ち伏せた小部屋）</td><td>四隅の武者隠し。武者走りから隠し戸で入る</td><td>敵の忍が潜む／自分が潜む。東南の武者隠しは奥の隠し部屋へ続く。</td></tr>
+<tr><td><b>外壁沿いの武器倉庫</b>（天井の低い屋根裏の物置）</td><td>北と東の外壁沿いの<b>屋根裏の武器庫</b>（這う）</td><td>武具の間の槍棚の裏から上がり、御座の間の天井板の真上まで行ける。</td></tr>
+<tr><td><b>破風の間</b>（屋根の破風の中の小部屋）・<b>石落とし</b>（床の開口）・<b>石打棚</b>（窓の下の高い棚）</td><td>外へ張り出す破風の間3つ（西は隠し）。南に石落とし。南北に石打棚</td><td>破風の間は隠れ場所と札箱。石落としは下の階への<b>一方通行の逃げ道</b>。石打棚の陰に伏せる。</td></tr>
+<tr><td><b>本丸御殿の表・中奥・奥</b>（表＝役人と兵、中奥＝政務、奥＝城主の住まい。奥への入口は御錠口と御鈴廊下だけ）</td><td>西＝表（武具・鉄砲・番所・武者溜まり・遠侍）、中＝中奥（書院の並び・老中の間・台所まわり・蔵）、東＝奥（御座の間・寝所・局）</td><td>表は兵が多い、中奥は役人と茶坊主、奥は護衛と女中。<b>奥へは御錠口</b>（鍵は老中）か、隠し道。</td></tr>
+<tr><td><b>廊下</b>（御殿は部屋を廊下と入側でつなぐ）</td><td>暗く長い<b>中廊下</b>（東西53m）、書院の前の<b>入側</b>、表の縦廊下、南の廊下、奥の入側（鶯張り）と縦廊下</td><td>中廊下は見通しが利く一本道＝見回りと鉢合わせしやすい。入側は障子ごしに部屋の中が見える。</td></tr>
+<tr><td><b>階段は離して置く</b>（天守の階段は各階で位置が変わり、階を横切らないと上れない）</td><td>下から来る階段は南西、上り階段は北東（奥の中・結界つき）</td><td>必ず階を対角に横切る。</td></tr></table></div>
+<div class="card"><b>仕掛け</b>（平面図の丸い記号）
+<table><tr><th>印</th><th>仕掛け</th><th>中の忍にどう効くか</th></tr>
+<tr><td>A</td><td>武者走り</td><td>明るい外回り。どこからでも窓の光で影が出る。見回りが逆回りで挟む。</td></tr>
+<tr><td>B</td><td>中廊下</td><td>暗いが長い一本道。両端から見通される。途中の襖から部屋へ逃げる。</td></tr>
+<tr><td>C</td><td>御錠口</td><td>錠の戸と番。鍵は中奥の老中が持つ（盗む）か、番を倒して開ける（音がする）。</td></tr>
+<tr><td>D</td><td>納戸のどんでん返し</td><td>長持の奥の壁が回って奥の御次の間へ。御錠口を通らない近道。</td></tr>
+<tr><td>E</td><td>武者隠し（四隅）</td><td>武者走りから隠し戸。敵の忍が潜むこともある。宝。</td></tr>
+<tr><td>F</td><td>破風の間</td><td>外へ張り出す小部屋。北は屋根裏へ梯子、西は隠し戸の奥。</td></tr>
+<tr><td>G</td><td>石落とし</td><td>下の階へ飛び降りる一方通行。逃げ道。</td></tr>
+<tr><td>H</td><td>段差</td><td>武者走り0m・身舎+0.5m・老中の間と御座の間は上段・石打棚+1.2m。</td></tr></table>
+<p class="note">偽の襖（×）は5枚：番所と武具の間、遠侍と茶坊主部屋、書庫と北の武者走り、奥の入側と書庫、南の廊下と局。</p></div>
+<div class="btns" id="lay">
+<button data-l="gM" class="on">仕掛け A〜H</button><button data-l="gE">敵と巡回</button><button data-l="gH">隠れ場所・灯り</button><button data-l="gT">屋根裏・天井裏</button><button data-l="gX" class="on">隠し扉・宝</button>
+</div>
+<div class="btns" id="rt">
+<button data-r="0" class="on">攻め方なし</button><button data-r="1">① 正面</button><button data-r="2">② 武者走り</button><button data-r="3">③ 屋根裏</button><button data-r="4">④ どんでん返し</button><button data-r="5">⑤ 帰り道</button><button data-r="9">全部</button>
+</div>
+<svg id="plan" viewBox="-6 -9 92 73"></svg>
+<div class="lg">
+<span><i style="background:#6a8f3a"></i>襖</span><span><i style="background:#6a8f3a;outline:1.5px dashed #b8342a"></i>偽の襖</span><span><i style="background:#fff;border:1px solid #888"></i>障子</span><span><i style="background:#8a5a2b"></i>板戸</span><span><i style="background:#b8342a"></i>錠</span><span>┅ 外壁の格子窓</span><span><i style="background:#7a3fa0"></i>隠し・一方通行</span>
+<span>右上の数字＝床の高さ</span><span>● 敵（字＝役目）</span><span><i style="background:#3e8f52"></i>隠れ場所</span>
+</div>
+<div id="rtTxt" class="card note">攻め方のボタンを押すと、その道筋と長所・短所が出る。</div>
+<div class="card"><b>敵の置き方</b>：表＝足軽・侍が多い（武者溜まり・遠侍・詰所・番所、鉄砲の間の見張り）／中奥＝老中（役・錠口の鍵）・祐筆（役）・茶坊主と女中（戦わないが叫ぶ）、中廊下と入側の見回り／奥＝御錠口の番・護衛2・宿直・局の女中・武者隠しの忍・上り階段の侍、目標の<b>城主</b>（標）は御座の間の上段。武者走りは見回り2人。屋根裏に忍1人。</div>
+<p class="note">調べた資料：<a href="https://www.mlit.go.jp/tagengo-db/R1-00658.html">姫路城大天守三階（武者隠し・武器倉庫）</a>、<a href="https://www.mlit.go.jp/tagengo-db/common/001653321.pdf">天守一階の廊下（幅・一段低い）</a>、<a href="https://kojodan.jp/castle/18/memo/605.html">本丸御殿の表・中奥・大奥</a>。</p>
+<script src="mugen-floor-shiro.js"></script>
+<script>
+const NS='http://www.w3.org/2000/svg';
+function E(p,tag,a,txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+function G(p,id,cls){return E(p,'g',Object.assign({},id?{id}:{},cls?{class:cls}:{}))}
+const pts=a=>a.map(p=>p.join(',')).join(' ');
+
+/* ===== 2. 平面図 ===== */
+const M=window.MF,P=document.getElementById('plan');
+const CL={zashiki:'#ecdcb4',corr:'#d8c7a4',store:'#cbbd9f',hall:'#ead1a0',target:'#f1c2b0',lib:'#dcd4bc',stair:'#bdb3a1',hidden:'#5a3e6b',secret:'#d5c4e0',tower:'#c4d0cc',maze:'#e6d39f',yard:'#f4f1e8'};
+const dfs=E(P,'defs',{});
+const pat=E(dfs,'pattern',{id:'hat',width:1.4,height:1.4,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'});E(pat,'line',{x1:0,y1:0,x2:0,y2:1.4,stroke:'#2f6db5','stroke-width':.4});
+const mk=E(dfs,'marker',{id:'ar2',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:3,markerHeight:3,orient:'auto'});E(mk,'path',{d:'M0,0 L10,5 L0,10 z',fill:'context-stroke'});
+const sp=E(dfs,'pattern',{id:'sand',width:1.2,height:1.2,patternUnits:'userSpaceOnUse'});E(sp,'rect',{width:1.2,height:1.2,fill:'#f4f1e8'});E(sp,'path',{d:'M0,.6 Q.3,.35 .6,.6 T1.2,.6',fill:'none',stroke:'#d9d2c0','stroke-width':.08});
+const gR=G(P);
+const lvC=l=>l<0?'#3d6f9e':l>=2.4?'#b8342a':l>=1.2?'#c27b12':'#5d5348';
+M.rooms.forEach(([n,x,y,w,h,t,sub,ceil,lv])=>{E(gR,'rect',{x,y,width:w,height:h,fill:t==='yard'?'url(#sand)':CL[t],stroke:'#2b2620','stroke-width':t==='corr'&&!n?.15:.4});
+ if(lv<0)E(gR,'rect',{x,y,width:w,height:h,fill:'#3d6f9e',opacity:.13});
+ if(!n)return;const vert=w<=4&&h>w,fs=t==='maze'?1:vert?1:Math.min(1.5,Math.max(1,w/7.5));
+ if(vert){[...n].forEach((c,i)=>E(gR,'text',{x:x+w/2,y:y+h/2+(i-(n.length-1)/2)*fs*1.05+fs*.35,'font-size':fs,'text-anchor':'middle','font-weight':700,fill:'#2b2620'},c));}else E(gR,'text',{x:x+w/2,y:y+h/2+(sub?-.2:.4),'font-size':fs,'text-anchor':'middle','font-weight':700,fill:t==='maze'?'#7a6a4a':'#2b2620'},n);
+ if(sub&&!vert)E(gR,'text',{x:x+w/2,y:y+h/2+1.4,'font-size':.85,'text-anchor':'middle',fill:'#5d5348'},sub);
+ if(w>=6&&t!=='yard')E(gR,'text',{x:x+w-.4,y:y+1.2,'font-size':.85,'text-anchor':'end',fill:lvC(lv),'font-weight':700},(lv>0?'+':'')+lv+'m');});
+// 中二階
+M.mezz.forEach(([x,y,w,h,l,t])=>{E(gR,'rect',{x,y:y+.15,width:w,height:h,fill:'#8a6a45',opacity:.35,stroke:'#6b4a2b','stroke-width':.25,'stroke-dasharray':'.8 .4'});E(gR,'text',{x:x+w/2+2,y:y+2.3,'font-size':.85,'text-anchor':'middle',fill:'#4a3420','font-weight':700},t);});
+// 格子
+M.lattice.forEach(([a,b,c,d])=>E(gR,'line',{x1:a,y1:b,x2:c,y2:d,stroke:'#fffaf0','stroke-width':.5,'stroke-dasharray':'.25 .35'}));
+E(P,'text',{x:84,y:-6.6,'font-size':1.3,'text-anchor':'end'},'北 ↑　1目盛り＝5m');
+for(let i=0;i<=16;i++)E(P,'line',{x1:i*5,y1:-6.4,x2:i*5,y2:-5.7,stroke:'#2b2620','stroke-width':.14});
+E(P,'line',{x1:0,y1:-6.05,x2:80,y2:-6.05,stroke:'#2b2620','stroke-width':.14});
+const DC={fu:'#6a8f3a',fk:'#6a8f3a',sh:'#ffffff',it:'#8a5a2b',op:'#d8c7a4',lk:'#b8342a',nj:'#3a2414'};
+const gD=G(P);
+M.doors.forEach(([x,y,o,k])=>{if(k==='op')return;const L=k==='nj'?1.1:2.2,a=o==='h'?{x:x-L/2,y:y-.4,width:L,height:.8}:{x:x-.4,y:y-L/2,width:.8,height:L};
+ E(gD,'rect',Object.assign({},a,{fill:DC[k],stroke:k==='sh'?'#888':k==='fk'?'#b8342a':'none','stroke-width':k==='fk'?.18:.12,'stroke-dasharray':k==='fk'?'.3 .2':'none'}));
+ if(k==='fk')E(gD,'text',{x,y:y+.32,'font-size':.8,'text-anchor':'middle',fill:'#fff','font-weight':700},'×');});
+// 迷う仕掛け
+const gM=G(P,'gM');
+M.maze.forEach(([x,y,c])=>{E(gM,'circle',{cx:x,cy:y,r:1.15,fill:'#2b2620',stroke:'#f5c542','stroke-width':.25});E(gM,'text',{x,y:y+.45,'font-size':1.25,'text-anchor':'middle',fill:'#f5c542','font-weight':700},c);});
+// 天井裏
+const gT=G(P,'gT','hide');
+M.attic.forEach(([x,y,w,h])=>E(gT,'rect',{x,y,width:w,height:h,fill:'url(#hat)',opacity:.6}));
+E(gT,'polyline',{points:pts(M.atticFoe.path),fill:'none',stroke:'#1d4f8f','stroke-width':.3,'stroke-dasharray':'.7 .4'});
+E(gT,'circle',{cx:M.atticFoe.at[0],cy:M.atticFoe.at[1],r:.9,fill:'#3a2f4a',stroke:'#9cc3f0','stroke-width':.2});E(gT,'text',{x:M.atticFoe.at[0],y:M.atticFoe.at[1]+.38,'font-size':1,'text-anchor':'middle',fill:'#fff','font-weight':700},'忍');
+M.atticMarks.forEach(([x,y,t])=>{E(gT,'circle',{cx:x,cy:y,r:.6,fill:'#2f6db5'});E(gT,'text',{x:x+.9,y:y+1.4,'font-size':.9,fill:'#1d4f8f','font-weight':700},t);});
+E(gT,'text',{x:0,y:-7.4,'font-size':1.1,fill:'#1d4f8f','font-weight':700},'斜線＝屋根裏の武器庫・天井裏（這う）　忍＝天井裏の見回り');
+// 床下
+const gU=G(P,'gU','hide');gU.style.display='none';
+M.underArea.forEach(([x,y,w,h])=>E(gU,'rect',{x,y,width:w,height:h,fill:'#8b5a2b',opacity:.1}));
+M.under.forEach(p=>E(gU,'polyline',{points:pts(p),fill:'none',stroke:'#8b5a2b','stroke-width':.7,'stroke-dasharray':'.9 .5'}));
+// 隠し・宝
+const gX=G(P,'gX');
+M.hidden.forEach(([x,y,t,an])=>{E(gX,'rect',{x:x-.65,y:y-.65,width:1.3,height:1.3,fill:'#7a3fa0',transform:`rotate(45 ${x} ${y})`});
+ if(t)E(gX,'text',{x:an?x-1:x+1,y:y-.8,'font-size':.8,fill:'#5a2a7a','font-weight':700,'text-anchor':an||'start'},t);});
+M.treasure.forEach(([x,y,t])=>{E(gX,'rect',{x:x-.9,y:y-.65,width:1.8,height:1.3,fill:'#2b2620',stroke:'#c9a24a','stroke-width':.28});
+ E(gX,'text',{x,y:y+1.8,'font-size':.85,'text-anchor':'middle',fill:'#8a6a1a','font-weight':700},t);});
+// 隠れ場所・灯り・クナイ
+const gH=G(P,'gH','hide');
+M.lamps.forEach(([x,y])=>{E(gH,'circle',{cx:x,cy:y,r:3,fill:'#f5c542',opacity:.11});E(gH,'circle',{cx:x,cy:y,r:.35,fill:'#e0a820'});});
+M.beams.forEach(([a,b,c,d])=>E(gH,'line',{x1:a,y1:b,x2:c,y2:d,stroke:'#1d9a8a','stroke-width':.35,'stroke-dasharray':'1 .4'}));
+M.hides.forEach(([x,y,t])=>{E(gH,'rect',{x:x-.6,y:y-.6,width:1.2,height:1.2,rx:.2,fill:'#3e8f52'});if(t)E(gH,'text',{x,y:y+1.6,'font-size':.75,'text-anchor':'middle',fill:'#2c6b3b'},t);});
+M.kunai.forEach(([x,y])=>E(gH,'text',{x,y:y+.45,'font-size':1.4,'text-anchor':'middle',fill:'#1d9a8a'},'◆'));
+// 敵
+const gE=G(P,'gE','hide');
+M.patrols.forEach(p=>E(gE,'polyline',{points:pts(p),fill:'none',stroke:'#c0392b','stroke-width':.25,'stroke-dasharray':'.7 .45',opacity:.85}));
+M.enemies.forEach(([k,x,y,f])=>{if(f!=null){const a1=(f-35)*Math.PI/180,a2=(f+35)*Math.PI/180,r=k==='標'?3:5;
+ E(gE,'path',{d:`M${x},${y} L${x+r*Math.cos(a1)},${y+r*Math.sin(a1)} A${r},${r} 0 0 1 ${x+r*Math.cos(a2)},${y+r*Math.sin(a2)} z`,fill:'#e74c3c',opacity:.15});}
+ const big=k==='標',col=big?'#b8342a':k==='忍'?'#3a2f4a':k==='女'?'#a0708a':'#7a2a22';
+ E(gE,'circle',{cx:x,cy:y,r:big?1.2:.9,fill:col,stroke:big?'#f5c542':'#fff','stroke-width':big?.32:.15});
+ E(gE,'text',{x,y:y+.38,'font-size':big?1.2:1,'text-anchor':'middle',fill:'#fff','font-weight':700},k);});
+// 攻め方
+const RT=M.routes,gR2=G(P,'gR');
+function drawRoutes(k){gR2.innerHTML='';const keys=k==9?[1,2,3,4,5]:k==0?[]:[k];
+ keys.forEach(i=>{const r=RT[i];r.segs.forEach((s,j)=>{const dd=(r.dash||[])[j]||0;
+  E(gR2,'polyline',{points:pts(s),fill:'none',stroke:r.c,'stroke-width':.8,'stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':dd===1?'1.2 .7':dd===2?'.2 .8':'none',opacity:.9,'marker-end':j===r.segs.length-1?'url(#ar2)':''});});});
+ document.getElementById('rtTxt').innerHTML=keys.length?keys.map(i=>`<span class="tag" style="background:${RT[i].c}">${RT[i].t}</span>${RT[i].d}`).join('<br>'):'攻め方のボタンを押すと、その道筋と長所・短所が出る。';}
+drawRoutes(0);
+document.querySelectorAll('#lay button').forEach(b=>b.onclick=()=>{b.classList.toggle('on');document.getElementById(b.dataset.l).classList.toggle('hide',!b.classList.contains('on'))});
+document.querySelectorAll('#rt button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#rt button').forEach(x=>x.classList.remove('on'));b.classList.add('on');drawRoutes(+b.dataset.r)});
+window.__setView=(lay,r)=>{['gM','gE','gH','gT','gX'].forEach(id=>document.getElementById(id).classList.toggle('hide',!lay.includes(id)));drawRoutes(r)};
+
+</script>
+</body></html>
