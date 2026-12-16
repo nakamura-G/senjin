@@ -23,7 +23,7 @@
     return {
       gi: d.cloth, gi2: dk(d.cloth, .68), under: d.cloth2, pants: dk(d.cloth, .85), obi: d.obi || d.accent, cord: d.trim || 0xd0a650,
       scarf: d.accent, scarf2: dk(d.accent, .7), wrap: mix(d.cloth, 0x101014, .35), wrap2: d.wrap, leather: 0x5c3b26, metal: d.metal, metal2: dk(d.metal, .55),
-      skin: d.skin, eye: 0x17151a, sole: 0x1a1a1e, tabi: mix(d.cloth, 0x101014, .5), saya: 0x1b1b22, tsuka: 0x2a1e1a, ito: d.trim || 0xd8c9a0, glove: d.glove, hair: d.hair || 0x1a1412, B: d.build || 1
+      skin: d.skin, eye: 0x17151a, sole: 0x1a1a1e, tabi: mix(d.cloth, 0x101014, .5), saya: 0x1b1b22, tsuka: 0x2a1e1a, ito: d.trim || 0xd8c9a0, glove: d.glove, hair: d.hair || 0x1a1412, kwrap: d.kwrap, pat: d.pat, pat2: d.pat2, B: d.build || 1
     };
   }
 
@@ -50,30 +50,36 @@
   // ---- 体を着せる
   function dress(J, style, C, o = {}) {
     const B = C.B, heavy = style === 'tetsu', kuno = style === 'kuno', koga = style === 'koga', taka = style === 'taka', ninja = style === 'iga' || style === 'kage' || heavy;
+    const KW = C.kwrap || 0x2c201f, STRAW = 0xc9a46a, PAT = K.lin(C.pat || 0x7f86b8), PAT2 = K.lin(C.pat2 || 0xb8955a);
+    // くノ一の上衣の柄（花と葉の型染め。位置から決まる斑）
+    const flor = (c, x, y, z) => { const a = Math.atan2(x, z), u = a * 3.2 + y * 5 + x * 20, v = y * 38 + Math.sin(a * 7) * 2 + z * 15;
+      const f = Math.sin(u * 3.1) * Math.sin(v * 1.1) + .45 * Math.sin(u * 7 + v * 2.3); if (f > 1.05) c.lerp(PAT2, .5); else if (f > .7) c.lerp(PAT, .3); };
     const P = {}; for (const k of ['pelvis', 'spine', 'chest', 'neck', 'head', 'shL', 'elL', 'haL', 'shR', 'elR', 'haR', 'hipL', 'knL', 'anL', 'hipR', 'knR', 'anR']) P[k] = K.builder({ toon: true });
 
     // ---- 骨盤：袴の腰、帯、袋
     if (!kuno) P.pelvis.add(lathe([[.001, -.16], [.15 * B, -.15], [.172 * B, -.07], [.165 * B, .02], [.15 * B, .09]], 18), C.pants, { s: [1, 1, .78] });
-    else P.pelvis.add(lathe([[.001, -.12], [.14 * B, -.11], [.158 * B, -.05], [.155 * B, .02], [.15 * B, .09]], 18), C.wrap, { s: [1, 1, .8] });
+    else P.pelvis.add(lathe([[.001, -.16], [.16 * B, -.15], [.18 * B, -.07], [.165 * B, .02], [.15 * B, .09]], 18), C.under, { s: [1, 1, .82] });
     P.pelvis.add(lathe([[.168 * B, -.015], [.176 * B, .0], [.176 * B, kuno ? .11 : .085], [.163 * B, kuno ? .125 : .1]], 20), koga ? C.leather : C.obi, { s: [1, 1, .8] });
     P.pelvis.add(tube([[-.17 * B, .04, 0], [0, .03, .143], [.17 * B, .04, 0], [0, .05, -.143], [-.17 * B, .04, 0]].map(([x, y, z]) => [x * 1.03, y, z * 1.03]), [.011, .011], 6, 24), C.cord);
-    if (kuno) { // 帯の後ろの大きな結び（蝶）
-      for (const sg of [1, -1]) { P.pelvis.add(blob(.075, { det: 2, amp: .05, seed: 3 + sg }), C.obi, { p: [sg * .08, .1, -.15], s: [1.25, .7, .38], r: [0, 0, sg * .35] }); P.pelvis.add(ribbon([[sg * .03, .08, -.16], [sg * .05, -.02, -.17], [sg * .06, -.14, -.16]], .055, .012, 6), C.obi, { m: 'double' }); }
-      P.pelvis.add(blob(.034, { det: 2, amp: 0 }), C.cord, { p: [0, .1, -.16], s: [1, 1, .7] });
-      // ひだの短い袴（スカート）と縁取り
-      const pleat = (c, x, y, z) => { const a = Math.atan2(x, z); if (frac(a / (2 * PI) * 16) < .18) c.multiplyScalar(.78); };
-      P.pelvis.add(lathe([[.16 * B, .0], [.2, -.1], [.25, -.21], [.27, -.27]], 32), C.under, { s: [1, 1, .86], m: 'double', paint: pleat });
-      P.pelvis.add(lathe([[.268, -.262], [.276, -.27], [.272, -.283], [.264, -.278]], 32), C.cord, { s: [1, 1, .86] });
-    } else {
+    if (kuno) { // 縄の帯（二重に巻いて前で結び、端を垂らす）
+      for (const [y, r] of [[.035, 1.06], [.075, 1.05]]) P.pelvis.add(tube([[-.17 * B, y, 0], [0, y - .01, .143], [.17 * B, y, 0], [0, y + .01, -.143], [-.17 * B, y, 0]].map(([x, yy, z]) => [x * r, yy, z * r]), [.014, .014], 6, 24), STRAW, { paint: (c, x, y) => { if (frac(Math.atan2(x, 1e-3 + y) * 9 + x * 60) < .35) c.multiplyScalar(.8); } });
+      P.pelvis.add(blob(.03, { det: 2, amp: .15, seed: 4 }), STRAW, { p: [.06, .05, .148], s: [1.2, .9, .7] });
+      for (const [dx, l] of [[.05, .17], [.075, .13]]) P.pelvis.add(tube([[dx, .045, .15], [dx + .015, -.03, .155], [dx + .01, -l, .15]], [.011, .008], 5, 8), STRAW);
+        } else {
       P.pelvis.add(blob(.05, { seed: 3, amp: .1, det: 1 }), koga ? C.leather : C.obi, { p: [.04, .05, -.15], s: [1.3, .9, .7] });
       for (const [x, l, a] of [[.02, .3, .1], [.07, .24, .25]]) P.pelvis.add(ribbon([[x, .04, -.15], [x + .02, -.05, -.17], [x + a * .2, -l * .6, -.18], [x + a * .3, -l, -.16]], .075, .012, 8, 0, [0, 0, 1]), koga ? C.under : C.obi, { m: 'double' });
       P.pelvis.add(K.arcPlate(.172 * B, .012, -PI * .72, -PI * .28, .19, 8), C.gi2, { p: [0, -.1, .0], s: [1, 1, .82] });
     }
+    if (kuno) { // 腰の袋（生成りの丸い巾着）
+      P.pelvis.add(blob(.06, { det: 2, amp: .08, seed: 6 }), 0xb39264, { p: [.175 * B, -.04, .05], s: [.9, 1, .75] });
+      P.pelvis.add(lathe([[.03, 0], [.04, .01], [.026, .03]], 10), 0x8a6a40, { p: [.175 * B, .01, .05] });
+      P.pelvis.add(rbox(.05, .07, .035, .012, 2), 0x4a3222, { p: [-.17 * B, -.02, -.06], r: [0, -.9, 0] });
+    }
     // 房
-    P.pelvis.add(tube([[-.13 * B, .03, .07], [-.135 * B, -.05, .085], [-.13 * B, -.12, .085]], [.006, .006], 5, 6), C.cord);
-    P.pelvis.add(lathe([[.001, 0], [.018, -.01], [.022, -.05], [.012, -.07], [.001, -.07]], 8), C.cord, { p: [-.13 * B, -.12, .085] });
+    if (!kuno) P.pelvis.add(tube([[-.13 * B, .03, .07], [-.135 * B, -.05, .085], [-.13 * B, -.12, .085]], [.006, .006], 5, 6), C.cord);
+    if (!kuno) P.pelvis.add(lathe([[.001, 0], [.018, -.01], [.022, -.05], [.012, -.07], [.001, -.07]], 8), C.cord, { p: [-.13 * B, -.12, .085] });
     // 腰の袋
-    for (const sg of (kuno ? [1] : koga ? [1, -1, .45, -.45] : [1, -1])) {
+    for (const sg of (kuno ? [] : koga ? [1, -1, .45, -.45] : [1, -1])) {
       const a = sg * .6, xs = Math.abs(sg) < 1 ? sg * .3 * B : sg * .155 * B, zs = Math.abs(sg) < 1 ? .135 : .05;
       P.pelvis.add(rbox(.075, .085, .045, .014, 2), C.leather, { p: [xs, -.03, zs], r: [0, Math.abs(sg) < 1 ? 0 : a, 0] });
       P.pelvis.add(rbox(.08, .035, .05, .01, 2), 0x46301f, { p: [xs * 1.005, .015, zs + .003], r: [0, Math.abs(sg) < 1 ? 0 : a, 0] });
@@ -81,11 +87,12 @@
     if (koga) P.pelvis.add(K.lathe([[.06, -.02], [.085, -.03], [.09, 0], [.085, .03], [.06, .02]], 16), 0x9a8256, { p: [-.17 * B, -.02, -.03], r: [0, 0, PI / 2], paint: (c, x, y, z) => { if (frac(Math.atan2(z, x) * 3) < .3) c.multiplyScalar(.8); } });
 
     // ---- 腹・胸：重ね襟の着物
-    P.spine.add(lathe([[.001, -.02], [.142 * B, -.01], [.138 * B, .08], [.15 * B, .2], [.001, .21]], 18), C.gi, { s: [1, 1, .78] });
-    P.chest.add(lathe([[.001, -.02], [.152 * B, -.01], [.176 * B, .09], [.186 * B, .18], [.16 * B, .245], [.07, .275], [.001, .28]], 20), C.gi, { s: [1.08, 1, kuno ? .76 : .72] });
+    P.spine.add(lathe([[.001, -.02], [.142 * B, -.01], [.138 * B, .08], [.15 * B, .2], [.001, .21]], 18), C.gi, { s: [1, 1, .78], paint: kuno ? flor : null });
+    if (kuno) P.spine.add(lathe([[.15 * B, -.04], [.156 * B, -.03], [.152 * B, .07], [.145 * B, .08]], 20), C.obi, { s: [1, 1, .8] });   // 紅の帯（縄の下）
+    P.chest.add(lathe([[.001, -.02], [.152 * B, -.01], [.176 * B, .09], [.186 * B, .18], [.16 * B, .245], [.07, .275], [.001, .28]], 20), C.gi, { s: [1.08, 1, kuno ? .76 : .72], paint: kuno ? flor : null });
     const lap = (sg, w, ext) => ribbon([[sg * .07, .27, -.02], [sg * .085, .235, .085], [sg * .04, .14, .135], [0, .05, .14], ...(ext ? [[-sg * .08, -.06, .125], [-sg * .13, -.16, .095]] : [[-sg * .01, .02, .138]])], w, .016, 12, 0, [0, 0, 1]);
-    P.chest.add(lap(-1, .06, false), C.under, { s: [B, 1, 1] }); P.chest.add(lap(1, .065, true), C.under, { s: [B, 1, 1], p: [0, 0, .004] });
-    P.chest.add(lap(1, .03, true), kuno ? C.cord : C.gi2, { s: [B, 1, 1], p: [.018, -.004, .01] });
+    P.chest.add(lap(-1, .06, false), kuno ? C.gi2 : C.under, { s: [B, 1, 1] }); P.chest.add(lap(1, .065, true), kuno ? C.gi2 : C.under, { s: [B, 1, 1], p: [0, 0, .004] });
+    if (!kuno) P.chest.add(lap(1, .03, true), C.gi2, { s: [B, 1, 1], p: [.018, -.004, .01] });
     if (ninja || taka) { // 斜めの負い紐と金具
       P.chest.add(ribbon([[-.15 * B, .22, .07], [-.06, .12, .145], [.06, -.03, .14], [.15 * B, -.2, .1]], .04, .014, 10), C.leather);
       P.chest.add(rbox(.045, .045, .02, .006, 1), C.metal, { m: 'metal', p: [0, .045, .148], r: [0, 0, .85] });
@@ -106,7 +113,11 @@
       P.chest.add(lathe([[.12, .3], [.15, .32], [.1, .34]], 16), 0x6b4a2c, {});
     }
     // 首と襟巻き
-    if (kuno) P.chest.add(lathe([[.082, .24], [.076, .3], [.066, .318], [.06, .31]], 18), C.under, { s: [1.02, 1, .95] });   // 立ち襟（首が長く見えないように）
+    if (kuno) { // 紅の襟巻き（首に巻いて、前に端を垂らす。後ろの端は揺れもの）
+      P.chest.add(lathe([[.08, .225], [.128, .245], [.12, .29], [.098, .335], [.072, .345], [.066, .3]], 20), C.scarf, { s: [1.05, 1, .95], paint: (c, x, y) => { if (frac(y * 26 + Math.atan2(x, .001) * .3) < .22) c.multiplyScalar(.8); } });
+      P.chest.add(blob(.045, { seed: 8, amp: .14, det: 1 }), C.scarf2, { p: [.07, .26, .08], s: [1, 1, .8] });
+      P.chest.add(ribbon([[.075, .25, .1], [.1, .16, .14], [.11, .05, .15], [.13, -.06, .14]], u => .085 - u * .02, .014, 10, .3, [0, 0, 1]), C.scarf, { m: 'double' });
+    }
     P.neck.add(kuno ? lathe([[.056, -.02], [.05, .03], [.047, .09]], 14) : lathe([[.068, -.02], [.07, .04], [.066, .09]], 14), kuno ? C.skin : C.gi2);
     if (style === 'iga' || style === 'kage' || heavy) {
       P.chest.add(lathe([[.085, .235], [.122, .25], [.112, .3], [.094, .345], [.075, .352], [.07, .3]], 18), C.scarf, { s: [1.05, 1, .95] });
@@ -143,25 +154,30 @@
 
     // ---- 腕
     for (const [s, sg] of [['L', 1], ['R', -1]]) {
-      const S = P['sh' + s], E = P['el' + s], Hd = P['ha' + s], hand = kuno ? C.skin : C.glove;
-      S.add(blob(.07 * B, { det: 2, amp: 0 }), C.gi, { s: [1, .9, 1] });
-      S.add(limb(.28, [[.068 * B, 0], [.074 * B, .3], [.066 * B, .75], [.056 * B, 1]]), C.gi);
-      if (kuno) { // 袖口の広い短い袖
-        S.add(lathe([[.066 * B, 0], [.075, -.06], [.1, -.14], [.108, -.17], [.104, -.175]], 18), C.gi, { m: 'double', p: [0, -.02, -.01] });
-        S.add(lathe([[.105, -.172], [.112, -.178], [.108, -.186], [.1, -.18]], 18), C.cord, { p: [0, -.02, -.01] });
+      const S = P['sh' + s], E = P['el' + s], Hd = P['ha' + s], hand = kuno ? KW : C.glove;
+      S.add(blob(.07 * B, { det: 2, amp: 0 }), kuno ? C.skin : C.gi, { s: [1, .9, 1] });
+      S.add(limb(.28, [[.068 * B, 0], [.074 * B, .3], [.066 * B, .75], [.056 * B, 1]]), kuno ? C.skin : C.gi);
+      if (kuno) { // 袖なしの上衣。二の腕から肘までは離れた袖（腕抜き）、上の端に紅の紐
+        S.add(lathe([[.07 * B, -.31], [.078 * B, -.28], [.086 * B, -.2], [.09 * B, -.1], [.086 * B, -.07]], 16), C.gi, { paint: flor });
+        S.add(lathe([[.088 * B, -.092], [.093 * B, -.088], [.093 * B, -.075], [.088 * B, -.07]], 16), C.scarf);
       } else S.add(lathe([[.058 * B, -.24], [.062 * B, -.235], [.062 * B, -.215], [.058 * B, -.21]], 12), C.cord);
-      E.add(blob(.05 * B, { det: 2, amp: 0 }), kuno ? C.wrap : C.gi);
+      E.add(blob(.05 * B, { det: 2, amp: 0 }), kuno ? KW : C.gi);
       if (taka && s === 'L') { // 鷹を乗せる革の大きな籠手
         E.add(limb(.25, [[.06, 0], [.068, .2], [.08, .6], [.084, .9], [.08, 1]]), 0x5a3a22, { paint: (c, x, y) => { if (frac(-y * 9) < .12) c.multiplyScalar(.7); } });
         E.add(lathe([[.084, -.24], [.09, -.235], [.09, -.215], [.084, -.21]], 14), 0x3a2414, {});
       } else {
-        E.add(limb(.24, [[.052 * B, 0], [.05 * B, .1], [.058 * B, .35], [.05 * B, .85], [.042 * B, 1]]), C.wrap, { paint: (c, x, y, z) => { if (frac(-y * 22 + Math.atan2(x, z) * .5) < .18) c.lerp(K.lin(C.wrap2), kuno ? .25 : .55); } });
-        E.add(arcPlate(.06 * B, .012, -PI * .5 + sg * PI * .5 - .9, -PI * .5 + sg * PI * .5 + .9, .16, 8), kuno ? C.gi2 : C.leather, { p: [0, -.13, 0] });
+        E.add(limb(.24, [[.052 * B, 0], [.05 * B, .1], [.058 * B, .35], [.05 * B, .85], [.042 * B, 1]]), kuno ? KW : C.wrap, { paint: (c, x, y, z) => { if (frac(-y * 22 + Math.atan2(x, z) * .5) < .18) c.lerp(K.lin(kuno ? 0x5a4038 : C.wrap2), kuno ? .5 : .55); } });
+        E.add(arcPlate(.06 * B, .012, -PI * .5 + sg * PI * .5 - .9, -PI * .5 + sg * PI * .5 + .9, .16, 8), kuno ? 0x3e2c26 : C.leather, { p: [0, -.13, 0] });
         if (!kuno) for (let i = 0; i < 3; i++) E.add(rbox(.012, .045, .028, .004, 1), C.metal, { m: 'metal', p: [sg * .063 * B, -.07 - i * .055, 0] });
         E.add(lathe([[.058 * B, -.05], [.064 * B, -.045], [.064 * B, -.028], [.058 * B, -.024]], 12), kuno ? C.cord : C.leather);
       }
+      if (kuno) { // 指の出る手甲
+        Hd.add(rbox(.07, .055, .082, .022, 2), hand, { p: [0, -.03, .008] });
+        Hd.add(rbox(.064, .042, .074, .02, 2), C.skin, { p: [0, -.07, .01] });
+        Hd.add(rbox(.03, .05, .03, .012, 2), C.skin, { p: [sg * .035, -.04, .04], r: [0, 0, sg * .3] });
+      } else {
       Hd.add(rbox(.068, .085, .08, .025, 2), hand, { p: [0, -.045, .008] });
-      Hd.add(rbox(.03, .05, .03, .012, 2), hand, { p: [sg * .035, -.04, .04], r: [0, 0, sg * .3] });
+      Hd.add(rbox(.03, .05, .03, .012, 2), hand, { p: [sg * .035, -.04, .04], r: [0, 0, sg * .3] }); }
       if (!kuno) Hd.add(rbox(.04, .05, .008, .004, 1), C.metal, { m: 'metal', p: [sg * .037, -.04, 0], r: [0, PI / 2, 0] });
       // 肩当て（伊賀・影鴉は左、鉄心は両方、甲賀は右に革）
       if (heavy || ((style === 'iga' || style === 'kage') && s === 'L') || (koga && s === 'R')) {
@@ -175,23 +191,32 @@
     // ---- 脚
     for (const [s, sg] of [['L', 1], ['R', -1]]) {
       const Hp = P['hip' + s], Kn = P['kn' + s], An = P['an' + s];
-      if (kuno) Hp.add(limb(.44, [[.085 * B, -.05], [.09 * B, .2], [.08 * B, .6], [.066 * B, .95], [.062 * B, 1.03]], 16), C.wrap);
+      if (kuno) { // たっぷりした袴（たるみのひだ）と、腰から垂れる前後の柄の布・脇の紅の布
+        const fold = (c, x, y, z) => { const a = Math.atan2(x, z); c.multiplyScalar(.86 + .18 * Math.abs(Math.sin(a * 3.5 + y * 9))); };
+        Hp.add(limb(.44, [[.105 * B, -.05], [.13 * B, .2], [.145 * B, .55], [.14 * B, .85], [.12 * B, 1.03]], 18), C.under, { paint: fold });
+        for (const [z, f] of [[.1, 1], [-.1, -1]]) Hp.add(ribbon([[-sg * .03, .07, z * B * 1.05], [-sg * .03, -.08, z * B * 1.3], [-sg * .035, -.26, z * B * 1.45], [-sg * .04, -.4, z * B * 1.5]], u => .15 + u * .02, .01, 8, 0, [0, 0, 1]), f > 0 ? C.gi : C.gi2, { m: 'double', paint: flor });
+        Hp.add(ribbon([[sg * .1 * B, .06, .03], [sg * .125 * B, -.1, .05], [sg * .14 * B, -.3, .06], [sg * .15 * B, -.47, .05]], u => .09 + u * .03, .01, 8, sg * .2, [1, 0, 0]), C.obi, { m: 'double' });
+      }
       else Hp.add(limb(.44, [[.09 * B, -.05], [.098 * B, .2], [.09 * B, .6], [.07 * B, .95], [.064 * B, 1.03]], 16), C.pants);
-      Kn.add(blob(.062 * B, { det: 2, amp: 0 }), kuno ? C.wrap : C.pants);
-      Kn.add(limb(.4, [[.062 * B, 0], [.066 * B, .2], [.058 * B, .55], [.045 * B, .95], [.044 * B, 1]]), C.wrap, { paint: (c, x, y, z) => { const a = Math.atan2(x, z); if (frac(-y * 20 + a * .45 * sg) < .2) c.lerp(K.lin(C.wrap2), kuno ? .2 : .5); } });
+      Kn.add(blob(.062 * B, { det: 2, amp: 0 }), kuno ? C.under : C.pants);
+      if (kuno) { // 膝下でふくらみ、ふくらはぎで紅の紐で絞る
+        Kn.add(lathe([[.062 * B, -.25], [.09 * B, -.22], [.13 * B, -.15], [.14 * B, -.06], [.128 * B, .02], [.11 * B, .06]], 18), C.under, { paint: (c, x, y, z) => { c.multiplyScalar(.86 + .18 * Math.abs(Math.sin(Math.atan2(x, z) * 3 + y * 14))); } });
+        for (const y of [-.235, -.25]) Kn.add(lathe([[.062 * B, y - .006], [.068 * B, y], [.062 * B, y + .006]], 12), C.scarf);
+      }
+      Kn.add(limb(.4, [[.062 * B, 0], [.066 * B, .2], [.058 * B, .55], [.045 * B, .95], [.044 * B, 1]]), kuno ? KW : C.wrap, { paint: (c, x, y, z) => { const a = Math.atan2(x, z); if (frac(-y * 20 + a * .45 * sg) < .2) c.lerp(K.lin(kuno ? 0x55403a : C.wrap2), kuno ? .45 : .5); if (kuno && y < -.3 && frac((-y * 9) + Math.abs(a) * .5) < .12) c.copy(K.lin(C.scarf)); } });
       if (!kuno) Kn.add(arcPlate(.072 * B, .014, PI * .25, PI * .75, .09, 8), heavy ? C.metal : C.leather, { m: heavy ? 'metal' : 'std', p: [0, -.02, 0] });
-      for (const y of kuno ? [-.05] : [-.08, -.36]) Kn.add(lathe([[.063 * B, y - .006], [.067 * B, y], [.063 * B, y + .006]], 12), C.cord);
-      if (s === 'R' && (ninja || kuno)) { // 太ももの苦無入れ
+      for (const y of kuno ? [-.37] : [-.08, -.36]) Kn.add(lathe([[.063 * B, y - .006], [.067 * B, y], [.063 * B, y + .006]], 12), C.cord);
+      if (s === 'R' && ninja) { // 太ももの苦無入れ
         Hp.add(lathe([[.1 * B, -.2], [.104 * B, -.195], [.104 * B, -.17], [.1 * B, -.165]], 14), C.leather);
         Hp.add(rbox(.06, .1, .03, .01, 2), C.leather, { p: [-.095 * B, -.25, .02], r: [0, -PI / 2 + .3, 0] });
         for (let i = 0; i < 3; i++) { Hp.add(tube([[-.1 * B, -.2, -.01 + i * .02], [-.1 * B, -.13, -.01 + i * .02]], [.006, .006], 5, 2), C.wrap2); Hp.add(lathe([[.001, 0], [.012, -.004], [.001, -.01]], 8), C.metal, { m: 'metal', p: [-.1 * B, -.125, -.01 + i * .02] }); }
       }
       // 足袋（つま先が割れた形）。くノ一は草履
-      An.add(blob(.045, { det: 2, amp: 0 }), C.tabi, { s: [1, .9, 1.1] });
-      An.add(rbox(.085, .065, .17, .028, 2), C.tabi, { p: [0, -.03, .04] });
-      An.add(rbox(.032, .045, .07, .016, 2), C.tabi, { p: [sg * .022, -.04, .14] });
-      An.add(rbox(.048, .045, .065, .018, 2), C.tabi, { p: [-sg * .016, -.04, .135] });
-      An.add(rbox(.092, .016, .25, .008, 1), kuno ? 0xc9a46a : C.sole, { p: [0, -.066, .055] });
+      An.add(blob(.045, { det: 2, amp: 0 }), (kuno ? KW : C.tabi), { s: [1, .9, 1.1] });
+      An.add(rbox(.085, .065, .17, .028, 2), (kuno ? KW : C.tabi), { p: [0, -.03, .04] });
+      An.add(rbox(.032, .045, .07, .016, 2), (kuno ? KW : C.tabi), { p: [sg * .022, -.04, .14] });
+      An.add(rbox(.048, .045, .065, .018, 2), (kuno ? KW : C.tabi), { p: [-sg * .016, -.04, .135] });
+      An.add(rbox(.092, .016, .25, .008, 1), kuno ? STRAW : C.sole, { p: [0, -.066, .055], paint: kuno ? (c, x, y, z) => { if (frac(z * 40) < .3) c.multiplyScalar(.8); } : null });
       An.add(ribbon([[-.045, -.005, .06], [0, .015, .085], [.045, -.005, .06]], .012, .008, 6, 0, [0, 0, 1]), kuno ? C.obi : C.wrap2);
     }
 

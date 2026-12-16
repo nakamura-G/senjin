@@ -25,13 +25,13 @@
         { look: '鋼', gacha: true, tag: '鋼（福引き）。鉄色の作業着に橙の鉢巻', cloth: 0x4a5058, cloth2: 0x626a74, accent: 0xff7a1a, wrap: 0x8a9098 }]
     },
     kuno: {
-      name: 'くノ一', tag: '宵藍。藍の上衣に紅の帯、高い結い髪にリボンと金のかんざし、二刀の小太刀',
-      scale: 0.95, build: 0.86, cloth: 0x2b3566, cloth2: 0x1d2140, accent: 0xd23c4a, skin: 0xf0c8ac,
-      wrap: 0x1b1c26, metal: 0xe3e7ec, glove: 0xf6d5c0, head: 'hair', blade: 'kodachi', chain: 'tail', dual: true, hair: 0x2a1c22,
-      trim: 0xe9c46a, orn: 'bead',
+      name: 'くノ一', tag: '宵藍。紫紺の袖なしの上衣に紅の襟巻きと帯、縄の帯、たっぷりした袴、二刀の小太刀',
+      scale: 0.95, build: 0.86, cloth: 0x2e2848, cloth2: 0x2b2440, accent: 0xa82a38, skin: 0xf0c8ac,
+      wrap: 0x1b1c26, metal: 0xe3e7ec, glove: 0xf6d5c0, head: 'hair', blade: 'kodachi', chain: 'tail', dual: true, hair: 0x3a2219,
+      trim: 0xc9a46a, orn: 'none', kwrap: 0x2c201f, pat: 0x6e78b0, pat2: 0xb89458,
       // outfits (呉服屋 で着替え)
       looks: [
-        { look: '宵藍', tag: '宵藍。藍の上衣に紅の帯、高い結い髪にリボンと金のかんざし、二刀の小太刀' },
+        { look: '宵藍', tag: '宵藍。紫紺の袖なしの上衣に紅の襟巻きと帯、縄の帯、たっぷりした袴、二刀の小太刀' },
         { look: '紅椿', tag: '紅椿。黒の上衣に深紅の袴、金の縁取りと椿の髪飾り', cloth: 0x1f1d26, cloth2: 0x8c1d2e, accent: 0xb3202f, trim: 0xd9a63a, wrap: 0x15151b, hair: 0x1a1216, orn: 'camellia' },
         { look: '若竹', tag: '若竹。青竹色の上衣に生成りの袴、橙の帯と組紐', cloth: 0x3f7a6a, cloth2: 0xe9dfc6, accent: 0xe8823a, trim: 0xf4e2b0, wrap: 0x2d3a36, hair: 0x3a2618, orn: 'cord' },
         { look: '白雪', gacha: true, tag: '白雪（福引き）。白の上衣に空色の袴、藍の帯', cloth: 0xf0f2f6, cloth2: 0x8fb8e0, accent: 0x2f5fa8, trim: 0xc8d2e2, wrap: 0x2a3346, hair: 0x2a2a3a, orn: 'bead' }
@@ -203,7 +203,7 @@
       }
       // hair ornament
       const kz = G(J.head, -.06, .2, -.075); kz.rotation.set(.3, -.6, .35);   // 髪の結び目に挿す
-      M(cyl(.003, .003, .13, 5), std(0xd9a520, .35, .7), kz, 0, 0, 0, { r: [0, 0, 1.2] });
+      if (d.orn !== 'none') M(cyl(.003, .003, .13, 5), std(0xd9a520, .35, .7), kz, 0, 0, 0, { r: [0, 0, 1.2] });
       if (d.orn === 'camellia') {
         for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; M(sph(.019, 8, 6), std(0xc4142a, .55), kz, Math.cos(a) * .017, Math.sin(a) * .017, .02, { s: [1, 1, .5] }); }
         M(sph(.011, 8, 6), std(0xffd34d, .5), kz, 0, 0, .028);
@@ -211,7 +211,7 @@
       } else if (d.orn === 'cord') {
         M(new T.TorusGeometry(.016, .005, 5, 12), ma, kz, 0, 0, .015);
         for (const sg of [1, -1]) M(cyl(.004, .004, .06, 5), ma, kz, sg * .01, -.04, .012);
-      } else {
+      } else if (d.orn !== 'none') {
         M(sph(.016, 10, 8), std(0xc8283a, .3), kz, -.05, .02, .01);
         for (let i = 0; i < 2; i++) { M(cyl(.0015, .0015, .04 + i * .015, 4), std(0xd9a520, .35, .7), kz, .045 + i * .012, -.03 - i * .007, 0); M(sph(.006, 6, 5), mt, kz, .045 + i * .012, -.055 - i * .015, 0); }
       }
@@ -230,12 +230,12 @@
         M(box(.04, .012, .012), std(0x1a1418, .6), J.head, sg * .04, .116, .101, { r: [0, 0, sg * .32] });          // heavy angled brow
       } else {
         const ey = G(J.head, sg * .037, .09, .098); ey.rotation.set(0, sg * .3, 0);                            // eye follows the curve of the face
-        M(sph(.0148, 12, 10), std(0x2a1a1e, .3), ey, 0, 0, 0, { s: [1, 1.36, .32] });                             // dark-brown oval eye
+        M(sph(.0148, 12, 10), std(0x4a2418, .3), ey, 0, 0, 0, { s: [1, 1.3, .32] });                             // brown oval eye
         M(sph(.0042, 6, 5), mwhite, ey, .004, .007, .005);   // 両目とも同じ側                                               // one highlight
         M(new T.TorusGeometry(.0175, .0024, 4, 12, PI * .8), meye, ey, 0, .002, .003, { r: [0, 0, PI * .1], s: [1, 1.12, .5] });   // upper lid line
         M(box(.008, .0026, .004), meye, ey, sg * .019, .006, .001, { r: [0, 0, sg * .45] });                      // small outer flick
-        M(new T.TorusGeometry(.02, .0019, 4, 10, PI * .5), mhair, J.head, sg * .037, .104, .098, { r: [0, sg * .3, PI * .25] });         // thin soft brow
-        M(sph(.013, 8, 6), std(0xf2a0a0, .9), J.head, sg * .052, .07, .088, { s: [1.3, .6, .25], r: [0, sg * .5, 0] }); // blush
+        M(box(.03, .0034, .004), mhair, J.head, sg * .039, .111, .1, { r: [0, sg * .3, sg * -.22] });         // straight brow, inner end lowered (a firm look)
+        M(sph(.01, 8, 6), std(0xf0a8a0, .9), J.head, sg * .054, .068, .088, { s: [1.3, .5, .25], r: [0, sg * .5, 0] }); // faint blush
       }
     }
     if (!d.male) {
@@ -267,12 +267,13 @@
       // side locks framing the face
       for (const sg of [1, -1]) {
         const lk = G(J.head, sg * .088, .125, .045); lk.rotation.set(-.1, sg * .35, sg * .03);
-        M(strand, mhair, lk, 0, .02, 0, { s: [.95, 1.55, .5], r: [0, 0, -sg * .04] });
+        M(strand, mhair, lk, 0, .02, 0, { s: [1, 2.3, .5], r: [0, 0, -sg * .04] });
+        const lk2 = G(J.head, sg * .1, .14, -.0); lk2.rotation.set(-.05, sg * .6, sg * .08); M(strand, mhair, lk2, 0, .02, 0, { s: [.9, 1.8, .45] });
       }
       // high ponytail knot with a ribbon bow
       M(sph(.045, 12, 10), mhair, J.head, 0, .205, -.085);
-      M(cyl(.028, .032, .025, 12), ma, J.head, 0, .2, -.115, { r: [1.1, 0, 0] });
-      for (const sg of [1, -1]) M(sph(.04, 10, 8), ma, J.head, sg * .048, .225, -.115, { s: [1.25, .75, .35], r: [0, 0, sg * .3] });
+      M(cyl(.03, .034, .04, 12), ma, J.head, 0, .205, -.118, { r: [1.1, 0, 0] });                  // red cord wound round the tie
+      for (const sg of [1, -1]) M(sph(.016, 8, 6), ma, J.head, sg * .022, .215, -.13, { s: [1.3, .8, .7] });
     }
     if (!AN && d.head === 'kasa') {
       const hat = G(J.head, 0, .2, 0); hat.rotation.x = -.08;
@@ -374,6 +375,7 @@
       chains.push(new Chain(J.head, new V(-.03, .135, -.11), 4, .08, .035, ma, new V(-.3, -.35, -1), { stiff: .06 }));
     } else if (d.chain === 'tail') {
       chains.push(new Chain(J.head, new V(0, .21, -.12), 8, .07, .08, mhair, new V(0, -.35, -1), { stiff: .055, taper: .7, thick: .065, round: true }));
+      if (AN) { const sc = std(d.accent, .65); chains.push(new Chain(J.chest, new V(-.04, .27, -.1), 7, .1, .08, sc, new V(-.15, -.35, -1), { stiff: .05, taper: .3 })); }
       chains.push(new Chain(J.head, new V(.025, .2, -.125), 3, .06, .028, ma, new V(.35, -.8, -.6), { stiff: .06 }));
       chains.push(new Chain(J.head, new V(-.025, .2, -.125), 3, .06, .028, ma, new V(-.35, -.8, -.6), { stiff: .06 }));
     }
