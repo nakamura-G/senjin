@@ -75,7 +75,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `docs/` … 資料（一覧は docs/README.md）。`docs/concept-for-ai.md` は他のAIに相談するための説明で、仕様が大きく変わったら更新する。プレイ動画 `docs/media/gameplay.mp4` は `tools/record.py`（1/30秒ずつ時計を進めて撮る。台本はJSON）。
 - `tools/` … チェック用スクリプト（Playwright＋ヘッドレスChrome。`/usr/bin/google-chrome` がなければPlaywright同梱のChromium）。`No module named playwright` と出たら `pip install playwright`（ブラウザは入れ直さない）。
 
-## 操作と仕様（現在 Ver 0.87）
+## 操作と仕様（現在 Ver 0.88）
 
 画面：左側ドラッグ＝移動スティック（倒し具合で歩き／走り）、右側ドラッグ＝視点。右下にボタン群（右上の端が固有の技 `#bHawk`、甲賀だけ「替」の上に起爆 `#bBoom`）、左に隠密の構えの列（`#lpad`：伏・隠）、右上「≡」でメニュー。
 登場直後の無敵（`P.inv`）は点滅しない。点滅するのは攻撃を受けたあとの無敵だけ（`P.blink`）。
@@ -244,6 +244,15 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - 仕掛け（`info.mugen`）：御錠口（`lock` の襖＝「御錠口（錠が下りている）」。見張りは開けて通る。鍵持ち `e.muKey`＝番 `ban`・老中 `rou` の背後か気絶中に「鍵を盗む」、倒すと鍵を落とす。番が倒れると鈴（16mに音））、偽の襖（`fakes`、開かず音）、石落とし（`ochi`、この階のはじめの所へ。追う敵は見失う）、一方通行のどんでん返し（`one`）、石打棚（隠れ場所「石打棚の上」）、床下。
 - 上り階段（`up`）は結界の箱（苦無が弾かれる）でふさがり、目標を果たすと解けて「上の階へ」（`mugenNext`：体力+2・小判30+10×区画）。掟（2区画目から）と敵の入れ替えは吹き抜けの無間城と同じ。鶯の掟は廊下（`corr`）が鶯張り。
 - 描く物は近い物だけ（`muSeen`：30m以内で同じ高さか覗き中）。見取り図は1階分。記録 `save.core.mugen2={best:{キャラ:階},kiri,runs}`、終わり（`mugenEnd`）は吹き抜けの無間城と同じ。
+
+### 乱戦（Ver 0.88〜、試作。ideas.md 1w）
+
+- 人ではない敵の大群を空と地上でまとめて倒す試し（世界観は問わない）。本陣の「出陣」の一番下「乱戦【試作】」→ `goRaid`→`raidStart`（`run.mode='raid'`、`run.raid`）、毎フレーム `raidTick`。
+- ステージは腕試しの旅の箱庭の生成（`buildStage(THEMES.raid)`、池なし）。移動の奥義はすべて使える（`SK` が真）。位・素材・落とし物は増えない（`coreKill` を呼ばない）。
+- 敵（`RDK`、`rdBuild`＝見た目、`updRaid`＝動き、`e.rd`＝種類、`rdSpawn`）：一つ目 `me`・羽虫 `mushi`（群れ、赤く光って突っ込む）・大玉 `tama`（大きな的、割れると半径10m・6ダメで巻き込み体力+2 `rdPop`）・跳ね蜘蛛 `kumo`・首長 `kubi`（首を縮めてから噛む、2ダメ、そのあと隙）・雷蜂 `hachi`（追う弾 `orbs` の `home`）・砲亀 `kame`（弧の弾 `pot`）、五波ごとに大目玉 `oome`（ボス。討つと残りも散る `rdBossDown`）。
+- 波（`rdWave`、出す順は `run.raid.q`、同時に52体まで）：残りが2割を切るか40秒で次。2波ごとに札箱、波ごとに体力+1。体力の上限は12以上。敵の体力×(1＋0.07×(波−1))。
+- 倒すと（`rdKill`）術の待ち−0.5・分身−0.3、1.2秒に5体で「一掃！」。HUDは `乱戦 第N波 残り 撃破`。
+- 終わり（`raidEnd`：倒れる・メニューの「乱戦をやめる」）は里に戻って結びの画面。最高は `localStorage` の `senku-raid`。
 
 ### 屋内のカメラ・明るさ（屋敷・天守・無間城）
 

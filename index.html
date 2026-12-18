@@ -86,7 +86,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）。共通の武器（クナイ／手裏剣：3枚が敵の方へ少し曲がって飛び貫通／鉤縄：刺さった所へ引っ張られる）と、キャラごとの専用武器から選ぶ。伊賀＝風魔手裏剣（前へ飛んで戻る、行きと帰りで当たる）・千本（「投」を押している間、細い針を連射。3秒撃てて、撃ち切ると2秒待つ）・目潰し（約10m先で割れ、半径4mの敵が5秒目が見えない。仲間を呼べず、どこから斬っても不意打ち。10秒待ち）／甲賀＝爆符（ワープ不可。3枚まで仕掛け、敵に当たるか「起」で爆発）・焙烙玉（転がって待ち、敵が触れるか「起」で爆ぜる）・撒菱（踏んだ敵が転ぶ）／くノ一＝吹き矢（気づかれずに眠らせる）・煙玉（煙の中は敵から見えない）・毒針（少しずつ体力が減り、仲間を呼ばない）／鷹匠＝半弓・投網（半径3mの敵を4秒止め、空の敵を落とす）・鏑矢（音で敵を呼ぶ。見張りも持ち場を離れる）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 0.87</p></div>
+</div><p id="ver">Ver 0.88</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -486,7 +486,7 @@ const V=THREE.Vector3,TAU=Math.PI*2,AX=['x','y','z'],$=id=>document.getElementBy
 // 遊びの切り替え：メイン（新しいセーブ senku-core。焼けた里から霞野へ）／旧い遊び（今までのセーブ senku-save。メニューのデバッグから）
 const CORE=(()=>{try{return localStorage.getItem('senku-mode')!=='old'}catch(_){return true}})();
 // 移動の技（奥義の巻で覚える。旧い遊びでは全部使える）：kabe 壁／ni 二の苦無／tengu 天狗／tako 凧／mizu 水蜘蛛／kagi 鉤縄／san 三の苦無／kaze 風読み
-const SK=k=>!CORE||!!(save.core.sk[k]||save.core.all);
+const SK=k=>!CORE||!!(save.core.sk[k]||save.core.all)||!!(run&&run.mode==='raid');
 const kCap=()=>CORE?1+(SK('ni')?1:0)+(SK('san')?1:0):3;
 const cv=$('cv');
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:devicePixelRatio<2,powerPreference:'high-performance'});
@@ -827,9 +827,9 @@ function damage(e,n,melee,col,kind){if(e.dead)return;let dc=col||0xffffff,big=fa
  const pz=kind==='poison',pn=kind==='pin';if(e.foe&&!sil&&!pz)noiseAt(e.pos,13);dmgNum(e.pos,n,dc,big);e.hp-=n;e.fl=1;if(!pz&&!pn){hitStop=Math.max(hitStop,.055);shake=Math.max(shake,.22)}sfx(pn?'pinhit':'hit');burst(e.pos,pz||pn?3:6,pz?4:pn?5:9);if(e.hp<=0)kill(e);else if(!pz){if(e.sleep){e.stun=0;e.sleep=false}alertE(e)}}
 function kill(e){e.dead=true;lastKill=(e.pos||e.feet).clone();if(e.foe)foeGone(e);if(e.F&&e.F.shield){shake=Math.max(shake,.5);sfx('boom');popText(e.pos.clone().add(new V(0,.6,0)),'盾が倒れた！',0xffd24a,true);for(const o of enemies)if(o!==e&&!o.dead&&o.foe&&!o.boss&&o.pos.distanceTo(e.pos)<10){stunE(o,1.1);popText(o.pos,'すくみ',0xbfd0e0)}}if(e.lord){e.rig.fall();corpses.push({e,t:-3.2,vy:0})}else if(e.foe)foeDie(e);else scene.remove(e.g);if(e.carry){popText(e.pos,'巻物が燃えた…',0xff8a3a,true);e.carry=null}if(run&&!e.tgt&&!P.onGround){airK++;sealEv('air')}burst(e.pos,e.boss?60:22,e.boss?30:18);ringFX(e.pos,e.boss?12:4);chain=chainT>0?chain+1:1;chainT=3;if(chain===4)sealEv('chain');score+=(e.boss?3000:100)*chain;
  if(run&&!e.tgt&&!e.lord)run.koban+=e.boss?150:e.foe?3+(kuni?kuni.lv:0):3+run.star;
- if(CORE&&run&&!e.tgt)coreKill(e);
+ if(CORE&&run&&!e.tgt&&!e.rd)coreKill(e);if(e.rd&&run&&run.mode==='raid')rdKill(e);
  if(SC.kyu&&run&&++run.kc%[3,3,2,1][lv('kyu')]===0&&P.hp<P.hpMax){P.hp++;ringFX(P.pos.clone().add(new V(0,1,0)),1.8,0x7dff9a)}
- if(e.boss){shake=1;if(e.lord)lordDown(e);else if(e.mid)midDown(e);else if(!sora){banner('城主を討ち取った！');for(const o of enemies)if(!o.dead)kill(o)}}
+ if(e.boss){shake=1;if(e.lord)lordDown(e);else if(e.mid)midDown(e);else if(e.rd)rdBossDown(e);else if(!sora){banner('城主を討ち取った！');for(const o of enemies)if(!o.dead)kill(o)}}
  for(const k of kunais)if(k.enemy===e){k.state='hover';k.enemy=null}}
 // Enemies notice you (white ring → red ring + "！") when you are close or in front of them, then turn toward you (slowly) before shooting.
 // Melee from behind = 不意打ち (x2). Melee on an enemy that has not noticed you = 暗殺 (one hit).
@@ -842,7 +842,7 @@ function seeEach(o,e){const a=eyeOf(o),b=eyeOf(e),d=b.clone().sub(a),l=d.length(
 function stunE(e,t,sleep){e.stun=Math.max(e.stun||0,e.boss?Math.min(t,1.5):t);e.sleep=!!sleep;if(sleep)popText(e.pos,'Zz',0x9fd8ff)}
 function updEnemies(dt){const pc=P.pos.clone().add(new V(0,.9,0)),sm=inSmoke(P.pos);updEsmoke(dt);
  const left=enemies.filter(e=>!e.dead&&!e.tgt);if(run&&!run.mode&&left.length&&left.length<=3&&left.some(e=>!e.aware)){for(const e of left)e.aware=true;banner('残りの敵がこちらに気づいた')}
- for(const e of enemies){if(e.dead)continue;if(e.blind>0)updBlind(e,dt);if(e.poison>0){e.poison-=dt;e.pT-=dt;if(e.pT<=0){e.pT=1.2;damage(e,1+ab('doku','sae'),false,0x9ad04a,'poison');if(e.dead)continue}}if(e.lord||e.mid){updLord(e,dt,pc);continue}if(e.foe){updFoe(e,dt,pc,sm);continue}e.t+=dt;if(e.tgt){e.pos.copy(e.base);e.pos.y+=Math.sin(e.t*2)*.3;e.g.position.copy(e.pos);e.g.lookAt(pc);e.ring.rotation.x+=dt*3;e.fl=Math.max(0,e.fl-dt*6);e.cm.emissive.setRGB(e.fl,e.fl*.3,e.fl*.1);continue}
+ for(const e of enemies){if(e.dead)continue;if(e.blind>0)updBlind(e,dt);if(e.poison>0){e.poison-=dt;e.pT-=dt;if(e.pT<=0){e.pT=1.2;damage(e,1+ab('doku','sae'),false,0x9ad04a,'poison');if(e.dead)continue}}if(e.rd){updRaid(e,dt,pc);continue}if(e.lord||e.mid){updLord(e,dt,pc);continue}if(e.foe){updFoe(e,dt,pc,sm);continue}e.t+=dt;if(e.tgt){e.pos.copy(e.base);e.pos.y+=Math.sin(e.t*2)*.3;e.g.position.copy(e.pos);e.g.lookAt(pc);e.ring.rotation.x+=dt*3;e.fl=Math.max(0,e.fl-dt*6);e.cm.emissive.setRGB(e.fl,e.fl*.3,e.fl*.1);continue}
   const stun=e.stun>0;if(stun){e.stun-=dt;if(e.stun<=0)e.sleep=false}
   const tg=decoyFor(e,pc),dec=tg!==pc;
   const tp=tg.clone().sub(e.base),dist=tp.length(),toP=tg.clone().sub(e.pos),dP=toP.length(),hz=new V(toP.x,0,toP.z).normalize(),ang=Math.acos(Math.max(-1,Math.min(1,efwd(e).dot(hz))));
@@ -865,7 +865,7 @@ function updEnemies(dt){const pc=P.pos.clone().add(new V(0,.9,0)),sm=inSmoke(P.p
   e.cd-=dt;if(e.cd<0&&e.aware&&!stun&&ang<.5&&(dec||!P.hidden&&!sm&&(!e.wet||inPool(P.pos)))&&dP<(e.wet?32:e.boss?80:55)){e.cd=(e.boss?2.1:2.4+Math.random()*2.2)*(run?1-run.i*.06:1);const d0=toP.clone().normalize();
    for(const a of e.boss?[-.36,-.18,0,.18,.36]:[0]){const m=new THREE.Mesh(orbG,e.wet?bubM:orbM);m.position.copy(e.pos);if(e.boss)m.scale.setScalar(1.5);scene.add(m);
     orbs.push({m,v:d0.clone().applyAxisAngle(new V(0,1,0),a).multiplyScalar(e.wet?9:e.boss?17:15),life:5})}}}
- for(let i=orbs.length-1;i>=0;i--){const o=orbs[i];o.life-=dt;if(o.g)o.v.y-=o.g*dt;o.m.position.addScaledVector(o.v,dt);const p=o.m.position;if(o.kind==='arrow')o.m.lookAt(p.clone().add(o.v));else if(o.kind==='shuri')o.m.rotation.y+=dt*25;let gone=o.life<=0||p.y<TH(p.x,p.z)||nearB(p.x,p.z,p.x,p.z).some(b=>p.x>b.min.x&&p.x<b.max.x&&p.y>b.min.y&&p.y<b.max.y&&p.z>b.min.z&&p.z<b.max.z);
+ for(let i=orbs.length-1;i>=0;i--){const o=orbs[i];o.life-=dt;if(o.home){const w=pc.clone().sub(o.m.position).normalize().multiplyScalar(o.v.length());o.v.lerp(w,1-Math.exp(-o.home*dt));o.m.lookAt(o.m.position.clone().add(o.v))}if(o.g)o.v.y-=o.g*dt;o.m.position.addScaledVector(o.v,dt);const p=o.m.position;if(o.kind==='arrow')o.m.lookAt(p.clone().add(o.v));else if(o.kind==='shuri')o.m.rotation.y+=dt*25;let gone=o.life<=0||p.y<TH(p.x,p.z)||nearB(p.x,p.z,p.x,p.z).some(b=>p.x>b.min.x&&p.x<b.max.x&&p.y>b.min.y&&p.y<b.max.y&&p.z>b.min.z&&p.z<b.max.z);
   if(!gone)for(const c of clones)if(!c.gone&&p.distanceTo(c.pos.clone().add(new V(0,.9,0)))<1){gone=true;poofClone(c)}
   if(!gone&&P.inv<=0&&!(P.dsh>0)&&p.distanceTo(pc)<.9){gone=true;if(o.kind!=='pot')hurt()}if(gone){if(o.kind==='pot')potBoom(p.clone());if(o.fire&&HZ()){const q=p.clone();q.y=groundY(q.clone().setY(q.y+1));fireAt(q,4.5)}scene.remove(o.m);orbs.splice(i,1)}}}
 // ---- 分身の術: 2 clones that run at enemies, slash them and draw their fire (a hit makes a clone vanish in smoke)
@@ -1570,7 +1570,7 @@ function openPick(advance,note){releaseInputs();const r=makeRng(hashSeed(run.see
    if(advance)startStage(run.i+1);else $('scr').textContent=fudaTxt();state='play';last=performance.now()});box.appendChild(b)}}
 function releaseInputs(){joy.id=null;joy.x=joy.y=0;$('joy').style.display='none';aim.id=null;holds.atk=holds.jump=false;cams.clear();keys.clear();document.querySelectorAll('.btn.on').forEach(b=>b.classList.remove('on'))}
 function openMenu(){if(state!=='play')return;releaseInputs();state='pause';$('menu').hidden=false;$('mResume').focus();
- $('dLine').textContent='施設の人を並べる：'+(save.lineUp!==false?'オン':'オフ');$('mAbort').hidden=!run;$('mAbort').textContent=CORE&&run&&run.mode==='field'?'里へ帰る（荷は置いていく。隠れ家からなら持ち帰れる）':run&&(run.mode==='field'||run.mode==='sora'||run.shiro)?'里へ帰る（稼ぎは持ち帰る）':run&&run.mode==='yashiki'?'密命をあきらめて里へ':'任務をやめて里へ';$('mMap').hidden=!kuni&&!ysk;$('mMaki').hidden=!!run;$('mSeed').textContent=ysk?`${ysk.name}　${YKIND[ysk.kind]}　発見 ${ysk.found}/3　敵 ${enemies.filter(e=>!e.dead).length}　位置 ${P.pos.x.toFixed(0)},${P.pos.y.toFixed(0)},${P.pos.z.toFixed(0)}`:kuni?`${kuni.def.name}　拠点 ${kuni.sites.filter(s=>s.done).length}/${kuni.sites.length}（平定 ${Math.min(3,kuni.sv.done.length)}/3）　敵 ${enemies.filter(e=>!e.dead).length}　位置 ${P.pos.x.toFixed(0)},${P.pos.y.toFixed(0)},${P.pos.z.toFixed(0)}　術符：${fudaNames()||'なし'}`:!run?`閃の里　小判 ${fmtK(save.koban)}　${carryText()}`:`種 ${run.seed}${run.daily?'（今日の任務）':''}　第${run.i+1}の地 ${theme().name}　生成${stageInfo.tries}回目・足場${stageInfo.n}個中${Math.round(stageInfo.frac*100)}%に到達可　術符：${fudaNames()||'なし'}　巻物：${save.maki.eq.map(id=>makiOf(id).name).join('、')||'なし'}`}
+ $('dLine').textContent='施設の人を並べる：'+(save.lineUp!==false?'オン':'オフ');$('mAbort').hidden=!run;$('mAbort').textContent=CORE&&run&&run.mode==='field'?'里へ帰る（荷は置いていく。隠れ家からなら持ち帰れる）':run&&(run.mode==='field'||run.mode==='sora'||run.shiro)?'里へ帰る（稼ぎは持ち帰る）':run&&run.mode==='yashiki'?'密命をあきらめて里へ':run&&run.mode==='raid'?'乱戦をやめる':'任務をやめて里へ';$('mMap').hidden=!kuni&&!ysk;$('mMaki').hidden=!!run;$('mSeed').textContent=ysk?`${ysk.name}　${YKIND[ysk.kind]}　発見 ${ysk.found}/3　敵 ${enemies.filter(e=>!e.dead).length}　位置 ${P.pos.x.toFixed(0)},${P.pos.y.toFixed(0)},${P.pos.z.toFixed(0)}`:kuni?`${kuni.def.name}　拠点 ${kuni.sites.filter(s=>s.done).length}/${kuni.sites.length}（平定 ${Math.min(3,kuni.sv.done.length)}/3）　敵 ${enemies.filter(e=>!e.dead).length}　位置 ${P.pos.x.toFixed(0)},${P.pos.y.toFixed(0)},${P.pos.z.toFixed(0)}　術符：${fudaNames()||'なし'}`:!run?`閃の里　小判 ${fmtK(save.koban)}　${carryText()}`:`種 ${run.seed}${run.daily?'（今日の任務）':''}　第${run.i+1}の地 ${theme().name}　生成${stageInfo.tries}回目・足場${stageInfo.n}個中${Math.round(stageInfo.frac*100)}%に到達可　術符：${fudaNames()||'なし'}　巻物：${save.maki.eq.map(id=>makiOf(id).name).join('、')||'なし'}`}
 function closeMenu(){if(state!=='pause')return;$('menu').hidden=true;state='play';last=performance.now()}
 function titleTexts(){$('go').textContent='はじめる';if(CORE)$('sub').textContent='焼けた里を建て直し、霞野を取り戻す';
  document.querySelectorAll('#chars button,#mChars button').forEach(b=>{const L=CORE&&!save.core.chars.includes(b.dataset.k);b.textContent=L?'？？？':NinjaRig.DEFS[b.dataset.k].name;b.style.opacity=L?.45:''})}
@@ -1664,7 +1664,7 @@ const MICHI=['michi1','michi2','michi3','michi4','kasumi'],STAGE_D={michi1:'谷�
 function stageLock(k){const c=save.core;if(k==='michi2'&&!SK('kabe'))return'壁の巻が要る（霞野の崖の祠）';if(k==='michi3'&&!(SK('mizu')&&c.chars.includes('koga')))return'水蜘蛛の巻と甲賀が要る（赤柵の谷）';if(k==='michi4'&&!(c.chars.includes('kuno')&&SK('ni')&&SK('tengu')))return'くノ一と、二の苦無・天狗の巻が要る（鬼灯の湖）';if(k==='kasumi'&&!c.chars.includes('kuno'))return'くノ一を助けてから（鬼灯の湖）';return null}
 const stageNext=()=>MICHI.find(k=>!stageLock(k)&&!(save.core.stage||{})[k])||'kasumi';
 const panelStages=navW('stages',function(){const c=save.core,cl=c.stage||{};
- openDlg('出陣','頭領「どこへ行く」',[...MICHI.map((k,i)=>{const D=KuniMap.DEFS[k],lk=stageLock(k);return{name:`${['一','二','三','四','五'][i]}　${D.name}${cl[k]?'（抜けた）':''}`,desc:lk?`<span style="color:#b8321f">${lk}</span>`:STAGE_D[k],btn:lk?'封':'出陣',hot:!lk&&k===stageNext(),off:!!lk,fn:()=>{if(lk)return;closeDlg();goKuni(k)}}}),{name:'無間城【試作】',desc:'吹き抜けを囲む城を上へ上へ。五階ごとに形の変わる区画、十階ごとに将。最高の階をキャラごとに記録',btn:'入る',fn:panelMugen},{name:'無間城・城の層【試作】',desc:'吹き抜けの無い城。一つの階ごとに場面が変わる。錠口・隠し戸・石落とし。四階ごとに将',btn:'入る',fn:panelMugen2},{name:'',desc:'',fn:panelHonjin}])});
+ openDlg('出陣','頭領「どこへ行く」',[...MICHI.map((k,i)=>{const D=KuniMap.DEFS[k],lk=stageLock(k);return{name:`${['一','二','三','四','五'][i]}　${D.name}${cl[k]?'（抜けた）':''}`,desc:lk?`<span style="color:#b8321f">${lk}</span>`:STAGE_D[k],btn:lk?'封':'出陣',hot:!lk&&k===stageNext(),off:!!lk,fn:()=>{if(lk)return;closeDlg();goKuni(k)}}}),{name:'無間城【試作】',desc:'吹き抜けを囲む城を上へ上へ。五階ごとに形の変わる区画、十階ごとに将。最高の階をキャラごとに記録',btn:'入る',fn:panelMugen},{name:'無間城・城の層【試作】',desc:'吹き抜けの無い城。一つの階ごとに場面が変わる。錠口・隠し戸・石落とし。四階ごとに将',btn:'入る',fn:panelMugen2},{name:'乱戦【試作】',desc:'人ではない敵の大群を空と地上で一気に倒す。一つ目・羽虫・大玉・跳ね蜘蛛・首長・雷蜂・砲亀、五波ごとに大目玉。移動の奥義はすべて使える',btn:'入る',fn:goRaid},{name:'',desc:'',fn:panelHonjin}])});
 const rtM={};
 function rtSetup(K){const R=K.info.rt;if(!R)return;if(!rtM.bam){rtM.bam=MSM(0x8fae4a,{roughness:.6});rtM.door=MSM(0x5a3a22,{roughness:.8})}const F={fences:[],pads:[],gates:[]};K.rtf=F;
  const wall=(x,z,ax,w,y0,h,t)=>{const hw=w/2,b=ax==='x'?{min:new V(x-hw,y0,z-t),max:new V(x+hw,y0+h,z+t),s:false}:{min:new V(x-t,y0,z-hw),max:new V(x+t,y0+h,z+hw),s:false};boxes.push(b);bGen++;return b};
@@ -3250,6 +3250,154 @@ function yskEnd(how){const R=run,Y=ysk,win=how==='win',KD=Y.def;R.ended=true;let
  openDlg(win?(perfect?'密命達成　完全隠密！':'密命達成'):how==='fail'?'密命失敗…':how==='down'?'倒れた… 里に運ばれた':'里に帰ってきた',`${KD.name}　${name}`,[
   {name:win?YDONE[MMK[key]]:'目標は果たせなかった',desc:`見つかった回数 ${found}/3　時間 ${t}`},{name:`小判 +${fmtK(k)}`,desc:`稼ぎ ${fmtK(R.koban)}${win?`　達成 +${120+40*Y.lv}`:''}${perfect?'　完全隠密×1.5':''}${first?'　初めての密命 +200':''}`},
   ...(first?[{name:`頭領「見事だ。${STORY.mmDone[key]}」`,desc:`${KD.bossName}の弱みを掴んだ：城主の体力−25%`}]:[])],'')}
+// ==== 乱戦【試作】（Ver 0.88）：人ではない敵の大群を、空と地上で一気に倒す。世界観は問わない試し（ideas.md 1w）
+// 初期の箱庭（腕試しの旅の生成）で水なし。波が絶え間なく来る。移動の奥義は全部使える
+THEMES.raid={name:'乱戦の野',grass:900,gc:0x86a070,fog:0xb8c6d4,hi:0x4b72a6,tint:[0xd8dde4,0xc4ccd6,0xb0bccb],ground:0xb6bfa8,w:{islands:4,pillars:3,tower:2,plaza:2,open:1},poolP:0};
+// 敵の種類：r＝当たりの大きさ、hp、fly＝飛ぶ、xp＝点、w＝出やすさ、from＝出始める波
+const RDK={
+ me:{n:'一つ目',r:1.05,hp:3,fly:1,w:4,from:1,pts:100},
+ mushi:{n:'羽虫',r:.7,hp:1,fly:1,w:3,from:1,grp:5,pts:40},
+ tama:{n:'大玉',r:3.3,hp:24,fly:1,w:1.1,from:2,pts:500},
+ kumo:{n:'跳ね蜘蛛',r:1,hp:4,w:3,from:2,grp:2,pts:120},
+ kubi:{n:'首長',r:2,hp:16,w:2,from:2,pts:350},
+ hachi:{n:'雷蜂',r:1.15,hp:6,fly:1,w:2,from:3,pts:200},
+ kame:{n:'砲亀',r:2.3,hp:14,w:1.4,from:4,pts:300},
+ oome:{n:'大目玉',r:4.6,hp:90,fly:1,boss:1,pts:3000}};
+let RDM=null;const rdG={};
+function rdInit(){if(RDM)return;const T=m=>{if(window.Gfx)Gfx.toonize(m);return m};
+ RDM={shell:T(MSM(0x2c3346,{roughness:.45})),purple:T(MSM(0x5a3a7a,{roughness:.5})),white:new THREE.MeshBasicMaterial({color:lin(0xf4f0e8)}),iris:new THREE.MeshBasicMaterial({color:lin(0xff5a2a)}),pupil:new THREE.MeshBasicMaterial({color:0x080404}),
+  wing:new THREE.MeshBasicMaterial({color:lin(0xcfe8ff),transparent:true,opacity:.45,side:THREE.DoubleSide,depthWrite:false}),
+  bug:T(MSM(0x3a4a2a,{roughness:.4})),bugGlow:new THREE.MeshBasicMaterial({color:lin(0xb8ff5a)}),
+  tama:T(MSM(0xe8a0b8,{roughness:.6})),tamaCore:new THREE.MeshBasicMaterial({color:lin(0xffe07a)}),
+  kumo:T(MSM(0x3a2a22,{roughness:.55})),leg:T(MSM(0x24181a,{roughness:.6})),kumoEye:new THREE.MeshBasicMaterial({color:lin(0xff3a3a)}),
+  hachi:T(MSM(0xf0c040,{roughness:.45})),stripe:T(MSM(0x1e1a18,{roughness:.5})),
+  kame:T(MSM(0x5a7a4a,{roughness:.7})),kameShell:T(MSM(0x7a5a3a,{roughness:.6})),gun:T(MSM(0x3a3a40,{roughness:.35,metalness:.5})),
+  boss:T(MSM(0x4a2a3a,{roughness:.45})),kubi:T(MSM(0x6a8aa0,{roughness:.55})),belly:T(MSM(0xe8dcc4,{roughness:.6})),tongue:T(MSM(0xe86a8a,{roughness:.5})),
+  orb:bm(0xff6a2a),mis:bm(0xc06aff),pot:T(MSM(0x2a2220,{roughness:.6})),glow:bm(0xffd24a,.9)};
+ const S=(r,a,b)=>new THREE.SphereGeometry(r,a||16,b||12);
+ Object.assign(rdG,{ball:S(1,18,14),eye:S(1,14,10),small:S(1,10,8),wing:new THREE.PlaneGeometry(1,.45),box:new THREE.BoxGeometry(1,1,1),cyl:new THREE.CylinderGeometry(1,1,1,10),
+  ring:new THREE.TorusGeometry(1,.08,8,32),cone:new THREE.ConeGeometry(1,1,10),mis:new THREE.ConeGeometry(.16,.7,6)});rdG.mis.rotateX(Math.PI/2)}
+const rdM=(g,m,p,x,y,z,sx,sy,sz)=>{const o=new THREE.Mesh(g,m);o.position.set(x||0,y||0,z||0);o.scale.set(sx||1,sy==null?sx||1:sy,sz==null?sx||1:sz);o.castShadow=false;p.add(o);return o};
+// 目（白目・瞳・瞳孔）を前（+z）へ
+function rdEye(p,r,z,iris){const g=new THREE.Group();g.position.z=z;p.add(g);rdM(rdG.eye,RDM.white,g,0,0,0,r,r,r*.55);rdM(rdG.eye,iris||RDM.iris,g,0,0,r*.42,r*.52,r*.52,r*.25);rdM(rdG.eye,RDM.pupil,g,0,0,r*.55,r*.24,r*.24,r*.12);return g}
+function rdBuild(k){const g=new THREE.Group(),P_={};let body;
+ if(k==='me'){body=rdM(rdG.ball,RDM.shell,g,0,0,0,.8);P_.eye=rdEye(g,.5,.62);P_.ring=rdM(rdG.ring,RDM.glow,g,0,0,0,1.05);P_.ring.castShadow=false;
+  for(const s of[-1,1])rdM(rdG.cone,RDM.shell,g,s*.55,.55,-.1,.18,.5,.18).rotation.z=-s*.6}
+ else if(k==='mushi'){body=rdM(rdG.ball,RDM.bug,g,0,0,0,.32,.3,.55);rdM(rdG.small,RDM.bugGlow,g,0,.02,.45,.14);P_.w=[];for(const s of[-1,1]){const w=rdM(rdG.wing,RDM.wing,g,s*.45,.22,-.05,1.1,1,1);w.castShadow=false;P_.w.push(w)}
+  rdM(rdG.cone,RDM.bug,g,0,0,-.62,.12,.4,.12).rotation.x=-Math.PI/2}
+ else if(k==='tama'){body=rdM(rdG.ball,RDM.tama,g,0,0,0,3.1,2.8,3.1);P_.cores=[];for(let i=0;i<5;i++){const a=i/5*TAU;P_.cores.push(rdM(rdG.small,RDM.tamaCore,g,Math.cos(a)*2.7,.6,Math.sin(a)*2.7,.55))}
+  P_.eye=rdEye(g,.9,2.75);for(let i=0;i<6;i++){const a=i/6*TAU;rdM(rdG.cone,RDM.tama,g,Math.cos(a)*1.1,-2.7,Math.sin(a)*1.1,.35,1.3,.35).rotation.x=Math.PI}}
+ else if(k==='kumo'){body=rdM(rdG.ball,RDM.kumo,g,0,.75,0,.75,.55,.95);rdM(rdG.ball,RDM.kumo,g,0,.8,.85,.45);for(const s of[-1,1])rdM(rdG.small,RDM.kumoEye,g,s*.17,.95,1.22,.09);
+  P_.legs=[];for(let i=0;i<6;i++){const s=i<3?-1:1,j=i%3,L=new THREE.Group();L.position.set(s*.55,.8,(j-1)*.5);g.add(L);rdM(rdG.box,RDM.leg,L,s*.45,.1,0,.9,.1,.1).rotation.z=s*.5;rdM(rdG.box,RDM.leg,L,s*.9,-.45,0,.1,.9,.1);P_.legs.push(L)}}
+ else if(k==='hachi'){body=rdM(rdG.ball,RDM.hachi,g,0,0,-.4,.6,.6,.95);rdM(rdG.box,RDM.stripe,g,0,0,-.45,1.15,1.15,.18);rdM(rdG.box,RDM.stripe,g,0,0,-.85,.95,.95,.16);rdM(rdG.ball,RDM.stripe,g,0,.05,.55,.45);
+  for(const s of[-1,1])rdM(rdG.small,RDM.kumoEye,g,s*.22,.15,.88,.13);rdM(rdG.cone,RDM.stripe,g,0,-.1,-1.45,.15,.6,.15).rotation.x=-Math.PI/2;
+  P_.w=[];for(const s of[-1,1]){const w=rdM(rdG.wing,RDM.wing,g,s*.95,.5,0,1.9,1.8,1);w.castShadow=false;P_.w.push(w)}}
+ else if(k==='kame'){body=rdM(rdG.ball,RDM.kameShell,g,0,1.3,0,2.1,1.3,2.4);rdM(rdG.ball,RDM.kame,g,0,.7,0,2.2,.5,2.5);rdM(rdG.ball,RDM.kame,g,0,1.1,2.4,.7,.6,.8);rdEye(g,.28,2.95);
+  for(let i=0;i<4;i++)rdM(rdG.cyl,RDM.kame,g,(i&1?1:-1)*1.5,.4,(i&2?1:-1)*1.4,.45,.8,.45);P_.gun=new THREE.Group();P_.gun.position.set(0,2.4,0);g.add(P_.gun);rdM(rdG.cyl,RDM.gun,P_.gun,0,0,0,.55,.5,.55);rdM(rdG.cyl,RDM.gun,P_.gun,0,.3,.6,.3,1.4,.3).rotation.x=1}
+ else if(k==='kubi'){body=rdM(rdG.ball,RDM.kubi,g,0,1.5,-.3,1.9,1.45,2.2);rdM(rdG.ball,RDM.belly,g,0,1.1,.4,1.5,1,1.7);for(const s of[-1,1]){rdM(rdG.cone,RDM.kubi,g,s*1.7,1.2,-.2,.35,1.2,.6).rotation.z=s*1.9;rdM(rdG.cyl,RDM.kubi,g,s*1.1,.35,.2,.45,.7,.5)}
+  P_.neck=new THREE.Group();P_.neck.position.set(0,2.1,1.4);g.add(P_.neck);P_.nk=rdM(rdG.cyl,RDM.kubi,P_.neck,0,0,.6,.5,1.2,.5);P_.nk.rotation.x=Math.PI/2;
+  P_.head=new THREE.Group();P_.head.position.z=1.3;P_.neck.add(P_.head);rdM(rdG.ball,RDM.kubi,P_.head,0,0,.2,.75,.62,.85);rdM(rdG.ball,RDM.belly,P_.head,0,-.22,.45,.55,.3,.6);for(const s of[-1,1])rdEye(P_.head,.17,0).position.set(s*.38,.28,.62);
+  rdM(rdG.box,RDM.tongue,P_.head,0,-.3,1.05,.3,.08,.7).rotation.x=.35}
+ else if(k==='oome'){body=rdM(rdG.ball,RDM.boss,g,0,0,0,4.2);P_.eye=rdEye(g,2.3,3.4);P_.ring=rdM(rdG.ring,RDM.glow,g,0,0,0,5.2);P_.ring.castShadow=false;P_.ring2=rdM(rdG.ring,bm(0xff5a36,.8),g,0,0,0,6);P_.ring2.rotation.y=Math.PI/2;P_.ring2.castShadow=false;
+  P_.mini=[];for(let i=0;i<6;i++){const m=new THREE.Group();g.add(m);rdM(rdG.ball,RDM.boss,m,0,0,0,.7);rdEye(m,.42,.55);P_.mini.push(m)}
+  for(let i=0;i<8;i++){const a=i/8*TAU;rdM(rdG.cone,RDM.boss,g,Math.cos(a)*3.8,Math.sin(a)*3.8,-1,.6,2,.6).rotation.set(0,0,a-Math.PI/2)}}
+ body.castShadow=true;if(window.Gfx)Gfx.outline(g);scene.add(g);return{g,body,P:P_}}
+function rdSpawn(k,at,sc){rdInit();const D=RDK[k],R=run.raid,b=rdBuild(k),hp=Math.max(1,Math.round(D.hp*sc));
+ const e={g:b.g,body:b.body,parts:b.P,rd:k,D,cm:null,aware:true,yaw:Math.random()*TAU,stun:0,lost:0,pos:at.clone(),base:at.clone(),vel:new V(),hp,max:hp,r:D.r,boss:!!D.boss,t:Math.random()*9,ph:Math.random()*TAU,
+  cd:1.5+Math.random()*2.5,fl:0,dead:false,st:'go',stT:0,orbitR:14+Math.random()*16,orbitS:(Math.random()<.5?-1:1)*(.25+Math.random()*.25),hgt:0};
+ b.g.position.copy(e.pos);b.g.scale.setScalar(.01);enemies.push(e);ringFX(at,D.r*2.2,D.boss?0xff5a36:0xc89bff);return e}
+// 波：数と組み合わせ。出す場所は自分のまわり25〜70m
+function rdWave(){const R=run.raid;R.w++;const n=R.w,sc=1+.07*(n-1),q=[];
+ if(n%5===0){q.push(['oome',sc*(1+.25*(n/5-1))]);for(let i=0;i<6+n;i++)q.push(['mushi',sc]);banner(`第${n}波　大目玉が来る`)}
+ else{let left=Math.min(44,8+4*n);const pool=Object.keys(RDK).filter(k=>!RDK[k].boss&&RDK[k].from<=n);let tamas=0;
+  while(left>0){let s=0;for(const k of pool)s+=RDK[k].w;let x=Math.random()*s,k=pool[0];for(const kk of pool){x-=RDK[kk].w;if(x<=0){k=kk;break}}
+   if(k==='tama'&&tamas>=1+Math.floor(n/4))continue;if(k==='tama')tamas++;const g=RDK[k].grp||1;for(let i=0;i<g;i++)q.push([k,sc]);left-=k==='mushi'?2:k==='tama'||k==='kame'?3:g}
+  banner(`第${n}波`)}
+ const a0=Math.random()*TAU;q.forEach((s,i)=>{s.push(a0+Math.floor(i/6)*2.1+(Math.random()-.5)*.8)});R.q.push(...q);R.size=q.length;R.waveT=0;R.qT=0}
+function rdPlace(k,a){const D=RDK[k],d=D.boss?55:28+Math.random()*40,p=new V(P.pos.x+Math.cos(a)*d,0,P.pos.z+Math.sin(a)*d),A=ARENA-8;p.x=Math.max(-A,Math.min(A,p.x));p.z=Math.max(-A,Math.min(A,p.z));
+ if(D.fly)p.y=D.boss?22:k==='tama'?12+Math.random()*10:7+Math.random()*16;else{for(let t=0;t<8&&rdInBox(p,1.5);t++){p.x+=(Math.random()-.5)*10;p.z+=(Math.random()-.5)*10}p.y=0}return p}
+const rdNear=[];function rdInBox(p,m){nearB(p.x-m,p.z-m,p.x+m,p.z+m,rdNear);for(const b of rdNear)if(p.x>b.min.x-m&&p.x<b.max.x+m&&p.z>b.min.z-m&&p.z<b.max.z+m&&p.y+.5<b.max.y&&p.y+1.5>b.min.y)return b;rdNear.length=0;return null}
+function rdShoot(e,v,kind,o={}){const m=new THREE.Mesh(kind==='mis'?rdG.mis:kind==='pot'?rdG.small:orbG,kind==='mis'?RDM.mis:kind==='pot'?RDM.pot:orbM);m.position.copy(e.pos);if(kind==='pot')m.scale.setScalar(.45);if(o.s)m.scale.setScalar(o.s);scene.add(m);
+ orbs.push(Object.assign({m,v,life:6,kind:kind==='orb'?undefined:kind},o))}
+// 1体の動き
+function updRaid(e,dt,pc){const k=e.rd,D=e.D,P_=e.parts;e.t+=dt;const sp=Math.min(1,(e.g.scale.x||.01)+dt*3);if(e.g.scale.x<1)e.g.scale.setScalar(sp);
+ const stun=e.stun>0;if(stun)e.stun-=dt;const toP=pc.clone().sub(e.pos),dP=toP.length(),hz=Math.hypot(toP.x,toP.z)||1;e.fl=Math.max(0,e.fl-dt*6);
+ const face=()=>{const ty=Math.atan2(toP.x,toP.z);let d=ty-e.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));const tr=(e.boss?1.2:4)*dt;e.yaw+=Math.max(-tr,Math.min(tr,d))};
+ const touch=(r)=>{if(dP<e.r+r&&P.inv<=0&&!(P.dsh>0)){hurt();const v=P.pos.clone().sub(e.pos);v.y=0;if(v.lengthSq()>1e-4)P.vel.addScaledVector(v.normalize(),9);P.vel.y=Math.max(P.vel.y,5);return true}return false};
+ if(stun){e.vel.multiplyScalar(Math.exp(-4*dt));if(D.fly)e.pos.y-=dt*1.5}
+ else if(k==='me'||k==='hachi'||k==='oome'){   // 自分のまわりを回りながら撃つ
+  const R=e.boss?26:e.orbitR,want=new V(P.pos.x+Math.cos(e.t*e.orbitS+e.ph)*R,Math.max(P.pos.y,0)+(e.boss?14:k==='hachi'?9:5)+Math.sin(e.t*1.3+e.ph)*3,P.pos.z+Math.sin(e.t*e.orbitS+e.ph)*R);
+  const d=want.sub(e.pos),acc=e.boss?2:k==='hachi'?5:3;e.vel.lerp(d.multiplyScalar(.6).clampLength(0,e.boss?7:k==='hachi'?13:8),1-Math.exp(-acc*dt));face();e.cd-=dt;
+  if(e.cd<=0&&dP<(e.boss?90:60)){if(k==='me'){e.cd=2.6+Math.random()*2.4;rdShoot(e,toP.clone().normalize().multiplyScalar(14),'orb')}
+   else if(k==='hachi'){e.cd=4+Math.random()*2;for(const s of[-1,1]){const v=toP.clone().normalize().multiplyScalar(9);v.y+=4;v.x+=s*5*Math.cos(e.yaw);v.z-=s*5*Math.sin(e.yaw);rdShoot(e,v,'mis',{home:1.6,life:5})}sfx('throw')}
+   else{e.cd=2.8;e.bc=(e.bc||0)+1;if(e.bc%3===0){for(let i=0;i<3;i++){const v=toP.clone().normalize().multiplyScalar(10);v.y+=3;v.applyAxisAngle(new V(0,1,0),(i-1)*.5);rdShoot(e,v,'mis',{home:1.3,life:6})}}
+    else{const n=e.hp<e.max/2?14:10,ax=new V(0,1,0);for(let i=0;i<n;i++){const v=new V(1,0,0).applyAxisAngle(ax,i/n*TAU+e.t).multiplyScalar(13);v.y=toP.y/Math.max(5,dP)*13;rdShoot(e,v,'orb',{s:1.4})}}sfx('boom')}}
+  if(e.boss){e.sum=(e.sum||8)-dt;if(e.sum<=0){e.sum=e.hp<e.max/2?7:10;if(enemies.filter(o=>!o.dead).length<50)for(let i=0;i<5;i++)rdSpawn('mushi',e.pos.clone().add(new V((Math.random()-.5)*8,-3,(Math.random()-.5)*8)),run.raid.sc||1)}}}
+ else if(k==='mushi'){   // 群れて近くで止まり、赤く光ってから突っ込む
+  if(e.st==='go'){const want=pc.clone().add(new V(Math.cos(e.t*.9+e.ph)*9,3+Math.sin(e.t*2+e.ph)*2,Math.sin(e.t*.9+e.ph)*9));e.vel.lerp(want.sub(e.pos).clampLength(0,11),1-Math.exp(-3*dt));face();e.cd-=dt;if(e.cd<=0&&dP<16){e.st='aim';e.stT=.65}}
+  else if(e.st==='aim'){e.vel.multiplyScalar(Math.exp(-6*dt));face();e.stT-=dt;e.body.material=RDM.kumoEye;if(e.stT<=0){e.st='dive';e.stT=1.1;e.vel.copy(toP.normalize().multiplyScalar(24))}}
+  else{e.stT-=dt;if(touch(.5)){e.dead=true;scene.remove(e.g);burst(e.pos,8,8);return}if(e.stT<=0){e.st='go';e.cd=2+Math.random()*2.5;e.body.material=RDM.bug}}
+  for(const w of P_.w)w.rotation.x=Math.sin(e.t*60)*.7}
+ else if(k==='tama'){   // ゆっくり寄ってくる大きな的。時々ゆるい玉を3つ
+  const want=pc.clone().add(new V(0,8+Math.sin(e.t*.5+e.ph)*3,0));e.vel.lerp(want.sub(e.pos).clampLength(0,dP>20?3.2:1),1-Math.exp(-1.2*dt));face();e.cd-=dt;
+  if(e.cd<=0&&dP<45){e.cd=4.5;for(const s of[-1,0,1]){const v=toP.clone().normalize().multiplyScalar(8);v.applyAxisAngle(new V(0,1,0),s*.3);rdShoot(e,v,'orb',{s:2})}}
+  P_.cores.forEach((c,i)=>c.scale.setScalar(.5+Math.sin(e.t*4+i)*.1));e.body.scale.y=2.8+Math.sin(e.t*1.6)*.12}
+ else if(k==='kumo'){   // 地を走り、近くで身をかがめて跳びかかる
+  if(e.st==='go'){const v=new V(toP.x/hz,0,toP.z/hz).multiplyScalar(7.5);e.vel.x+=(v.x-e.vel.x)*(1-Math.exp(-5*dt));e.vel.z+=(v.z-e.vel.z)*(1-Math.exp(-5*dt));face();e.cd-=dt;if(e.cd<=0&&dP<13){e.st='crouch';e.stT=.45}}
+  else if(e.st==='crouch'){e.vel.x*=.85;e.vel.z*=.85;face();e.stT-=dt;if(e.stT<=0){e.st='leap';const T=.75;e.vel.set(toP.x/T,Math.max(6,(toP.y+.5)/T+9.8*T/2*1.6),toP.z/T)}}
+  else if(e.st==='leap'){e.vel.y-=9.8*1.6*dt;touch(.4)}
+  const L=e.st==='crouch'?.3:Math.sin(e.t*22)*.35;P_.legs.forEach((l,i)=>l.rotation.x=(i%2?L:-L)*(e.st==='leap'?0:1));e.body.position.y=e.st==='crouch'?.5:.75}
+ else if(k==='kubi'){   // 太い体でのしのし寄り、首を縮めてから前へ伸ばして噛む（首の動きを見て横へよける）
+  const nk=P_.neck,hd=P_.head;
+  if(e.st==='go'){const v=new V(toP.x/hz,0,toP.z/hz).multiplyScalar(dP>5?3.2:0);e.vel.x+=(v.x-e.vel.x)*(1-Math.exp(-3*dt));e.vel.z+=(v.z-e.vel.z)*(1-Math.exp(-3*dt));face();e.cd-=dt;hd.position.z=1.3+Math.sin(e.t*3)*.1;e.body.position.y=1.5+Math.abs(Math.sin(e.t*5))*.12;
+   if(e.cd<=0&&dP<8.5){e.st='pull';e.stT=.8;popText(e.pos.clone().add(new V(0,2.2,0)),'！',0xff5a36)}}
+  else if(e.st==='pull'){e.vel.multiplyScalar(Math.exp(-8*dt));face();e.stT-=dt;hd.position.z=.4+Math.sin(e.t*40)*.06;nk.position.z=1.1}
+  else if(e.st==='bite'){e.stT-=dt;const k2=1-e.stT/.22;hd.position.z=1.3+k2*5.5;
+   const tip=e.pos.clone().add(new V(Math.sin(e.yaw)*(2.6+k2*5.5),2,Math.cos(e.yaw)*(2.6+k2*5.5)));if(!e.bit&&tip.distanceTo(pc)<1.8&&P.inv<=0&&!(P.dsh>0)){e.bit=true;hurt(2);const v=new V(Math.sin(e.yaw),0,Math.cos(e.yaw));P.vel.addScaledVector(v,14);P.vel.y=Math.max(P.vel.y,7)}}
+  else{e.stT-=dt;hd.position.z+=(1.3-hd.position.z)*(1-Math.exp(-4*dt));nk.position.z=1.4;if(e.stT<=0){e.st='go';e.cd=1.2+Math.random()}}
+  if(e.st==='pull'&&e.stT<=0){e.st='bite';e.stT=.22;e.bit=false;sfx('swish')}if(e.st==='bite'&&e.stT<=0){e.st='rest';e.stT=1.3}
+  P_.nk.scale.y=1.2+Math.max(0,hd.position.z-1.3);P_.nk.position.z=.6+Math.max(0,hd.position.z-1.3)/2}
+ else if(k==='kame'){   // のろのろ歩き、背の砲で弧を描く弾
+  if(dP>16){e.vel.x=toP.x/hz*1.8;e.vel.z=toP.z/hz*1.8}else{e.vel.x*=.9;e.vel.z*=.9}face();e.cd-=dt;P_.gun.rotation.y=Math.atan2(toP.x,toP.z)-e.yaw;
+  if(e.cd<=0&&dP<55){e.cd=3.4+Math.random();const T=1.5+dP/40,tg=P.pos.clone().addScaledVector(P.vel,T*.6),src=e.pos.clone().add(new V(0,3,0)),g=16;const v=new V((tg.x-src.x)/T,(tg.y-src.y)/T+g*T/2,(tg.z-src.z)/T);
+   const m={pos:src};rdShoot(m,v,'pot',{g,life:T+2});sfx('throw')}}
+ // 動かす。飛ぶ物は箱に入らないよう上へ。地の物は箱を避けて滑る
+ const op=e.pos.clone();e.pos.addScaledVector(e.vel,dt);
+ if(D.fly){if(rdInBox(e.pos,e.r*.6))e.pos.y=op.y+Math.max(0,e.vel.y)*dt+6*dt;e.pos.y=Math.max(e.r+.5,e.pos.y)}
+ else{if(e.st!=='leap'){const b=rdInBox(e.pos,e.r*.7);if(b){e.pos.x=op.x;e.pos.z=op.z;const s=new V(-e.vel.z,0,e.vel.x).normalize().multiplyScalar(4*dt*(e.ph>3?1:-1));e.pos.add(s)}}
+  const gy=groundY(new V(e.pos.x,Math.max(e.pos.y,0),e.pos.z));if(e.pos.y<=gy){e.pos.y=gy;if(e.st==='leap'){e.st='go';e.cd=1.5+Math.random()*1.5;e.vel.set(0,0,0);burst(e.pos,5,5)}}else if(e.st!=='leap')e.pos.y=Math.max(gy,e.pos.y-12*dt)}
+ const A=ARENA-3;e.pos.x=Math.max(-A,Math.min(A,e.pos.x));e.pos.z=Math.max(-A,Math.min(A,e.pos.z));
+ e.g.position.copy(e.pos);e.g.rotation.set(D.fly&&!e.boss?-Math.atan2(toP.y,hz)*.5:0,e.yaw,0,'YXZ');if(P_.ring){P_.ring.rotation.x+=dt*3;if(P_.ring2)P_.ring2.rotation.z+=dt*2}
+ if(P_.mini)P_.mini.forEach((m,i)=>{const a=e.t*.8+i/6*TAU;m.position.set(Math.cos(a)*6.5,Math.sin(a*1.3)*1.5,Math.sin(a)*6.5);m.lookAt(pc)});
+ if(e.fl>0){const s=1+e.fl*.18;e.g.scale.setScalar(Math.min(1,e.g.scale.x)*s)}else if(e.g.scale.x>1)e.g.scale.setScalar(1)}
+// 大玉が割れる：まわりの敵も巻き込む（一気に倒す気持ちよさ）
+function rdPop(e){const c=e.pos.clone();setTimeout(()=>{if(!run||run.mode!=='raid')return;popText(c,'大玉が割れた！',0xffd24a,true);flash('fl',.35);explode(c,10,6);P.hp=Math.min(P.hpMax,P.hp+2);popText(P.pos.clone().add(new V(0,1.2,0)),'体力+2',0x7dff9a)},90)}
+function rdBossDown(e){banner('大目玉を討った！　残りもまとめて散る');flash('fl',.8);shake=1;hitStop=Math.max(hitStop,.25);run.raid.boss++;let i=0;for(const o of enemies)if(!o.dead&&o!==e){const oo=o;setTimeout(()=>{if(!oo.dead&&run&&run.mode==='raid')kill(oo)},60+i++*45)}P.hp=Math.min(P.hpMax,P.hp+4)}
+// 倒したとき：術・分身の待ちが縮む。短い間にまとめて倒すと「一掃」
+function rdKill(e){const R=run.raid;R.kills++;if(!P.onGround)R.air++;jutsuCd=Math.max(0,jutsuCd-.5);cloneCd=Math.max(0,cloneCd-.3);score+=e.D.pts*Math.max(1,chain);R.best=Math.max(R.best,chain);
+ R.burst.push(playT);while(R.burst.length&&playT-R.burst[0]>1.2)R.burst.shift();if(R.burst.length>=5&&playT-(R.sweepT||-9)>1.5){R.sweepT=playT;R.sweeps++;popText(P.pos.clone().add(new V(0,2.2,0)),`一掃！ ${R.burst.length}体`,0xffd24a,true);flash('fl',.3)}
+ if(e.rd==='tama')rdPop(e)}
+function goRaid(){closeDlg();$('hud').hidden=true;state='load';$('loadT').textContent='乱戦【試作】';$('loadP').textContent='人ではない敵の大群。波が絶え間なく来る。\n空へ跳び、ワープして、術と技でまとめて薙ぎ払え。大玉は割れると周りを巻き込む。五波ごとに大目玉。\n移動の奥義はすべて使える。';$('load').hidden=false;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{try{raidStart()}finally{setTimeout(()=>{$('load').hidden=true;$('hud').hidden=false;state='play';last=performance.now()},1200)}},30)))}
+function raidStart(){initAudio();if(!AW().includes(wi))setW(0);try{ac&&ac.resume()}catch(_){}leaveKuni();
+ const seed=(Math.random()*2147483647)|0;run={mode:'raid',seed,star:1,mult:1,stages:['raid'],i:0,fuda:[],busy:[],fushi:false,hitStage:false,picks:0,kc:0,done:false,over:false,endT:0,koban:0,doll:false,copy:false,onsen:false,
+  raid:{w:0,q:[],qT:0,waveT:3,size:0,kills:0,air:0,best:0,burst:[],sweeps:0,boss:0,t:0,fudaN:0}};
+ SC={};reset();applyUpgrades();P.hpMax=Math.max(P.hpMax,12);P.hp=P.hpMax;const T=THEMES.raid;clearActors();applyTheme(T);stageInfo=buildStage(T,seed);scatterGrass(T,ARENA);resetPlayer();removeExit();
+ $('scr').textContent='';$('dlg').hidden=true;$('ov').hidden=true;$('bbw').hidden=true;banner('乱戦　はじめ');rdInit()}
+function raidTick(dt,rdt){const R=run.raid;$('bTalk').hidden=true;$('bTalk2').hidden=true;if(!run.over)R.t+=dt;
+ if(R.waveT>0){R.waveT-=dt;if(R.waveT<=0)rdWave()}
+ R.qT-=dt;if(R.q.length&&R.qT<=0&&enemies.filter(e=>!e.dead).length<52){R.qT=.18;const [k,sc,a]=R.q.shift();R.sc=sc;rdSpawn(k,rdPlace(k,a),sc)}
+ const alive=enemies.filter(e=>!e.dead);enemies=alive.length<enemies.length-20?alive:enemies;
+ if(R.waveT<=0&&!R.q.length&&!run.over){R.since=(R.since||0)+dt;const boss=alive.some(e=>e.boss);
+  if(!boss&&(alive.length<=Math.max(3,Math.floor(R.size*.2))||R.since>40)){R.since=0;R.waveT=alive.length?1.2:2.2;P.hp=Math.min(P.hpMax,P.hp+1);
+   if(R.w%2===0){const p=P.pos.clone().add(new V(Math.sin(P.facing)*4,0,Math.cos(P.facing)*4)),A=ARENA-4;p.x=Math.max(-A,Math.min(A,p.x));p.z=Math.max(-A,Math.min(A,p.z));p.y=groundY(p.clone().setY(Math.max(p.y,0)+1));dropFuda(p,`第${R.w}波を越えた`);banner(`第${R.w}波を越えた　札箱が落ちた`)}}}
+ if(run.over){run.endT-=rdt;if(run.endT<=0){raidEnd(false);return}}updSeal(dt);
+ $('wv').textContent=`乱戦　第${R.w}波　残り${alive.length+R.q.length}　撃破${R.kills}`}
+function raidEnd(quit){const R=run.raid,T=R.t;let S={};try{S=JSON.parse(localStorage.getItem('senku-raid')||'{}')}catch(_){}const nb=R.w>(S.w||0)||R.w===(S.w||0)&&R.kills>(S.k||0);if(nb){S.w=R.w;S.k=R.kills}S.runs=(S.runs||0)+1;try{localStorage.setItem('senku-raid',JSON.stringify(S))}catch(_){}
+ run.ended=true;for(const e of enemies)if(e.g)scene.remove(e.g);enemies=[];orbs.forEach(o=>scene.remove(o.m));orbs.length=0;enterHub(false);
+ openDlg('乱戦の結び',quit?'頭領「引き際も腕のうち」':'頭領「よく持ちこたえた」',[
+  {name:`第${R.w}波まで${nb?'　（新しい記録）':''}`,desc:`撃破 ${R.kills}体（空中で ${R.air}体）　最大 ${R.best}連　一掃 ${R.sweeps}回　大目玉 ${R.boss}体　${fmtT(T)}<br>これまでの最高：第${S.w||0}波・${S.k||0}体`},
+  {name:'もう一度',desc:'',btn:'入る',hot:true,fn:goRaid},{name:'',desc:'',fn:closeDlg}])}
 // ==== 無間城（Ver 0.81〜、試作。docs/design/mugen-fukinuke.html・ideas.md 1v・docs/core/endless.md）：吹き抜けを囲む5階の区画を、上へ上へと繰り返す ====
 // 一区画＝5階。1〜4階は吹き抜け（井戸）を囲む回廊と部屋、宙に浮いた間・長い階段・橋・梁。区画の目標（奉行を討つ／封じ札3枚）で五階への結界が解ける。
 // 五階は踊り場（焚き火：休む・荷を預ける・術符・里へ）か、10階ごとに将の間（無間の将）。上り口から次の区画へ（毎回ちがう並び）
@@ -3524,6 +3672,7 @@ function update(dt,rdt){if(P.hide||P.peek||P.don){playT+=rdt;P.inv-=dt;chainT-=d
  if(run&&run.mode==='field'){fieldTick(dt,rdt);if(!run)return}
  else if(run&&run.mode==='yashiki'){yskTick(dt,rdt);if(!run)return}
  else if(run&&run.mode==='sora'){soraTick(dt,rdt);if(!run)return}
+ else if(run&&run.mode==='raid'){raidTick(dt,rdt);if(!run)return}
  else if(run){if(waveT>0){waveT-=dt;if(waveT<=0)spawnWave()}
   else if(!exitO&&!run.done&&!run.over&&enemies.every(e=>e.dead)){if(wave<stageWaves()){waveT=1.6;const p=(lastKill||P.pos).clone();p.x=Math.max(-ARENA+3,Math.min(ARENA-3,p.x));p.z=Math.max(-ARENA+3,Math.min(ARENA-3,p.z));dropFuda(p,`第${wave}波を退けた`);banner(`第${wave}波を退けた　札箱が落ちた`)}else if(theme().boss){run.done=true;run.endT=2.2}else openExit()}
   if(run.done||run.over){run.endT-=rdt;if(run.endT<=0){runEnd(!run.over);return}}
@@ -3559,7 +3708,7 @@ let fpsOn=false,fpsT=0;$('dFps').addEventListener('click',()=>{fpsOn=!fpsOn;$('d
 $('dHeal').addEventListener('click',()=>{P.hp=P.hpMax});
 $('dWave').addEventListener('click',()=>{for(const e of enemies)if(!e.dead&&(!kuni||e.pos.distanceTo(P.pos)<90))kill(e)});
 $('dSkip').addEventListener('click',()=>{if(!run||kuni)return;$('menu').hidden=true;state='play';last=performance.now();stageClear()});
-$('mAbort').addEventListener('click',()=>{if(!run)return;$('menu').hidden=true;state='play';if(run.mugen)mugenEnd('quit');else if(run.coreKeep)fieldEnd('quit');else if(run.mode==='field')fieldEnd(CORE?'quit':'home');else if(run.mode==='sora'||run.shiro)skyEnd('home');else if(run.mode==='yashiki')yskEnd('quit');else runEnd(false)});
+$('mAbort').addEventListener('click',()=>{if(!run)return;$('menu').hidden=true;state='play';if(run.mode==='raid')raidEnd(true);else if(run.mugen)mugenEnd('quit');else if(run.coreKeep)fieldEnd('quit');else if(run.mode==='field')fieldEnd(CORE?'quit':'home');else if(run.mode==='sora'||run.shiro)skyEnd('home');else if(run.mode==='yashiki')yskEnd('quit');else runEnd(false)});
 $('dMode').textContent=CORE?'旧い遊び（前の国々）へ切り替え':'メイン（焼けた里）へ切り替え';
 $('dMode').addEventListener('click',()=>{try{localStorage.setItem('senku-mode',CORE?'old':'core')}catch(_){}location.reload()});
 $('dSkAll').addEventListener('click',()=>{if(!CORE)return;for(const k of Object.keys(OKUGI)){if(!save.core.sk[k]){save.core.sk[k]=true;save.core.okugi.push(k)}}applyUpgrades();saveNow();if(kuni&&kuni.okugi){for(const o of kuni.okugi)scene.remove(o.root);kuni.okugi.length=0}$('mSeed').textContent='移動の奥義を全部覚えた'});
