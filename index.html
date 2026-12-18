@@ -86,7 +86,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）。共通の武器（クナイ／手裏剣：3枚が敵の方へ少し曲がって飛び貫通／鉤縄：刺さった所へ引っ張られる）と、キャラごとの専用武器から選ぶ。伊賀＝風魔手裏剣（前へ飛んで戻る、行きと帰りで当たる）・千本（「投」を押している間、細い針を連射。3秒撃てて、撃ち切ると2秒待つ）・目潰し（約10m先で割れ、半径4mの敵が5秒目が見えない。仲間を呼べず、どこから斬っても不意打ち。10秒待ち）／甲賀＝爆符（ワープ不可。3枚まで仕掛け、敵に当たるか「起」で爆発）・焙烙玉（転がって待ち、敵が触れるか「起」で爆ぜる）・撒菱（踏んだ敵が転ぶ）／くノ一＝吹き矢（気づかれずに眠らせる）・煙玉（煙の中は敵から見えない）・毒針（少しずつ体力が減り、仲間を呼ばない）／鷹匠＝半弓・投網（半径3mの敵を4秒止め、空の敵を落とす）・鏑矢（音で敵を呼ぶ。見張りも持ち場を離れる）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 0.88</p></div>
+</div><p id="ver">Ver 0.89</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -1664,7 +1664,7 @@ const MICHI=['michi1','michi2','michi3','michi4','kasumi'],STAGE_D={michi1:'谷�
 function stageLock(k){const c=save.core;if(k==='michi2'&&!SK('kabe'))return'壁の巻が要る（霞野の崖の祠）';if(k==='michi3'&&!(SK('mizu')&&c.chars.includes('koga')))return'水蜘蛛の巻と甲賀が要る（赤柵の谷）';if(k==='michi4'&&!(c.chars.includes('kuno')&&SK('ni')&&SK('tengu')))return'くノ一と、二の苦無・天狗の巻が要る（鬼灯の湖）';if(k==='kasumi'&&!c.chars.includes('kuno'))return'くノ一を助けてから（鬼灯の湖）';return null}
 const stageNext=()=>MICHI.find(k=>!stageLock(k)&&!(save.core.stage||{})[k])||'kasumi';
 const panelStages=navW('stages',function(){const c=save.core,cl=c.stage||{};
- openDlg('出陣','頭領「どこへ行く」',[...MICHI.map((k,i)=>{const D=KuniMap.DEFS[k],lk=stageLock(k);return{name:`${['一','二','三','四','五'][i]}　${D.name}${cl[k]?'（抜けた）':''}`,desc:lk?`<span style="color:#b8321f">${lk}</span>`:STAGE_D[k],btn:lk?'封':'出陣',hot:!lk&&k===stageNext(),off:!!lk,fn:()=>{if(lk)return;closeDlg();goKuni(k)}}}),{name:'無間城【試作】',desc:'吹き抜けを囲む城を上へ上へ。五階ごとに形の変わる区画、十階ごとに将。最高の階をキャラごとに記録',btn:'入る',fn:panelMugen},{name:'無間城・城の層【試作】',desc:'吹き抜けの無い城。一つの階ごとに場面が変わる。錠口・隠し戸・石落とし。四階ごとに将',btn:'入る',fn:panelMugen2},{name:'乱戦【試作】',desc:'人ではない敵の大群を空と地上で一気に倒す。一つ目・羽虫・大玉・跳ね蜘蛛・首長・雷蜂・砲亀、五波ごとに大目玉。移動の奥義はすべて使える',btn:'入る',fn:goRaid},{name:'',desc:'',fn:panelHonjin}])});
+ openDlg('出陣','頭領「どこへ行く」',[...MICHI.map((k,i)=>{const D=KuniMap.DEFS[k],lk=stageLock(k);return{name:`${['一','二','三','四','五'][i]}　${D.name}${cl[k]?'（抜けた）':''}`,desc:lk?`<span style="color:#b8321f">${lk}</span>`:STAGE_D[k],btn:lk?'封':'出陣',hot:!lk&&k===stageNext(),off:!!lk,fn:()=>{if(lk)return;closeDlg();goKuni(k)}}}),{name:'無間城【試作】',desc:'吹き抜けを囲む城を上へ上へ。五階ごとに形の変わる区画、十階ごとに将。最高の階をキャラごとに記録',btn:'入る',fn:panelMugen},{name:'無間城・城の層【試作】',desc:'吹き抜けの無い城。一つの階ごとに場面が変わる。錠口・隠し戸・石落とし。四階ごとに将',btn:'入る',fn:panelMugen2},{name:'乱戦【試作】',desc:'人ではない敵の大群を空と地上で一気に倒す。一つ目・膨れ魚・空鱏・大玉・跳ね達磨・首長・砲亀（どれも大きい）、五波ごとに大目玉。移動の奥義はすべて使える',btn:'入る',fn:goRaid},{name:'',desc:'',fn:panelHonjin}])});
 const rtM={};
 function rtSetup(K){const R=K.info.rt;if(!R)return;if(!rtM.bam){rtM.bam=MSM(0x8fae4a,{roughness:.6});rtM.door=MSM(0x5a3a22,{roughness:.8})}const F={fences:[],pads:[],gates:[]};K.rtf=F;
  const wall=(x,z,ax,w,y0,h,t)=>{const hw=w/2,b=ax==='x'?{min:new V(x-hw,y0,z-t),max:new V(x+hw,y0+h,z+t),s:false}:{min:new V(x-t,y0,z-hw),max:new V(x+t,y0+h,z+hw),s:false};boxes.push(b);bGen++;return b};
@@ -3254,23 +3254,21 @@ function yskEnd(how){const R=run,Y=ysk,win=how==='win',KD=Y.def;R.ended=true;let
 // 初期の箱庭（腕試しの旅の生成）で水なし。波が絶え間なく来る。移動の奥義は全部使える
 THEMES.raid={name:'乱戦の野',grass:900,gc:0x86a070,fog:0xb8c6d4,hi:0x4b72a6,tint:[0xd8dde4,0xc4ccd6,0xb0bccb],ground:0xb6bfa8,w:{islands:4,pillars:3,tower:2,plaza:2,open:1},poolP:0};
 // 敵の種類：r＝当たりの大きさ、hp、fly＝飛ぶ、xp＝点、w＝出やすさ、from＝出始める波
-const RDK={
- me:{n:'一つ目',r:1.05,hp:3,fly:1,w:4,from:1,pts:100},
- mushi:{n:'羽虫',r:.7,hp:1,fly:1,w:3,from:1,grp:5,pts:40},
- tama:{n:'大玉',r:3.3,hp:24,fly:1,w:1.1,from:2,pts:500},
- kumo:{n:'跳ね蜘蛛',r:1,hp:4,w:3,from:2,grp:2,pts:120},
- kubi:{n:'首長',r:2,hp:16,w:2,from:2,pts:350},
- hachi:{n:'雷蜂',r:1.15,hp:6,fly:1,w:2,from:3,pts:200},
- kame:{n:'砲亀',r:2.3,hp:14,w:1.4,from:4,pts:300},
- oome:{n:'大目玉',r:4.6,hp:90,fly:1,boss:1,pts:3000}};
+const RDK={   // 大きく、虫は出さない。空の敵が半分より多い（空中戦のため）
+ me:{n:'一つ目',r:2.5,sz:2.4,hp:6,fly:1,w:4,from:1,pts:100},
+ fugu:{n:'膨れ魚',r:2.3,sz:2.1,hp:5,fly:1,w:3,from:1,pts:120},
+ ei:{n:'空鱏',r:3.2,sz:1.9,hp:10,fly:1,w:2,from:2,pts:250},
+ tama:{n:'大玉',r:4.6,sz:1.4,hp:30,fly:1,w:1.2,from:2,pts:500},
+ daru:{n:'跳ね達磨',r:2.2,sz:1.8,hp:8,w:2.4,from:2,pts:200},
+ kubi:{n:'首長',r:3,sz:1.5,hp:20,w:2,from:3,pts:350},
+ kame:{n:'砲亀',r:3.4,sz:1.5,hp:18,w:1.3,from:4,pts:300},
+ oome:{n:'大目玉',r:6,sz:1.3,hp:110,fly:1,boss:1,pts:3000}};
 let RDM=null;const rdG={};
 function rdInit(){if(RDM)return;const T=m=>{if(window.Gfx)Gfx.toonize(m);return m};
  RDM={shell:T(MSM(0x2c3346,{roughness:.45})),purple:T(MSM(0x5a3a7a,{roughness:.5})),white:new THREE.MeshBasicMaterial({color:lin(0xf4f0e8)}),iris:new THREE.MeshBasicMaterial({color:lin(0xff5a2a)}),pupil:new THREE.MeshBasicMaterial({color:0x080404}),
-  wing:new THREE.MeshBasicMaterial({color:lin(0xcfe8ff),transparent:true,opacity:.45,side:THREE.DoubleSide,depthWrite:false}),
-  bug:T(MSM(0x3a4a2a,{roughness:.4})),bugGlow:new THREE.MeshBasicMaterial({color:lin(0xb8ff5a)}),
+  fugu:T(MSM(0xf2cf6a,{roughness:.5})),fuguD:T(MSM(0x9a7a3a,{roughness:.6})),lip:T(MSM(0xf08a8a,{roughness:.5})),black:new THREE.MeshBasicMaterial({color:0x14100e}),
+  ei:T(MSM(0x3a5a8a,{roughness:.5})),daru:T(MSM(0xc8322a,{roughness:.45})),gold:T(MSM(0xe0b040,{roughness:.35,metalness:.4})),
   tama:T(MSM(0xe8a0b8,{roughness:.6})),tamaCore:new THREE.MeshBasicMaterial({color:lin(0xffe07a)}),
-  kumo:T(MSM(0x3a2a22,{roughness:.55})),leg:T(MSM(0x24181a,{roughness:.6})),kumoEye:new THREE.MeshBasicMaterial({color:lin(0xff3a3a)}),
-  hachi:T(MSM(0xf0c040,{roughness:.45})),stripe:T(MSM(0x1e1a18,{roughness:.5})),
   kame:T(MSM(0x5a7a4a,{roughness:.7})),kameShell:T(MSM(0x7a5a3a,{roughness:.6})),gun:T(MSM(0x3a3a40,{roughness:.35,metalness:.5})),
   boss:T(MSM(0x4a2a3a,{roughness:.45})),kubi:T(MSM(0x6a8aa0,{roughness:.55})),belly:T(MSM(0xe8dcc4,{roughness:.6})),tongue:T(MSM(0xe86a8a,{roughness:.5})),
   orb:bm(0xff6a2a),mis:bm(0xc06aff),pot:T(MSM(0x2a2220,{roughness:.6})),glow:bm(0xffd24a,.9)};
@@ -3280,42 +3278,48 @@ function rdInit(){if(RDM)return;const T=m=>{if(window.Gfx)Gfx.toonize(m);return 
 const rdM=(g,m,p,x,y,z,sx,sy,sz)=>{const o=new THREE.Mesh(g,m);o.position.set(x||0,y||0,z||0);o.scale.set(sx||1,sy==null?sx||1:sy,sz==null?sx||1:sz);o.castShadow=false;p.add(o);return o};
 // 目（白目・瞳・瞳孔）を前（+z）へ
 function rdEye(p,r,z,iris){const g=new THREE.Group();g.position.z=z;p.add(g);rdM(rdG.eye,RDM.white,g,0,0,0,r,r,r*.55);rdM(rdG.eye,iris||RDM.iris,g,0,0,r*.42,r*.52,r*.52,r*.25);rdM(rdG.eye,RDM.pupil,g,0,0,r*.55,r*.24,r*.24,r*.12);return g}
-function rdBuild(k){const g=new THREE.Group(),P_={};let body;
- if(k==='me'){body=rdM(rdG.ball,RDM.shell,g,0,0,0,.8);P_.eye=rdEye(g,.5,.62);P_.ring=rdM(rdG.ring,RDM.glow,g,0,0,0,1.05);P_.ring.castShadow=false;
+function rdBuild(k){const G0=new THREE.Group(),g=new THREE.Group(),P_={};let body;G0.add(g);g.scale.setScalar(RDK[k].sz||1);
+ if(k==='me'){body=rdM(rdG.ball,RDM.shell,g,0,0,0,.8);P_.eye=rdEye(g,.5,.62);P_.ring=rdM(rdG.ring,RDM.glow,g,0,0,0,1.05);
   for(const s of[-1,1])rdM(rdG.cone,RDM.shell,g,s*.55,.55,-.1,.18,.5,.18).rotation.z=-s*.6}
- else if(k==='mushi'){body=rdM(rdG.ball,RDM.bug,g,0,0,0,.32,.3,.55);rdM(rdG.small,RDM.bugGlow,g,0,.02,.45,.14);P_.w=[];for(const s of[-1,1]){const w=rdM(rdG.wing,RDM.wing,g,s*.45,.22,-.05,1.1,1,1);w.castShadow=false;P_.w.push(w)}
-  rdM(rdG.cone,RDM.bug,g,0,0,-.62,.12,.4,.12).rotation.x=-Math.PI/2}
+ else if(k==='fugu'){   // 丸い膨れ魚：ふくらんでから突っ込む
+  body=rdM(rdG.ball,RDM.fugu,g,0,0,0,1,.92,1.05);rdM(rdG.ball,RDM.white,g,0,-.32,.12,.82,.55,.85);for(let i=0;i<9;i++){const a=i*2.4,b=.3+(i%3)*.35;rdM(rdG.small,RDM.fuguD,g,Math.sin(a)*Math.sin(b)*.98,Math.cos(b)*.9,Math.cos(a)*Math.sin(b)*.98-.1,.09)}
+  for(const s of[-1,1])rdEye(g,.2,0,RDM.black).position.set(s*.5,.3,.78);rdM(rdG.ball,RDM.lip,g,0,-.1,1.02,.22,.16,.12);
+  P_.fins=[];for(const s of[-1,1]){const f=new THREE.Group();f.position.set(s*.95,-.05,.1);g.add(f);rdM(rdG.ball,RDM.fuguD,f,s*.2,0,0,.28,.08,.4);P_.fins.push(f)}
+  P_.tail=new THREE.Group();P_.tail.position.z=-1;g.add(P_.tail);rdM(rdG.ball,RDM.fuguD,P_.tail,0,0,-.35,.08,.55,.45);rdM(rdG.ball,RDM.fuguD,g,0,.85,-.3,.06,.3,.45)}
+ else if(k==='ei'){   // 空を泳ぐ大きな鱏：上を回り、追う弾を落とす
+  body=rdM(rdG.ball,RDM.ei,g,0,0,0,1.15,.34,1.5);rdM(rdG.ball,RDM.white,g,0,-.1,0,1.05,.24,1.4);for(const s of[-1,1]){rdEye(g,.17,0,RDM.black).position.set(s*.55,.18,1.15);rdM(rdG.ball,RDM.ei,g,s*.45,-.05,1.45,.14,.1,.4)}
+  P_.w=[];for(const s of[-1,1]){const w=new THREE.Group();w.position.set(s*.9,0,0);g.add(w);rdM(rdG.ball,RDM.ei,w,s*1.3,0,-.15,1.6,.13,.95).rotation.y=s*.35;P_.w.push(w)}
+  rdM(rdG.cyl,RDM.ei,g,0,0,-2.4,.05,2.2,.05).rotation.x=Math.PI/2}
  else if(k==='tama'){body=rdM(rdG.ball,RDM.tama,g,0,0,0,3.1,2.8,3.1);P_.cores=[];for(let i=0;i<5;i++){const a=i/5*TAU;P_.cores.push(rdM(rdG.small,RDM.tamaCore,g,Math.cos(a)*2.7,.6,Math.sin(a)*2.7,.55))}
   P_.eye=rdEye(g,.9,2.75);for(let i=0;i<6;i++){const a=i/6*TAU;rdM(rdG.cone,RDM.tama,g,Math.cos(a)*1.1,-2.7,Math.sin(a)*1.1,.35,1.3,.35).rotation.x=Math.PI}}
- else if(k==='kumo'){body=rdM(rdG.ball,RDM.kumo,g,0,.75,0,.75,.55,.95);rdM(rdG.ball,RDM.kumo,g,0,.8,.85,.45);for(const s of[-1,1])rdM(rdG.small,RDM.kumoEye,g,s*.17,.95,1.22,.09);
-  P_.legs=[];for(let i=0;i<6;i++){const s=i<3?-1:1,j=i%3,L=new THREE.Group();L.position.set(s*.55,.8,(j-1)*.5);g.add(L);rdM(rdG.box,RDM.leg,L,s*.45,.1,0,.9,.1,.1).rotation.z=s*.5;rdM(rdG.box,RDM.leg,L,s*.9,-.45,0,.1,.9,.1);P_.legs.push(L)}}
- else if(k==='hachi'){body=rdM(rdG.ball,RDM.hachi,g,0,0,-.4,.6,.6,.95);rdM(rdG.box,RDM.stripe,g,0,0,-.45,1.15,1.15,.18);rdM(rdG.box,RDM.stripe,g,0,0,-.85,.95,.95,.16);rdM(rdG.ball,RDM.stripe,g,0,.05,.55,.45);
-  for(const s of[-1,1])rdM(rdG.small,RDM.kumoEye,g,s*.22,.15,.88,.13);rdM(rdG.cone,RDM.stripe,g,0,-.1,-1.45,.15,.6,.15).rotation.x=-Math.PI/2;
-  P_.w=[];for(const s of[-1,1]){const w=rdM(rdG.wing,RDM.wing,g,s*.95,.5,0,1.9,1.8,1);w.castShadow=false;P_.w.push(w)}}
+ else if(k==='daru'){   // 跳ね達磨：はずみながら寄り、つぶれてから大きく跳んで落ちてくる
+  P_.b=new THREE.Group();g.add(P_.b);body=rdM(rdG.ball,RDM.daru,P_.b,0,1.15,0,1,1.15,1);rdM(rdG.ball,RDM.white,P_.b,0,1.4,.62,.62,.52,.42);
+  for(const s of[-1,1]){rdEye(P_.b,.15,0,RDM.black).position.set(s*.22,1.45,.98);rdM(rdG.box,RDM.black,P_.b,s*.24,1.72,.93,.3,.07,.05).rotation.z=s*.25;rdM(rdG.box,RDM.black,P_.b,s*.18,1.12,.96,.22,.05,.05).rotation.z=-s*.5}
+  rdM(rdG.ring,RDM.gold,P_.b,0,.55,0,.92,.92,.92).rotation.x=Math.PI/2}
  else if(k==='kame'){body=rdM(rdG.ball,RDM.kameShell,g,0,1.3,0,2.1,1.3,2.4);rdM(rdG.ball,RDM.kame,g,0,.7,0,2.2,.5,2.5);rdM(rdG.ball,RDM.kame,g,0,1.1,2.4,.7,.6,.8);rdEye(g,.28,2.95);
   for(let i=0;i<4;i++)rdM(rdG.cyl,RDM.kame,g,(i&1?1:-1)*1.5,.4,(i&2?1:-1)*1.4,.45,.8,.45);P_.gun=new THREE.Group();P_.gun.position.set(0,2.4,0);g.add(P_.gun);rdM(rdG.cyl,RDM.gun,P_.gun,0,0,0,.55,.5,.55);rdM(rdG.cyl,RDM.gun,P_.gun,0,.3,.6,.3,1.4,.3).rotation.x=1}
  else if(k==='kubi'){body=rdM(rdG.ball,RDM.kubi,g,0,1.5,-.3,1.9,1.45,2.2);rdM(rdG.ball,RDM.belly,g,0,1.1,.4,1.5,1,1.7);for(const s of[-1,1]){rdM(rdG.cone,RDM.kubi,g,s*1.7,1.2,-.2,.35,1.2,.6).rotation.z=s*1.9;rdM(rdG.cyl,RDM.kubi,g,s*1.1,.35,.2,.45,.7,.5)}
   P_.neck=new THREE.Group();P_.neck.position.set(0,2.1,1.4);g.add(P_.neck);P_.nk=rdM(rdG.cyl,RDM.kubi,P_.neck,0,0,.6,.5,1.2,.5);P_.nk.rotation.x=Math.PI/2;
   P_.head=new THREE.Group();P_.head.position.z=1.3;P_.neck.add(P_.head);rdM(rdG.ball,RDM.kubi,P_.head,0,0,.2,.75,.62,.85);rdM(rdG.ball,RDM.belly,P_.head,0,-.22,.45,.55,.3,.6);for(const s of[-1,1])rdEye(P_.head,.17,0).position.set(s*.38,.28,.62);
   rdM(rdG.box,RDM.tongue,P_.head,0,-.3,1.05,.3,.08,.7).rotation.x=.35}
- else if(k==='oome'){body=rdM(rdG.ball,RDM.boss,g,0,0,0,4.2);P_.eye=rdEye(g,2.3,3.4);P_.ring=rdM(rdG.ring,RDM.glow,g,0,0,0,5.2);P_.ring.castShadow=false;P_.ring2=rdM(rdG.ring,bm(0xff5a36,.8),g,0,0,0,6);P_.ring2.rotation.y=Math.PI/2;P_.ring2.castShadow=false;
+ else if(k==='oome'){body=rdM(rdG.ball,RDM.boss,g,0,0,0,4.2);P_.eye=rdEye(g,2.3,3.4);P_.ring=rdM(rdG.ring,RDM.glow,g,0,0,0,5.2);P_.ring2=rdM(rdG.ring,bm(0xff5a36,.8),g,0,0,0,6);P_.ring2.rotation.y=Math.PI/2;
   P_.mini=[];for(let i=0;i<6;i++){const m=new THREE.Group();g.add(m);rdM(rdG.ball,RDM.boss,m,0,0,0,.7);rdEye(m,.42,.55);P_.mini.push(m)}
   for(let i=0;i<8;i++){const a=i/8*TAU;rdM(rdG.cone,RDM.boss,g,Math.cos(a)*3.8,Math.sin(a)*3.8,-1,.6,2,.6).rotation.set(0,0,a-Math.PI/2)}}
- body.castShadow=true;if(window.Gfx)Gfx.outline(g);scene.add(g);return{g,body,P:P_}}
+ body.castShadow=true;if(window.Gfx)Gfx.outline(G0);scene.add(G0);return{g:G0,body,P:P_}}
 function rdSpawn(k,at,sc){rdInit();const D=RDK[k],R=run.raid,b=rdBuild(k),hp=Math.max(1,Math.round(D.hp*sc));
  const e={g:b.g,body:b.body,parts:b.P,rd:k,D,cm:null,aware:true,yaw:Math.random()*TAU,stun:0,lost:0,pos:at.clone(),base:at.clone(),vel:new V(),hp,max:hp,r:D.r,boss:!!D.boss,t:Math.random()*9,ph:Math.random()*TAU,
-  cd:1.5+Math.random()*2.5,fl:0,dead:false,st:'go',stT:0,orbitR:14+Math.random()*16,orbitS:(Math.random()<.5?-1:1)*(.25+Math.random()*.25),hgt:0};
+  cd:1.5+Math.random()*2.5,fl:0,dead:false,st:'go',stT:0,orbitR:16+Math.random()*18,sz:D.sz||1,orbitS:(Math.random()<.5?-1:1)*(.25+Math.random()*.25),hgt:0};
  b.g.position.copy(e.pos);b.g.scale.setScalar(.01);enemies.push(e);ringFX(at,D.r*2.2,D.boss?0xff5a36:0xc89bff);return e}
 // 波：数と組み合わせ。出す場所は自分のまわり25〜70m
 function rdWave(){const R=run.raid;R.w++;const n=R.w,sc=1+.07*(n-1),q=[];
- if(n%5===0){q.push(['oome',sc*(1+.25*(n/5-1))]);for(let i=0;i<6+n;i++)q.push(['mushi',sc]);banner(`第${n}波　大目玉が来る`)}
- else{let left=Math.min(44,8+4*n);const pool=Object.keys(RDK).filter(k=>!RDK[k].boss&&RDK[k].from<=n);let tamas=0;
+ if(n%5===0){q.push(['oome',sc*(1+.25*(n/5-1))]);for(let i=0;i<2+Math.floor(n/5);i++)q.push(['fugu',sc],['me',sc]);banner(`第${n}波　大目玉が来る`)}
+ else{let left=Math.min(24,5+2*n);const pool=Object.keys(RDK).filter(k=>!RDK[k].boss&&RDK[k].from<=n);let tamas=0;
   while(left>0){let s=0;for(const k of pool)s+=RDK[k].w;let x=Math.random()*s,k=pool[0];for(const kk of pool){x-=RDK[kk].w;if(x<=0){k=kk;break}}
-   if(k==='tama'&&tamas>=1+Math.floor(n/4))continue;if(k==='tama')tamas++;const g=RDK[k].grp||1;for(let i=0;i<g;i++)q.push([k,sc]);left-=k==='mushi'?2:k==='tama'||k==='kame'?3:g}
+   if(k==='tama'&&tamas>=1+Math.floor(n/4))continue;if(k==='tama')tamas++;const g=RDK[k].grp||1;for(let i=0;i<g;i++)q.push([k,sc]);left-=k==='tama'||k==='kame'||k==='kubi'?2:1}
   banner(`第${n}波`)}
  const a0=Math.random()*TAU;q.forEach((s,i)=>{s.push(a0+Math.floor(i/6)*2.1+(Math.random()-.5)*.8)});R.q.push(...q);R.size=q.length;R.waveT=0;R.qT=0}
 function rdPlace(k,a){const D=RDK[k],d=D.boss?55:28+Math.random()*40,p=new V(P.pos.x+Math.cos(a)*d,0,P.pos.z+Math.sin(a)*d),A=ARENA-8;p.x=Math.max(-A,Math.min(A,p.x));p.z=Math.max(-A,Math.min(A,p.z));
- if(D.fly)p.y=D.boss?22:k==='tama'?12+Math.random()*10:7+Math.random()*16;else{for(let t=0;t<8&&rdInBox(p,1.5);t++){p.x+=(Math.random()-.5)*10;p.z+=(Math.random()-.5)*10}p.y=0}return p}
+ if(D.fly)p.y=D.boss?24:k==='tama'?13+Math.random()*10:k==='ei'?18+Math.random()*10:8+Math.random()*14;else{for(let t=0;t<8&&rdInBox(p,1.5);t++){p.x+=(Math.random()-.5)*10;p.z+=(Math.random()-.5)*10}p.y=0}return p}
 const rdNear=[];function rdInBox(p,m){nearB(p.x-m,p.z-m,p.x+m,p.z+m,rdNear);for(const b of rdNear)if(p.x>b.min.x-m&&p.x<b.max.x+m&&p.z>b.min.z-m&&p.z<b.max.z+m&&p.y+.5<b.max.y&&p.y+1.5>b.min.y)return b;rdNear.length=0;return null}
 function rdShoot(e,v,kind,o={}){const m=new THREE.Mesh(kind==='mis'?rdG.mis:kind==='pot'?rdG.small:orbG,kind==='mis'?RDM.mis:kind==='pot'?RDM.pot:orbM);m.position.copy(e.pos);if(kind==='pot')m.scale.setScalar(.45);if(o.s)m.scale.setScalar(o.s);scene.add(m);
  orbs.push(Object.assign({m,v,life:6,kind:kind==='orb'?undefined:kind},o))}
@@ -3325,49 +3329,56 @@ function updRaid(e,dt,pc){const k=e.rd,D=e.D,P_=e.parts;e.t+=dt;const sp=Math.mi
  const face=()=>{const ty=Math.atan2(toP.x,toP.z);let d=ty-e.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));const tr=(e.boss?1.2:4)*dt;e.yaw+=Math.max(-tr,Math.min(tr,d))};
  const touch=(r)=>{if(dP<e.r+r&&P.inv<=0&&!(P.dsh>0)){hurt();const v=P.pos.clone().sub(e.pos);v.y=0;if(v.lengthSq()>1e-4)P.vel.addScaledVector(v.normalize(),9);P.vel.y=Math.max(P.vel.y,5);return true}return false};
  if(stun){e.vel.multiplyScalar(Math.exp(-4*dt));if(D.fly)e.pos.y-=dt*1.5}
- else if(k==='me'||k==='hachi'||k==='oome'){   // 自分のまわりを回りながら撃つ
-  const R=e.boss?26:e.orbitR,want=new V(P.pos.x+Math.cos(e.t*e.orbitS+e.ph)*R,Math.max(P.pos.y,0)+(e.boss?14:k==='hachi'?9:5)+Math.sin(e.t*1.3+e.ph)*3,P.pos.z+Math.sin(e.t*e.orbitS+e.ph)*R);
-  const d=want.sub(e.pos),acc=e.boss?2:k==='hachi'?5:3;e.vel.lerp(d.multiplyScalar(.6).clampLength(0,e.boss?7:k==='hachi'?13:8),1-Math.exp(-acc*dt));face();e.cd-=dt;
+ else if(k==='me'||k==='oome'){   // 自分のまわりを回りながら撃つ
+  const R=e.boss?26:e.orbitR,want=new V(P.pos.x+Math.cos(e.t*e.orbitS+e.ph)*R,Math.max(P.pos.y,0)+(e.boss?15:6)+Math.sin(e.t*1.3+e.ph)*3,P.pos.z+Math.sin(e.t*e.orbitS+e.ph)*R);
+  const d=want.sub(e.pos),acc=e.boss?2:3;e.vel.lerp(d.multiplyScalar(.6).clampLength(0,e.boss?7:8),1-Math.exp(-acc*dt));face();e.cd-=dt;
   if(e.cd<=0&&dP<(e.boss?90:60)){if(k==='me'){e.cd=2.6+Math.random()*2.4;rdShoot(e,toP.clone().normalize().multiplyScalar(14),'orb')}
-   else if(k==='hachi'){e.cd=4+Math.random()*2;for(const s of[-1,1]){const v=toP.clone().normalize().multiplyScalar(9);v.y+=4;v.x+=s*5*Math.cos(e.yaw);v.z-=s*5*Math.sin(e.yaw);rdShoot(e,v,'mis',{home:1.6,life:5})}sfx('throw')}
    else{e.cd=2.8;e.bc=(e.bc||0)+1;if(e.bc%3===0){for(let i=0;i<3;i++){const v=toP.clone().normalize().multiplyScalar(10);v.y+=3;v.applyAxisAngle(new V(0,1,0),(i-1)*.5);rdShoot(e,v,'mis',{home:1.3,life:6})}}
     else{const n=e.hp<e.max/2?14:10,ax=new V(0,1,0);for(let i=0;i<n;i++){const v=new V(1,0,0).applyAxisAngle(ax,i/n*TAU+e.t).multiplyScalar(13);v.y=toP.y/Math.max(5,dP)*13;rdShoot(e,v,'orb',{s:1.4})}}sfx('boom')}}
-  if(e.boss){e.sum=(e.sum||8)-dt;if(e.sum<=0){e.sum=e.hp<e.max/2?7:10;if(enemies.filter(o=>!o.dead).length<50)for(let i=0;i<5;i++)rdSpawn('mushi',e.pos.clone().add(new V((Math.random()-.5)*8,-3,(Math.random()-.5)*8)),run.raid.sc||1)}}}
- else if(k==='mushi'){   // 群れて近くで止まり、赤く光ってから突っ込む
-  if(e.st==='go'){const want=pc.clone().add(new V(Math.cos(e.t*.9+e.ph)*9,3+Math.sin(e.t*2+e.ph)*2,Math.sin(e.t*.9+e.ph)*9));e.vel.lerp(want.sub(e.pos).clampLength(0,11),1-Math.exp(-3*dt));face();e.cd-=dt;if(e.cd<=0&&dP<16){e.st='aim';e.stT=.65}}
-  else if(e.st==='aim'){e.vel.multiplyScalar(Math.exp(-6*dt));face();e.stT-=dt;e.body.material=RDM.kumoEye;if(e.stT<=0){e.st='dive';e.stT=1.1;e.vel.copy(toP.normalize().multiplyScalar(24))}}
-  else{e.stT-=dt;if(touch(.5)){e.dead=true;scene.remove(e.g);burst(e.pos,8,8);return}if(e.stT<=0){e.st='go';e.cd=2+Math.random()*2.5;e.body.material=RDM.bug}}
-  for(const w of P_.w)w.rotation.x=Math.sin(e.t*60)*.7}
+  if(e.boss){e.sum=(e.sum||8)-dt;if(e.sum<=0){e.sum=e.hp<e.max/2?7:10;if(enemies.filter(o=>!o.dead).length<24)for(let i=0;i<2;i++)rdSpawn('fugu',e.pos.clone().add(new V((i?1:-1)*9,-4,0)),run.raid.sc||1)}}}
+ else if(k==='fugu'){   // まわりを泳ぎ、ふくらんで（赤く光る）から突っ込む。突っ込んだあとは隙
+  let pf=1;
+  if(e.st==='go'){const want=pc.clone().add(new V(Math.cos(e.t*.5+e.ph)*13,3+Math.sin(e.t*1.4+e.ph)*2,Math.sin(e.t*.5+e.ph)*13));e.vel.lerp(want.sub(e.pos).clampLength(0,9),1-Math.exp(-2.5*dt));face();e.cd-=dt;if(e.cd<=0&&dP<24){e.st='puff';e.stT=.9}}
+  else if(e.st==='puff'){e.vel.multiplyScalar(Math.exp(-6*dt));face();e.stT-=dt;pf=1+.35*(1-e.stT/.9);e.body.material=RDM.daru;if(e.stT<=0){e.st='dash';e.stT=1.1;e.vel.copy(toP.normalize().multiplyScalar(20))}}
+  else if(e.st==='dash'){e.stT-=dt;pf=1.35;if(touch(.2)){e.st='rest';e.stT=1.4;e.vel.multiplyScalar(-.3)}if(e.stT<=0){e.st='rest';e.stT=1.2}}
+  else{e.stT-=dt;e.vel.multiplyScalar(Math.exp(-3*dt));pf=1.35-.35*Math.min(1,(1.2-e.stT)/.5);e.body.material=RDM.fugu;if(e.stT<=0){e.st='go';e.cd=2.2+Math.random()*2}}
+  e.body.scale.set(pf,.92*pf,1.05*pf);P_.fins.forEach((f,i)=>f.rotation.y=Math.sin(e.t*9+i*3)*.5);P_.tail.rotation.y=Math.sin(e.t*7)*.45}
+ else if(k==='ei'){   // 高い所を大きく回り、追う弾を2つ落とす。翼をゆっくりあおぐ
+  const R=e.orbitR+12,want=new V(P.pos.x+Math.cos(e.t*e.orbitS*.7+e.ph)*R,Math.max(P.pos.y,0)+13+Math.sin(e.t*.8+e.ph)*3,P.pos.z+Math.sin(e.t*e.orbitS*.7+e.ph)*R);
+  e.vel.lerp(want.sub(e.pos).multiplyScalar(.5).clampLength(0,11),1-Math.exp(-1.5*dt));{const ty=Math.atan2(e.vel.x,e.vel.z);let d=ty-e.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));e.yaw+=Math.max(-2*dt,Math.min(2*dt,d))}
+  e.cd-=dt;if(e.cd<=0&&dP<60){e.cd=4.5+Math.random()*2;for(const s of[-1,1]){const v=toP.clone().normalize().multiplyScalar(8);v.x+=s*4*Math.cos(e.yaw);v.z-=s*4*Math.sin(e.yaw);rdShoot(e,v,'mis',{home:1.4,life:5.5})}sfx('throw')}
+  P_.w.forEach((w,i)=>w.rotation.z=(i?-1:1)*Math.sin(e.t*2.2)*.45)}
  else if(k==='tama'){   // ゆっくり寄ってくる大きな的。時々ゆるい玉を3つ
   const want=pc.clone().add(new V(0,8+Math.sin(e.t*.5+e.ph)*3,0));e.vel.lerp(want.sub(e.pos).clampLength(0,dP>20?3.2:1),1-Math.exp(-1.2*dt));face();e.cd-=dt;
   if(e.cd<=0&&dP<45){e.cd=4.5;for(const s of[-1,0,1]){const v=toP.clone().normalize().multiplyScalar(8);v.applyAxisAngle(new V(0,1,0),s*.3);rdShoot(e,v,'orb',{s:2})}}
   P_.cores.forEach((c,i)=>c.scale.setScalar(.5+Math.sin(e.t*4+i)*.1));e.body.scale.y=2.8+Math.sin(e.t*1.6)*.12}
- else if(k==='kumo'){   // 地を走り、近くで身をかがめて跳びかかる
-  if(e.st==='go'){const v=new V(toP.x/hz,0,toP.z/hz).multiplyScalar(7.5);e.vel.x+=(v.x-e.vel.x)*(1-Math.exp(-5*dt));e.vel.z+=(v.z-e.vel.z)*(1-Math.exp(-5*dt));face();e.cd-=dt;if(e.cd<=0&&dP<13){e.st='crouch';e.stT=.45}}
-  else if(e.st==='crouch'){e.vel.x*=.85;e.vel.z*=.85;face();e.stT-=dt;if(e.stT<=0){e.st='leap';const T=.75;e.vel.set(toP.x/T,Math.max(6,(toP.y+.5)/T+9.8*T/2*1.6),toP.z/T)}}
-  else if(e.st==='leap'){e.vel.y-=9.8*1.6*dt;touch(.4)}
-  const L=e.st==='crouch'?.3:Math.sin(e.t*22)*.35;P_.legs.forEach((l,i)=>l.rotation.x=(i%2?L:-L)*(e.st==='leap'?0:1));e.body.position.y=e.st==='crouch'?.5:.75}
+ else if(k==='daru'){   // はずみながら寄る。つぶれてから大きく跳び、落ちた所に衝撃（地面にいると痛い）
+  const b=P_.b;
+  if(e.st==='go'){const v=new V(toP.x/hz,0,toP.z/hz).multiplyScalar(5.5);e.vel.x+=(v.x-e.vel.x)*(1-Math.exp(-4*dt));e.vel.z+=(v.z-e.vel.z)*(1-Math.exp(-4*dt));face();e.cd-=dt;b.position.y=Math.abs(Math.sin(e.t*5))*.5;b.scale.set(1,1,1);if(e.cd<=0&&dP<20){e.st='crouch';e.stT=.6}}
+  else if(e.st==='crouch'){e.vel.x*=.85;e.vel.z*=.85;face();e.stT-=dt;const q=1-e.stT/.6;b.position.y=0;b.scale.set(1+q*.25,1-q*.35,1+q*.25);if(e.stT<=0){e.st='leap';b.scale.set(.9,1.15,.9);const T=1.1,tg=P.pos.clone();e.vel.set((tg.x-e.pos.x)/T,Math.max(8,(tg.y-e.pos.y)/T+9.8*1.6*T/2),(tg.z-e.pos.z)/T)}}
+  else if(e.st==='leap'){e.vel.y-=9.8*1.6*dt;touch(.2)}
+  else{e.stT-=dt;b.scale.set(1.2,.75,1.2);if(e.stT<=0){e.st='go';e.cd=1.6+Math.random()*1.5}}}
  else if(k==='kubi'){   // 太い体でのしのし寄り、首を縮めてから前へ伸ばして噛む（首の動きを見て横へよける）
   const nk=P_.neck,hd=P_.head;
-  if(e.st==='go'){const v=new V(toP.x/hz,0,toP.z/hz).multiplyScalar(dP>5?3.2:0);e.vel.x+=(v.x-e.vel.x)*(1-Math.exp(-3*dt));e.vel.z+=(v.z-e.vel.z)*(1-Math.exp(-3*dt));face();e.cd-=dt;hd.position.z=1.3+Math.sin(e.t*3)*.1;e.body.position.y=1.5+Math.abs(Math.sin(e.t*5))*.12;
-   if(e.cd<=0&&dP<8.5){e.st='pull';e.stT=.8;popText(e.pos.clone().add(new V(0,2.2,0)),'！',0xff5a36)}}
+  if(e.st==='go'){const v=new V(toP.x/hz,0,toP.z/hz).multiplyScalar(dP>5*e.sz?3.4:0);e.vel.x+=(v.x-e.vel.x)*(1-Math.exp(-3*dt));e.vel.z+=(v.z-e.vel.z)*(1-Math.exp(-3*dt));face();e.cd-=dt;hd.position.z=1.3+Math.sin(e.t*3)*.1;e.body.position.y=1.5+Math.abs(Math.sin(e.t*5))*.12;
+   if(e.cd<=0&&dP<8.5*e.sz){e.st='pull';e.stT=.8;popText(e.pos.clone().add(new V(0,3.4*e.sz,0)),'！',0xff5a36)}}
   else if(e.st==='pull'){e.vel.multiplyScalar(Math.exp(-8*dt));face();e.stT-=dt;hd.position.z=.4+Math.sin(e.t*40)*.06;nk.position.z=1.1}
   else if(e.st==='bite'){e.stT-=dt;const k2=1-e.stT/.22;hd.position.z=1.3+k2*5.5;
-   const tip=e.pos.clone().add(new V(Math.sin(e.yaw)*(2.6+k2*5.5),2,Math.cos(e.yaw)*(2.6+k2*5.5)));if(!e.bit&&tip.distanceTo(pc)<1.8&&P.inv<=0&&!(P.dsh>0)){e.bit=true;hurt(2);const v=new V(Math.sin(e.yaw),0,Math.cos(e.yaw));P.vel.addScaledVector(v,14);P.vel.y=Math.max(P.vel.y,7)}}
+   const L2=(2.6+k2*5.5)*e.sz,tip=e.pos.clone().add(new V(Math.sin(e.yaw)*L2,2*e.sz,Math.cos(e.yaw)*L2));if(!e.bit&&tip.distanceTo(pc)<1.8*e.sz&&P.inv<=0&&!(P.dsh>0)){e.bit=true;hurt(2);const v=new V(Math.sin(e.yaw),0,Math.cos(e.yaw));P.vel.addScaledVector(v,14);P.vel.y=Math.max(P.vel.y,7)}}
   else{e.stT-=dt;hd.position.z+=(1.3-hd.position.z)*(1-Math.exp(-4*dt));nk.position.z=1.4;if(e.stT<=0){e.st='go';e.cd=1.2+Math.random()}}
   if(e.st==='pull'&&e.stT<=0){e.st='bite';e.stT=.22;e.bit=false;sfx('swish')}if(e.st==='bite'&&e.stT<=0){e.st='rest';e.stT=1.3}
   P_.nk.scale.y=1.2+Math.max(0,hd.position.z-1.3);P_.nk.position.z=.6+Math.max(0,hd.position.z-1.3)/2}
  else if(k==='kame'){   // のろのろ歩き、背の砲で弧を描く弾
-  if(dP>16){e.vel.x=toP.x/hz*1.8;e.vel.z=toP.z/hz*1.8}else{e.vel.x*=.9;e.vel.z*=.9}face();e.cd-=dt;P_.gun.rotation.y=Math.atan2(toP.x,toP.z)-e.yaw;
-  if(e.cd<=0&&dP<55){e.cd=3.4+Math.random();const T=1.5+dP/40,tg=P.pos.clone().addScaledVector(P.vel,T*.6),src=e.pos.clone().add(new V(0,3,0)),g=16;const v=new V((tg.x-src.x)/T,(tg.y-src.y)/T+g*T/2,(tg.z-src.z)/T);
+  if(dP>18){e.vel.x=toP.x/hz*2;e.vel.z=toP.z/hz*1.8}else{e.vel.x*=.9;e.vel.z*=.9}face();e.cd-=dt;P_.gun.rotation.y=Math.atan2(toP.x,toP.z)-e.yaw;
+  if(e.cd<=0&&dP<55){e.cd=3.4+Math.random();const T=1.5+dP/40,tg=P.pos.clone().addScaledVector(P.vel,T*.6),src=e.pos.clone().add(new V(0,3*e.sz,0)),g=16;const v=new V((tg.x-src.x)/T,(tg.y-src.y)/T+g*T/2,(tg.z-src.z)/T);
    const m={pos:src};rdShoot(m,v,'pot',{g,life:T+2});sfx('throw')}}
  // 動かす。飛ぶ物は箱に入らないよう上へ。地の物は箱を避けて滑る
  const op=e.pos.clone();e.pos.addScaledVector(e.vel,dt);
  if(D.fly){if(rdInBox(e.pos,e.r*.6))e.pos.y=op.y+Math.max(0,e.vel.y)*dt+6*dt;e.pos.y=Math.max(e.r+.5,e.pos.y)}
  else{if(e.st!=='leap'){const b=rdInBox(e.pos,e.r*.7);if(b){e.pos.x=op.x;e.pos.z=op.z;const s=new V(-e.vel.z,0,e.vel.x).normalize().multiplyScalar(4*dt*(e.ph>3?1:-1));e.pos.add(s)}}
-  const gy=groundY(new V(e.pos.x,Math.max(e.pos.y,0),e.pos.z));if(e.pos.y<=gy){e.pos.y=gy;if(e.st==='leap'){e.st='go';e.cd=1.5+Math.random()*1.5;e.vel.set(0,0,0);burst(e.pos,5,5)}}else if(e.st!=='leap')e.pos.y=Math.max(gy,e.pos.y-12*dt)}
+  const gy=groundY(new V(e.pos.x,Math.max(e.pos.y,0),e.pos.z));if(e.pos.y<=gy){e.pos.y=gy;if(e.st==='leap'){e.st='rest';e.stT=1.1;e.vel.set(0,0,0);const c=e.pos.clone().add(new V(0,.3,0));ringFX(c,6,0xffb06a);burst(c,14,10);shake=Math.max(shake,.3);sfx('boom');if(P.onGround&&P.pos.distanceTo(e.pos)<6&&P.inv<=0&&!(P.dsh>0)){hurt();P.vel.y=Math.max(P.vel.y,7)}}}else if(e.st!=='leap')e.pos.y=Math.max(gy,e.pos.y-12*dt)}
  const A=ARENA-3;e.pos.x=Math.max(-A,Math.min(A,e.pos.x));e.pos.z=Math.max(-A,Math.min(A,e.pos.z));
- e.g.position.copy(e.pos);e.g.rotation.set(D.fly&&!e.boss?-Math.atan2(toP.y,hz)*.5:0,e.yaw,0,'YXZ');if(P_.ring){P_.ring.rotation.x+=dt*3;if(P_.ring2)P_.ring2.rotation.z+=dt*2}
+ e.g.position.copy(e.pos);e.g.rotation.set(D.fly&&!e.boss&&k!=='ei'?-Math.atan2(toP.y,hz)*.5:k==='ei'?-e.vel.y*.04:0,e.yaw,k==='ei'?Math.sin(e.t*e.orbitS)*.25:0,'YXZ');if(P_.ring){P_.ring.rotation.x+=dt*3;if(P_.ring2)P_.ring2.rotation.z+=dt*2}
  if(P_.mini)P_.mini.forEach((m,i)=>{const a=e.t*.8+i/6*TAU;m.position.set(Math.cos(a)*6.5,Math.sin(a*1.3)*1.5,Math.sin(a)*6.5);m.lookAt(pc)});
  if(e.fl>0){const s=1+e.fl*.18;e.g.scale.setScalar(Math.min(1,e.g.scale.x)*s)}else if(e.g.scale.x>1)e.g.scale.setScalar(1)}
 // 大玉が割れる：まわりの敵も巻き込む（一気に倒す気持ちよさ）
@@ -3386,7 +3397,7 @@ function raidStart(){initAudio();if(!AW().includes(wi))setW(0);try{ac&&ac.resume
  $('scr').textContent='';$('dlg').hidden=true;$('ov').hidden=true;$('bbw').hidden=true;banner('乱戦　はじめ');rdInit()}
 function raidTick(dt,rdt){const R=run.raid;$('bTalk').hidden=true;$('bTalk2').hidden=true;if(!run.over)R.t+=dt;
  if(R.waveT>0){R.waveT-=dt;if(R.waveT<=0)rdWave()}
- R.qT-=dt;if(R.q.length&&R.qT<=0&&enemies.filter(e=>!e.dead).length<52){R.qT=.18;const [k,sc,a]=R.q.shift();R.sc=sc;rdSpawn(k,rdPlace(k,a),sc)}
+ R.qT-=dt;if(R.q.length&&R.qT<=0&&enemies.filter(e=>!e.dead).length<26){R.qT=.3;const [k,sc,a]=R.q.shift();R.sc=sc;rdSpawn(k,rdPlace(k,a),sc)}
  const alive=enemies.filter(e=>!e.dead);enemies=alive.length<enemies.length-20?alive:enemies;
  if(R.waveT<=0&&!R.q.length&&!run.over){R.since=(R.since||0)+dt;const boss=alive.some(e=>e.boss);
   if(!boss&&(alive.length<=Math.max(3,Math.floor(R.size*.2))||R.since>40)){R.since=0;R.waveT=alive.length?1.2:2.2;P.hp=Math.min(P.hpMax,P.hp+1);

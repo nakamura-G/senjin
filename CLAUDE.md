@@ -75,7 +75,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `docs/` … 資料（一覧は docs/README.md）。`docs/concept-for-ai.md` は他のAIに相談するための説明で、仕様が大きく変わったら更新する。プレイ動画 `docs/media/gameplay.mp4` は `tools/record.py`（1/30秒ずつ時計を進めて撮る。台本はJSON）。
 - `tools/` … チェック用スクリプト（Playwright＋ヘッドレスChrome。`/usr/bin/google-chrome` がなければPlaywright同梱のChromium）。`No module named playwright` と出たら `pip install playwright`（ブラウザは入れ直さない）。
 
-## 操作と仕様（現在 Ver 0.88）
+## 操作と仕様（現在 Ver 0.89）
 
 画面：左側ドラッグ＝移動スティック（倒し具合で歩き／走り）、右側ドラッグ＝視点。右下にボタン群（右上の端が固有の技 `#bHawk`、甲賀だけ「替」の上に起爆 `#bBoom`）、左に隠密の構えの列（`#lpad`：伏・隠）、右上「≡」でメニュー。
 登場直後の無敵（`P.inv`）は点滅しない。点滅するのは攻撃を受けたあとの無敵だけ（`P.blink`）。
@@ -249,8 +249,9 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 
 - 人ではない敵の大群を空と地上でまとめて倒す試し（世界観は問わない）。本陣の「出陣」の一番下「乱戦【試作】」→ `goRaid`→`raidStart`（`run.mode='raid'`、`run.raid`）、毎フレーム `raidTick`。
 - ステージは腕試しの旅の箱庭の生成（`buildStage(THEMES.raid)`、池なし）。移動の奥義はすべて使える（`SK` が真）。位・素材・落とし物は増えない（`coreKill` を呼ばない）。
-- 敵（`RDK`、`rdBuild`＝見た目、`updRaid`＝動き、`e.rd`＝種類、`rdSpawn`）：一つ目 `me`・羽虫 `mushi`（群れ、赤く光って突っ込む）・大玉 `tama`（大きな的、割れると半径10m・6ダメで巻き込み体力+2 `rdPop`）・跳ね蜘蛛 `kumo`・首長 `kubi`（首を縮めてから噛む、2ダメ、そのあと隙）・雷蜂 `hachi`（追う弾 `orbs` の `home`）・砲亀 `kame`（弧の弾 `pot`）、五波ごとに大目玉 `oome`（ボス。討つと残りも散る `rdBossDown`）。
-- 波（`rdWave`、出す順は `run.raid.q`、同時に52体まで）：残りが2割を切るか40秒で次。2波ごとに札箱、波ごとに体力+1。体力の上限は12以上。敵の体力×(1＋0.07×(波−1))。
+- 敵（`RDK`、`rdBuild`＝見た目、`updRaid`＝動き、`e.rd`＝種類、`rdSpawn`）：**虫は使わない・小さい敵は作らない**（作者。弾と見分けがつき、当てやすい大きさ。見た目は `RDK[].sz` 倍、当たり `r` 2.2m以上）。**空を飛ぶ敵を半分以上に**（空中戦のため）。
+  空：一つ目 `me`（回って撃つ）・膨れ魚 `fugu`（ふくらんで赤くなってから突っ込む、そのあと隙）・空鱏 `ei`（高く大きく回り、追う弾 `orbs` の `home` を2つ）・大玉 `tama`（大きな的、割れると半径10m・6ダメで巻き込み体力+2 `rdPop`）／地：跳ね達磨 `daru`（つぶれてから跳び、着地の衝撃は地面にいると痛い）・首長 `kubi`（首を縮めてから噛む、2ダメ、そのあと隙）・砲亀 `kame`（弧の弾 `pot`）、五波ごとに大目玉 `oome`（ボス。膨れ魚を呼ぶ。討つと残りも散る `rdBossDown`）。
+- 波（`rdWave`、出す順は `run.raid.q`、同時に26体まで、1波は24体分まで）：残りが2割を切るか40秒で次。2波ごとに札箱、波ごとに体力+1。体力の上限は12以上。敵の体力×(1＋0.07×(波−1))。
 - 倒すと（`rdKill`）術の待ち−0.5・分身−0.3、1.2秒に5体で「一掃！」。HUDは `乱戦 第N波 残り 撃破`。
 - 終わり（`raidEnd`：倒れる・メニューの「乱戦をやめる」）は里に戻って結びの画面。最高は `localStorage` の `senku-raid`。
 
