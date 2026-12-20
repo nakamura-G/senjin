@@ -85,7 +85,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `docs/` … 資料（一覧は docs/README.md）。`docs/concept-for-ai.md` は他のAIに相談するための説明で、仕様が大きく変わったら更新する。プレイ動画 `docs/media/gameplay.mp4` は `tools/record.py`（1/30秒ずつ時計を進めて撮る。台本はJSON）。
 - `tools/` … チェック用スクリプト（Playwright＋ヘッドレスChrome。`/usr/bin/google-chrome` がなければPlaywright同梱のChromium）。`No module named playwright` と出たら `pip install playwright`（ブラウザは入れ直さない）。
 
-## 操作と仕様（現在 Ver 0.94）
+## 操作と仕様（現在 Ver 0.95）
 
 画面：左側ドラッグ＝移動スティック（倒し具合で歩き／走り）、右側ドラッグ＝視点。右下にボタン群（右上の端が固有の技 `#bHawk`、甲賀だけ「替」の上に起爆 `#bBoom`（字は「爆」））、左に隠密の構えの列（`#lpad`：伏・隠）、右上「≡」でメニュー。
 登場直後の無敵（`P.inv`）は点滅しない。点滅するのは攻撃を受けたあとの無敵だけ（`P.blink`）。
