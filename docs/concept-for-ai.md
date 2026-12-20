@@ -3,10 +3,10 @@
 このファイルは、ほかのAIにアイデアの相談をするための資料です。ゲームの考え方、作ることになったいきさつ、主な仕様とそう決めた理由をまとめました。
 この資料は Ver 0.43（2026年12月）時点の内容です。
 
-- **遊べる場所**：https://nakamura-g.github.io/senku/ （iPhoneの横画面向け。PCのブラウザでもキーボードで動きます）
+- **遊べる場所**：https://nakamura-g.github.io/senjin/ （iPhoneの横画面向け。PCのブラウザでもキーボードで動きます）
 - **プレイ動画**：[media/gameplay.mp4](media/gameplay.mp4)（約30秒・実時間の速さ。クナイの瞬間移動・空中戦・暗殺・滑空・術）
   動画を見られない場合は [media/gameplay-frames.jpg](media/gameplay-frames.jpg)（動画のコマを並べた画像）を見てください。
-- **ソース**：このリポジトリ（nakamura-G/senku）。開発の決まりと今の仕様は `CLAUDE.md`、変更の経緯は `docs/changelog.md`、案の一覧は `docs/ideas.md`、各テーマの設計メモは `docs/plan-*.md`（一覧は `docs/README.md`）にあります。
+- **ソース**：このリポジトリ（nakamura-G/senjin）。開発の決まりと今の仕様は `CLAUDE.md`、変更の経緯は `docs/changelog.md`、案の一覧は `docs/ideas.md`、各テーマの設計メモは `docs/plan-*.md`（一覧は `docs/README.md`）にあります。
 
 > **Ver 0.70（2026-12-14）で大型アプデを始めました。** メインは「焼けた里を再建し、捕らわれた仲間を救い出す」育成・遠征型の忍者アクションに作り直し中です（設計は `docs/plan-core.md` と `docs/core/`）。
 > 伊賀1人・クナイ1本・狭い動きから始め、固定の領地「霞野」の難所で奥義の巻を取って動きを広げます。位・素材・宝箱と荷（隠れ家で預けるまで未確定）、鐘番・大盾などの役のある敵。

@@ -5,6 +5,13 @@ CLAUDE.md は「今の仕様と決まり」だけを書く。**変えた経緯�
 
 ---
 
+## Ver 0.94（2026-12-20）リポジトリ・URL・セーブの名前も「閃迅（senjin）」に
+
+作者「レポジトリとセーブデータも含めて直して」
+- リポジトリを nakamura-G/senku → nakamura-G/senjin に改名。公開のURLは https://nakamura-g.github.io/senjin/ になる（前のURLは開けなくなるので、ホーム画面のアプリは追加し直す）。
+- 保存の鍵 `senku-…`（save・core・mode・char・look・eco・raid・gfx）を `senjin-…` に。起動の最初に、新しい鍵が無ければ前の鍵の中身を写す（セーブは消えない。同じ github.io の中なのでURLが変わっても読める。古い方は念のため残す）。
+- キャッシュ名 `senjin-vNN`、陰影の印 `SENJIN_TOON`。
+
 ## Ver 0.93（2026-12-20）名前を「閃迅（せんじん）」に
 
 作者「このゲームの名前を閃迅（せんじん）にします。pj名などすべての名称を閃迅に統一してください。」

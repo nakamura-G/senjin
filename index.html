@@ -86,7 +86,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）。共通の武器（クナイ／手裏剣：3枚が敵の方へ少し曲がって飛び貫通／鉤縄：刺さった所へ引っ張られる）と、キャラごとの専用武器から選ぶ。伊賀＝風魔手裏剣（前へ飛んで戻る、行きと帰りで当たる）・千本（「投」を押している間、細い針を連射。3秒撃てて、撃ち切ると2秒待つ）・目潰し（約10m先で割れ、半径4mの敵が5秒目が見えない。仲間を呼べず、どこから斬っても不意打ち。10秒待ち）／甲賀＝爆符（ワープ不可。3枚まで仕掛け、敵に当たるか「起」で爆発）・焙烙玉（転がって待ち、敵が触れるか「起」で爆ぜる）・撒菱（踏んだ敵が転ぶ）／くノ一＝吹き矢（気づかれずに眠らせる）・煙玉（煙の中は敵から見えない）・毒針（少しずつ体力が減り、仲間を呼ばない）／鷹匠＝半弓・投網（半径3mの敵を4秒止め、空の敵を落とす）・鏑矢（音で敵を呼ぶ。見張りも持ち場を離れる）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 0.93</p></div>
+</div><p id="ver">Ver 0.94</p></div>
+<script>try{['save','core','mode','char','look','eco','raid','gfx'].forEach(k=>{const o=localStorage.getItem('senku-'+k);if(o!==null&&localStorage.getItem('senjin-'+k)===null)localStorage.setItem('senjin-'+k,o)})}catch(e){}</script>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -489,8 +490,8 @@ body.hiding #pad,body.hiding #joy,body.peeking #pad,body.donning #pad,body.donni
 if(!window.THREE)__err('3Dライブラリを読み込めませんでした。ネット接続を確認して再読み込みしてください。');
 try{
 const V=THREE.Vector3,TAU=Math.PI*2,AX=['x','y','z'],$=id=>document.getElementById(id);
-// 遊びの切り替え：メイン（新しいセーブ senku-core。焼けた里から霞野へ）／旧い遊び（今までのセーブ senku-save。メニューのデバッグから）
-const CORE=(()=>{try{return localStorage.getItem('senku-mode')!=='old'}catch(_){return true}})();
+// 遊びの切り替え：メイン（新しいセーブ senjin-core。焼けた里から霞野へ）／旧い遊び（今までのセーブ senjin-save。メニューのデバッグから）
+const CORE=(()=>{try{return localStorage.getItem('senjin-mode')!=='old'}catch(_){return true}})();
 // 移動の技（奥義の巻で覚える。旧い遊びでは全部使える）：kabe 壁／ni 二の苦無／tengu 天狗／tako 凧／mizu 水蜘蛛／kagi 鉤縄／san 三の苦無／kaze 風読み
 const SK=k=>!CORE||!!(save.core.sk[k]||save.core.all)||!!(run&&run.mode==='raid');
 const kCap=()=>CORE?1+(SK('ni')?1:0)+(SK('san')?1:0):3;
@@ -692,11 +693,11 @@ function buildStage(T,seed){let res=null,tries=0;
 // ---- player
 const mDark=new THREE.MeshStandardMaterial({color:0x1b2230,roughness:.6}),mAcc=new THREE.MeshStandardMaterial({color:0xff5a36,emissive:0x5a1400,roughness:.5});
 const pl=new THREE.Group(),tail={rotation:{x:0}};
-let charKey='iga',charLook=0;try{const k=localStorage.getItem('senku-char');if(NinjaRig.DEFS[k])charKey=k;charLook=+(localStorage.getItem('senku-look')||0)||0}catch(_){}
+let charKey='iga',charLook=0;try{const k=localStorage.getItem('senjin-char');if(NinjaRig.DEFS[k])charKey=k;charLook=+(localStorage.getItem('senjin-look')||0)||0}catch(_){}
 const charTag=k=>{const d=NinjaRig.DEFS[k];return d.looks?(d.looks[charLook]||d.looks[0]).tag:d.tag};
 const lookOwned=(k,i)=>{const L=NinjaRig.DEFS[k].looks;return !L||!L[i]||!L[i].gacha||(save.looks.includes(k+':'+i))};
 let rig=NinjaRig.build(charKey,charLook);pl.add(rig.root);scene.add(rig.chainGroup);
-function setChar(k,look){if(!NinjaRig.DEFS[k])return;if(CORE&&!save.core.chars.includes(k)){if(k===charKey)k='iga';else{$('ctag').textContent='まだ助け出していない仲間。霞野のどこかに捕らわれている';return}}if(look!=null)charLook=look;else if(k!==charKey)charLook=0;charKey=k;rig.dispose();rig=NinjaRig.build(k,charLook);pl.add(rig.root);scene.add(rig.chainGroup);try{localStorage.setItem('senku-char',k);localStorage.setItem('senku-look',charLook)}catch(_){}
+function setChar(k,look){if(!NinjaRig.DEFS[k])return;if(CORE&&!save.core.chars.includes(k)){if(k===charKey)k='iga';else{$('ctag').textContent='まだ助け出していない仲間。霞野のどこかに捕らわれている';return}}if(look!=null)charLook=look;else if(k!==charKey)charLook=0;charKey=k;rig.dispose();rig=NinjaRig.build(k,charLook);pl.add(rig.root);scene.add(rig.chainGroup);try{localStorage.setItem('senjin-char',k);localStorage.setItem('senjin-look',charLook)}catch(_){}
  document.querySelectorAll('#chars button,#mChars button').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===k));$('ctag').textContent=charTag(k);showT=0;const J=JUTSU[k];if(J)$('bJutsu').textContent=J.ic;charChanged(k)}
 const kite=new THREE.Group(),kiteRoot=new THREE.Group();
 {const sh=new THREE.Shape();sh.moveTo(0,1.1);sh.lineTo(.85,0);sh.lineTo(0,-1.25);sh.lineTo(-.85,0);sh.closePath();
@@ -1603,7 +1604,7 @@ function upBtn(id,fn){const b=$(id);let pid=null;b.addEventListener('pointerdown
 upBtn('bTalk',()=>talk());upBtn('bTalk2',()=>{if(ysk&&ysk.alt&&state==='play')yskTalk(ysk.alt)});
 
 // ---- save (端末内): 小判, 鍛冶の強化, 持ち物, 隠し小判, 記録
-const SAVE_KEY=CORE?'senku-core':'senku-save';
+const SAVE_KEY=CORE?'senjin-core':'senjin-save';
 const save={pend:0,story:{},koban:0,up:{kunai:0,blade:0,armor:0,bomb:0},items:{doll:0,copy:0},coins:[],st:{runs:0,clears:0,best:0,earned:0},board:0,onsen:false,looks:[],maki:{own:[],eq:[],seal:[]},weap:['kunai','hook','shuri','kama'],wv:0,kuni:{open:[],lords:0},sora:{clears:0,best:0},
  core:{lv:1,xp:0,sk:{},mats:{},chin:{},okugi:[],chars:['iga'],kr:0,haul:[],kasumi:{done:[],chest:[],boss:false},fallen:[],mis:null}};
 // メインの新しいセーブ：武器はクナイと手裏剣だけ、国は霞野だけ
@@ -3419,7 +3420,7 @@ function raidTick(dt,rdt){const R=run.raid;$('bTalk').hidden=true;$('bTalk2').hi
    if(R.w%2===0){const p=P.pos.clone().add(new V(Math.sin(P.facing)*4,0,Math.cos(P.facing)*4)),A=ARENA-4;p.x=Math.max(-A,Math.min(A,p.x));p.z=Math.max(-A,Math.min(A,p.z));p.y=groundY(p.clone().setY(Math.max(p.y,0)+1));dropFuda(p,`第${R.w}波を越えた`);banner(`第${R.w}波を越えた　札箱が落ちた`)}}}
  if(run.over){run.endT-=rdt;if(run.endT<=0){raidEnd(false);return}}updSeal(dt);
  $('wv').textContent=`乱戦　第${R.w}波　残り${alive.length+R.q.length}　撃破${R.kills}`}
-function raidEnd(quit){const R=run.raid,T=R.t;let S={};try{S=JSON.parse(localStorage.getItem('senku-raid')||'{}')}catch(_){}const nb=R.w>(S.w||0)||R.w===(S.w||0)&&R.kills>(S.k||0);if(nb){S.w=R.w;S.k=R.kills}S.runs=(S.runs||0)+1;try{localStorage.setItem('senku-raid',JSON.stringify(S))}catch(_){}
+function raidEnd(quit){const R=run.raid,T=R.t;let S={};try{S=JSON.parse(localStorage.getItem('senjin-raid')||'{}')}catch(_){}const nb=R.w>(S.w||0)||R.w===(S.w||0)&&R.kills>(S.k||0);if(nb){S.w=R.w;S.k=R.kills}S.runs=(S.runs||0)+1;try{localStorage.setItem('senjin-raid',JSON.stringify(S))}catch(_){}
  run.ended=true;for(const e of enemies)if(e.g)scene.remove(e.g);enemies=[];orbs.forEach(o=>scene.remove(o.m));orbs.length=0;enterHub(false);
  openDlg('乱戦の結び',quit?'頭領「引き際も腕のうち」':'頭領「よく持ちこたえた」',[
   {name:`第${R.w}波まで${nb?'　（新しい記録）':''}`,desc:`撃破 ${R.kills}体（空中で ${R.air}体）　最大 ${R.best}連　一掃 ${R.sweeps}回　大目玉 ${R.boss}体　${fmtT(T)}<br>これまでの最高：第${S.w||0}波・${S.k||0}体`},
@@ -3725,10 +3726,10 @@ $('dGod').addEventListener('click',()=>{godMode=!godMode;$('dGod').setAttribute(
 // 画質（gfx.js）とfps表示
 function gfxUI(){for(const b of $('mGfx').children)b.setAttribute('aria-checked',b.dataset.q===Gfx.q)}gfxUI();
 for(const b of $('mGfx').children)b.addEventListener('click',()=>{Gfx.setQ(b.dataset.q);gfxUI();fitView()});
-// 省電力：30fpsに抑える（描くのを1回おきに）。senku-eco
-let eco=false;try{eco=localStorage.getItem('senku-eco')==='1'}catch(e){}
+// 省電力：30fpsに抑える（描くのを1回おきに）。senjin-eco
+let eco=false;try{eco=localStorage.getItem('senjin-eco')==='1'}catch(e){}
 function ecoUI(){Gfx.capped=eco;for(const b of $('mEco').children)b.setAttribute('aria-checked',(b.dataset.e==='1')===eco)}ecoUI();
-for(const b of $('mEco').children)b.addEventListener('click',()=>{eco=b.dataset.e==='1';try{localStorage.setItem('senku-eco',eco?'1':'0')}catch(e){}ecoUI()});
+for(const b of $('mEco').children)b.addEventListener('click',()=>{eco=b.dataset.e==='1';try{localStorage.setItem('senjin-eco',eco?'1':'0')}catch(e){}ecoUI()});
 // 影は1フレームおきに描き直す（静かな物が多いので見た目はほぼ同じで、描く量が減る）
 renderer.shadowMap.autoUpdate=false;let shN=0,ecoLast=0;
 let fpsOn=false,fpsT=0;$('dFps').addEventListener('click',()=>{fpsOn=!fpsOn;$('dFps').setAttribute('aria-pressed',fpsOn);$('fps').hidden=!fpsOn});
@@ -3737,7 +3738,7 @@ $('dWave').addEventListener('click',()=>{for(const e of enemies)if(!e.dead&&(!ku
 $('dSkip').addEventListener('click',()=>{if(!run||kuni)return;$('menu').hidden=true;state='play';last=performance.now();stageClear()});
 $('mAbort').addEventListener('click',()=>{if(!run)return;$('menu').hidden=true;state='play';if(run.mode==='raid')raidEnd(true);else if(run.mugen)mugenEnd('quit');else if(run.coreKeep)fieldEnd('quit');else if(run.mode==='field')fieldEnd(CORE?'quit':'home');else if(run.mode==='sora'||run.shiro)skyEnd('home');else if(run.mode==='yashiki')yskEnd('quit');else runEnd(false)});
 $('dMode').textContent=CORE?'旧い遊び（前の国々）へ切り替え':'メイン（焼けた里）へ切り替え';
-$('dMode').addEventListener('click',()=>{try{localStorage.setItem('senku-mode',CORE?'old':'core')}catch(_){}location.reload()});
+$('dMode').addEventListener('click',()=>{try{localStorage.setItem('senjin-mode',CORE?'old':'core')}catch(_){}location.reload()});
 $('dGearAll').addEventListener('click',()=>{if(!CORE)return;const S=save.core,have=new Set(S.gear.map(g=>g.w));let n=0;for(const w of Object.keys(GW))if(!have.has(w)){const g=makeGear(w,1,true);g.nw=1;S.gear.push(g);n++}if(!n)return;saveNow();gearApply();$('mSeed').textContent=`武器を${n}つ得た（★1）`});
 $('dSkAll').addEventListener('click',()=>{if(!CORE)return;for(const k of Object.keys(OKUGI)){if(!save.core.sk[k]){save.core.sk[k]=true;save.core.okugi.push(k)}}applyUpgrades();saveNow();if(kuni&&kuni.okugi){for(const o of kuni.okugi)scene.remove(o.root);kuni.okugi.length=0}$('mSeed').textContent='移動の奥義を全部覚えた'});
 $('dMugen').addEventListener('click',()=>{if(!CORE)return;$('menu').hidden=true;state='play';last=performance.now();if(run&&run.mugen&&ysk&&ysk.mu){if(!ysk.objDone)mugenObj();mugenNext()}else if(!run)goMugen(0)});

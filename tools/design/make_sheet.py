@@ -1,6 +1,6 @@
 """2D character design sheets (front view SVG drawn by code).
 Writes docs/design/characters.html: the final designs at about 5 heads, then every variant at 4 heads.
-Open it on the phone at https://nakamura-g.github.io/senku/docs/design/characters.html after pushing.
+Open it on the phone at https://nakamura-g.github.io/senjin/docs/design/characters.html after pushing.
 Run: python3 tools/design/make_sheet.py   (edit variants.py to add or change designs; gen2.py draws them)"""
 import os, sys, re
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)

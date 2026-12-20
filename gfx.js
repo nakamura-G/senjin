@@ -1,12 +1,12 @@
 // 閃迅 — 見た目の仕上げ（アニメ調の陰影・輪郭線・後処理・画質設定）。ゲームの中身には触らない。
 // 読み込み順：three.min.js の直後（chars.js / foes.js が Gfx.toonize / Gfx.outline を使う）。
-//   Gfx.q              … 画質 'hi' | 'mid' | 'lo'（localStorage 'senku-gfx'）
+//   Gfx.q              … 画質 'hi' | 'mid' | 'lo'（localStorage 'senjin-gfx'）
 //   Gfx.toonize(mat)   … キャラ・敵の材質をアニメ調（くっきり2段の陰影＋縁の光）に
 //   Gfx.outline(root)  … root 以下のメッシュに輪郭線（裏返しの殻）を付ける
 //   Gfx.init(renderer) / Gfx.render(renderer, scene, camera) / Gfx.setQ(q) / Gfx.perf(dt)
 (function () {
   const T = THREE;
-  const KEY = 'senku-gfx';
+  const KEY = 'senjin-gfx';
   let q = 'mid'; try { const s = localStorage.getItem(KEY); if (s === 'hi' || s === 'mid' || s === 'lo') q = s; } catch (e) { }
   const Q = {
     hi: { pr: 1.75, post: true, msaa: true, shadow: 2048, line: true },
@@ -14,11 +14,11 @@
     lo: { pr: 1.25, post: false, msaa: false, shadow: 1024, line: false }
   };
 
-  // ---- 1. 陰影：太陽・点光源の当たり方を、背景はやわらかく回り込ませ、キャラ（SENKU_TOON）はくっきり2段に
+  // ---- 1. 陰影：太陽・点光源の当たり方を、背景はやわらかく回り込ませ、キャラ（SENJIN_TOON）はくっきり2段に
   T.ShaderChunk.lights_physical_pars_fragment = T.ShaderChunk.lights_physical_pars_fragment.replace(
     'float dotNL = saturate( dot( geometry.normal, directLight.direction ) );',
     `float dNL = dot( geometry.normal, directLight.direction );
-	#ifdef SENKU_TOON
+	#ifdef SENJIN_TOON
 		float dotNL = smoothstep( 0.0, 0.07, dNL ) * 0.88 + saturate( dNL ) * 0.12;
 	#else
 		float dotNL = saturate( dNL * 0.78 + 0.22 ) * smoothstep( -0.22, 0.12, dNL );
@@ -31,7 +31,7 @@
   function rimCompile(sh) { sh.fragmentShader = sh.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', RIM); }
   function toonize(m) {
     if (!m || !m.isMeshStandardMaterial || m.userData.toon) return m;
-    m.userData.toon = true; m.defines = Object.assign({}, m.defines, { SENKU_TOON: '' });
+    m.userData.toon = true; m.defines = Object.assign({}, m.defines, { SENJIN_TOON: '' });
     m.roughness = Math.max(m.roughness, .72); m.metalness = Math.min(m.metalness, .35);
     m.onBeforeCompile = rimCompile; return m;
   }

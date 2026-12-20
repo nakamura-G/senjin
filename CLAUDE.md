@@ -10,13 +10,13 @@
 - 作者は日本人。**返答は日本語**で、短く、結論から。専門用語は言い換えるか一言で説明する。
 - 作者は**iPhoneのみ**で遊ぶ・確認する（PCはWindows、Macなし）。操作は**タッチだけ**で成立させる（キーボードはデバッグ用）。
 - **横画面専用**。縦向きでは「横向きにしてください」の画面で止める。
-- 公開先は **GitHub Pages**：https://nakamura-g.github.io/senku/ （リポジトリ nakamura-G/senku、`main` ブランチのルート）。
+- 公開先は **GitHub Pages**：https://nakamura-g.github.io/senjin/ （リポジトリ nakamura-G/senjin、`main` ブランチのルート）。
   作者はホーム画面に追加したWebアプリを**タスクキルして開き直す**だけで更新を受け取る。この流れを壊さないこと。
 - 作業は `main` に直接コミットしてプッシュしてよい。コミットの作者は `nakamura-G <nakamura-G@users.noreply.github.com>`。
 - claude.ai のArtifact（作品ページ）版は**使わない・更新しない**。
 - デザイン判断は任されている（「良いと思う方向に」）。ただし大きな見た目の変更は、実装前に案を見せる。
 - 報告で docs/ideas.md（や他の資料）に触れるときは、**どの節のどの項目か（例「ideas.md 1r の末尾『作者の意見（4回目）』」）と、その中身の要約**を書く。ファイル名だけでは作者が見つけられない。
-- ゲームの名前は**閃迅（せんじん）**。公開のURL・リポジトリ名・保存の鍵（`senku-…`）・キャッシュ名は `senku` のまま（変えるとホーム画面のアプリとセーブが壊れる）。
+- ゲームの名前は**閃迅（せんじん）**。リポジトリ・公開のURL・保存の鍵（`senjin-…`）・キャッシュ名も `senjin`。前の `senku-…` の保存は起動の最初（index.html の `<head>` の小さなスクリプト）で `senjin-…` へ写す（新しい方が無い時だけ。古い方は消さない）。
 - このゲームはネットに一切頼らずに動くこと（ライブラリもフォントも同梱。フォントは `fonts/` の日本語4書体）。
 
 ## トークン節約ルール
@@ -31,7 +31,7 @@
 ## 毎回の手順（ゲームを変えてプッシュする前に必ず）
 
 1. `index.html` の `Ver x.y` を上げる（タイトル画面右下に表示。作者はこれで更新を確認する）。
-2. `sw.js` の `VERSION = 'senku-vNN'` を1つ上げる（上げ忘れると古い版が残る）。
+2. `sw.js` の `VERSION = 'senjin-vNN'` を1つ上げる（上げ忘れると古い版が残る）。
 3. 構文チェック：`node --check chars.js`（ほかの .js も）、`index.html` 内のメインスクリプトも（`python3 -c` で `<script>` を抜き出して `node --check`）。数秒。
 4. 起動の確認：`python3 tools/shot.py '[["click","#go"],["wait",800]]'` で最後に `error box: none`（約15秒。宣言前の `let` など、起動しなくなる誤りを拾う）。見た目や動きを変えたら、同じ shot.py でスクリーンショットを撮って目で確認する（本物の three.js で描画するので THREE の使い方の誤りも見つかる）。
 5. docs/changelog.md に版の項目を足す（何を・なぜ）。新しい案・やめた案は docs/ideas.md へ。このファイルは仕様が変わった所だけ書き換える（経緯は書かない）。
@@ -73,7 +73,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `yashiki.js` … 屋敷の生成。`YashikiMap.build(ctx,{seed,kind,lv,plan})`。部屋・階段・屋根（`ctx.R`）・庭・塀・門、襖・どんでん返し・隠れ場所・行灯・見張り・道（`nav`）を返す。`plan:'shiro'` は天梯の天守の中（5階、`info.floorOf` の段の高さも別）。`plan:'mugen'`（`ku`＝区画）は無間城の1区画（`planMugen`・`mugenExtras`・`furnishMugen`・`guardsMugen`、返すのは `info.mugen`）。`plan:'mshiro'`（`fi`＝区画の中の階）は無間城・城の層の1階（`MFLOORS`＝間取り3つのデータ、`planMShiro`・`furnishMShiro`・`guardsMShiro`）。階段の段は1つの当たりの箱（`NB`）。調査は docs/plan-yashiki.md。
 - `foes.js` … 人型の敵（足軽・侍・役人・弓兵・見張り・鐘番（光る鐘と撞木）・大盾（大きな木の盾）・焙烙担ぎ（背中の壺）・鉄砲足軽（火縄銃）・伝令（母衣）・煙使い（腰の壺）・鎖網使い（回す鎖網）・犬使い（引き綱）・火矢櫓の弓兵（矢筒）・敵の忍・上忍）、猟犬（`dog()`、四つ足）、空の敵（凧忍・式神・鬼火）、城主（6種）・侍大将の赤熊（`akakuma`）・鈴蘭（`suzuran`）・城主の鬼灯玄蕃（`genba`）。部位ごとに頂点色で1メッシュ。`Foes.build(type)`。
 - `chars.js` … 4キャラの関節つき3Dモデルと手続き的アニメーション。`window.NinjaRig.build(key, look)` → `rig.update(dt, state)` / `rig.play(action)`。
-- `gfx.js` … 見た目の仕上げ（`three.min.js` の直後に読む）。`Gfx.toonize(mat)`（キャラ・敵の2段の陰影＋縁の光、`SENKU_TOON`）、`Gfx.outline(root)`（輪郭線＝裏返しの殻）、`Gfx.render`（後処理：ブルーム・色調整・周辺減光、MSAA）、画質 `Gfx.q`／`Gfx.setQ`（`senku-gfx`）、`Gfx.perf`（自動で画質を下げる）。
+- `gfx.js` … 見た目の仕上げ（`three.min.js` の直後に読む）。`Gfx.toonize(mat)`（キャラ・敵の2段の陰影＋縁の光、`SENJIN_TOON`）、`Gfx.outline(root)`（輪郭線＝裏返しの殻）、`Gfx.render`（後処理：ブルーム・色調整・周辺減光、MSAA）、画質 `Gfx.q`／`Gfx.setQ`（`senjin-gfx`）、`Gfx.perf`（自動で画質を下げる）。
   背景の陰影は `lights_physical_pars_fragment` を差し替えて全体に効かせている。計画は docs/plan-graphics.md。
 - `art/` … 手続き的モデリング（画像なし・頂点色）。`kit.js`＝道具（`ArtKit`：rbox・lathe・tube・blob・roof（寄棟 `hip`）・`builder`）、`nature.js`＝木・岩・植え込み（`ArtNature`）、`arch.js`＝建物・小物（`ArtArch`：`house`・`hipRoof`・`gate`・`torii`・`stall`・`bridge` など）、`ninja.js`＝キャラの服と村人・鷹（`ArtNinja`、鷹は `hawk({fold})`・羽ばたき `hawkFlap`）。方針は docs/art-direction.md。
   里では sato.js が `ctx.art`（`artPut`）で置き、`artBake()` が材質×64m区画ごとに1メッシュへまとめる。当たり判定は見えない箱（`{ghost:true}`、隠れ身用に材質だけ持つ）。天梯の浮島・天守は sora.js が ArtKit で作る。国・屋敷・敵はまだ旧来の見た目。
@@ -85,7 +85,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `docs/` … 資料（一覧は docs/README.md）。`docs/concept-for-ai.md` は他のAIに相談するための説明で、仕様が大きく変わったら更新する。プレイ動画 `docs/media/gameplay.mp4` は `tools/record.py`（1/30秒ずつ時計を進めて撮る。台本はJSON）。
 - `tools/` … チェック用スクリプト（Playwright＋ヘッドレスChrome。`/usr/bin/google-chrome` がなければPlaywright同梱のChromium）。`No module named playwright` と出たら `pip install playwright`（ブラウザは入れ直さない）。
 
-## 操作と仕様（現在 Ver 0.93）
+## 操作と仕様（現在 Ver 0.94）
 
 画面：左側ドラッグ＝移動スティック（倒し具合で歩き／走り）、右側ドラッグ＝視点。右下にボタン群（右上の端が固有の技 `#bHawk`、甲賀だけ「替」の上に起爆 `#bBoom`（字は「爆」））、左に隠密の構えの列（`#lpad`：伏・隠）、右上「≡」でメニュー。
 登場直後の無敵（`P.inv`）は点滅しない。点滅するのは攻撃を受けたあとの無敵だけ（`P.blink`）。
@@ -164,7 +164,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 
 ### メイン（Ver 0.70〜、段1。設計は docs/plan-core.md・docs/core/）
 
-- **2つの遊び**：`CORE`（`localStorage` の `senku-mode` が `'old'` でなければ真）＝メイン。セーブは `senku-core`（`SAVE_KEY`）。`'old'` のときは前の遊び（下の「閃の里」「国」「屋敷」「旅」「天梯」）で、セーブは `senku-save`。切り替えはメニューのデバッグ（再読み込みする）。
+- **2つの遊び**：`CORE`（`localStorage` の `senjin-mode` が `'old'` でなければ真）＝メイン。セーブは `senjin-core`（`SAVE_KEY`）。`'old'` のときは前の遊び（下の「閃の里」「国」「屋敷」「旅」「天梯」）で、セーブは `senjin-save`。切り替えはメニューのデバッグ（再読み込みする）。
   メインのセーブは `save.core={lv,xp,sk,mats,chin,okugi,chars,kr,haul,kasumi,gear,scr,eq,fac,uid,mugen,mugen2}`。メインでは `save.weap=['kunai','shuri']`。行けるのは下の「道筋のあるステージ」と鬼灯の城下（`kasumi`）、無間城（試作）。`save.core.stage[鍵]`＝抜けたステージ。
 - **焼けた里**（`SatoMap.build({burnt:true,built})`、`THEMES.sato` を夕方・灰色に）：家は焼け跡（`ruin`：石の土台・炭の柱 `char`・崩れた壁・灰・煙 `info.smoke`）。頭領の屋敷・社・塔・大門・温泉は残る。屋台・幟・荷車・洗濯物は無し。
   大門の内側（z −46）に**本陣**（`honjin`、`panelHonjin`）：支度、施設を建てる、出陣（ステージを選ぶ `panelStages`）、位・覚えた奥義・素材・珍品・はじめの話（`STORY.core`）。頭領の屋敷で話しても本陣と同じ。村人3人は `TIPS_CORE`。仲間は `save.core.chars`（伊賀から。甲賀は赤柵砦、くノ一は別邸、鷹匠は天狗の峰で仲間になる。まだの者はタイトルで「？？？」、選べない）。
@@ -266,7 +266,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
   空：一つ目 `me`（回って撃つ）・膨れ魚 `fugu`（ふくらんで赤くなってから突っ込む、そのあと隙）・空鱏 `ei`（高く大きく回り、追う弾 `orbs` の `home` を2つ）・大玉 `tama`（大きな的、割れると半径10m・6ダメで巻き込み体力+2 `rdPop`）／地：跳ね達磨 `daru`（つぶれてから跳び、着地の衝撃は地面にいると痛い）・首長 `kubi`（首を縮めてから噛む、2ダメ、そのあと隙）・砲亀 `kame`（弧の弾 `pot`）、五波ごとに大目玉 `oome`（ボス。膨れ魚を呼ぶ。討つと残りも散る `rdBossDown`）。
 - 波（`rdWave`、出す順は `run.raid.q`、同時に26体まで、1波は24体分まで）：残りが2割を切るか40秒で次。2波ごとに札箱、波ごとに体力+1。体力の上限は12以上。敵の体力×(1＋0.07×(波−1))。
 - 倒すと（`rdKill`）術の待ち−0.5・分身−0.3、1.2秒に5体で「一掃！」。HUDは `乱戦 第N波 残り 撃破`。
-- 終わり（`raidEnd`：倒れる・メニューの「乱戦をやめる」）は里に戻って結びの画面。最高は `localStorage` の `senku-raid`。
+- 終わり（`raidEnd`：倒れる・メニューの「乱戦をやめる」）は里に戻って結びの画面。最高は `localStorage` の `senjin-raid`。
 
 ### 屋内のカメラ・明るさ（屋敷・天守・無間城）
 
@@ -318,7 +318,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - 見た目：材質は単色（`MSM`）か手続き的テクスチャ（`natTex`：草・土・石畳・漆喰・瓦・板・岩。画像ファイルなし、4mで1周）。色は sRGB→リニア変換（しないと白っぽく飛ぶ）。静的な物は材質ごとに1メッシュ（`realize`）。床・屋根は `HG.plane/disc/roof` の `userData.wuv` で世界座標からUV。
   山は飾り（`mtnGeo`）＋見えない壁、遠景の山並み（`farM`、`tintFar`）、雲はシェーダーのfbm、草・花は `scatterGrass`（InstancedMesh）。
 - 小判（地図には落ちていない）：撃破3+★、各地突破20+10×地、城主150、達成100、合計×報酬倍率（★）。倒れても稼いだ分はもらえる。
-- セーブは localStorage の `senku-save`（メインは `senku-core`。デバッグに「小判+1000」「セーブを消す」）。
+- セーブは localStorage の `senjin-save`（メインは `senjin-core`。デバッグに「小判+1000」「セーブを消す」）。
 
 ### 国（セミオープンの野。メインの進行）
 
@@ -401,7 +401,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 
 - 目標は原神寄りのアニメ調（作者）。キャラ・敵は2段の陰影＋縁の光＋輪郭線、背景はやわらかい陰影、後処理で光のにじみ・色調整。
 - 画質（メニュー）：高＝解像度1.75倍・後処理・MSAA・影2048／中＝1.4倍・後処理・MSAA・影1024／低＝1.25倍・後処理なし・輪郭線なし。**既定は中**。遊んでいて8秒続けて40fps未満なら1段下げて知らせる（30fpsのときはしない）。
-- 省電力（メニュー、`eco`・`senku-eco`）：30fps（描くのを1回おき）。影は普段1フレームおきに描き直す（`shadowMap.autoUpdate=false`、`shN`）。
+- 省電力（メニュー、`eco`・`senjin-eco`）：30fps（描くのを1回おき）。影は普段1フレームおきに描き直す（`shadowMap.autoUpdate=false`、`shN`）。
 - 草は光の計算をしない（`MeshBasicMaterial`、根元→先の明るさ、`grassLit`）。斬撃は `slashTex`（三日月）、当たりは `hitFlash`。
 - 輪郭線は細い物（最小の厚み1.2cm未満）・半透明・加算・揺れものに付けない。新しく作るキャラ・敵の部品もこの決まりで自動に付く。
 
@@ -422,7 +422,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
   焦げ茶の髪：前髪は少し横で分けた先の尖った房（`lockGeo`＝点の列に沿った房）で、あいだから額が見える。顔の横に顎の下まで垂れる房、高いポニーテール（丸い揺れもの）を紅の紐で結び、結び目に跳ねた房。
   紅の襟巻き（前に端を垂らし、後ろの端は揺れもの）、袖なしの花柄の上衣（`flor`＝位置で決まる型染めの斑）、紅の帯の上に縄の帯を二重に巻いて前で結ぶ、腰に生成りの巾着。
   二の腕に離れた袖（腕抜き、上端に紅の紐）、焦げ茶の手甲（指が出る）。たっぷりした袴（膝下でふくらみ、ふくらはぎで紅の紐で絞る）、腰から前後に柄の布・脇に紅の布（脚の関節に付けるので脚と一緒に動く）、焦げ茶の脚絆（足首に紅の紐）、草鞋。背中に二刀の小太刀。
-  着物は `DEFS.kuno.looks` の3種（宵藍＝紫紺と紅・既定／紅椿＝黒と深紅と金・椿の髪飾り／若竹＝青竹色と生成りと橙）＋福引きの色違い。`cloth`＝上衣、`cloth2`＝袴、`accent`＝帯・襟巻き・紐、`kwrap`＝手甲と脚絆、`pat`・`pat2`＝柄の色。呉服屋で選び、`localStorage` の `senku-look` に保存。
+  着物は `DEFS.kuno.looks` の3種（宵藍＝紫紺と紅・既定／紅椿＝黒と深紅と金・椿の髪飾り／若竹＝青竹色と生成りと橙）＋福引きの色違い。`cloth`＝上衣、`cloth2`＝袴、`accent`＝帯・襟巻き・紐、`kwrap`＝手甲と脚絆、`pat`・`pat2`＝柄の色。呉服屋で選び、`localStorage` の `senjin-look` に保存。
 - 鷹匠（笠と蓑）：笠（裏も藁）と顎の下を通る顎紐、蓑、口布、左の籠手に鷹（鷹を呼ぶと籠手の鷹は消える）。男。
 
 デザインの決定稿（2D）は claude.ai のデザインキャンバス「閃迅 キャラデザ案」の「決定稿」ボード。
@@ -430,7 +430,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 ### キャラデザの進め方（2Dの案出し）
 
 - 正面図はコードで描く：`tools/design/gen2.py`（描画）、`tools/design/variants.py`（各案の配色・髪型・装備）。
-- `python3 tools/design/make_sheet.py` で `docs/design/characters.html`（決定稿＋全案の一覧）を作る。作者は https://nakamura-g.github.io/senku/docs/design/characters.html で見る。
+- `python3 tools/design/make_sheet.py` で `docs/design/characters.html`（決定稿＋全案の一覧）を作る。作者は https://nakamura-g.github.io/senjin/docs/design/characters.html で見る。
   新しい案は variants.py に追加して一覧を作り直し、作者に選んでもらってから3D（chars.js）に反映する。見せる前にヘッドレスChromeで撮って自分でも確認する。
 - 3Dの見た目は `tools/shot.py` か、chars.js の4人を並べて撮って確認する。
 
