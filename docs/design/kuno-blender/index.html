@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>くノ一 試作（Blender）</title>
+<style>
+html,body{margin:0;height:100%;background:#cfc8bb;overflow:hidden;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;color:#2a2230}
+canvas{display:block;touch-action:none}
+#ui{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 8px}
+#ui button{font:inherit;font-size:15px;padding:8px 12px;border:1px solid #6b5a52;background:#f4eee2;color:#2a2230;border-radius:6px}
+#ui button.on{background:#a8283a;color:#fff;border-color:#a8283a}
+#hd{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));font-size:18px;letter-spacing:.1em}
+#hd small{display:block;font-size:12px;opacity:.7;letter-spacing:0}
+#err{position:fixed;top:40px;left:10px;color:#a00;font:12px monospace;white-space:pre}
+body.shot #ui,body.shot #hd{display:none}
+</style>
+</head>
+<body>
+<div id="hd">くノ一　試作<small>Blenderで作成・ゲームと同じ three.js で描画　指で回す／つまんで拡大</small></div>
+<div id="ui">
+<button data-v="front">正面</button><button data-v="q">斜め</button><button data-v="side">横</button><button data-v="back">後ろ</button><button data-v="face">顔</button><button id="spin">回す</button>
+</div>
+<div id="err"></div>
+<script src="../../../three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="OrbitControls.js"></script>
+<script>
+try{
+const q=new URLSearchParams(location.search);
+if(q.has('shot'))document.body.classList.add('shot');
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(innerWidth,innerHeight);R.setClearColor(0xcfc8bb);
+document.body.appendChild(R.domElement);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(24,innerWidth/innerHeight,0.05,50);
+const O=new THREE.OrbitControls(C,R.domElement);O.enableDamping=true;O.enablePan=false;O.minDistance=0.5;O.maxDistance=9;
+// 床の影
+{const g=new THREE.CircleGeometry(0.42,48);const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,
+ vertexShader:'varying vec2 u;void main(){u=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'varying vec2 u;void main(){float d=length(u)/0.42;gl_FragColor=vec4(0.2,0.15,0.18,0.35*(1.-smoothstep(0.2,1.,d)));}'});
+ const s=new THREE.Mesh(g,m);s.rotation.x=-Math.PI/2;s.position.y=0.001;S.add(s);}
+// 2段の陰影＋縁の光＋髪のつや。光はカメラに対して左上前から
+const LV=new THREE.Vector3(-0.45,0.65,0.62).normalize();
+const VS=`varying vec3 vN;varying vec3 vV;varying vec2 vU;
+void main(){vU=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vV=-mv.xyz;vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*mv;}`;
+const FS=`uniform vec3 col;uniform sampler2D map;uniform float useMap;uniform vec3 shade;uniform vec3 L;uniform float soft;uniform float spec;uniform float rimK;
+varying vec3 vN;varying vec3 vV;varying vec2 vU;
+void main(){vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(vV);
+vec3 b=col;if(useMap>0.5)b*=texture2D(map,vU).rgb;
+float nl=dot(N,L);float lit=smoothstep(-0.02-soft*0.4,0.06+soft*0.4,nl);lit=mix(lit,1.,soft*0.6);
+vec3 c=b*mix(shade,vec3(1.),lit);
+float rim=pow(1.-max(dot(N,V),0.),3.5);c+=b*rim*rimK*(0.4+0.6*lit);
+if(spec>0.){vec3 H=normalize(L+V);float s=smoothstep(0.93,0.96,dot(N,H));c+=vec3(1.,0.9,0.85)*s*spec;}
+gl_FragColor=vec4(c,1.);}`;
+const OVS=`uniform float w;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);mv.xyz+=n*w*(-mv.z);gl_Position=projectionMatrix*mv;}`;
+const OFS=`uniform vec3 oc;void main(){gl_FragColor=vec4(oc,1.);}`;
+// 材質ごとの決まり：影の色・やわらかさ・つや・輪郭線の色と太さ
+const KIND={
+ face:{shade:[0.97,0.80,0.76],soft:0.85,ol:[0.45,0.25,0.22],ow:0.0012},
+ skin:{shade:[0.93,0.74,0.72],soft:0.3,ol:[0.45,0.25,0.22],ow:0.0016},
+ hair:{shade:[0.62,0.55,0.66],soft:0,spec:0.12,ol:[0.16,0.08,0.07],ow:0.0016},
+ red:{shade:[0.70,0.52,0.62]},red2:{shade:[0.70,0.52,0.62],ow:0},
+ vest:{shade:[0.66,0.62,0.80]},panel:{shade:[0.66,0.62,0.80],ow:0},hakama:{shade:[0.66,0.62,0.80]},
+ collar:{shade:[0.7,0.66,0.8]},
+ gold:{shade:[0.7,0.6,0.5],spec:0.6},lacquer:{shade:[0.7,0.65,0.75],spec:0.5,rimK:0.5},
+};
+function srgb(c){return c.clone().convertLinearToSRGB();}
+new THREE.GLTFLoader().load('kuno.glb?'+Date.now(),g=>{
+ const root=g.scene,ms=[];root.traverse(o=>{if(o.isMesh)ms.push(o);});const only=q.get('only');ms.forEach(o=>{if(only&&!only.split(',').includes(o.name)){o.visible=false;return;}
+  const sm=o.material,k=KIND[sm.name]||{},m0=sm.map;
+  if(m0){m0.encoding=THREE.LinearEncoding;m0.needsUpdate=true;}
+  const u={col:{value:srgb(sm.color)},map:{value:m0||null},useMap:{value:m0?1:0},shade:{value:new THREE.Color(...(k.shade||[0.7,0.62,0.72]))},
+   L:{value:LV},soft:{value:k.soft||0},spec:{value:k.spec||0},rimK:{value:k.rimK!=null?k.rimK:0.25}};
+  if(m0)u.col.value=new THREE.Color(1,1,1);
+  o.material=new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS,side:THREE.DoubleSide});
+  const ow=k.ow!=null?k.ow:0.0018;
+  if(ow>0){const om=new THREE.ShaderMaterial({uniforms:{w:{value:ow},oc:{value:new THREE.Color(...(k.ol||[0.12,0.09,0.13]))}},vertexShader:OVS,fragmentShader:OFS,side:THREE.BackSide});
+   const ol=new THREE.Mesh(o.geometry,om);o.add(ol);}
+ });
+ S.add(root);setView(q.get('v')||'q',true);window.__ready=1;
+},undefined,e=>{document.getElementById('err').textContent='読み込み失敗 '+e;});
+const VIEWS={front:[0,0.86,4.2,0.86],q:[-0.62,0.86,4.1,0.86],side:[-1.5708,0.86,4.2,0.86],back:[3.1416,0.86,4.2,0.86],face:[-0.3,1.47,0.85,1.46]};
+let spin=false;
+function setView(v,now){const [a,y,d,ty]=VIEWS[v];O.target.set(0,ty,0);C.position.set(Math.sin(a)*d,y+(v=='face'?0.02:0.05),Math.cos(a)*d);O.update();
+ document.querySelectorAll('#ui button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v==v));}
+window.setView=setView;
+document.querySelectorAll('#ui button[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+document.getElementById('spin').onclick=e=>{spin=!spin;O.autoRotate=spin;O.autoRotateSpeed=3;e.target.classList.toggle('on',spin);};
+function fit(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();}
+addEventListener('resize',fit);
+(function loop(){requestAnimationFrame(loop);O.update();R.render(S,C);})();
+}catch(e){document.getElementById('err').textContent=e.stack;}
+</script>
+</body>
+</html>
