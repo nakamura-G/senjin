@@ -1,4 +1,4 @@
-// 閃駆 — 閃の里 (the hub village). Hand-made layout, built through the helpers index.html passes in.
+// 閃迅 — 閃の里 (the hub village). Hand-made layout, built through the helpers index.html passes in.
 // Coordinates: y up, ground y=0, +z = north. The village is about 340m across (walls at ±170).
 // B(x0,x1,y0,y1,z0,z1,mat,opt) = solid box (collision), D(geo,mat,x,y,z,ry,sx,sy,sz) = scenery only.
 (function () {

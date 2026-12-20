@@ -1,4 +1,4 @@
-// 閃駆 — デザインした忍者の体。chars.js と同じ関節の名前・つながりに、関節ごとに1メッシュ（材質ごと）を着せる。
+// 閃迅 — デザインした忍者の体。chars.js と同じ関節の名前・つながりに、関節ごとに1メッシュ（材質ごと）を着せる。
 //   ArtNinja.dress(J, style, C, o)  … chars.js が使う。style＝iga|koga|kuno|taka|kage|tetsu、C＝色（palFrom(d) で作る）
 //   ArtNinja.build('kage'|'tetsu')  … 案のページ用（関節も作る）。前は +z、足元が y=0。
 //   ArtNinja.blade(kind, C, sheathed) … 忍刀・小太刀（握りは y<0、刃は +y）

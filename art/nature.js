@@ -1,4 +1,4 @@
-// 閃駆 — 自然物の造形（ArtNature）。種ごとに形が少しずつ違う。
+// 閃迅 — 自然物の造形（ArtNature）。種ごとに形が少しずつ違う。
 //   pine(seed) 松（雲のような葉の段・うねる幹）／ broad(seed, kind) 広葉樹 kind='green'|'maple'|'sakura'
 //   rock(seed) 苔むした岩 ／ tuft(seed) 草の株 ／ bush(seed) 低木 ／ bamboo(seed) 竹の株
 //   lod: 0＝近く（細かい）、1＝遠く（粗い）

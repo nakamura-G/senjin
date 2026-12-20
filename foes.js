@@ -1,4 +1,4 @@
-// 閃駆 — 敵（人型・空の敵・城主）. Light rigs: each body part is one mesh made by merging simple shapes with vertex colours,
+// 閃迅 — 敵（人型・空の敵・城主）. Light rigs: each body part is one mesh made by merging simple shapes with vertex colours,
 // so a soldier is about 6 draw calls. Foes.build(type) → { root, update(dt, st), mats, fall(t), dispose() }.
 //   root: placed at the feet, rotated by yaw. st = { mode, spd, t } with mode: idle / walk / run / wind / strike / aim / shoot /
 //   guard / stun / blind / sleep / hang / fly / dive / cast / slam / spin.

@@ -1,4 +1,4 @@
-// 閃駆 characters: jointed procedural rigs and procedural animation.
+// 閃迅 characters: jointed procedural rigs and procedural animation.
 // Each character is built from simple shapes on a joint hierarchy (no model files),
 // so it runs offline on the phone. NinjaRig.build(key) returns a rig with update(dt, state) and play(action).
 (function () {

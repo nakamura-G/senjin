@@ -4,11 +4,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="閃駆">
+<meta name="apple-mobile-web-app-title" content="閃迅">
 <meta name="theme-color" content="#0b1118">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>閃駆 試作</title>
+<title>閃迅 試作</title>
 <meta name="claude:search" content="スマホのタッチ操作で遊ぶ3Dアクションゲームの試作。クナイを投げてその位置へ瞬間移動し、空中と地上を高速で移動しながら浮遊する敵を斬る。霧のかかった灰色の柱と浮島のアリーナで、仮想スティックと円形ボタンで操作する。忍者アクション、テレポートアクション、空中戦。">
 <style>
 /* VOICE: 速さと鋭さ。余計な装飾なし、操作の邪魔をしない
@@ -52,7 +52,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
 </style>
 <div id="ov"><div class="in">
  <div class="lead">
-  <h1>閃<span>駆</span></h1>
+  <h1>閃<span>迅</span></h1>
   <p class="sub" id="sub">投げて、飛んで、斬る。里から任務の旅へ</p>
   <p id="stats" hidden></p>
   <p id="err" hidden></p>
@@ -86,7 +86,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）。共通の武器（クナイ／手裏剣：3枚が敵の方へ少し曲がって飛び貫通／鉤縄：刺さった所へ引っ張られる）と、キャラごとの専用武器から選ぶ。伊賀＝風魔手裏剣（前へ飛んで戻る、行きと帰りで当たる）・千本（「投」を押している間、細い針を連射。3秒撃てて、撃ち切ると2秒待つ）・目潰し（約10m先で割れ、半径4mの敵が5秒目が見えない。仲間を呼べず、どこから斬っても不意打ち。10秒待ち）／甲賀＝爆符（ワープ不可。3枚まで仕掛け、敵に当たるか「起」で爆発）・焙烙玉（転がって待ち、敵が触れるか「起」で爆ぜる）・撒菱（踏んだ敵が転ぶ）／くノ一＝吹き矢（気づかれずに眠らせる）・煙玉（煙の中は敵から見えない）・毒針（少しずつ体力が減り、仲間を呼ばない）／鷹匠＝半弓・投網（半径3mの敵を4秒止め、空の敵を落とす）・鏑矢（音で敵を呼ぶ。見張りも持ち場を離れる）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 0.92</p></div>
+</div><p id="ver">Ver 0.93</p></div>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
 <style>
@@ -469,7 +469,7 @@ body.hiding #pad,body.hiding #joy,body.peeking #pad,body.donning #pad,body.donni
     <div class="btn big" id="bAtk" style="left:178px;top:182px">斬<small>斬る</small></div>
   </div>
 </div>
-<div id="rotlock"><div><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="4" width="18" height="40" rx="4" fill="none" stroke="#eef2f6" stroke-width="3"/><circle cx="24" cy="38" r="2" fill="#ff5a36"/></svg><p>横向きにしてください</p><small>閃駆は横画面専用です</small></div></div>
+<div id="rotlock"><div><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="4" width="18" height="40" rx="4" fill="none" stroke="#eef2f6" stroke-width="3"/><circle cx="24" cy="38" r="2" fill="#ff5a36"/></svg><p>横向きにしてください</p><small>閃迅は横画面専用です</small></div></div>
 <canvas id="cv"></canvas>
 
 <script src="three.min.js"></script>
@@ -2305,7 +2305,7 @@ const TIPS=['飛んでいるクナイに、もう一度「投」を押すと空�
  '空中で「跳」を押すと凧で滑空できる。遠くの屋根へもひとっ飛びさ。','鷹匠なら鷹に掴まって空を飛べる。五重塔のてっぺんにも届くかもね。','池では仰向けで竹筒をくわえていれば、敵に見つからないらしい。',
  '鍛冶屋で鍛えたものは、倒れても失くならない。小判を貯めて通いなさい。',
  '温泉に浸かると、次の任務で体が丈夫になるんだって。','国の拠点は、見つからずに落とすと「隠密」で小判が多くもらえるそうだ。','見張りが法螺貝を吹く前に黙らせろ。仲間がわらわら集まってくるぞ。','侍は正面からの刀を弾く。後ろか上から斬るんだ。','国には上昇気流が立っているところがある。凧で乗れば、ぐんぐん昇れるよ。','国の隠れ家の焚き火で休めば、体力が戻るってさ。','見張りは上をあまり見ない。屋根や空から忍び寄るのが一番さ。','夜の国では見つかりにくい。篝火のそばは明るいから気をつけな。','空で敵を倒すと、もう一度跳べるんだ。空中で戦い続ける忍もいるとか。','おみくじは一日一回。大吉なら次の任務の小判が増えるよ。',
- 'ダッシュの最中は敵の弾が当たらない。危ないと思ったら「駆」！','急降下は空中で「技」。着地のときにまわりを吹き飛ばす。','爆符は仕掛けて待てる。敵が来たら「起」でドカン。'];
+ 'ダッシュの最中は敵の弾が当たらない。危ないと思ったら「駆」！','急降下は空中で「技」。着地のときにまわりを吹き飛ばす。','爆符は仕掛けて待てる。敵が来たら「爆」でドカン。'];
 const COLS=[0x8a3b3b,0x2f5d7c,0x5a6b3a,0x7a5a2a,0x6a3b7a,0x3b5a5a,0xa86a3a,0x4a4a6a];
 function villager(i,hat){if(window.ArtNinja&&ArtNinja.villager)return ArtNinja.villager(i|0,hat);const g=new THREE.Group(),c=COLS[i%COLS.length],body=new THREE.Mesh(new THREE.CylinderGeometry(.3,.5,1.3,10),MSM(c)),obi=new THREE.Mesh(new THREE.CylinderGeometry(.33,.36,.18,10),MSM(0xe8d8b0)),
  head=new THREE.Mesh(new THREE.SphereGeometry(.26,12,10),MSM(0xf0cfae)),hair=new THREE.Mesh(new THREE.SphereGeometry(.28,12,8,0,Math.PI*2,0,Math.PI/2),MSM(0x221a16));
@@ -2853,7 +2853,7 @@ const STORY={
  mmDone:{yama:'鎧の継ぎ目が分かった。岩鉄の守りは崩れる',take:'刀研ぎが刃風の剣の癖を教えてくれた',mizu:'奉行を失い、渦丸の舟は乱れる',kiri:'札があれば大天狗の羽は鈍る',yuki:'薬師の術で雪女の冷気は和らぐ',miyako:'軍師を失い、天守の守りは乱れる'},
  end:['魔王は倒れ、六つの国の城門が開いた。','奪われた米は民のもとへ、刀は鍬に打ち直された。','閃の里の忍の名を知る者はいない。それでよい。忍とは、そういうものだ。']};
 if(!save.story)save.story={};
-function showEnding(){save.story.end=true;saveNow();storyDlg('天下泰平',[...STORY.end,`頭領「よくやった。${save.st.clears}度の任務、${(save.kuni.lords||0)}人の城主……見事であった。これからは好きに腕を磨くがよい」`,'— 閃駆　おわり —'])}
+function showEnding(){save.story.end=true;saveNow();storyDlg('天下泰平',[...STORY.end,`頭領「よくやった。${save.st.clears}度の任務、${(save.kuni.lords||0)}人の城主……見事であった。これからは好きに腕を磨くがよい」`,'— 閃迅　おわり —'])}
 // the chief's word: the prologue, then the order for the land to go next
 function chiefWord(){if(save.story.end)return'天下は静かになった。だが忍の腕は磨かねば錆びる。国々の拠点はまた敵が戻っている。';const nx=KuniMap.ORDER.find(k=>kuOpen(k)&&!(save.kuni[k]||{}).boss);return nx?STORY.order[nx]:STORY.pro[2]}
 // the castle lord (城主): appears when you step into the courtyard

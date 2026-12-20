@@ -1,4 +1,4 @@
-// 閃駆 — 建物と小物の造形（ArtArch）。正面は +z。
+// 閃迅 — 建物と小物の造形（ArtArch）。正面は +z。
 //   machiya(seed,{sign,noren,lit}) 城下町の町家（2階建ての商家）／ shrine(seed) 社 ／ torii(seed) 鳥居
 //   props.barrel / crates / lantern（提灯の柱）/ toro（石灯籠）/ bench（縁台と野点傘）
 (function () {

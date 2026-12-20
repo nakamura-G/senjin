@@ -1,4 +1,4 @@
-// 閃駆 — 国（くに）: the semi-open lands you set out to from the village.
+// 閃迅 — 国（くに）: the semi-open lands you set out to from the village.
 // Each 国 is one continuous piece of land about 760m across (the village is about 340m): a heightfield (4m grid)
 // with mountains at the edge, a river, roads, forests, enemy bases (拠点) and a castle (本城) with its lord (the boss).
 // The land is fixed per 国 (made from its seed); the enemies and goals are set up again on every sortie.

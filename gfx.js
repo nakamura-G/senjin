@@ -1,4 +1,4 @@
-// 閃駆 — 見た目の仕上げ（アニメ調の陰影・輪郭線・後処理・画質設定）。ゲームの中身には触らない。
+// 閃迅 — 見た目の仕上げ（アニメ調の陰影・輪郭線・後処理・画質設定）。ゲームの中身には触らない。
 // 読み込み順：three.min.js の直後（chars.js / foes.js が Gfx.toonize / Gfx.outline を使う）。
 //   Gfx.q              … 画質 'hi' | 'mid' | 'lo'（localStorage 'senku-gfx'）
 //   Gfx.toonize(mat)   … キャラ・敵の材質をアニメ調（くっきり2段の陰影＋縁の光）に
