@@ -75,6 +75,21 @@
     }
     return root;
   }
+  // 骨で曲がる体（SkinnedMesh）の輪郭線：同じ骨で曲がる殻を隣に置く
+  const outMS = new T.MeshBasicMaterial({ color: outM.color, side: T.BackSide, skinning: true });
+  outMS.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>',
+      'vec4 mvPosition = modelViewMatrix * vec4( transformed, 1.0 );\n' +
+      'mat4 sM = bindMatrixInverse * ( skinWeight.x * boneMatX + skinWeight.y * boneMatY + skinWeight.z * boneMatZ + skinWeight.w * boneMatW ) * bindMatrix;\n' +
+      'vec3 oN = normalize( normalMatrix * ( sM * vec4( normal, 0.0 ) ).xyz );\n' +
+      'mvPosition.xyz += oN * clamp( -mvPosition.z, 1.5, 30.0 ) * 0.0042;\n' +
+      'gl_Position = projectionMatrix * mvPosition;');
+  };
+  function outlineSkinned(m) {
+    const g = hullGeo(m.geometry); g.setAttribute('skinIndex', m.geometry.attributes.skinIndex); g.setAttribute('skinWeight', m.geometry.attributes.skinWeight);
+    const h = new T.SkinnedMesh(g, outMS); h.bind(m.skeleton, m.bindMatrix); h.frustumCulled = false; h.userData.hull = true; h.castShadow = false; h.raycast = () => { };
+    h.visible = Q[q].line; m.parent.add(h); lines.add(h); return h;
+  }
   // 片付けた物は線の一覧から外す（親がシーンから外れたら次の切り替えで消える）
   function setLines(on) { for (const h of lines) { let top = h; while (top.parent) top = top.parent; if (!top.isScene) { lines.delete(h); continue; } h.visible = on; } }
 
@@ -149,5 +164,5 @@
     if (low >= 4) { done = true; setQ(q === 'hi' ? 'mid' : 'lo'); return G.q; }
     return null;
   }
-  const G = window.Gfx = { q, Q, toonize, outline, init, render, setQ, perf, get fps() { return fps; }, get fpsMin() { return fpsMin; }, finM };
+  const G = window.Gfx = { q, Q, toonize, outline, outlineSkinned, init, render, setQ, perf, get fps() { return fps; }, get fpsMin() { return fpsMin; }, finM };
 })();

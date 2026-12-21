@@ -2,11 +2,11 @@
 // Updates: the page itself is always fetched fresh from the network (bypassing the
 // browser's HTTP cache) when online, and falls back to the cached copy offline.
 // Bump VERSION on every release so the new service worker installs and old caches are cleared.
-const VERSION = 'senjin-v90';
+const VERSION = 'senjin-v91';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './apple-touch-icon.png', './icon-192.png', './icon-512.png',
-  './three.min.js', './gfx.js', './art/kit.js', './art/nature.js', './art/arch.js', './art/ninja.js', './chars.js', './sato.js', './kuni.js', './foes.js', './yashiki.js', './sora.js', './ui.js',
+  './three.min.js', './gfx.js', './art/kit.js', './art/nature.js', './art/arch.js', './art/ninja.js', './art/kuno-mesh.js', './chars.js', './sato.js', './kuni.js', './foes.js', './yashiki.js', './sora.js', './ui.js',
   './fonts/KaiseiTokumin-ExtraBold.woff2', './fonts/ShipporiMincho-Bold.woff2', './fonts/YujiSyuku-Regular.woff2', './fonts/ZenKakuGothicNew-Medium.woff2', './fonts/ZenKakuGothicNew-Bold.woff2'
 ];
 self.addEventListener('install', e => {

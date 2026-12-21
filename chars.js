@@ -158,6 +158,51 @@
     const g = new T.Group(), h = window.ArtNinja.hawk({ fold: true, line: false }); h.scale.setScalar(.19); h.position.set(0, .17, 0); h.rotation.x = -.3; g.add(h); return g;
   }
 
+  // ---------- くノ一の1枚の体（骨で曲げる） ----------
+  // 関節の置き場所を体の形（KunoMesh.P）に合わせ、作った時の姿勢（腕は少し開き、首は横を向く）で骨を結ぶ。
+  // 骨は関節（Group）そのもの。毎フレームの姿勢は今まで通り関節の回転だけで決まり、体が付いてくる。
+  let KM = null;
+  const b64 = (s, A) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new A(u.buffer); };
+  const KJ = ['pelvis', 'spine', 'chest', 'neck', 'head', 'shL', 'elL', 'haL', 'shR', 'elR', 'haR', 'hipL', 'knL', 'anL', 'hipR', 'knR', 'anR'];
+  const KCH = { shL: 'elL', elL: 'haL', shR: 'elR', elR: 'haR', hipL: 'knL', knL: 'anL', hipR: 'knR', knR: 'anR' };
+  function kunoSkin(root, J, d) {
+    const K = window.KunoMesh;
+    if (!KM) {
+      const q = b64(K.pos, Int16Array), pos = new Float32Array(q.length); for (let i = 0; i < q.length; i++) pos[i] = q[i] * K.ps;
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setIndex(new T.BufferAttribute(b64(K.idx, Uint16Array), 1)); g.computeVertexNormals();
+      const fg = new T.BufferGeometry(); fg.setAttribute('position', new T.BufferAttribute(b64(K.face.pos, Float32Array), 3)); fg.setAttribute('uv', new T.BufferAttribute(b64(K.face.uv, Float32Array), 2));
+      fg.setIndex(new T.BufferAttribute(b64(K.face.idx, Uint16Array), 1)); fg.computeVertexNormals();
+      const tex = new T.TextureLoader().load(K.tex); tex.encoding = T.sRGBEncoding; tex.anisotropy = 4;
+      KM = { g, lab: b64(K.lab, Uint8Array), si: new T.BufferAttribute(b64(K.bi, Uint8Array), 4), sw: new T.BufferAttribute(b64(K.bw, Uint8Array), 4, true), fg, tex };
+    }
+    // 作った時の姿勢に関節を置く（root は原点のまま）
+    root.updateMatrixWorld(true);
+    for (let i = 0; i < KJ.length; i++) {
+      const j = J[KJ[i]]; j.quaternion.identity(); j.parent.updateMatrixWorld(true);
+      j.position.copy(j.parent.worldToLocal(new V().fromArray(K.P[i])));
+      const c = KCH[KJ[i]];
+      if (c) { j.updateMatrixWorld(true); const to = j.worldToLocal(new V().fromArray(K.P[KJ.indexOf(c)])).normalize(); j.quaternion.setFromUnitVectors(new V(0, -1, 0), to); }
+      if (KJ[i] === 'head') j.rotation.set(K.pit || 0, K.yaw, 0, 'YXZ');
+    }
+    root.updateMatrixWorld(true);
+    // 色：区分ごとに着物の色（呉服屋の着替えも効く）
+    const pal = [d.hair || 0x3a2219, d.skin, d.accent, d.cloth, d.trim, d.kwrap || 0x2c201f, 0xb09262].map(h => new T.Color(h).convertSRGBToLinear());
+    const n = KM.lab.length, col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const c = pal[KM.lab[i]]; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+    const g = new T.BufferGeometry(); for (const a of ['position', 'normal']) g.setAttribute(a, KM.g.attributes[a]); g.setIndex(KM.g.index);
+    g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setAttribute('skinIndex', KM.si); g.setAttribute('skinWeight', KM.sw);
+    g.boundingSphere = new T.Sphere(new V(0, .9, 0), 1.3);
+    const mt = new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0, skinning: true });
+    const sm = new T.SkinnedMesh(g, mt); sm.frustumCulled = false; sm.castShadow = true; sm.userData.noLine = true; root.add(sm);
+    sm.bind(new T.Skeleton(KJ.map(k => J[k])));
+    // 顔（目・眉・口）は頭に貼る薄い板
+    const fm = new T.MeshStandardMaterial({ map: KM.tex, transparent: true, roughness: .8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const face = new T.Mesh(KM.fg, fm); face.userData.noLine = true; face.renderOrder = 1; root.add(face); J.head.attach(face);
+    // 姿勢を元に戻す（毎フレームの回転は Rig が入れる）
+    for (const k of KJ) J[k].rotation.set(0, 0, 0, 'XYZ');
+    return sm;
+  }
+
   // ---------- body ----------
   function build(key, look) {
     let d = DEFS[key] || DEFS.iga;
@@ -175,8 +220,11 @@
     J.hipR = G(J.pelvis, -hw, -.05, 0); J.knR = G(J.hipR, 0, -.43, 0); J.anR = G(J.knR, 0, -.42, 0);
     const items = {}, chains = [];
     // 新しい体（art/ninja.js）：関節はそのまま、見た目だけ作り込んだ形に着せ替える
-    const AN = !!(window.ArtNinja && window.ArtKit);
-    if (AN) { J.head.scale.setScalar(key === 'kuno' ? 1.05 : 1); curPal = ArtNinja.palFrom(d); ArtNinja.dress(J, key, curPal); } else curPal = null;
+    // くノ一は作り込んだ1枚の体（art/kuno-mesh.js）を骨で動かす。無ければ今までの組み立て
+    const MESH = key === 'kuno' && !!window.KunoMesh;
+    const AN = !!(window.ArtNinja && window.ArtKit) || MESH;
+    if (MESH) { J.head.scale.setScalar(1); curPal = null; kunoSkin(root, J, d); }
+    else if (AN) { J.head.scale.setScalar(key === 'kuno' ? 1.05 : 1); curPal = ArtNinja.palFrom(d); ArtNinja.dress(J, key, curPal); } else curPal = null;
 
     if (!AN) {
     // torso
@@ -263,7 +311,7 @@
     }
     // neck and head
     if (!AN) M(cyl(.045, .052, .1, 10), key === 'kuno' ? ms : mc, J.neck, 0, .02, 0);
-    if (!AN || !d.male) {
+    if (!MESH && (!AN || !d.male)) {
     const face = M(d.male ? sph(.108, 20, 16) : faceGeo(), ms, J.head, 0, .1, 0, { s: d.male ? [.93, 1.05, 1] : [.9, 1.06, 1] });
     for (const sg of [1, -1]) {
       if (d.male) {
@@ -398,7 +446,8 @@
     if (key === 'iga') backMount.rotation.set(-.05, 0, -2.6);
     else if (key === 'kuno') backMount.rotation.set(0, 0, 0);
     else backMount.rotation.set(PI, 0, .15);
-    if (key === 'kuno') { for (const sg of [1, -1]) { const b2 = blade(d.blade, mm, mdk, d.accent, true); b2.rotation.set(0, 0, -sg * (PI / 2 - .28)); b2.position.set(-sg * .19, -.02, -.01 * sg); backMount.add(b2); } }
+    if (MESH) { }
+    else if (key === 'kuno') { for (const sg of [1, -1]) { const b2 = blade(d.blade, mm, mdk, d.accent, true); b2.rotation.set(0, 0, -sg * (PI / 2 - .28)); b2.position.set(-sg * .19, -.02, -.01 * sg); backMount.add(b2); } }
     else backMount.add(blade(d.blade, mm, mdk, d.accent, true));
     items.back = backMount;
     items.hand = G(J.haR, 0, -.075, .03); items.hand.rotation.set(PI / 2 - .45, 0, 0); items.hand.add(blade(d.blade, mm, mdk, d.accent, false));
@@ -406,7 +455,8 @@
     items.kunai = G(J.haR, 0, -.09, .03); items.kunai.rotation.set(PI / 2, 0, 0); items.kunai.add(kunaiMesh(mm, mdk));
 
     // secondary motion
-    if (d.chain === 'scarf') {
+    if (MESH) { }
+    else if (d.chain === 'scarf') {
       const sc = std(d.accent, .65);
       if (!AN) M(new T.TorusGeometry(.09, .04, 8, 18), sc, J.chest, 0, .25, 0, { r: [PI / 2 + .15, 0, 0], s: [1.1, 1, 1] });
       chains.push(new Chain(J.chest, new V(.045, .25, -.1), 9, .12, .085, sc, new V(.15, -.25, -1), { stiff: .045, taper: .25 }));
@@ -423,7 +473,7 @@
     const chainGroup = new T.Group(); for (const c of chains) chainGroup.add(c.group);
     root.traverse(o => { if (o.isMesh) o.receiveShadow = false; });
     // 見た目の仕上げ（gfx.js）：アニメ調の陰影と輪郭線
-    if (window.Gfx) { for (const r of [root, chainGroup]) r.traverse(o => { if (o.isMesh) Gfx.toonize(o.material); }); Gfx.outline(root); } // 揺れもの（襟巻き・髪）は節ごとに線が出るので付けない
+    if (window.Gfx) { for (const r of [root, chainGroup]) r.traverse(o => { if (o.isMesh) Gfx.toonize(o.material); }); Gfx.outline(root); if (MESH && Gfx.outlineSkinned) { const sk = []; root.traverse(o => { if (o.isSkinnedMesh && !o.userData.hull) sk.push(o); }); sk.forEach(Gfx.outlineSkinned); } } // 揺れもの（襟巻き・髪）は節ごとに線が出るので付けない
 
     return new Rig(key, d, root, J, items, chains, chainGroup);
   }
