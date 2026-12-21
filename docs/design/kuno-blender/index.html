@@ -65,8 +65,8 @@ const KIND={
  gold:{shade:[0.7,0.6,0.5],spec:0.6},lacquer:{shade:[0.7,0.65,0.75],spec:0.5,rimK:0.5},
 };
 function srgb(c){return c.clone().convertLinearToSRGB();}
-new THREE.GLTFLoader().load('kuno.glb?'+Date.now(),g=>{
- const root=g.scene,ms=[];root.traverse(o=>{if(o.isMesh)ms.push(o);});const only=q.get('only');ms.forEach(o=>{if(only&&!only.split(',').includes(o.name)){o.visible=false;return;}
+new THREE.GLTFLoader().load((q.get('m')||'kuno.glb')+'?'+Date.now(),g=>{
+ const root=g.scene,ms=[];root.traverse(o=>{if(o.isMesh)ms.push(o);});{const bx=new THREE.Box3().setFromObject(root),h=bx.max.y-bx.min.y,k=1.62/h;root.scale.setScalar(k);root.position.set(-(bx.min.x+bx.max.x)/2*k,-bx.min.y*k,-(bx.min.z+bx.max.z)/2*k);}const only=q.get('only');ms.forEach(o=>{if(only&&!only.split(',').includes(o.name)){o.visible=false;return;}
   const sm=o.material,k=KIND[sm.name]||{},m0=sm.map;
   if(m0){m0.encoding=THREE.LinearEncoding;m0.needsUpdate=true;}
   const u={col:{value:srgb(sm.color)},map:{value:m0||null},useMap:{value:m0?1:0},shade:{value:new THREE.Color(...(k.shade||[0.7,0.62,0.72]))},
@@ -83,7 +83,7 @@ const VIEWS={front:[0,0.86,4.2,0.86],q:[-0.62,0.86,4.1,0.86],side:[-1.5708,0.86,
 let spin=false;
 function setView(v,now){const [a,y,d,ty]=VIEWS[v];O.target.set(0,ty,0);C.position.set(Math.sin(a)*d,y+(v=='face'?0.02:0.05),Math.cos(a)*d);O.update();
  document.querySelectorAll('#ui button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v==v));}
-window.setView=setView;
+window.setView=setView;window.__V=(x,y,z,tx,ty,tz)=>{O.target.set(tx,ty,tz);C.position.set(x,y,z);O.update();};
 document.querySelectorAll('#ui button[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 document.getElementById('spin').onclick=e=>{spin=!spin;O.autoRotate=spin;O.autoRotateSpeed=3;e.target.classList.toggle('on',spin);};
 function fit(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();}
