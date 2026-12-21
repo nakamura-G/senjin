@@ -20,6 +20,7 @@
 [hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--ink);font:15px/1.5 "Hiragino Sans","Hiragino Kaku Gothic ProN",system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
+body{position:fixed;inset:0;width:100%}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -86,7 +87,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--in
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）。共通の武器（クナイ／手裏剣：3枚が敵の方へ少し曲がって飛び貫通／鉤縄：刺さった所へ引っ張られる）と、キャラごとの専用武器から選ぶ。伊賀＝風魔手裏剣（前へ飛んで戻る、行きと帰りで当たる）・千本（「投」を押している間、細い針を連射。3秒撃てて、撃ち切ると2秒待つ）・目潰し（約10m先で割れ、半径4mの敵が5秒目が見えない。仲間を呼べず、どこから斬っても不意打ち。10秒待ち）／甲賀＝爆符（ワープ不可。3枚まで仕掛け、敵に当たるか「起」で爆発）・焙烙玉（転がって待ち、敵が触れるか「起」で爆ぜる）・撒菱（踏んだ敵が転ぶ）／くノ一＝吹き矢（気づかれずに眠らせる）・煙玉（煙の中は敵から見えない）・毒針（少しずつ体力が減り、仲間を呼ばない）／鷹匠＝半弓・投網（半径3mの敵を4秒止め、空の敵を落とす）・鏑矢（音で敵を呼ぶ。見張りも持ち場を離れる）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 1.01</p></div>
+</div><p id="ver">Ver 1.02</p></div>
 <script>try{['save','core','mode','char','look','eco','raid','gfx'].forEach(k=>{const o=localStorage.getItem('senku-'+k);if(o!==null&&localStorage.getItem('senjin-'+k)===null)localStorage.setItem('senjin-'+k,o)})}catch(e){}</script>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
@@ -1325,7 +1326,7 @@ function renei(){if(uqCd>0||P.hide||P.don)return;const c=P.pos.clone().add(new V
  if(!ts.length){popText(P.pos.clone().add(new V(0,1.4,0)),'見える敵がいない',0xbfd0e0);return}uqStart(20);if(scope)endScope(false);kakureOff();proneOff();if(hook)removeHook();P.cling=null;
  RE={list:ts,t:0,n:0};P.inv=Math.max(P.inv,ts.length*.22+.6);P.blink=false;popText(P.pos.clone().add(new V(0,1.6,0)),'連影',0xff5a9a,true);sfx('warp')}
 function updRenei(dt){if(!RE)return;RE.t-=dt;P.vel.set(0,0,0);P.hang=Math.max(P.hang,.05);if(RE.t>0)return;let e=null;while(RE.list.length&&!e){const q=RE.list.shift();if(!q.dead)e=q}
- if(!e){RE=null;P.hang=.25;P.hangV.set(0,4,0);P.air=airMax();return}
+ if(!e){RE=null;P.hang=.25;P.hangV.set(0,4,0);P.air=Math.min(1,airMax());return}
  const from=P.pos.clone(),hz=efwd(e).negate();hz.y=0;if(hz.lengthSq()<1e-4)hz.set(0,0,1);hz.normalize();P.pos.copy(e.pos).addScaledVector(hz,e.r+.8);P.pos.y=(e.feet?e.feet.y:e.pos.y-.9);depen();
  trailFX(from.add(new V(0,1,0)),P.pos.clone().add(new V(0,1,0)));warpT=playT;lookToward(e.pos);P.facing=Math.atan2(e.pos.x-P.pos.x,e.pos.z-P.pos.z);rig.play('slash'+(RE.list.length%3));
  const last=!RE.list.some(q=>!q.dead),tod=last&&shinIs('uq','todome');damage(e,(2+(tod?6:0))*(1+pq('uq','pow')),true);if(tod){ringFX(e.pos,4,0xff3a7a);flash('fl',.5);popText(e.pos.clone().add(new V(0,1.2,0)),'止め',0xff3a7a,true)}if(shinIs('uq','iyashi')&&++RE.n%2===0&&P.hp<P.hpMax){P.hp++;ringFX(P.pos.clone().add(new V(0,1,0)),1.6,0x7dff9a)}slashFX(2,null,null,{col:0xff3a7a});fovKick=Math.max(fovKick,12);flash('fl',.3);hitStop=Math.max(hitStop,.05);RE.t=.2}
@@ -1413,7 +1414,7 @@ function warpTo(k){if(!k||k.bomb||state!=='play'||k.state==='drop')return;if(P.n
  else if(k.state==='box'){const n=k.n;if(n.y>.5){P.pos.copy(p);P.vel.set(k.dir.x*6,2,k.dir.z*6)}else if(n.y<-.5){P.pos.copy(p).add(new V(0,-H-.05,0));P.vel.set(0,-2,0)}
   else{P.pos.copy(p).addScaledVector(n,.45).add(new V(0,-.9,0));P.vel.copy(n).multiplyScalar(4).add(new V(0,9,0))}}
  else{P.pos.copy(p).add(new V(0,-.9,0));P.vel.copy(k.dir).multiplyScalar(11).add(new V(0,4,0))}
- depen();P.air=airMax();P.onGround=false;P.cling=null;if(carrying())releaseHawk();P.hangV.copy(P.vel).multiplyScalar(k.state==="hover"?.45:1);P.vel.set(0,0,0);P.hang=ab('kunai','chudome',.38);P.glide=false;trailFX(from.add(new V(0,1,0)),P.pos.clone().add(new V(0,1,0)));fovKick=16;flash('fl',.55);sfx('warp');removeK(k);hitStop=Math.max(hitStop,.035);
+ depen();P.air=Math.min(1,airMax());P.onGround=false;P.cling=null;if(carrying())releaseHawk();P.hangV.copy(P.vel).multiplyScalar(k.state==="hover"?.45:1);P.vel.set(0,0,0);P.hang=ab('kunai','chudome',.38);P.glide=false;trailFX(from.add(new V(0,1,0)),P.pos.clone().add(new V(0,1,0)));fovKick=16;flash('fl',.55);sfx('warp');removeK(k);hitStop=Math.max(hitStop,.035);
  if(tgt){lookToward(tgt.pos);P.facing=Math.atan2(tgt.pos.x-P.pos.x,tgt.pos.z-P.pos.z);damage(tgt,2,true,null,'warp');slashFX(2,null,null,{col:slashCol()});
   // 連瞬：瞬身斬りが当たると、近くの敵へクナイが自動で刺さる（着地で回数が戻る）
   const tn=ab('kunai','tsura');if(tn&&tsuraN<tn){let nb=null,bd=26;const c=P.pos.clone().add(new V(0,1,0));for(const e of enemies){if(e.dead||e===tgt||e.tgt)continue;const d=e.pos.distanceTo(c);if(d<bd&&clr(c,e)){bd=d;nb=e}}
@@ -1476,7 +1477,11 @@ bindBtn('bAtk',attack,'atk');bindBtn('bDash',dash);bindBtn('bProne',toggleProne)
  const rel=e=>{if(e.pointerId!==aim.id)return;aimEnd(e.type==='pointerup')};b.addEventListener('pointerup',rel);b.addEventListener('pointercancel',rel);addEventListener('pointerup',rel,true);addEventListener('pointercancel',rel,true);b.addEventListener('lostpointercapture',e=>{if(e.pointerId===aim.id)setTimeout(()=>{if(aim.id===e.pointerId)aimEnd(true)},250)})}bindBtn('bSkill',skill);bindBtn('bBoom',()=>{if(state==='play')detonate()});bindBtn('bJutsu',jutsu);bindBtn('bClone',bunshin);bindBtn('bWarp',()=>warpTo(lastWarp()));
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(keys.has(k))return;keys.add(k);if(k===' ')jump();if(k==='shift')dash();if(k==='j')attack();if(k==='k'){if(isBow()){if(state==='play'&&aim.id===null)startScope('key',0,0)}else if(WEAP[wi].id==='senbon')SB.on=true;else if(!stopK())throwW()}if(k==='q')swapW();if(k==='h')uqDown();if(k==='b')detonate();if(k==='l')warpTo(lastWarp());if(k==='u')skill();if(k==='f')jutsu();if(k==='g')bunshin();if(k==='c')toggleProne();if(k==='z')toggleKakure()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='k'&&scope&&aim.id==='key')endScope(state==='play');if(k==='k')SB.on=false;if(k==='h')uqUp(true)});
-document.addEventListener('touchmove',e=>{if(!(e.target.closest&&e.target.closest('#howto,#menu .panel,#pick .panel,#dlg .scrl')))e.preventDefault()},{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('touchmove',e=>{if(!(e.target.closest&&e.target.closest('#howto,#menu .panel,#pick .panel,#dlg .scrl')))e.preventDefault()},{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('gesturechange',e=>e.preventDefault());
+// ダブルタップで画面が拡大したり、ずれて元に戻らなくなるのを防ぐ（iOS のブラウザの動き）。2回目の指離しの既定の動きを止め、ずれたら戻す
+let lastTE=0;document.addEventListener('touchend',e=>{const n=e.timeStamp;if(n-lastTE<350&&!(e.target.closest&&e.target.closest('button,input,#howto,#menu .panel,#pick .panel,#dlg .scrl')))e.preventDefault();lastTE=n},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+{const unshift=()=>{if(window.scrollX||window.scrollY)window.scrollTo(0,0)};addEventListener('scroll',unshift);if(window.visualViewport)visualViewport.addEventListener('scroll',unshift)}
 
 // ---- game flow: one run = 5 stages (4 regions in a random order + the castle lord), a scroll pick after each
 let state='title';
@@ -3733,7 +3738,7 @@ function ecoUI(){Gfx.capped=eco;for(const b of $('mEco').children)b.setAttribute
 for(const b of $('mEco').children)b.addEventListener('click',()=>{eco=b.dataset.e==='1';try{localStorage.setItem('senjin-eco',eco?'1':'0')}catch(e){}ecoUI()});
 // 影は1フレームおきに描き直す（静かな物が多いので見た目はほぼ同じで、描く量が減る）
 renderer.shadowMap.autoUpdate=false;let shN=0,ecoLast=0;
-let fpsOn=false,fpsT=0;$('dFps').addEventListener('click',()=>{fpsOn=!fpsOn;$('dFps').setAttribute('aria-pressed',fpsOn);$('fps').hidden=!fpsOn});
+let fpsOn=true,fpsT=0;$('fps').hidden=false;$('dFps').setAttribute('aria-pressed','true');$('dFps').addEventListener('click',()=>{fpsOn=!fpsOn;$('dFps').setAttribute('aria-pressed',fpsOn);$('fps').hidden=!fpsOn});
 $('dHeal').addEventListener('click',()=>{P.hp=P.hpMax});
 $('dWave').addEventListener('click',()=>{for(const e of enemies)if(!e.dead&&(!kuni||e.pos.distanceTo(P.pos)<90))kill(e)});
 $('dSkip').addEventListener('click',()=>{if(!run||kuni)return;$('menu').hidden=true;state='play';last=performance.now();stageClear()});
