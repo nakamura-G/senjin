@@ -87,7 +87,7 @@ body{position:fixed;inset:0;width:100%}
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）。共通の武器（クナイ／手裏剣：3枚が敵の方へ少し曲がって飛び貫通／鉤縄：刺さった所へ引っ張られる）と、キャラごとの専用武器から選ぶ。伊賀＝風魔手裏剣（前へ飛んで戻る、行きと帰りで当たる）・千本（「投」を押している間、細い針を連射。3秒撃てて、撃ち切ると2秒待つ）・目潰し（約10m先で割れ、半径4mの敵が5秒目が見えない。仲間を呼べず、どこから斬っても不意打ち。10秒待ち）／甲賀＝爆符（ワープ不可。3枚まで仕掛け、敵に当たるか「起」で爆発）・焙烙玉（転がって待ち、敵が触れるか「起」で爆ぜる）・撒菱（踏んだ敵が転ぶ）／くノ一＝吹き矢（気づかれずに眠らせる）・煙玉（煙の中は敵から見えない）・毒針（少しずつ体力が減り、仲間を呼ばない）／鷹匠＝半弓・投網（半径3mの敵を4秒止め、空の敵を落とす）・鏑矢（音で敵を呼ぶ。見張りも持ち場を離れる）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 1.02</p></div>
+</div><p id="ver">Ver 1.03</p></div>
 <script>try{['save','core','mode','char','look','eco','raid','gfx'].forEach(k=>{const o=localStorage.getItem('senku-'+k);if(o!==null&&localStorage.getItem('senjin-'+k)===null)localStorage.setItem('senjin-'+k,o)})}catch(e){}</script>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
@@ -333,6 +333,44 @@ body.hiding #pad,body.hiding #joy,body.peeking #pad,body.donning #pad,body.donni
 #uiS .ldb.on{box-shadow:0 0 0 2px var(--shu2),0 4px 10px rgba(0,0,0,.5);transform:translateY(-3px)}
 #uiS .ldb .ll{font:11.5px/15px var(--na);color:#f3d27a}#uiS .ldb .li{width:34px;height:30px;margin:1px auto 1px}#uiS .ldb .li.e{font:14px/30px var(--daiji);color:#f6ead0;opacity:.7}
 #uiS .ldb .shu i{width:7px;height:7px}
+/* 支度（装備の画面）：右は墨の地に忍の立ち姿 */
+#uiS .soh{display:flex;align-items:center;gap:8px;font:15px var(--na);border-bottom:1px solid #cdb98f;padding:0 2px 4px;margin-bottom:8px;white-space:nowrap}#uiS .soh small{font:11px var(--kaku);color:var(--sumi3);margin-left:6px}
+#uiS .sob{font:12px/22px var(--kaku);padding:0 8px;border:1.5px solid var(--sumi2);border-radius:11px;cursor:pointer;color:var(--sumi2)}#uiS .sob.on{background:var(--sumi);color:#f3d27a;border-color:var(--sumi)}
+#uiS .gcard .lk{position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:3px;background:#4f5761;color:#fff;font:9.5px/16px var(--daiji);text-align:center}
+#uiS .sost{flex:1;min-width:0;position:relative;border-radius:6px;overflow:hidden;background:radial-gradient(ellipse at 72% 40%,#3a4660,#1d2230 55%,#121419);box-shadow:inset 0 0 0 1px var(--kin),0 6px 18px rgba(0,0,0,.55);color:#f3ead3}
+#uiS .sopt{position:absolute;right:-6px;bottom:-2%;height:106%;width:auto;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+#uiS .soin{position:absolute;left:0;top:0;bottom:0;width:66%;padding:8px 12px;display:flex;flex-direction:column;gap:3px;background:linear-gradient(90deg,rgba(18,20,25,.86),rgba(18,20,25,.6) 75%,rgba(18,20,25,0))}
+#uiS .son{font:21px/1.2 var(--daiji);color:#fff;white-space:nowrap}
+#uiS .sor{display:flex;align-items:center;gap:6px;font:12.5px var(--kaku);white-space:nowrap}#uiS .sor .k{font:11px/18px var(--na);background:#f3d27a;color:var(--sumi);padding:0 5px;border-radius:2px}
+#uiS .sot{font:11.5px/1.45 var(--kaku);color:#d9d0bc;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#uiS .sowi{height:42px;width:96px}#uiS .sowi .wic{transform:rotate(14deg) scale(1.1)}
+#uiS .sost .gdr{margin:1px 0;font-size:11.5px}#uiS .sost .msm .masu i{width:8px;height:8px}#uiS .sost .gdr .k{width:62px}#uiS .sost .gdr .v{width:50px}#uiS .sost .bar{background:#4a4a52}#uiS .sost .bar i{background:#f3d27a}#uiS .sost .v.up{color:#7fe09a}#uiS .sost .v.dn{color:#ff8a7a}
+#uiS .sos{display:flex;gap:6px;flex-wrap:wrap;min-height:0}
+#uiS .soa{margin-top:auto;display:flex;align-items:center;gap:9px;flex-wrap:wrap}#uiS .sost .hk{color:#d9d0bc;border-color:#d9d0bc}
+#uiS .sch .scp{position:absolute;inset:2px 2px 16px;background:no-repeat center -4px/88px auto}
+#uiS .sch .scn,#uiS .sj .scn{position:absolute;left:0;right:0;bottom:2px;text-align:center;font:10.5px/13px var(--na);white-space:nowrap}
+#uiS .sch.dim{filter:grayscale(1) brightness(.6)}#uiS .sch .sfu{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-10deg);border:2px solid var(--shu);color:var(--shu);font:15px/22px var(--daiji);padding:0 3px;background:#fbf6e8}
+#uiS .sj .sjk{position:absolute;left:0;right:0;top:6px;text-align:center;font:28px/40px var(--daiji);color:var(--shu)}
+#uiS .ldsep{width:2px;height:50px;background:#c29a3a66;margin:0 3px;align-self:center}
+#uiS .ldb .sjb{color:#ff9a6a;opacity:1;font-size:20px}#uiS .ldb .lsm{font:9px/10px var(--kaku);color:#f6ead0;white-space:nowrap;overflow:hidden}
+#uiS .ldb .lpt{background:no-repeat center -2px/46px auto;width:44px;height:44px}
+/* 巻物をはめる：左・中・右の三つ */
+#uiS .so3l{flex:1.15}#uiS .so3l .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:2px}#uiS .soab .gh{display:flex;align-items:center}
+#uiS .ck{display:inline-block;width:7px;height:12px;border:solid #2d7a4a;border-width:0 3px 3px 0;transform:rotate(45deg);margin:0 6px 4px 8px}
+#uiS .soc{width:120px;flex:none;border-radius:8px;background:radial-gradient(ellipse at 50% 45%,rgba(29,34,48,.92),rgba(18,20,25,.55) 70%,rgba(0,0,0,0));display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:4px;color:#f3ead3;text-align:center}
+#uiS .soci{width:100px;height:64px}#uiS .soci .wic{transform:rotate(14deg) scale(1.1)}#uiS .socn{font:15px var(--daiji)}#uiS .socs{line-height:0;margin-bottom:6px}
+#uiS .socf .fuda{transform:scale(1.25);margin:8px 0 10px}#uiS .socv{font:700 22px var(--kaku);text-shadow:0 2px 4px #000}#uiS .socv.dim{opacity:.4}
+#uiS .so3r{flex:1;min-width:0;padding:6px 10px;display:flex;flex-direction:column}#uiS .so3r .scl{flex:1 1 30px;min-height:24px}
+#uiS .sog{display:flex;align-items:baseline;gap:5px;font:500 12px var(--kaku);white-space:nowrap;border-top:1px solid #cdb98f;padding-top:3px}#uiS .sog b{font:700 17px var(--kaku)}#uiS .sog b.ov{color:var(--aka)}#uiS .sog .arw{color:var(--sumi3)}#uiS .sog .ovt{color:#fff;background:var(--aka);font:700 11px/16px var(--kaku);padding:0 5px;border-radius:8px;margin-left:auto}
+#uiS .sgm .masu{gap:2px;margin:2px 0 4px}#uiS .sgm .masu i{width:11px;height:11px;border-width:1px}#uiS .sgm .masu i::after{font-size:8px;line-height:9px}
+#uiS .sod{flex:none;min-height:70px;border-top:1px solid #cdb98f;padding-top:3px}#uiS .sodv{display:flex;align-items:baseline;gap:10px}#uiS .sodv b{font:700 18px var(--kaku);text-shadow:0 0 1px #000}#uiS .sod .sdd{font-size:11.5px;line-height:1.4}
+#uiS .bw{display:inline-flex;flex-direction:column;align-items:center}
+/* 写し */
+#uiS .dvr{display:flex;align-items:center;gap:10px;padding:8px 0 8px 4px;border-bottom:1px dashed #cdb98f}#uiS .dvn{width:74px;flex:none;font:14px var(--na)}#uiS .dvs{display:flex;gap:12px;padding-top:6px}
+#uiS .dvk{width:40px;height:58px;flex:none;border:1.5px dashed #a8987a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;position:relative}
+#uiS .dvk.nx{border:2px solid var(--shu);background:#fff6e3}#uiS .dvk.nx b{font:17px var(--daiji);color:var(--shu)}#uiS .dvk.sel{box-shadow:0 0 0 2px var(--shu2),0 5px 10px rgba(184,50,31,.4);transform:translateY(-3px)}
+#uiS .dvt{font:10px var(--na);color:var(--sumi3)}
+#uiS .dvd{flex:1;min-width:0;padding:8px 12px;display:flex;flex-direction:column;gap:6px}#uiS .dvd .sdh{display:flex;gap:12px;align-items:center}#uiS .dvd .need{margin-top:auto}#uiS .why.dvw{width:auto}#uiS .dvd .need td,#uiS .dvd .need th{padding-top:1px;padding-bottom:1px}
 /* 巻物・部品：左に巻物、右に3段 */
 #uiS .ml{flex:1.12;min-width:0}#uiS .ml .body{padding:8px 15px}
 #uiS .frow{display:flex;gap:12px;flex-wrap:wrap;padding:10px 0 10px 9px;margin-bottom:2px}
@@ -353,7 +391,7 @@ body.hiding #pad,body.hiding #joy,body.peeking #pad,body.donning #pad,body.donni
 #uiS .kfw{flex:1;position:relative;display:flex;flex-direction:column;align-items:center}
 #uiS .hari{width:86%;height:11px;flex:none;border-radius:2px}
 #uiS .kfs{flex:1;display:flex;gap:22px;justify-content:center;width:100%;padding-top:16px}
-#uiS .kakefuda{width:178px;max-height:246px;position:relative;flex:none}
+#uiS .kfs.n4{gap:8px}#uiS .kfs.n4 .kakefuda{width:148px}#uiS .kakefuda{width:178px;max-height:246px;position:relative;flex:none}
 #uiS .kakefuda .himo{position:absolute;left:50%;top:-22px;width:60px;height:22px;margin-left:-30px;border:2px solid #b8a27a;border-bottom:none;border-radius:30px 30px 0 0}
 #uiS .kakefuda .ita{position:absolute;left:0;right:0;top:0;height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #uiS .kakefuda .ita b{font:42px/1 var(--daiji);font-weight:400}#uiS .kakefuda .ita span{font:13px var(--na);margin-top:3px;letter-spacing:.2em}
@@ -2104,56 +2142,89 @@ const matN=k=>k==='koban'?'小判':k==='urushi'?CHIN.urushi:MATS[k];
 const costIcons=c=>`<div class="mcol">${Object.keys(c).filter(k=>k!=='koban').slice(0,4).map(k=>UI.mat(k)).join('')}</div>`;
 const needRows=c=>Object.keys(c).map(k=>[k,matN(k),haveOf(k),c[k]]);
 const shortTxt=c=>{const r=needRows(c).find(r=>r[2]<r[3]);return r?`${r[1]}が ${r[3]-r[2]} 足りぬ`:''};
-function gCard(g,o={}){return`<div class="gcard shiraki${g.s===5?' s5':''}${o.cur?' cur':''}${o.sel?' sel':''}"${o.fn?UI.f(o.fn):''}>${g.p?`<span class="gp">+${g.p}</span>`:''}<div class="gi">${UI.wIcon(g.w,{mei:g.mei,bg:1})}</div><span class="gs">${UI.shu(g.s,1)}</span>${isEq(g.u)?'<span class="so">装</span>':''}${g.nw?'<span class="nw">新</span>':''}</div>`}
+function gCard(g,o={}){return`<div class="gcard shiraki${g.s===5?' s5':''}${o.cur?' cur':''}${o.sel?' sel':''}"${o.fn?UI.f(o.fn):''}>${g.p?`<span class="gp">+${g.p}</span>`:''}<div class="gi">${UI.wIcon(g.w,{mei:g.mei,bg:1})}</div><span class="gs">${UI.shu(g.s,1)}</span>${isEq(g.u)?'<span class="so">装</span>':''}${g.lk?'<span class="lk">錠</span>':''}${g.nw?'<span class="nw">新</span>':''}</div>`}
 const powBar=(g,cg)=>{const d=cg&&cg!==g&&cg.w===g.w?gearPow(g)/gearPow(cg)-1:null;return`<div class="gdr"><span class="k">強さ</span><div class="bar"><i style="width:${Math.min(100,gearPow(g)/1.9*100).toFixed(0)}%"></i>${d>0?`<i class="pl" style="left:${Math.min(100,gearPow(cg)/1.9*100).toFixed(0)}%;width:${Math.min(100,(gearPow(g)-gearPow(cg))/1.9*100).toFixed(0)}%"></i>`:''}</div><span class="v ${d>0?'up':d<0?'dn':''}">${d==null||Math.abs(d)<.005?'×'+gearPow(g).toFixed(2):(d>0?'▲ +':'▼ ')+Math.round(d*100)+'%'}</span></div>`};
 const masuS=(...a)=>`<span class="msm">${UI.masu(...a)}</span>`;
 
-// ---- 支度：下の帯で枠を選び、左で武器を選ぶ。右に選んだ物と今の物との差 ----
-let GS={slot:'blade',f:null};
-function panelGear(slot,focus){if(!CORE)return panelPrep('weap');gearApply();uiOpen();if(typeof slot==='string')GS.slot=slot;if(focus!==undefined)GS.f=focus;const E=eqOf(),sl=GS.slot,ti=sl.startsWith('thr')?+sl[3]:-1;
- const cur=ti>=0?E.thr[ti]:E[sl],cg=gearOf(cur),others=ti>=0?E.thr.filter((u,j)=>j!==ti).map(u=>(gearOf(u)||{}).w):[];
- const ok=g=>sl==='blade'?g.w===BLADE[charKey]:sl==='kunai'?g.w==='kunai':!GW[g.w].blade&&g.w!=='kunai'&&(GW[g.w].ch==='all'||GW[g.w].ch===charKey)&&!others.includes(g.w);
- const L=save.core.gear.filter(ok).sort((a,b)=>(b.u===cur)-(a.u===cur)||b.s-a.s||gearPow(b)-gearPow(a));
- let fg=gearOf(GS.f);if(!fg||!ok(fg))fg=cg||L[0];const wasNew=fg&&fg.nw;if(wasNew){delete fg.nw;saveNow()}
- const equip=g=>{if(ti>=0){const j=E.thr.indexOf(g.u);if(j>=0)E.thr.splice(j,1);E.thr[Math.min(ti,E.thr.length)]=g.u;E.thr=E.thr.filter(Boolean)}else E[sl]=g.u;saveNow();gearApply();sfx('hit');panelGear(sl,g.u)};
- const SLN={blade:`斬　${GW[BLADE[charKey]].n}`,kunai:'苦無'};
- const grid=`<div class="kake gl scrl"><div class="gh">${ti>=0?`投げる武器 ${KAN[ti+1]}`:SLN[sl]}<small>${L.length?'手裏剣の多い順':''}</small></div><div class="gg">${L.map(g=>gCard(g,{cur:g.u===cur,sel:g===fg,fn:()=>panelGear(sl,g.u)})).join('')}${ti>=0&&cur?`<div class="gcard empty"${UI.f(()=>{E.thr.splice(ti,1);saveNow();gearApply();panelGear(sl,null)})}>外す</div>`:''}</div>${L.length?'':'<p class="note">まだ持っていない。遠征で拾うと増える</p>'}</div>`;
- let det='<div class="kake gd"><p class="note">武器を選ぶと、ここに出る</p></div>';
- if(fg){const used=scrUsed(fg),cap=scrCap(fg),sc=fg.sc.map(scrOf).filter(Boolean);
-  det=`<div class="kake gd"><div class="gdn"><span class="big1">${gearN(fg)}</span> ${UI.shu(fg.s)} <span class="lbl">${STARN[fg.s-1]}${fg.p?`　鍛え +${fg.p}`:''}</span>${wasNew?UI.kaku('新',{style:'position:static;display:inline-block;margin-left:6px'}):''}</div>
-  <div class="gdm">${fg.mei?MEI[fg.w].d:GW[fg.w].blade?'斬の武器':WEAP.find(w=>w.id===fg.w)?WEAP.find(w=>w.id===fg.w).d:''}</div>
-  <div class="gdi">${UI.wIcon(fg.w,{mei:fg.mei,bg:1})}</div>${powBar(fg,cg)}
-  <div class="gdr"><span class="k">巻物の重さ</span>${masuS(cap,used)}<span class="v">${used}/${cap}</span></div>
-  <div class="gda"><div class="gds">${sc.map(s=>scrF(s,{sm:1})).join('')}</div>${UI.kofuda('巻物',()=>panelScr(fg,null))}${fg.u===cur?'<span class="hk">持っている</span>':UI.inkan('持つ',()=>equip(fg))}</div></div>`}
- const slotB=(lab,u,key)=>{const g=gearOf(u);return`<div class="ldb wood${sl===key?' on':''}"${UI.f(()=>panelGear(key,null))}><div class="ll">${lab}</div>${g?`<div class="li">${UI.wIcon(g.w,{mei:g.mei})}</div>${UI.shu(g.s,1)}`:'<div class="li e">空</div>'}</div>`};
- const nNew=save.core.scr.some(s=>s.nw);
- const foot=`<div class="ldr">${slotB('斬',E.blade,'blade')}${slotB('苦無',E.kunai,'kunai')}${[0,1,2].map(i=>slotB('投'+KAN[i+1],E.thr[i],'thr'+i)).join('')}
-  <div class="ldb wood"${UI.f(()=>panelScr(gearOf(E.blade),null))}><div class="ll">巻物</div><div class="li e" style="font-size:18px">巻</div>${nNew?UI.kaku('新',{style:'right:-6px;top:-8px'}):''}</div>
-  ${facLv('saiku')?`<div class="ldb wood"${UI.f(()=>panelSaiku())}><div class="ll">忍具</div><div class="li e" style="font-size:18px">具</div></div>`:''}</div>`;
- UI.screen({title:'支度',mark:'支',...HEAD(),back:['戻る',closeDlg],body:grid+det,foot,cls:'tallF'})}
+// ---- 支度（装備の画面）：左に札の格子、右に忍の立ち姿と選んだ物、下の帯で枠（斬・苦無・投げる三つ・術・忍） ----
+// 立ち姿：忍の体をいつもの描き手で小さな絵に描いて、画像にして取っておく（忍と着物ごとに一度だけ）
+const PORT={};
+function charPic(k,look=0){const key=k+'|'+look;if(PORT[key]!=null)return PORT[key];let url='';try{
+ const W=200,H=300,r=NinjaRig.build(k,look),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(25,W/H,.1,40);
+ sc.add(new THREE.HemisphereLight(0xfff1dc,0x3a3040,.95));const dl=new THREE.DirectionalLight(0xffffff,1.25);dl.position.set(-2,3,4);sc.add(dl);
+ sc.add(r.root);if(r.chainGroup)sc.add(r.chainGroup);r.root.rotation.y=.45;for(let i=0;i<3;i++)r.update(.016,{mode:'ground',spd:0,vy:0,aim:false,aimPitch:0,pitch:0,perch:false});sc.updateMatrixWorld(true);
+ cam.position.set(0,.98,5.1);cam.lookAt(0,.93,0);
+ const rt=new THREE.WebGLRenderTarget(W,H);rt.texture.encoding=THREE.sRGBEncoding;
+ const pt=renderer.getRenderTarget(),cc=renderer.getClearColor(new THREE.Color()).clone(),ca=renderer.getClearAlpha();
+ renderer.setRenderTarget(rt);renderer.setClearColor(0,0);renderer.clear();renderer.render(sc,cam);
+ const px=new Uint8Array(W*H*4);renderer.readRenderTargetPixels(rt,0,0,W,H,px);renderer.setRenderTarget(pt);renderer.setClearColor(cc,ca);
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),im=x.createImageData(W,H);for(let y=0;y<H;y++)im.data.set(px.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);x.putImageData(im,0,0);url=c.toDataURL();
+ rt.dispose();r.dispose()}catch(e){url=''}return PORT[key]=url}
+let GS={slot:'blade',f:null,sort:'s'};
+function panelGear(slot,focus){if(!CORE)return panelPrep('weap');gearApply();partApply();uiOpen();if(typeof slot==='string')GS.slot=slot;if(focus!==undefined)GS.f=focus;const S=save.core,E=eqOf(),sl=GS.slot,ti=sl.startsWith('thr')?+sl[3]:-1,re=(a,b)=>panelGear(a,b);
+ let grid='',info='',img=charPic(charKey,charLook);
+ const sortB=`<span class="sob"${UI.f(()=>{GS.sort=GS.sort==='s'?'n':'s';re(sl,GS.f)})}>並び：${GS.sort==='s'?'手裏剣':'新しい'}</span>`;
+ if(sl==='char'){const K=NinjaRig.KEYS;let k=K.includes(GS.f)?GS.f:charKey;const have=x=>S.chars.includes(x),D=NinjaRig.DEFS[k];
+  grid=`<div class="soh"><b>忍を選ぶ</b></div><div class="gg">${K.map(x=>`<div class="gcard shiraki sch${x===charKey?' cur':''}${x===k?' sel':''}${have(x)?'':' dim'}"${UI.f(()=>re('char',x))}><div class="scp" style="background-image:url(${charPic(x,x===charKey?charLook:0)})"></div><span class="scn">${NinjaRig.DEFS[x].name}</span>${x===charKey?'<span class="so">今</span>':''}${have(x)?'':'<span class="sfu">封</span>'}</div>`).join('')}</div>`;
+  img=charPic(k,k===charKey?charLook:0);
+  info=`<div class="son">${D.name}</div><div class="sot">${have(k)?(k===charKey?charTag(k):D.tag):'まだ助け出していない仲間。霞野のどこかに捕らわれている'}</div>
+   <div class="sor"><span class="k">術</span>${JUTSU[k].name}</div>
+   <div class="soa">${k===charKey?'<span class="hk">今の忍</span>':UI.inkan('この者で行く',()=>{setChar(k);gearApply();partApply();sfx('hit');re('char',k)},!have(k))}</div>`}
+ else if(sl==='jutsu'){const Q=peqOf().jutsu,J=JUTSU[charKey],own=(S.parts||[]).filter(p=>p.g==='jutsu'&&p.k==='shin'&&p.ch===charKey),opts=[null,...own.map(p=>p.u)];
+  let f=opts.includes(GS.f)?GS.f:Q.shin;const fp=partOf(f),soe=Q.soe.map(partOf).filter(Boolean);
+  grid=`<div class="soh"><b>術　${J.name}</b><small>芯で形が変わる</small></div><div class="gg">${opts.map(u=>{const p=partOf(u);return`<div class="gcard shiraki sj${u===Q.shin?' cur':''}${u===f?' sel':''}"${UI.f(()=>re('jutsu',u))}><b class="sjk">${p?PIC(p):J.ic}</b><span class="scn">${p?partDef(p)[1]:'ふつう'}</span>${u===Q.shin?'<span class="so">装</span>':''}${p&&p.nw?'<span class="nw">新</span>':''}</div>`}).join('')}</div>${own.length?'':'<p class="note">芯の部品は、まだない。遠征で拾うと増える</p>'}`;
+  if(fp&&fp.nw){delete fp.nw;saveNow()}
+  const equip=()=>{for(const e of Object.values(S.peq||{}))for(const q of Object.values(e)){if(q.shin===f)q.shin=null}Q.shin=f;saveNow();partApply();sfx('hit');re('jutsu',f)};
+  info=`<div class="son">${J.name}</div><div class="sor"><span class="k">芯</span>${fp?partDef(fp)[1]:'ふつうの形'}</div><div class="sot">${fp?partDesc(fp):'芯をはめると、術の形が変わる'}</div>
+   <div class="sor"><span class="k">添え</span><span class="sos">${soe.map(p=>partF(p,{sm:1,nw:0})).join('')||'<span class="lbl">なし</span>'}</span></div>
+   <div class="soa">${facLv('saiku')?UI.kofuda('細工所',()=>panelSaiku('jutsu')):''}${f===Q.shin?'<span class="hk">付けている</span>':UI.inkan('付ける',equip)}</div>`}
+ else{const cur=ti>=0?E.thr[ti]:E[sl],cg=gearOf(cur),others=ti>=0?E.thr.filter((u,j)=>j!==ti).map(u=>(gearOf(u)||{}).w):[];
+  const ok=g=>sl==='blade'?g.w===BLADE[charKey]:sl==='kunai'?g.w==='kunai':!GW[g.w].blade&&g.w!=='kunai'&&(GW[g.w].ch==='all'||GW[g.w].ch===charKey)&&!others.includes(g.w);
+  const L=S.gear.filter(ok).sort((a,b)=>(b.u===cur)-(a.u===cur)||(GS.sort==='n'?b.u-a.u:b.s-a.s||gearPow(b)-gearPow(a)));
+  let fg=gearOf(GS.f);if(!fg||!ok(fg))fg=cg||L[0];const wasNew=fg&&fg.nw;if(wasNew){delete fg.nw;saveNow()}
+  const equip=g=>{if(ti>=0){const j=E.thr.indexOf(g.u);if(j>=0)E.thr.splice(j,1);E.thr[Math.min(ti,E.thr.length)]=g.u;E.thr=E.thr.filter(Boolean)}else E[sl]=g.u;saveNow();gearApply();sfx('hit');re(sl,g.u)};
+  const SLN={blade:`斬　${GW[BLADE[charKey]].n}`,kunai:'苦無'};
+  const lockB=fg?`<span class="sob${fg.lk?' on':''}"${UI.f(()=>{if(fg.lk)delete fg.lk;else fg.lk=1;saveNow();sfx('hit');re(sl,fg.u)})}>${fg.lk?'錠を外す':'錠をかける'}</span>`:'';
+  grid=`<div class="soh"><b>${ti>=0?`投げる武器 ${KAN[ti+1]}`:SLN[sl]}</b><span class="sp"></span>${sortB}${lockB}</div><div class="gg">${L.map(g=>gCard(g,{cur:g.u===cur,sel:g===fg,fn:()=>re(sl,g.u)})).join('')}${ti>=0&&cur?`<div class="gcard empty"${UI.f(()=>{E.thr.splice(ti,1);saveNow();gearApply();re(sl,null)})}>外す</div>`:''}</div>${L.length?'':'<p class="note">まだ持っていない。遠征で拾うと増える</p>'}`;
+  if(fg){const used=scrUsed(fg),cap=scrCap(fg),sc=fg.sc.map(scrOf).filter(Boolean),W=WEAP.find(w=>w.id===fg.w);
+   info=`<div class="son">${gearN(fg)}${wasNew?' '+UI.kaku('新',{style:'position:static;display:inline-block'}):''}</div><div class="sor">${UI.shu(fg.s)}<span class="lbl">${STARN[fg.s-1]}${fg.p?`　鍛え +${fg.p}`:''}${fg.lk?'　錠':''}</span></div>
+    <div class="sowi">${UI.wIcon(fg.w,{mei:fg.mei})}</div>${powBar(fg,cg)}
+    <div class="gdr"><span class="k">巻物の重さ</span>${masuS(cap,used)}<span class="v">${used}/${cap}</span></div>    <div class="sot">${fg.mei?MEI[fg.w].d:GW[fg.w].blade?'斬の武器':W?W.d:''}</div>
+    <div class="soa">${ABIL[fg.w]?UI.kofuda('巻物',()=>panelScr(fg,null)):''}${fg.u===cur?'<span class="hk">持っている</span>':UI.inkan('持つ',()=>equip(fg))}</div>`}
+  else info='<p class="note">武器を選ぶと、ここに出る</p>'}
+ const slotB=(lab,key,inner)=>`<div class="ldb wood${sl===key?' on':''}"${UI.f(()=>panelGear(key,null))}><div class="ll">${lab}</div>${inner}</div>`;
+ const wB=(lab,u,key)=>{const g=gearOf(u);return slotB(lab,key,g?`<div class="li">${UI.wIcon(g.w,{mei:g.mei})}</div>${UI.shu(g.s,1)}`:'<div class="li e">空</div>')};
+ const pj=partOf(peqOf().jutsu.shin);
+ const foot=`<div class="ldr">${wB('斬',E.blade,'blade')}${wB('苦無',E.kunai,'kunai')}${[0,1,2].map(i=>wB('投'+KAN[i+1],E.thr[i],'thr'+i)).join('')}<span class="ldsep"></span>
+  ${slotB('術','jutsu',`<div class="li e sjb">${JUTSU[charKey].ic}</div>${pj?`<div class="lsm">${partDef(pj)[1]}</div>`:''}`)}${slotB('忍','char',`<div class="li lpt" style="background-image:url(${charPic(charKey,charLook)})"></div>`)}</div>`;
+ UI.screen({title:'支度',mark:'支',...HEAD(),back:['戻る',closeDlg],body:`<div class="kake gl scrl">${grid}</div><div class="sost">${img?`<img class="sopt" src="${img}" alt="">`:''}<div class="soin">${info}</div></div>`,foot,cls:'tallF'})}
 
-// ---- 巻物をはめる：左の巻物に札、右に武器・重さ・選んだ札 ----
-let SS={f:null};
-function panelScr(g,f){if(!CORE)return panelPrep('maki');uiOpen();const E=eqOf();g=g||gearOf(E.blade);if(!g)return panelGear();fitSc(g);if(f!==undefined)SS.f=f;
+// ---- 巻物をはめる（投げる武器の能力）：左に能力ごとの札、中に武器と選んだ札、右に付けた物・重さ・説明 ----
+let SS={f:null,only:0};
+const scrShort=s=>{const t=abDef(s.w,s.id).f(scrVal(s)),re=/[+−×]\s?\d+(?:\.\d+)?\s?(?:%|秒|m|枚|回|体)?/,m=t.match(re)||t.match(/\d+(?:\.\d+)?\s?(?:%|秒|m|枚|回|体)?/);return m?m[0].replace(/\s/g,''):''};
+function panelScr(g,f){if(!CORE)return panelPrep('maki');uiOpen();const E=eqOf();g=g||gearOf(E.thr[0])||gearOf(E.blade);if(!g)return panelGear();fitSc(g);if(f!==undefined)SS.f=f;
  const usedBy=new Map();for(const x of save.core.gear)for(const u of x.sc)usedBy.set(u,x);
  const L=save.core.scr.filter(s=>s.w===g.w);let fs=scrOf(SS.f);if(fs&&fs.w!==g.w)fs=null;const wasNew=fs&&fs.nw;if(wasNew){delete fs.nw;saveNow()}
- const tabs=[E.blade,E.kunai,...E.thr].map(gearOf).filter(Boolean);if(!tabs.includes(g))tabs.push(g);
- const grp=(ABIL[g.w]||[]).map(a=>{const S=L.filter(s=>s.id===a.id).sort((x,y)=>y.t-x.t||y.r-x.r);return`<div class="gh">${a.n}<small>${S.length?S.length+'枚':'まだない'}</small></div>${S.length?`<div class="frow">${S.map(s=>{const on=usedBy.get(s.u);return scrF(s,{so:on===g?true:on?'他':0,off:on&&on!==g,sel:s===fs,f:()=>panelScr(g,s.u)})}).join('')}</div>`:''}`}).join('');
- const left=`<div class="makimono ml"><div class="jiku l"></div><div class="jiku r"></div><div class="body scrl"><div class="tabs">${tabs.map(x=>UI.kofuda(GW[x.w].n,()=>panelScr(x,null),{on:x===g})).join('')}</div>${grp||'<p class="note">この武器の巻物はまだない</p>'}</div></div>`;
+ const tabs=[...E.thr,E.kunai,E.blade].map(gearOf).filter(x=>x&&ABIL[x.w]);if(!tabs.includes(g))tabs.unshift(g);
+ const grp=(ABIL[g.w]||[]).map(a=>{let Q=L.filter(s=>s.id===a.id);if(SS.only)Q=Q.filter(s=>usedBy.get(s.u)===g);Q.sort((x,y)=>y.t-x.t||y.r-x.r);const has=g.sc.some(u=>(scrOf(u)||{}).id===a.id);
+  if(SS.only&&!Q.length)return'';return`<div class="soab"><div class="gh">${a.n}${has?'<i class="ck"></i>':''}<small>${Q.length?Q.length+'枚':'まだない'}</small></div>${Q.length?`<div class="frow">${Q.map(s=>{const on=usedBy.get(s.u);return scrF(s,{so:on===g?true:on?'他':0,off:on&&on!==g,sel:s===fs,f:()=>panelScr(g,s.u)})}).join('')}</div>`:''}</div>`}).join('');
+ const left=`<div class="kake gl scrl so3l"><div class="tabs">${tabs.map(x=>UI.kofuda(GW[x.w].n,()=>panelScr(x,null),{on:x===g})).join('')}</div>${grp||`<p class="note">${SS.only?'付けている巻物はない':'この武器の巻物はまだない'}</p>`}</div>`;
  const used=scrUsed(g),cap=scrCap(g),sc=g.sc.map(scrOf).filter(Boolean);
- const top=`<div class="kake sw"><div class="swh"><div class="swi">${UI.wIcon(g.w,{mei:g.mei})}</div><div><div class="nm1">${gearN(g)} ${UI.shu(g.s)} <span class="lbl">${STARN[g.s-1]}</span></div><div class="lbl">強さ ×${gearPow(g).toFixed(2)}${g.p?`　鍛え +${g.p}`:''}</div></div></div>
-  <div class="lbl line">付けている巻物</div><div class="scl scrl">${sc.map(s=>`<div class="sr${s===fs?' on':''}"${UI.f(()=>panelScr(g,s.u))}>${scrF(s,{cls:'xs',nw:0,c:null,d:0})}<span class="nm2">${abDef(s.w,s.id).n}・${TIER[s.t]}</span><span class="v">${abDef(s.w,s.id).f(scrVal(s))}</span><span class="cst">${scrCost(s)}</span></div>`).join('')||'<p class="note">まだない</p>'}</div></div>`;
  let rep=null,add=0,act='',why='';
  if(fs){const on=usedBy.get(fs.u);if(on===g){act=UI.inkan('外す',()=>{g.sc.splice(g.sc.indexOf(fs.u),1);saveNow();gearApply();sfx('hit');panelScr(g,fs.u)})}
   else{rep=sc.find(s=>s.id===fs.id)||null;add=scrCost(fs);const over=used-(rep?scrCost(rep):0)+add-cap;why=over>0?`重さが ${over} 越える`:'';
    act=UI.inkan(rep?'取り替え':on?'付け替え':'付ける',()=>{if(on)on.sc.splice(on.sc.indexOf(fs.u),1);if(rep)g.sc.splice(g.sc.indexOf(rep.u),1);g.sc.push(fs.u);saveNow();gearApply();sfx('hit');panelScr(g,fs.u)},over>0)}}
- const gauge=`<div class="kake sg"><span class="nm2">重さ</span><span class="gn">${used-(rep?scrCost(rep):0)+add}<small> / ${cap}</small></span>${UI.masu(cap,used-(rep?scrCost(rep):0),add)}</div>`;
- const det=`<div class="kake sd">${fs?`${scrF(fs,{nw:0})}<div class="sdt"><div class="nm1">${abDef(fs.w,fs.id).n}・${TIER[fs.t]}${wasNew?' '+UI.kaku('新',{style:'position:static;display:inline-block'}):''}</div><div class="sdd">${abDef(fs.w,fs.id).f(scrVal(fs))}${rep?`<br><span class="lbl">今の「${TIER[rep.t]}」と取り替える</span>`:usedBy.get(fs.u)&&usedBy.get(fs.u)!==g?`<br><span class="lbl">${gearN(usedBy.get(fs.u))}から外して付ける</span>`:''}</div></div><div class="sda">${act}${why?`<div class="why">${why}</div>`:''}</div>`:'<p class="note">札を押すと、効き目と重さが出る。同じ巻物は一つの武器に一つ</p>'}</div>`;
+ const base=used-(rep?scrCost(rep):0),nu=base+add,ov=nu-cap;
+ const mid=`<div class="soc"><div class="soci">${UI.wIcon(g.w,{mei:g.mei})}</div><div class="socn">${gearN(g)}</div><div class="socs">${UI.shu(g.s)}</div>${fs?`<div class="socf">${scrF(fs,{nw:0})}</div><div class="socv" style="color:${TIERC[fs.t]}">${scrShort(fs)}</div>`:'<div class="socv dim">―</div>'}</div>`;
+ const right=`<div class="kake so3r"><div class="lbl line">付けている巻物</div><div class="scl scrl">${sc.map(s=>`<div class="sr${s===fs?' on':''}"${UI.f(()=>panelScr(g,s.u))}><span class="cst">${scrCost(s)}</span>${scrF(s,{cls:'xs',nw:0,c:null,d:0})}<span class="nm2">${abDef(s.w,s.id).n}・${TIER[s.t]}</span><span class="v">${scrShort(s)}</span></div>`).join('')||'<p class="note">まだない</p>'}</div>
+  <div class="sog"><span class="nm2">重さ</span><b>${used}</b>${fs&&usedBy.get(fs.u)!==g?`<span class="arw">▶</span><b class="${ov>0?'ov':''}">${nu}</b>`:''}<small>/ ${cap}</small>${ov>0&&fs&&usedBy.get(fs.u)!==g?`<span class="ovt">+${ov}</span>`:''}</div><div class="sgm">${UI.masu(cap,Math.min(base,cap),fs&&usedBy.get(fs.u)!==g?add:0)}</div>
+  <div class="sod">${fs?`<div class="nm1">${abDef(fs.w,fs.id).n}・${TIER[fs.t]}${wasNew?' '+UI.kaku('新',{style:'position:static;display:inline-block'}):''}</div><div class="sodv"><b style="color:${TIERC[fs.t]}">${scrShort(fs)}</b><span class="lbl">重さ ${scrCost(fs)}</span></div><div class="sdd">${abDef(fs.w,fs.id).f(scrVal(fs))}${rep?`<br><span class="lbl">今の「${TIER[rep.t]}」と取り替える</span>`:usedBy.get(fs.u)&&usedBy.get(fs.u)!==g?`<br><span class="lbl">${gearN(usedBy.get(fs.u))}から外して付ける</span>`:''}</div>`:'<p class="note">札を押すと、効き目と重さが出る。同じ巻物は一つの武器に一つ</p>'}</div></div>`;
  const fill=()=>{const used2=new Set(save.core.gear.flatMap(x=>x.sc)),have=new Set(g.sc.map(u=>(scrOf(u)||{}).id));for(const s of save.core.scr.filter(s=>s.w===g.w&&!used2.has(s.u)).sort((a,b)=>b.t-a.t||scrVal(b)-scrVal(a))){if(have.has(s.id))continue;if(scrUsed(g)+scrCost(s)<=cap){g.sc.push(s.u);have.add(s.id)}}saveNow();gearApply();sfx('hit');panelScr(g,null)};
- UI.screen({title:'巻物をはめる',mark:'巻',...HEAD(),back:['支度',()=>panelGear()],body:left+`<div class="rc">${top}${gauge}${det}</div>`,foot:UI.kofuda('空きを埋める',fill,{off:used>=cap})+UI.kofuda('全部外す',()=>{g.sc=[];saveNow();gearApply();panelScr(g,null)},{off:!sc.length})})}
+ UI.screen({title:'巻物をはめる',mark:'巻',...HEAD(),back:['支度',()=>panelGear()],body:left+mid+right,
+  foot:UI.kofuda(SS.only?'すべての巻物':'付けた巻物を見る',()=>{SS.only=SS.only?0:1;panelScr(g,null)},{on:!!SS.only})+UI.kofuda('空きを埋める',fill,{off:used>=cap})+UI.kofuda('全部外す',()=>{g.sc=[];saveNow();gearApply();panelScr(g,null)},{off:!sc.length})+`<span class="bw">${act}${why?`<div class="why">${why}</div>`:''}</span>`})}
 
 // ---- 施設の入口：梁から下がった掛け札 ----
-function boards(list){return`<div class="kfw"><div class="hari wood"></div><div class="kfs">${list.map(b=>`<div class="kakefuda tile${b.off?' dim':''}"${UI.f(b.fn||(()=>{}))}><div class="himo"></div><div class="ita wood"><b>${b.k}</b><span>${b.n}</span></div>${b.ok?UI.kaku('可',{style:'right:-9px;top:-4px'}):''}<div class="e sho"><div class="eq">${b.eq}</div><div class="t">${b.t}</div></div></div>`).join('')}</div></div>`}
+function boards(list){return`<div class="kfw"><div class="hari wood"></div><div class="kfs n${list.length}">${list.map(b=>`<div class="kakefuda tile${b.off?' dim':''}"${UI.f(b.fn||(()=>{}))}><div class="himo"></div><div class="ita wood"><b>${b.k}</b><span>${b.n}</span></div>${b.ok?UI.kaku('可',{style:'right:-9px;top:-4px'}):''}<div class="e sho"><div class="eq">${b.eq}</div><div class="t">${b.t}</div></div></div>`).join('')}</div></div>`}
 const bIcon=(w,o)=>`<div class="bi">${UI.wIcon(w,o)}</div>`;
 function buildBoard(k,back){const F=FAC[k],l=facLv(k),c=F.cost[l];return c?{k:'築',n:l?'増築':'建てる',eq:costIcons(c)+'<span class="ya"></span>'+houseSvg,t:`段${KAN[l+1]}　${F.d[l]}`,ok:haveCost(c),fn:()=>panelBuild(k,back)}:{k:'極',n:'最上',eq:houseSvg,t:'これより先は、まだ広げられない',off:1}}
 // 建てる・広げる前の確かめ：書状に手持ち／入用
@@ -2163,7 +2234,7 @@ function panelBuild(k,back){uiOpen();const F=FAC[k],l=facLv(k),c=F.cost[l];back=
   <div class="bb">${UI.sumib('やめる',back)}<span class="bw">${UI.inkan(l?'広げる':'建てる',()=>buildFac(k),!ok)}${why?`<div class="why">${why}</div>`:''}</span></div></div>`})}
 function panelPlot(k){panelBuild(k,closeDlg)}
 // ---- 鍛冶屋 ----
-const upCost=g=>({iron:1+g.p,koban:20*(g.p+1)}),smCap=()=>[0,3,6][facLv('smith')],smJunk=()=>save.core.gear.filter(g=>g.s<=2&&!isEq(g.u)&&!g.p);
+const upCost=g=>({iron:1+g.p,koban:20*(g.p+1)}),smCap=()=>[0,3,6][facLv('smith')],smJunk=()=>save.core.gear.filter(g=>g.s<=2&&!isEq(g.u)&&!g.p&&!g.lk);
 function panelSmith2(){uiOpen();const cap=smCap(),junk=smJunk(),canUp=save.core.gear.some(g=>g.p<cap&&haveCost(upCost(g)));
  UI.screen({title:'鍛冶屋',mark:'鍛',say:['鍛冶','鉄さえあれば、何でも鍛えてやる。'],...HEAD(),back:['戻る',closeDlg],body:boards([
   {k:'鍛',n:'強化',eq:UI.mat('iron',1)+'<span class="ya"></span>'+bIcon(BLADE[charKey]),t:`武器を一つずつ鍛える<br>鍛えは +${cap} まで`,ok:canUp,fn:()=>panelForge()},
@@ -2189,6 +2260,7 @@ function panelLib(){uiOpen();const l=facLv('lib'),S=save.core,used=new Set(S.gea
   {k:'潰',n:'分解',eq:UI.fuda({ch:'冴',t:0,sm:1})+'<span class="ya"></span>'+UI.mat('paper',1),t:`要らない巻物を和紙に<br>${junk.length?`<b class="r">下の巻物が ${junk.length}</b>`:'下の巻物はない'}`,ok:junk.length>0,fn:()=>panelScrB('dis')},
   l>=2?{k:'合',n:'合わせ',eq:UI.fuda({ch:'冴',t:1,sm:1})+'<b>＋</b>'+UI.fuda({ch:'冴',t:1,sm:1})+'<span class="ya"></span>'+UI.fuda({ch:'冴',t:2,sm:1}),t:'同じ巻物を二つ合わせる<br>ときどき段が上がる',ok:pair,fn:()=>panelScrB('merge')}
    :{k:'合',n:'合わせ',eq:UI.fuda({ch:'封',t:0,sm:1}),t:'書庫を段二に広げると<br>巻物を合わせられる',off:1},
+  {k:'写',n:'写し',eq:UI.fuda({ch:'多',t:0,sm:1})+'<span class="ya"></span>'+UI.fuda({ch:'多',t:2,sm:1}),t:'投げる武器の巻物を<br>段を開いて写す',fn:()=>panelDev()},
   buildBoard('lib',panelLib)])})}
 // 巻物の蔵（書庫）：分解と合わせ。左に種類ごとの札、右に選んだ札
 let SBK={w:null,f:null,b:null};
@@ -2208,6 +2280,24 @@ function panelScrB(mode,f,b){uiOpen();const S=save.core,used=new Map();for(const
 function doMerge(a,b){const S=save.core,hi=a.t>=b.t?a:b,lo=hi===a?b:a,up=hi.t<3&&Math.random()<(hi.t===2?.1:.25);if(up){hi.t++;hi.r=+Math.random().toFixed(2)}else hi.r=Math.max(hi.r,lo.r);
  for(const g of S.gear){const i=g.sc.indexOf(lo.u);if(i>=0)g.sc.splice(i,1,hi.u)}S.scr.splice(S.scr.indexOf(lo),1);for(const g of S.gear){g.sc=[...new Set(g.sc)];fitSc(g)}saveNow();gearApply();sfx(up?'warp':'hit');
  uiOpen();UI.notice({head:'巻物の合わせ',title:`${abDef(hi.w,hi.id).n}・${TIER[hi.t]}`,icon:scrIc(hi),text:abDef(hi.w,hi.id).f(scrVal(hi)),seal:up?'昇段':'合',note:up?'段が一つ上がった':'段は変わらず、良い方の効きが残った',fn:()=>panelScrB('merge',hi.u)})}
+// ---- 写し（書庫から。支度からは来られない）：投げる武器の巻物を、段を一つずつ開いて写す ----
+const DEVC=[{paper:2,koban:30},{paper:4,herb:2,koban:80},{paper:8,powder:3,koban:200},{paper:12,iron:4,urushi:1,koban:500}];
+let DV={w:null,a:null,t:0};
+const devD=()=>{const S=save.core;return S.dev=S.dev||{}};
+const LOCK=`<svg viewBox="0 0 20 24" width="16" height="19"><path d="M5 10 V7 a5 5 0 0 1 10 0 V10" fill="none" stroke="#8a7d68" stroke-width="2.6"/><rect x="2" y="10" width="16" height="12" rx="2" fill="#8a7d68"/><circle cx="10" cy="15.5" r="1.8" fill="#1c1814"/></svg>`;
+function panelDev(w,a,t){uiOpen();const S=save.core,D=devD(),ws=Object.keys(ABIL).filter(x=>GW[x]&&!GW[x].blade&&x!=='kunai'&&(GW[x].ch==='all'||GW[x].ch===charKey));
+ if(w)DV.w=w;if(!ws.includes(DV.w))DV.w=ws[0];w=DV.w;const AL=ABIL[w];if(a!==undefined){DV.a=a;DV.t=t|0}if(!AL.some(x=>x.id===DV.a)){DV.a=AL[0].id;DV.t=Math.min(3,D[w+'.'+AL[0].id]|0)}
+ const rows=AL.map(ab=>{const n=D[w+'.'+ab.id]|0;return`<div class="dvr"><div class="dvn">${ab.n}</div><div class="dvs">${[0,1,2,3].map(t=>{const sel=DV.a===ab.id&&DV.t===t,f=()=>panelDev(w,ab.id,t);
+   return t<n?UI.fuda({ch:scrIc({w,id:ab.id}),t,d:t+1,c:Math.max(1,t+1+(ab.c||0)),sel,f}):`<div class="dvk${t===n?' nx':''}${sel?' sel':''}"${UI.f(f)}>${t===n?'<b>開</b>':LOCK}<span class="dvt">${TIER[t]}</span></div>`}).join('')}</div></div>`}).join('');
+ const left=`<div class="kake gl scrl"><div class="tabs">${ws.map(x=>UI.kofuda(GW[x].n,()=>{DV.a=null;panelDev(x)},{on:x===w})).join('')}</div>${rows}</div>`;
+ const ab=abDef(w,DV.a),tt=DV.t,n=D[w+'.'+ab.id]|0,c=DEVC[tt],vv=r=>ab.int?Math.round(r):r,full=S.scr.length>=SCR_MAX,can=tt<=n&&haveCost(c)&&!full;
+ const why=tt>n?`先に「${TIER[n]}」を開く`:full?'巻物がいっぱい（書庫で潰す）':shortTxt(c);
+ const right=`<div class="kake dvd"><div class="sdh">${UI.fuda({ch:scrIc({w,id:ab.id}),t:tt,d:tt+1,off:tt>n})}<div><div class="nm1">${ab.n}・${TIER[tt]}</div><div class="lbl">${GW[w].n}　重さ ${Math.max(1,tt+1+(ab.c||0))}　${tt<n?'開いた段':tt===n?'次に開く段':'まだ閉じている'}</div></div></div>
+  <div class="sdd">${ab.f(vv(ab.v[tt][0]))}${ab.v[tt][1]!==ab.v[tt][0]?`<br><span class="lbl">良い写しなら　${ab.f(vv(ab.v[tt][1]))}</span>`:''}</div>
+  ${UI.need(needRows(c))}</div>`;
+ UI.screen({title:'写し',mark:'写',say:['司書','巻物の写しを取ります。段は下から一つずつ開きます。'],...HEAD(),back:['書庫',panelLib],body:left+right,foot:`${!can&&why?`<span class="why dvw">${why}</span>`:''}${UI.inkan(tt<n?'もう一枚写す':'開いて写す',()=>devCopy(w,ab.id,tt),!can)}`})}
+function devCopy(w,id,t){const S=save.core,D=devD(),k=w+'.'+id,n=D[k]|0,c=DEVC[t];if(t>n||!haveCost(c)||S.scr.length>=SCR_MAX)return;payCost(c);const s=makeScr(w,t,id);s.nw=1;S.scr.push(s);D[k]=Math.max(n,t+1);saveNow();sfx('warp');
+ const a=abDef(w,id);uiOpen();UI.notice({head:'写し',title:`${a.n}・${TIER[t]}`,icon:scrIc(s),text:a.f(scrVal(s)),seal:'写',note:t===n?(t<3?`段が開いた。次は「${TIER[t+1]}」`:'極まで開いた'):'もう一枚写した',fn:()=>panelDev(w,id,t===n?Math.min(3,t+1):t)})}
 // ---- 細工所：忍具（術・分身・固有の技）に部品をはめる。巻物と同じ並び ----
 const PIC=p=>{const d=partDef(p);return d?d[1][0]:'？'};
 const partF=(p,o={})=>UI.fuda(Object.assign({ch:PIC(p),t:p.k==='shin'?3:p.t,d:p.k==='shin'?0:p.t+1,cls:p.k==='shin'?'shin':'',nw:p.nw},o));
@@ -2453,7 +2543,7 @@ function openDlg(title,note,rows,foot,o={}){if(!navD)NAV.loose=true;state='shop'
 const NAV=[];NAV.loose=false;let navD=0;
 function navW(k,fn){const w=function(...a){navD++;let r;try{r=fn(...a)}finally{navD--}if(!navD&&state==='shop'){const i=NAV.findIndex(x=>x.k===k);if(i>=0)NAV.length=i;NAV.push({k,f:()=>w(...a)});NAV.loose=false}return r};return w}
 UI.back=g=>{if(NAV.loose&&NAV.length){NAV.loose=false;NAV.pop().f()}else if(NAV.length>1){NAV.pop();NAV.pop().f()}else{NAV.length=0;g()}};
-panelMono=navW('mono',panelMono);panelGear=navW('gear',panelGear);panelScr=navW('scr',panelScr);panelBuild=navW('build',panelBuild);panelPlot=navW('plot',panelPlot);panelSmith2=navW('smith2',panelSmith2);panelForge=navW('forge',panelForge);panelSmDis=navW('smdis',panelSmDis);panelLib=navW('lib',panelLib);panelScrB=navW('scrb',panelScrB);panelSaiku=navW('saiku',panelSaiku);panelPartDis=navW('partdis',panelPartDis);panelGad=navW('gad',panelGad);panelMis=navW('mis',panelMis);panelHonjin=navW('honjin',panelHonjin);panelHome=navW('home',panelHome);panelMap=navW('map',panelMap);panelBoard=navW('board',panelBoard);panelTrial=navW('trial',panelTrial);panelShop=navW('shop',panelShop);panelSmith=navW('smith',panelSmith);panelCloth=navW('cloth',panelCloth);panelChief=navW('chief',panelChief);panelPrep=navW('prep',panelPrep);
+panelMono=navW('mono',panelMono);panelGear=navW('gear',panelGear);panelDev=navW('dev',panelDev);panelScr=navW('scr',panelScr);panelBuild=navW('build',panelBuild);panelPlot=navW('plot',panelPlot);panelSmith2=navW('smith2',panelSmith2);panelForge=navW('forge',panelForge);panelSmDis=navW('smdis',panelSmDis);panelLib=navW('lib',panelLib);panelScrB=navW('scrb',panelScrB);panelSaiku=navW('saiku',panelSaiku);panelPartDis=navW('partdis',panelPartDis);panelGad=navW('gad',panelGad);panelMis=navW('mis',panelMis);panelHonjin=navW('honjin',panelHonjin);panelHome=navW('home',panelHome);panelMap=navW('map',panelMap);panelBoard=navW('board',panelBoard);panelTrial=navW('trial',panelTrial);panelShop=navW('shop',panelShop);panelSmith=navW('smith',panelSmith);panelCloth=navW('cloth',panelCloth);panelChief=navW('chief',panelChief);panelPrep=navW('prep',panelPrep);
 const rBtn=r=>r.btn?(r.hot?UI.inkan(r.btn,r.fn,r.off):UI.kofuda(r.btn,r.fn,{off:r.off})):'';
 // 新しい画面（和紙）を出す：UI.screen の前に必ず呼ぶ
 function uiOpen(){if(!navD)NAV.loose=true;state='shop';$('hud').hidden=true;$('dlg').hidden=false;UI.close=closeDlg}
