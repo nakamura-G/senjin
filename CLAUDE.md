@@ -74,7 +74,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `foes.js` … 人型の敵（足軽・侍・役人・弓兵・見張り・鐘番（光る鐘と撞木）・大盾（大きな木の盾）・焙烙担ぎ（背中の壺）・鉄砲足軽（火縄銃）・伝令（母衣）・煙使い（腰の壺）・鎖網使い（回す鎖網）・犬使い（引き綱）・火矢櫓の弓兵（矢筒）・敵の忍・上忍）、猟犬（`dog()`、四つ足）、空の敵（凧忍・式神・鬼火）、城主（6種）・侍大将の赤熊（`akakuma`）・鈴蘭（`suzuran`）・城主の鬼灯玄蕃（`genba`）。部位ごとに頂点色で1メッシュ。`Foes.build(type)`。
 - `chars.js` … 4キャラの関節つき3Dモデルと手続き的アニメーション。`window.NinjaRig.build(key, look)` → `rig.update(dt, state)` / `rig.play(action)`。
 - `gfx.js` … 見た目の仕上げ（`three.min.js` の直後に読む）。`Gfx.toonize(mat)`（キャラ・敵の2段の陰影＋縁の光、`SENJIN_TOON`）、`Gfx.outline(root)`（輪郭線＝裏返しの殻）、`Gfx.render`（後処理：ブルーム・色調整・周辺減光、MSAA）、画質 `Gfx.q`／`Gfx.setQ`（`senjin-gfx`）、`Gfx.perf`（自動で画質を下げる）。
-  背景の陰影は `lights_physical_pars_fragment` を差し替えて全体に効かせている。計画は docs/plan-graphics.md。
+  **今は全部止めている**（`PLAIN = true`、作者の指示 Ver 1.00）。戻すと背景の陰影も `lights_physical_pars_fragment` の差し替えで全体に効く。計画は docs/plan-graphics.md。
 - `art/` … 手続き的モデリング（画像なし・頂点色）。`kit.js`＝道具（`ArtKit`：rbox・lathe・tube・blob・roof（寄棟 `hip`）・`builder`）、`nature.js`＝木・岩・植え込み（`ArtNature`）、`arch.js`＝建物・小物（`ArtArch`：`house`・`hipRoof`・`gate`・`torii`・`stall`・`bridge` など）、`ninja.js`＝キャラの服と村人・鷹（`ArtNinja`、鷹は `hawk({fold})`・羽ばたき `hawkFlap`）。方針は docs/art-direction.md。
   里では sato.js が `ctx.art`（`artPut`）で置き、`artBake()` が材質×64m区画ごとに1メッシュへまとめる。当たり判定は見えない箱（`{ghost:true}`、隠れ身用に材質だけ持つ）。天梯の浮島・天守は sora.js が ArtKit で作る。国・屋敷・敵はまだ旧来の見た目。
 - `ui.js` … 画面の部品（`window.UI`）：墨の刷毛・判子の絵（SVG）、舞台の大きさ（`UI.fit`）、押した時の関数（`UI.f(fn)`）、部品（`screen`・`fuda`・`masu`・`inkan`・`sumib`・`kofuda`・`need`・`mat`・`shu`・`notice`）、武器の絵 `UI.wIcon(種類,{mei,bg})`。どの画面を出すかはメインスクリプト。

@@ -171,11 +171,12 @@
       const q = b64(K.pos, Int16Array), pos = new Float32Array(q.length); for (let i = 0; i < q.length; i++) pos[i] = q[i] * K.ps;
       const u = b64(K.uv, Uint16Array), uv = new Float32Array(u.length); for (let i = 0; i < u.length; i++) uv[i] = u[i] / 65535;
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2));
-      g.setIndex(new T.BufferAttribute(b64(K.idx, Uint16Array), 1)); g.computeVertexNormals();
+      g.setIndex(new T.BufferAttribute(b64(K.idx, K.i32 ? Uint32Array : Uint16Array), 1)); g.computeVertexNormals();
       g.setAttribute('skinIndex', new T.BufferAttribute(b64(K.bi, Uint8Array), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(b64(K.bw, Uint8Array), 4, true));
       g.boundingSphere = new T.Sphere(new V(0, .9, 0), 1.3);
       const tex = new T.TextureLoader().load(K.tex); tex.encoding = T.sRGBEncoding; tex.anisotropy = 4;
-      KM = { g, tex };
+      const nrm = K.nrm ? new T.TextureLoader().load(K.nrm) : null;
+      KM = { g, tex, nrm };
     }
     // 作った時の姿勢に関節を置く（root は原点のまま）
     root.updateMatrixWorld(true);
@@ -188,7 +189,7 @@
     }
     root.updateMatrixWorld(true);
     // 色は原型の絵（UV で貼る）
-    const mt = new T.MeshStandardMaterial({ map: KM.tex, color: 0xdcd6d6, roughness: .8, metalness: 0, skinning: true });
+    const mt = new T.MeshStandardMaterial({ map: KM.tex, normalMap: KM.nrm, roughness: .75, metalness: 0, skinning: true });
     const sm = new T.SkinnedMesh(KM.g, mt); sm.frustumCulled = false; sm.castShadow = true; sm.userData.noLine = true; root.add(sm);
     sm.bind(new T.Skeleton(KJ.map(k => J[k])));
     // 姿勢を元に戻す（毎フレームの回転は Rig が入れる）

@@ -14,8 +14,11 @@
     lo: { pr: 1.25, post: false, msaa: false, shadow: 1024, line: false }
   };
 
+  // 作者「グラフィックの件は一旦全部なくして」（Ver 1.00）：アニメ調の陰影・縁の光・輪郭線・光のにじみ・色の調整・周辺減光を止める。
+  // 戻すときは PLAIN を false に（中身は残してある）。止めている間も、ぎざぎざを消す（MSAA）だけは続ける。
+  const PLAIN = true;
   // ---- 1. 陰影：太陽・点光源の当たり方を、背景はやわらかく回り込ませ、キャラ（SENJIN_TOON）はくっきり2段に
-  T.ShaderChunk.lights_physical_pars_fragment = T.ShaderChunk.lights_physical_pars_fragment.replace(
+  if (!PLAIN) T.ShaderChunk.lights_physical_pars_fragment = T.ShaderChunk.lights_physical_pars_fragment.replace(
     'float dotNL = saturate( dot( geometry.normal, directLight.direction ) );',
     `float dNL = dot( geometry.normal, directLight.direction );
 	#ifdef SENJIN_TOON
@@ -30,7 +33,7 @@
     'gl_FragColor = vec4( outgoingLight, diffuseColor.a );';
   function rimCompile(sh) { sh.fragmentShader = sh.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', RIM); }
   function toonize(m) {
-    if (!m || !m.isMeshStandardMaterial || m.userData.toon) return m;
+    if (PLAIN || !m || !m.isMeshStandardMaterial || m.userData.toon) return m;
     m.userData.toon = true; m.defines = Object.assign({}, m.defines, { SENJIN_TOON: '' });
     m.roughness = Math.max(m.roughness, .72); m.metalness = Math.min(m.metalness, .35);
     m.onBeforeCompile = rimCompile; return m;
@@ -60,6 +63,7 @@
   }
   const lines = new Set();
   function outline(root, o = {}) {
+    if (PLAIN) return root;
     const list = [];
     root.traverse(m => {
       if (!m.isMesh || m.userData.hull || m.userData.noLine || !m.geometry || !m.geometry.attributes.normal) return;
@@ -86,6 +90,7 @@
       'gl_Position = projectionMatrix * mvPosition;');
   };
   function outlineSkinned(m) {
+    if (PLAIN) return null;
     const g = hullGeo(m.geometry); g.setAttribute('skinIndex', m.geometry.attributes.skinIndex); g.setAttribute('skinWeight', m.geometry.attributes.skinWeight);
     const h = new T.SkinnedMesh(g, outMS); h.bind(m.skeleton, m.bindMatrix); h.frustumCulled = false; h.userData.hull = true; h.castShadow = false; h.raycast = () => { };
     h.visible = Q[q].line; m.parent.add(h); lines.add(h); return h;
@@ -113,6 +118,7 @@
     'gl_FragColor=vec4(clamp(c,0.,1.),1.);}',
     { t: { value: null }, b1: { value: null }, b2: { value: null }, bs: { value: .42 }, sat: { value: 1.18 }, vig: { value: .32 },
       lift: { value: new T.Vector3(.012, .016, .045) }, gain: { value: new T.Vector3(1.03, 1.0, .97) } });
+  const copyM = mk('uniform sampler2D t;varying vec2 vUv;void main(){gl_FragColor=vec4(texture2D(t,vUv).rgb,1.);}', { t: { value: null } });
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2), finM); quad.frustumCulled = false;
   const qScene = new T.Scene(); qScene.add(quad); const qCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   let rt = null, A = null, B = null, C = null, D = null, W = 0, H = 0, msaaNow = null;
@@ -133,6 +139,7 @@
     if (!Q[q].post) { r.setRenderTarget(null); r.render(scene, cam); G.calls = r.info.render.calls; return; }
     targets(r);
     r.setRenderTarget(rt); r.render(scene, cam); G.calls = r.info.render.calls;
+    if (PLAIN) { copyM.uniforms.t.value = rt.texture; pass(r, copyM, null); return; }
     brightM.uniforms.t.value = rt.texture; brightM.uniforms.px.value.set(1 / W, 1 / H); pass(r, brightM, A);
     blurM.uniforms.t.value = A.texture; blurM.uniforms.d.value.set(1 / A.width, 0); pass(r, blurM, B);
     blurM.uniforms.t.value = B.texture; blurM.uniforms.d.value.set(0, 1 / A.height); pass(r, blurM, A);
@@ -164,5 +171,5 @@
     if (low >= 4) { done = true; setQ(q === 'hi' ? 'mid' : 'lo'); return G.q; }
     return null;
   }
-  const G = window.Gfx = { q, Q, toonize, outline, outlineSkinned, init, render, setQ, perf, get fps() { return fps; }, get fpsMin() { return fpsMin; }, finM };
+  const G = window.Gfx = { PLAIN, q, Q, toonize, outline, outlineSkinned, init, render, setQ, perf, get fps() { return fps; }, get fpsMin() { return fpsMin; }, finM };
 })();
