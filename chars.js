@@ -190,7 +190,13 @@
     root.updateMatrixWorld(true);
     // 色は原型の絵（UV で貼る）
     const mt = new T.MeshStandardMaterial({ map: KM.tex, normalMap: KM.nrm, roughness: .75, metalness: 0, skinning: true });
-    const sm = new T.SkinnedMesh(KM.g, mt); sm.frustumCulled = false; sm.castShadow = true; sm.userData.noLine = true; root.add(sm);
+    // 頭（顔・前髪）は影を弱く：絵の色をそのまま半分光らせる（アニメの顔は影を付けない作り）
+    let mats = mt;
+    if (K.hs) {
+      if (!KM.g.groups.length) { const n = KM.g.index.count; KM.g.addGroup(0, K.hs, 0); KM.g.addGroup(K.hs, n - K.hs, 1); }
+      mats = [mt, new T.MeshStandardMaterial({ map: KM.tex, color: 0x8a8a8a, emissive: 0xffffff, emissiveMap: KM.tex, emissiveIntensity: .5, roughness: .9, metalness: 0, skinning: true })];
+    }
+    const sm = new T.SkinnedMesh(KM.g, mats); sm.frustumCulled = false; sm.castShadow = true; sm.userData.noLine = true; root.add(sm);
     sm.bind(new T.Skeleton(KJ.map(k => J[k])));
     // 姿勢を元に戻す（毎フレームの回転は Rig が入れる）
     for (const k of KJ) J[k].rotation.set(0, 0, 0, 'XYZ');

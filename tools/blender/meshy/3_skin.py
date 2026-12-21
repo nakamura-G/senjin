@@ -26,7 +26,9 @@ A[:,legL+legR]&=(Y<0.93)[:,None]
 A[:,legL]&=(X>-0.06)[:,None];A[:,legR]&=(X<0.06)[:,None]
 A[:,torso]&=(Y>0.45)[:,None]
 A[:,ix['head']]&=(Y>1.40)
-A[Y>1.47]=False;A[Y>1.47,ix['head']]=True
+# 頭は顎まで頭の骨だけ（顔が首と一緒に曲がって崩れないように）
+HT=1.43
+A[Y>HT]=False;A[Y>HT,ix['head']]=True
 back=(Z<-0.11)&(np.abs(X)<0.22)&(Y>0.8)&(Y<1.25)
 pouch=(X>0.07)&(X<0.175)&(Y>0.95)&(Y<1.14)&(Z>0)
 for m in (back,pouch):A[m]=False;A[np.ix_(m,[ix['pelvis'],ix['spine']])]=True
