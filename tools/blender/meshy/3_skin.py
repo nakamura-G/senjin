@@ -1,9 +1,9 @@
-import numpy as np
-d=np.load('k50c.npz');v=d['v'].astype(np.float64);f=d['f'];lab=d['lab']
-L=np.load('lm.npy',allow_pickle=True).item()
+import numpy as np,sys
+d=np.load(sys.argv[1]);v=d['v'].astype(np.float64);f=d['f']
+L=np.load(sys.argv[2],allow_pickle=True).item()
 for k in ('pelvis','spine','chest','neck'):L[k][2]=-0.02
 L['head'][2]=0.0
-L['knL'][2]=0.034;L['knR'][2]=-0.05
+L['knL'][2]=0.06;L['knR'][2]=-0.03
 P={k:np.array(p,float) for k,p in L.items()}
 JN=['pelvis','spine','chest','neck','head','shL','elL','haL','shR','elR','haR','hipL','knL','anL','hipR','knR','anR']
 def tip(a,b,l):dd=P[b]-P[a];return P[b]+dd/np.linalg.norm(dd)*l
@@ -28,7 +28,7 @@ A[:,torso]&=(Y>0.45)[:,None]
 A[:,ix['head']]&=(Y>1.40)
 A[Y>1.47]=False;A[Y>1.47,ix['head']]=True
 back=(Z<-0.11)&(np.abs(X)<0.22)&(Y>0.8)&(Y<1.25)
-pouch=(X>0.09)&(X<0.205)&(Y>0.9)&(Y<1.14)&(Z>0)
+pouch=(X>0.07)&(X<0.175)&(Y>0.95)&(Y<1.14)&(Z>0)
 for m in (back,pouch):A[m]=False;A[np.ix_(m,[ix['pelvis'],ix['spine']])]=True
 W=np.where(A,1/(D+0.015)**4,0)
 W/=W.sum(1,keepdims=True)
@@ -40,4 +40,4 @@ for _ in range(6):
     W=0.5*W+0.5*S/np.maximum(deg,1);W*=A;W/=W.sum(1,keepdims=True)
 o=np.argsort(-W,1)[:,:4];w4=np.take_along_axis(W,o,1);w4/=w4.sum(1,keepdims=True)
 print('max share',np.bincount(o[:,0],minlength=17))
-np.savez('skin.npz',o=o,w=w4,P=np.array([P[n] for n in JN]))
+np.savez(sys.argv[3],o=o,w=w4,P=np.array([P[n] for n in JN]))

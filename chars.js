@@ -159,7 +159,7 @@
   }
 
   // ---------- くノ一の1枚の体（骨で曲げる） ----------
-  // 関節の置き場所を体の形（KunoMesh.P）に合わせ、作った時の姿勢（腕は少し開き、首は横を向く）で骨を結ぶ。
+  // 関節の置き場所を体の形（KunoMesh.P）に合わせ、作った時の姿勢（腕は少し開く）で骨を結ぶ。色は原型の絵なので着替えは無く、くノ一の1着目だけ。
   // 骨は関節（Group）そのもの。毎フレームの姿勢は今まで通り関節の回転だけで決まり、体が付いてくる。
   let KM = null;
   const b64 = (s, A) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new A(u.buffer); };
@@ -169,11 +169,13 @@
     const K = window.KunoMesh;
     if (!KM) {
       const q = b64(K.pos, Int16Array), pos = new Float32Array(q.length); for (let i = 0; i < q.length; i++) pos[i] = q[i] * K.ps;
-      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setIndex(new T.BufferAttribute(b64(K.idx, Uint16Array), 1)); g.computeVertexNormals();
-      const fg = new T.BufferGeometry(); fg.setAttribute('position', new T.BufferAttribute(b64(K.face.pos, Float32Array), 3)); fg.setAttribute('uv', new T.BufferAttribute(b64(K.face.uv, Float32Array), 2));
-      fg.setIndex(new T.BufferAttribute(b64(K.face.idx, Uint16Array), 1)); fg.computeVertexNormals();
+      const u = b64(K.uv, Uint16Array), uv = new Float32Array(u.length); for (let i = 0; i < u.length; i++) uv[i] = u[i] / 65535;
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2));
+      g.setIndex(new T.BufferAttribute(b64(K.idx, Uint16Array), 1)); g.computeVertexNormals();
+      g.setAttribute('skinIndex', new T.BufferAttribute(b64(K.bi, Uint8Array), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(b64(K.bw, Uint8Array), 4, true));
+      g.boundingSphere = new T.Sphere(new V(0, .9, 0), 1.3);
       const tex = new T.TextureLoader().load(K.tex); tex.encoding = T.sRGBEncoding; tex.anisotropy = 4;
-      KM = { g, lab: b64(K.lab, Uint8Array), si: new T.BufferAttribute(b64(K.bi, Uint8Array), 4), sw: new T.BufferAttribute(b64(K.bw, Uint8Array), 4, true), fg, tex };
+      KM = { g, tex };
     }
     // 作った時の姿勢に関節を置く（root は原点のまま）
     root.updateMatrixWorld(true);
@@ -185,19 +187,10 @@
       if (KJ[i] === 'head') j.rotation.set(K.pit || 0, K.yaw, 0, 'YXZ');
     }
     root.updateMatrixWorld(true);
-    // 色：区分ごとに着物の色（呉服屋の着替えも効く）
-    const pal = [d.hair || 0x3a2219, d.skin, d.accent, d.cloth, d.trim, d.kwrap || 0x2c201f, 0xb09262].map(h => new T.Color(h).convertSRGBToLinear());
-    const n = KM.lab.length, col = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) { const c = pal[KM.lab[i]]; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
-    const g = new T.BufferGeometry(); for (const a of ['position', 'normal']) g.setAttribute(a, KM.g.attributes[a]); g.setIndex(KM.g.index);
-    g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setAttribute('skinIndex', KM.si); g.setAttribute('skinWeight', KM.sw);
-    g.boundingSphere = new T.Sphere(new V(0, .9, 0), 1.3);
-    const mt = new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0, skinning: true });
-    const sm = new T.SkinnedMesh(g, mt); sm.frustumCulled = false; sm.castShadow = true; sm.userData.noLine = true; root.add(sm);
+    // 色は原型の絵（UV で貼る）
+    const mt = new T.MeshStandardMaterial({ map: KM.tex, color: 0xdcd6d6, roughness: .8, metalness: 0, skinning: true });
+    const sm = new T.SkinnedMesh(KM.g, mt); sm.frustumCulled = false; sm.castShadow = true; sm.userData.noLine = true; root.add(sm);
     sm.bind(new T.Skeleton(KJ.map(k => J[k])));
-    // 顔（目・眉・口）は頭に貼る薄い板
-    const fm = new T.MeshStandardMaterial({ map: KM.tex, transparent: true, roughness: .8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-    const face = new T.Mesh(KM.fg, fm); face.userData.noLine = true; face.renderOrder = 1; root.add(face); J.head.attach(face);
     // 姿勢を元に戻す（毎フレームの回転は Rig が入れる）
     for (const k of KJ) J[k].rotation.set(0, 0, 0, 'XYZ');
     return sm;
@@ -221,7 +214,7 @@
     const items = {}, chains = [];
     // 新しい体（art/ninja.js）：関節はそのまま、見た目だけ作り込んだ形に着せ替える
     // くノ一は作り込んだ1枚の体（art/kuno-mesh.js）を骨で動かす。無ければ今までの組み立て
-    const MESH = key === 'kuno' && !!window.KunoMesh;
+    const MESH = key === 'kuno' && !!window.KunoMesh && !(look | 0);
     const AN = !!(window.ArtNinja && window.ArtKit) || MESH;
     if (MESH) { J.head.scale.setScalar(1); curPal = null; kunoSkin(root, J, d); }
     else if (AN) { J.head.scale.setScalar(key === 'kuno' ? 1.05 : 1); curPal = ArtNinja.palFrom(d); ArtNinja.dress(J, key, curPal); } else curPal = null;
