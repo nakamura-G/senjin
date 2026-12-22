@@ -699,9 +699,9 @@
       }
       else if (st.charge) {                                         // 溜め：刃を後ろへ引いて低く構える（溜まるほど深く、少し揺れる）
         const c = st.charge, q = Math.sin(this.t * 40) * .025 * c;
-        ap = { spine: [.28 + .12 * c, -.55, 0], chest: [.12, -.65 - .15 * c, 0], pelvis: [0, -.3, 0], neck: [-.15, .5, 0], head: [-.1, .45, 0],
-          shR: [.55 + .25 * c + q, 0, -.75], elR: [-.55, 0, 0], haR: [0, -1.3, .35], shL: [-1.25, 0, .65], elL: [-1.0, 0, 0], haL: [0, 0, 0],
-          hipL: [-.8, 0, .18], knL: [1.05, 0, 0], anL: [-.25, 0, 0], hipR: [.25, 0, -.22], knR: [.95, 0, 0], anR: [-.1, 0, 0], y: -.22 - .08 * c };
+        ap = { spine: [.3 + .1 * c, -.35, 0], chest: [.05, -.45 - .2 * c, 0], pelvis: [0, -.35, 0], neck: [-.2, .35, 0], head: [-.1, .3, 0],
+          shR: [-2.75 - .15 * c + q, 0, -.55], elR: [-1.05, 0, 0], haR: [-.3, -1.3, .2], shL: [-2.45 - .15 * c + q, 0, .55], elL: [-1.3, 0, 0], haL: [0, 0, 0],
+          hipL: [-.95, 0, .22], knL: [1.25, 0, 0], anL: [-.3, 0, 0], hipR: [.35, 0, -.28], knR: [1.05, 0, 0], anR: [-.1, 0, 0], y: -.3 - .1 * c };
         w = 1;
       }
       if (ap && w > 0) for (const k in ap) { const v = ap[k]; if (k === 'y') { out.y = mix(out.y, v, w); continue; } if (!out[k]) continue; for (let i = 0; i < 3; i++) out[k][i] = mix(out[k][i], v[i], w); }

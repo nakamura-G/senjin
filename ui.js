@@ -76,6 +76,11 @@ function blade(fill,x0,x1,w,tip){// 刃：峰は上、刃は下。tip＝切っ�
  return`<path d="M${x0} ${50-w*.45}L${x1-tip} ${50-w*.5}L${x1} ${50-w*.05}L${x1-tip*.9} ${50+w*.42}L${x0} ${50+w*.55}Z" fill="${fill}" stroke="${K}" stroke-width="1.6" stroke-linejoin="round"/>
  <path d="M${x0+2} ${50+w*.18}q6 -2.5 12 0t12 0t12 0t12 0t12 0" transform="translate(0 0)" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.2" clip-path="none"/>
  <path d="M${x0} ${50-w*.15}L${x1-tip} ${50-w*.22}" stroke="${K}" stroke-opacity=".35" stroke-width=".8"/>`}
+// クナイ：大きな輪、縄を巻いた短い柄、元が広く先へまっすぐ細る木の葉形の刃（真ん中に筋）
+const KUNAI=F=>`<circle cx="13" cy="50" r="9" fill="none" stroke="${K}" stroke-width="4.6"/><circle cx="13" cy="50" r="9" fill="none" stroke="#b9c1c8" stroke-width="1.8"/>
+ <path d="M21 46.6 L42 45 L42 55 L21 53.4 Z" fill="#2a1d14" stroke="${K}" stroke-width="1.6" stroke-linejoin="round"/>${[0,1,2,3].map(i=>`<path d="M${24+i*4.6} 46.2 l2.6 7.6" stroke="#b8321f" stroke-width="2"/>`).join('')}
+ <path d="M42 44.6 L56 37 L97 50 L56 63 L42 55.4 Z" fill="${F}" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M44 50 L95 50" stroke="${K}" stroke-opacity=".5" stroke-width="1.3"/><path d="M45 47 L56 40.6 L92 49.2 L56 48.6 Z" fill="#fff" fill-opacity=".45"/>`;
 const ART={
  katana:(F)=>`<g transform="rotate(-38 50 50)">${ito(6,30,50,9)}<rect x="3" y="45.5" width="4" height="9" rx="1" fill="url(#uGo)" stroke="${K}"/>
   <rect x="30" y="41" width="4.5" height="18" rx="1" fill="url(#uGo)" stroke="${K}" stroke-width="1.2"/><rect x="34.5" y="46.5" width="4" height="7" fill="url(#uGo)" stroke="${K}" stroke-width=".8"/>${blade(F,38.5,97,8,9)}</g>`,
@@ -86,9 +91,7 @@ const ART={
   <path d="M58 46 L64 44 Q92 40 96 64 Q84 50 64 54 L58 54Z" fill="${F}" stroke="${K}" stroke-width="1.6" stroke-linejoin="round"/><path d="M66 48 Q86 46 92 58" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.1"/></g>`,
  nata:(F)=>`<g transform="rotate(-38 50 50)"><rect x="6" y="45" width="30" height="10" rx="3" fill="url(#uWd)" stroke="${K}" stroke-width="1.4"/><circle cx="14" cy="50" r="1.6" fill="#c29a3a"/><circle cx="26" cy="50" r="1.6" fill="#c29a3a"/>
   <path d="M36 43 L90 40 L96 46 L94 60 L36 57Z" fill="${F}" stroke="${K}" stroke-width="1.7" stroke-linejoin="round"/><path d="M38 54 L93 55.5" stroke="#fff" stroke-opacity=".75" stroke-width="1.3"/><path d="M38 45 L88 42.5" stroke="${K}" stroke-opacity=".4"/></g>`,
- kunai:(F)=>`<g transform="rotate(-40 50 50)"><circle cx="10" cy="50" r="6" fill="none" stroke="${K}" stroke-width="3.2"/><circle cx="10" cy="50" r="6" fill="none" stroke="#b9c1c8" stroke-width="1.2"/>
-  <rect x="15" y="46.5" width="26" height="7" fill="#2a1d14" stroke="${K}"/>${[0,1,2,3,4].map(i=>`<path d="M${17+i*5} 46.5l3 7" stroke="#b8321f" stroke-width="1.8"/>`).join('')}<rect x="40" y="45" width="4" height="10" rx="1" fill="#3a3f45" stroke="${K}"/>
-  <path d="M44 50 Q56 37 70 44 L97 50 L70 56 Q56 63 44 50Z" fill="${F}" stroke="${K}" stroke-width="1.7" stroke-linejoin="round"/><path d="M47 50 L95 50" stroke="${K}" stroke-opacity=".45" stroke-width="1"/><path d="M52 46 Q62 41 72 46" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.1"/></g>`,
+ kunai:(F)=>`<g transform="rotate(-42 50 50)">${KUNAI(F)}</g>`,
  shuri:(F)=>`<g transform="rotate(18 50 50)"><path d="M50 6 L58 42 L94 50 L58 58 L50 94 L42 58 L6 50 L42 42Z" fill="${F==='url(#uSt)'?'url(#uStR)':F}" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>
   <path d="M50 8 L50 92 M8 50 L92 50" stroke="#fff" stroke-opacity=".55" stroke-width="1.1"/><path d="M50 6 L58 42 L50 50Z M94 50 L58 58 L50 50Z M50 94 L42 58 L50 50Z M6 50 L42 42 L50 50Z" fill="${K}" fill-opacity=".22"/>
   <circle cx="50" cy="50" r="6" fill="#efe3c6" stroke="${K}" stroke-width="2"/></g>`,
@@ -98,13 +101,7 @@ const ART={
  metsu:()=>`<circle cx="30" cy="30" r="12" fill="#bdb6aa" opacity=".75"/><circle cx="20" cy="44" r="9" fill="#d4cec2" opacity=".7"/><circle cx="40" cy="20" r="8" fill="#a8a194" opacity=".7"/>
   <ellipse cx="58" cy="60" rx="26" ry="30" fill="#f1ead8" stroke="${K}" stroke-width="2"/><path d="M40 46 l8 6 l-4 7 l9 4 l-3 8" fill="none" stroke="${K}" stroke-width="1.8"/><ellipse cx="50" cy="50" rx="8" ry="11" fill="#fff" opacity=".6"/>
   <path d="M54 34 q4 -6 10 -4" fill="none" stroke="#b8321f" stroke-width="2.4"/>`,
- bomb:()=>`<g transform="rotate(-14 50 54)"><rect x="30" y="20" width="36" height="70" fill="#f3ead3" stroke="${K}" stroke-width="2"/><rect x="33" y="23" width="30" height="64" fill="none" stroke="#b8321f" stroke-width="1.4"/>
-  <text x="48" y="64" font-family="Daiji,serif" font-size="27" text-anchor="middle" fill="#b8321f">爆</text><circle cx="48" cy="34" r="5" fill="#b8321f"/></g>
-  <path d="M42 22 q-4 -10 6 -14" fill="none" stroke="${K}" stroke-width="2.4"/><path d="M50 2 l2 6 6 -2 -4 5 5 4 -7 -1 -1 6 -3 -6 -6 2 4 -5 -4 -5 6 1z" fill="#ff9a3a" stroke="#c2380f" stroke-width="1"/>`,
- horoku:()=>`<circle cx="48" cy="58" r="32" fill="url(#uCl)" stroke="${K}" stroke-width="2.2"/><path d="M17 58 Q48 70 79 58" fill="none" stroke="#c9b58a" stroke-width="3"/><path d="M20 50 Q48 62 76 50" fill="none" stroke="#c9b58a" stroke-width="1.4"/>
-  <rect x="42" y="22" width="12" height="8" rx="2" fill="#6b4a2c" stroke="${K}"/><path d="M48 22 q2 -10 12 -12" fill="none" stroke="${K}" stroke-width="2.4"/><path d="M62 4 l2 5 5 -2 -3 4 4 4 -6 -1 0 5 -3 -5 -5 2 3 -4 -3 -4 5 1z" fill="#ffb84a" stroke="#c2380f"/>`,
- fuki:()=>`<g transform="rotate(-36 50 50)"><rect x="4" y="45" width="78" height="10" rx="4" fill="#7a8a3a" stroke="${K}" stroke-width="1.8"/>${[22,46,68].map(x=>`<rect x="${x}" y="44" width="3" height="12" rx="1" fill="#55621f" stroke="${K}" stroke-width=".8"/>`).join('')}
-  <path d="M8 47.5 L80 47.5" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><path d="M84 50 L97 50" stroke="${K}" stroke-width="2"/><path d="M84 50 l-5 -4 l2 4 l-2 4z" fill="#e8e0c8" stroke="${K}" stroke-width=".8"/></g>`,
+ bomb:(F)=>`<g transform="rotate(-42 50 50)">${KUNAI(F)}<g transform="rotate(8 30 52)"><path d="M22 53 H40 L41 88 Q31 85 21 89 Z" fill="#f3ead3" stroke="${K}" stroke-width="1.8" stroke-linejoin="round"/><path d="M25 57 H37 L37.6 83 Q31 81 24.4 84 Z" fill="none" stroke="#b8321f" stroke-width="1.2"/><text x="31" y="77" font-family="Daiji,serif" font-size="15" text-anchor="middle" fill="#b8321f">爆</text><path d="M22 53 H40" stroke="#b8321f" stroke-width="2.4"/></g></g>`,
  smoke:()=>`<circle cx="70" cy="24" r="14" fill="#cfcbc2" opacity=".8"/><circle cx="82" cy="40" r="10" fill="#bdb8ae" opacity=".75"/><circle cx="56" cy="14" r="9" fill="#e2ded6" opacity=".8"/>
   <circle cx="44" cy="60" r="28" fill="url(#uCl)" stroke="${K}" stroke-width="2.2"/><path d="M22 52 Q44 40 66 52" fill="none" stroke="#9a9488" stroke-width="2"/><rect x="50" y="28" width="10" height="7" rx="2" fill="#6b4a2c" stroke="${K}" transform="rotate(30 55 31)"/><path d="M58 30 q6 -6 12 -6" fill="none" stroke="#9a9488" stroke-width="2.4"/>`,
  doku:(F)=>`${[-10,10].map(a=>`<g transform="rotate(${-40+a} 50 52)"><path d="M12 52 L90 52" stroke="${K}" stroke-width="3.2" stroke-linecap="round"/><path d="M14 51.6 L88 51.6" stroke="#dfe5ea" stroke-width="1.3" stroke-linecap="round"/><path d="M72 52 L90 52" stroke="#6fbf3a" stroke-width="2.2" stroke-linecap="round"/><rect x="8" y="49.5" width="9" height="5" rx="1" fill="#3a6a2a" stroke="${K}" stroke-width=".8"/></g>`).join('')}
