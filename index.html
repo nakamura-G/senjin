@@ -87,7 +87,7 @@ body{position:fixed;inset:0;width:100%}
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）。共通の武器（クナイ／手裏剣：3枚が敵の方へ少し曲がって飛び貫通／鉤縄：刺さった所へ引っ張られる）と、キャラごとの専用武器から選ぶ。伊賀＝風魔手裏剣（前へ飛んで戻る、行きと帰りで当たる）・千本（「投」を押している間、細い針を連射。3秒撃てて、撃ち切ると2秒待つ）・目潰し（約10m先で割れ、半径4mの敵が5秒目が見えない。仲間を呼べず、どこから斬っても不意打ち。10秒待ち）／甲賀＝爆符（ワープ不可。3枚まで仕掛け、敵に当たるか「起」で爆発）・焙烙玉（転がって待ち、敵が触れるか「起」で爆ぜる）・撒菱（踏んだ敵が転ぶ）／くノ一＝吹き矢（気づかれずに眠らせる）・煙玉（煙の中は敵から見えない）・毒針（少しずつ体力が減り、仲間を呼ばない）／鷹匠＝半弓・投網（半径3mの敵を4秒止め、空の敵を落とす）・鏑矢（音で敵を呼ぶ。見張りも持ち場を離れる）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 1.10</p></div>
+</div><p id="ver">Ver 1.11</p></div>
 <script>try{['save','core','mode','char','look','eco','raid','gfx'].forEach(k=>{const o=localStorage.getItem('senku-'+k);if(o!==null&&localStorage.getItem('senjin-'+k)===null)localStorage.setItem('senjin-'+k,o)})}catch(e){}</script>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
@@ -1545,11 +1545,11 @@ function up(e){if(e.pointerId===joy.id){joyRel();joy.id=null;joy.x=joy.y=0;$('jo
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 
 // スティックを強く弾いたら駆（ダッシュ）。端まで一気に（真ん中付近から FLICK 秒以内に）倒した時だけ。隠密（伏せ・隠れ身・屋敷・気づかれていない）の時はもっと速く弾かないと出ない
-const FLICK=.11,FLICK_S=.065;
-function joyFlick(mag){const n=performance.now();if(mag<.3){joy.lowT=n;joy.fl=false;return}if(mag<.55){joy.fl=false;return}
+const FLICK=.06,FLICK_S=.04;
+function joyFlick(mag){const n=performance.now();if(mag<.2){joy.lowT=n;joy.fl=false;return}if(mag<.55){joy.fl=false;return}
  if(mag>=.97&&!joy.fl){const st=P.prone||P.kakure||ysk||!kehai,lim=(st?FLICK_S:FLICK)*1000;joy.fl=true;if(n-joy.lowT<lim){joy.flT=n;joy.fx=joy.x;joy.fy=joy.y}}}
-// 弾いた後に指を離した時だけ駆（弾いてから0.25秒以内、触ってから0.45秒以内）。走っている途中の向き変えでは出ない
-function joyRel(){const n=performance.now();if(joy.flT&&n-joy.flT<250&&n-joy.t0<450&&state==='play'){joy.x=joy.fx;joy.y=joy.fy;dash(true)}joy.flT=0}
+// 弾いた後に指を離した時だけ駆（弾いてから0.15秒以内、触ってから0.3秒以内）。走っている途中の向き変えでは出ない
+function joyRel(){const n=performance.now();if(joy.flT&&n-joy.flT<150&&n-joy.t0<300&&state==='play'){joy.x=joy.fx;joy.y=joy.fy;dash(true)}joy.flT=0}
 // ---- 斬のボタン：押す＝斬る。長押し＝構えて溜める（離すと溜め斬り）。長押しのまま 下へ弾く＝技、上へ滑らせて離す＝術、左へ滑らせて離す＝分身 ----
 const CHG_T=.2,CHG_FULL=.45,GDEAD=34;let CH=null;
 function chShow(on){document.body.classList.toggle('chg',!!on);$('chg').hidden=!on;$('chg').classList.remove('pre');if(on)for(const k of['u','l'])document.querySelector('#chg .'+k).classList.add('lk')}
