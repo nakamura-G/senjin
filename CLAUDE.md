@@ -8,7 +8,7 @@
 ## 作者と進め方の前提
 
 - 作者は日本人。**返答は日本語**で、短く、結論から。専門用語は言い換えるか一言で説明する。
-- 作者は**iPhoneのみ**で遊ぶ・確認する（PCはWindows、Macなし）。**対応はiPhone 15以降だけ**（横画面 852×393〜956×440）。古い小さな機種（SEなど）に合わせない。操作は**タッチだけ**で成立させる（キーボードはデバッグ用）。
+- 作者は**iPhoneのみ**で遊ぶ・確認する（PCはWindows、Macなし）。操作は**タッチだけ**で成立させる（キーボードはデバッグ用）。
 - **横画面専用**。縦向きでは「横向きにしてください」の画面で止める。
 - 公開先は **GitHub Pages**：https://nakamura-g.github.io/senjin/ （リポジトリ nakamura-G/senjin、`main` ブランチのルート）。
   作者はホーム画面に追加したWebアプリを**タスクキルして開き直す**だけで更新を受け取る。この流れを壊さないこと。
@@ -41,7 +41,7 @@
 - `python3 tools/check_update.py`（約2分）… `sw.js` の中身（版の数字以外）・`manifest.webmanifest`・読み込むファイルの増減・更新や再読み込みの処理を変えたとき。GitHub Pagesの10分キャッシュを再現し、開き直し1回で新しい版になり、オフラインでも起動するか。**ALL OK 必須**。
 - `python3 tools/check_kasumi.py`（約20秒）… 霞野（kuni.js の `kasumi`・台地・櫓）や、動きの制限（`SK`・クナイ・跳）を変えたとき。奥義の巻が崖・櫓の上にあるか、祠の柱を覚える前の技で登れるか。**ALL OK 必須**。
 - `python3 tools/check_michi.py`（約15秒）… 道筋のあるステージ（kuni.js の `michi1`〜`michi4`、道 `route`・岩の幕・跳ね板・抜け穴・風・古地図と試しの門）や、動きの制限を変えたとき。覚えた技ごとにどこまで行けるか、宝箱が床の上か、霞野の祠の柱を技なしで登れるか。**ALL OK 必須**。
-- `python3 tools/check_layout.py`（約1分半）… タイトル画面のHTML・CSSを変えたとき。iPhone 15以降の横画面サイズで「はじめる」が画面内に収まり押せるか。**ALL OK 必須**。
+- `python3 tools/check_layout.py`（約1分半）… タイトル画面のHTML・CSSを変えたとき。全iPhone横画面サイズで「はじめる」が画面内に収まり押せるか。**ALL OK 必須**。
 
 md だけの変更は 1〜4 不要。
 
@@ -57,8 +57,8 @@ shot.py では「はじめの話」は出ない。
 
 ```
 python3 tools/shot.py '[["click","#go"],["wait",800],["js","(()=>{__P.pos.set(0,25,0);__cam([1.57,0.1]);return 1})()"],["down"," "],["wait",900],["shot","/tmp/glide.png"]]'
-python3 tools/shot.py '[["click","#go"],["wait",800],["shot","/tmp/hud.png"]]' 956x440   # iPhone 15〜17 Pro Max の横画面
-python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],["wait",300],["shot","/tmp/pick.png"]]' 956x440   # 術符の3択
+python3 tools/shot.py '[["click","#go"],["wait",800],["shot","/tmp/hud.png"]]' 568x320   # 一番小さいiPhone横画面
+python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],["wait",300],["shot","/tmp/pick.png"]]' 568x320   # 術符の3択
 ```
 
 キー操作（デバッグ用）：WASD移動、矢印で視点、Space跳（空中でもう一度押すと凧）、J斬（甲賀は押し続けで分銅）、K投（弓は押している間が狙い）、L飛、U技、Q替、H固有の技（鷹匠は鷹）、B起爆（甲賀）、F術、G分、Shift駆、C伏、Z隠れ身、E話す、Esc メニュー。
@@ -94,7 +94,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 
 spec.md の中の、守る決まり：
 - 新しい範囲攻撃は `clr(o,e)` を通す（壁・閉じた襖ごしに当てない）。
-- 新しい画面の関数は `navW` で包む。852×393（iPhone 15）と 956×440（Pro Max）で撮り、字が板からはみ出していないか確かめる。言い回しはポップにせず忍の言葉で。
+- 新しい画面の関数は `navW` で包む。844×390 と 568×320 で撮り、字が板からはみ出していないか確かめる。言い回しはポップにせず忍の言葉で。
 - 今後のデバッグ用ボタンはメニューのデバッグに足す。
 - 鷹の `HAWK_INF` は試作のあいだだけ true（本番は false＝約7秒・待ち15秒）。`save.lineUp`（施設の人を並べる）は作者が「もういい」と言ったら既定をオフに。
 - 輪郭線は細い物・半透明・加算・揺れものに付けない。

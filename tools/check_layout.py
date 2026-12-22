@@ -3,7 +3,7 @@ under its centre, and tapping it starts the game (HUD shown, no error box). Run:
 import sys
 from playwright.sync_api import sync_playwright
 from _common import ROOT, launch, serve
-SIZES = [(852, 393), (874, 402), (932, 430), (956, 440)]   # iPhone 15 以降の横画面（作者は15以降だけ）
+SIZES = [(568, 320), (667, 375), (812, 375), (844, 390), (932, 430), (1024, 600)]
 srv = serve(ROOT, 8790); ok = True
 with sync_playwright() as p:
     b = launch(p)

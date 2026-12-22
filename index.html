@@ -87,7 +87,7 @@ body{position:fixed;inset:0;width:100%}
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）。共通の武器（クナイ／手裏剣：3枚が敵の方へ少し曲がって飛び貫通／鉤縄：刺さった所へ引っ張られる）と、キャラごとの専用武器から選ぶ。伊賀＝風魔手裏剣（前へ飛んで戻る、行きと帰りで当たる）・千本（「投」を押している間、細い針を連射。3秒撃てて、撃ち切ると2秒待つ）・目潰し（約10m先で割れ、半径4mの敵が5秒目が見えない。仲間を呼べず、どこから斬っても不意打ち。10秒待ち）／甲賀＝爆符（ワープ不可。3枚まで仕掛け、敵に当たるか「起」で爆発）・焙烙玉（転がって待ち、敵が触れるか「起」で爆ぜる）・撒菱（踏んだ敵が転ぶ）／くノ一＝吹き矢（気づかれずに眠らせる）・煙玉（煙の中は敵から見えない）・毒針（少しずつ体力が減り、仲間を呼ばない）／鷹匠＝半弓・投網（半径3mの敵を4秒止め、空の敵を落とす）・鏑矢（音で敵を呼ぶ。見張りも持ち場を離れる）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 1.09</p></div>
+</div><p id="ver">Ver 1.10</p></div>
 <script>try{['save','core','mode','char','look','eco','raid','gfx'].forEach(k=>{const o=localStorage.getItem('senku-'+k);if(o!==null&&localStorage.getItem('senjin-'+k)===null)localStorage.setItem('senjin-'+k,o)})}catch(e){}</script>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
@@ -123,11 +123,11 @@ body.hawk #joy .jh{display:block}body.hawk #knob{background:rgba(255,220,140,.75
 #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(255,255,255,.55)}
 #lpad{position:absolute;left:calc(4px + env(safe-area-inset-left));top:calc(62px + env(safe-area-inset-top));width:58px;height:112px}
 body.hiding #lpad,body.peeking #lpad,body.donning #lpad{display:none}
-#pad{position:absolute;right:calc(6px + env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom));width:300px;height:276px}
+#pad{position:absolute;right:calc(6px + env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom));width:340px;height:300px;transform-origin:right bottom}@media (max-height:380px){#pad{transform:scale(.86)}}@media (max-height:340px){#pad{transform:scale(.72)}}
 .btn{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:radial-gradient(circle at 50% 30%,rgba(52,44,58,.78),rgba(12,10,16,.82) 70%);border:1.5px solid rgba(226,190,120,.62);box-shadow:0 2px 8px rgba(0,0,0,.35),inset 0 0 0 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.14);color:#fff7ea;font:900 25px/1 "Hiragino Mincho ProN","Yu Mincho",serif;text-shadow:0 1px 3px rgba(0,0,0,.8);display:grid;place-items:center;pointer-events:auto;touch-action:none;overflow:hidden;transition:transform .06s}
 .btn small{display:none!important}.btn.gone{display:none!important}
 .btn svg.ic{width:62%;height:62%;pointer-events:none;overflow:visible}.btn.big svg.ic{width:58%;height:58%}.btn .wi{width:74%;height:74%;display:block;pointer-events:none}.btn .wi .wic{width:100%;height:100%;transform:rotate(-30deg)}
-#chg{position:absolute;left:232px;top:186px;width:0;height:0;pointer-events:none;z-index:5}#bAtk{z-index:1;transition:transform .08s}
+#chg{position:absolute;left:268px;top:206px;width:0;height:0;pointer-events:none;z-index:5}#bAtk{z-index:1;transition:transform .08s}
 #chg .cr{position:absolute;left:-52px;top:-52px;width:104px;height:104px;border-radius:50%;background:conic-gradient(#ffd27a calc(var(--p,0)*360deg),rgba(255,255,255,.18) 0);-webkit-mask:radial-gradient(circle,transparent 47px,#000 48px);mask:radial-gradient(circle,transparent 47px,#000 48px)}
 #chg .cr.full{background:#ffd27a;box-shadow:0 0 14px #ffb040}
 #chg .gi{position:absolute;width:50px;height:50px;margin:-25px;border-radius:50%;background:radial-gradient(circle at 50% 30%,rgba(60,52,70,.95),rgba(16,12,20,.95) 70%);border:2px solid rgba(255,226,150,.85);box-shadow:0 0 10px rgba(0,0,0,.6);display:grid;place-items:center;transition:transform .08s}
@@ -146,7 +146,7 @@ body.chg #pad>*:not(#bAtk):not(#chg),body.chg #lpad{filter:brightness(.25) satur
 .mk.bomb{border-color:#ffd23a}.mk.bomb.next{border-color:#ffd23a;box-shadow:0 0 12px #ffd23a}
 .btn.big{width:92px;height:92px;margin:-46px 0 0 -46px;font-size:38px;border:2px solid rgba(240,200,120,.8);background:radial-gradient(circle at 50% 30%,rgba(150,40,34,.82),rgba(40,8,10,.86) 72%);box-shadow:0 2px 10px rgba(0,0,0,.4),0 0 14px rgba(255,90,54,.25),inset 0 0 0 4px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.16)}
 .btn::after{content:"";position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.6) calc(var(--c,0)*360deg),transparent 0);pointer-events:none}
-#pip{position:absolute;left:150px;top:86px;transform:translateX(-50%);display:flex;gap:4px}
+#pip{position:absolute;left:182px;top:90px;transform:translateX(-50%);display:flex;gap:4px}
 #pip i{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 6px var(--acc)}
 #pip i.off{background:rgba(255,255,255,.25);box-shadow:none}
 #fl,#hv{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;z-index:4}
@@ -510,18 +510,18 @@ body.hiding #pad,body.hiding #joy,body.peeking #pad,body.donning #pad,body.donni
   <div id="joy"><i class="jh u">▲昇</i><i class="jh d">▼降</i><i class="jh l">↶</i><i class="jh r">↷</i><div id="knob"></div></div>
   <div id="lpad"><div class="btn sm" id="bProne" style="left:28px;top:26px"></div><div class="btn sm" id="bKakure" style="left:28px;top:86px"></div></div>
   <div id="pad">
-    <div class="btn" id="bJump" style="left:135px;top:212px"></div>
+    <div class="btn" id="bJump" style="left:160px;top:235px"></div>
     <div class="btn sm gone" id="bDash" style="left:24px;top:222px"></div>
-    <div class="btn" id="bThrow" style="left:150px;top:129px"><span class="wi" id="wIc"></span><small id="wname">クナイ</small></div>
-    <div class="btn sm" id="bSwap" style="left:80px;top:162px"></div>
-    <div class="btn sm" id="bBoom" style="left:90px;top:78px" hidden></div>
+    <div class="btn" id="bThrow" style="left:182px;top:134px"><span class="wi" id="wIc"></span><small id="wname">クナイ</small></div>
+    <div class="btn sm" id="bSwap" style="left:92px;top:172px"></div>
+    <div class="btn sm" id="bBoom" style="left:100px;top:80px" hidden></div>
     <div class="btn sm gone" id="bHawk" style="left:236px;top:88px"></div>
     <div class="btn sm gone" id="bJutsu" style="left:100px;top:28px"></div>
     <div class="btn sm gone" id="bClone" style="left:178px;top:8px"></div>
     <div id="pip"><i></i><i></i><i></i></div>
-    <div class="btn" id="bWarp" style="left:224px;top:86px"></div>
+    <div class="btn" id="bWarp" style="left:272px;top:94px"></div>
     <div class="btn sm gone" id="bSkill" style="left:228px;top:104px"></div>
-    <div class="btn big" id="bAtk" style="left:232px;top:186px"></div>
+    <div class="btn big" id="bAtk" style="left:268px;top:206px"></div>
     <div id="chg" hidden><i class="cr"></i><div class="gi u"><b></b><span>術</span></div><div class="gi l"><b></b><span>分身</span></div><div class="gi d"><b></b><span>技</span></div></div>
   </div>
 </div>
@@ -1557,7 +1557,7 @@ function chDir(dx,dy){if(Math.hypot(dx,dy)<GDEAD)return null;return Math.abs(dy)
 function chHi(){for(const k of['u','l','d'])document.querySelector('#chg .'+k).classList.toggle('on',!!CH&&CH.dir===k)}
 function chStop(){if(!CH)return;CH=null;$('bAtk').style.transform='';chShow(false);chHi();$('bAtk').classList.remove('on');holds.atk=false}
 function chEnd(fire){if(!CH)return;const c=CH;chStop();if(!fire||state!=='play'||c.done)return;
- const full=c.t>=CHG_T+CHG_FULL;if(full&&c.dir==='u'){if(charKey==='koga')atkHold=0;special();return}if(full&&c.dir==='l'){if(charKey==='koga')atkHold=0;bunshin();return}
+ if(c.dir==='d'){if(charKey==='koga')atkHold=0;skill();return}const full=c.t>=CHG_T+CHG_FULL;if(full&&c.dir==='u'){if(charKey==='koga')atkHold=0;special();return}if(full&&c.dir==='l'){if(charKey==='koga')atkHold=0;bunshin();return}
  if(charKey==='koga')return;   // 甲賀：溜め＝分銅を回す。離すと鎖鎌を投げる（毎フレームの処理に任せる）
  if(c.t>=CHG_T)chargeSlash(Math.min(1,(c.t-CHG_T)/CHG_FULL))}
 let chgSp=null;function chAura(on,p){if(!chgSp){chgSp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffc060,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));scene.add(chgSp)}chgSp.visible=!!on&&pl.visible;if(!on)return;
@@ -1580,8 +1580,7 @@ document.addEventListener('touchcancel',e=>{if(!e.touches.length)releaseInputs()
 function bindBtn(id,fn,hk){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}if(hk)holds[hk]=true;fn()});
  const off=()=>{b.classList.remove('on');if(hk)holds[hk]=false};b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off)}
 {const b=$('bAtk');b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state!=='play')return;if(CH)chStop();b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}holds.atk=true;CH={id:e.pointerId,x:e.clientX,y:e.clientY,t:0,dir:null,show:false,done:false,mx:0,my:0};$('chg').hidden=false;$('chg').classList.add('pre');chMove();attack()});
- b.addEventListener('pointermove',e=>{if(!CH||e.pointerId!==CH.id||CH.done)return;const mx=e.clientX-CH.x,my=e.clientY-CH.y;CH.dir=chDir(mx,my);chHi();CH.mx=mx;CH.my=my;chMove();
-  if(CH.dir==='d'){CH.done=true;if(charKey==='koga')atkHold=0;holds.atk=false;skill();setTimeout(()=>{if(CH&&CH.done)chStop()},90)}});
+ b.addEventListener('pointermove',e=>{if(!CH||e.pointerId!==CH.id||CH.done)return;const mx=e.clientX-CH.x,my=e.clientY-CH.y;CH.dir=chDir(mx,my);chHi();CH.mx=mx;CH.my=my;chMove();});
  b.addEventListener('pointerup',e=>{if(CH&&e.pointerId===CH.id)chEnd(true)});b.addEventListener('pointercancel',e=>{if(CH&&e.pointerId===CH.id){if(charKey==='koga')atkHold=0;chEnd(false)}})}bindBtn('bDash',dash);bindBtn('bProne',toggleProne);bindBtn('bKakure',toggleKakure);
 {const b=$('bSwap'),wh=$('wheel');let sw=null;   // tap = next weapon, press and slide = pick from the wheel
  const hl=i=>[...wh.children].forEach((c,j)=>c.classList.toggle('sel',j===i));

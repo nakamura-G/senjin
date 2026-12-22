@@ -1,12 +1,12 @@
 """Screenshots of the real game (real 3D via software WebGL). Steps are JSON:
-  python3 tools/shot.py '[["click","#go"],["wait",800],["down"," "],["wait",900],["shot","glide.png"]]' [852x393]
+  python3 tools/shot.py '[["click","#go"],["wait",800],["down"," "],["wait",900],["shot","glide.png"]]' [844x390]
 Step kinds: click/tap <selector>, wait <ms>, key/down/up <key>, js <expression> (printed), shot <file>.
 Test hooks: window.__P (player), window.__cam([yaw,pitch]) and window.__G (run/stage internals: buildStage, THEMES,
 hashSeed, run, stageInfo, boxes, enemies, state, openPick, stageClear, kill) are added to a temporary copy only."""
 import os, re, sys, json, shutil, tempfile
 from playwright.sync_api import sync_playwright
 from _common import ROOT, launch, serve
-steps = json.loads(sys.argv[1]); W, H = (int(x) for x in (sys.argv[2] if len(sys.argv) > 2 else '852x393').split('x'))
+steps = json.loads(sys.argv[1]); W, H = (int(x) for x in (sys.argv[2] if len(sys.argv) > 2 else '844x390').split('x'))
 tmp = tempfile.mkdtemp(); site = os.path.join(tmp, 'site'); shutil.copytree(ROOT, site, ignore=shutil.ignore_patterns('.git', 'tools'))
 f = os.path.join(site, 'index.html'); s = open(f).read()
 s = re.sub(r"(const save=\{[^;]*?)story:\{\},", r"\1story:{pro:1},", s, count=1)  # skip the one-time prologue in tests
