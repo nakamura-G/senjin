@@ -87,7 +87,7 @@ body{position:fixed;inset:0;width:100%}
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）。共通の武器（クナイ／手裏剣：3枚が敵の方へ少し曲がって飛び貫通／鉤縄：刺さった所へ引っ張られる）と、キャラごとの専用武器から選ぶ。伊賀＝風魔手裏剣（前へ飛んで戻る、行きと帰りで当たる）・千本（「投」を押している間、細い針を連射。3秒撃てて、撃ち切ると2秒待つ）・目潰し（約10m先で割れ、半径4mの敵が5秒目が見えない。仲間を呼べず、どこから斬っても不意打ち。10秒待ち）／甲賀＝爆符（ワープ不可。3枚まで仕掛け、敵に当たるか「起」で爆発）・焙烙玉（転がって待ち、敵が触れるか「起」で爆ぜる）・撒菱（踏んだ敵が転ぶ）／くノ一＝吹き矢（気づかれずに眠らせる）・煙玉（煙の中は敵から見えない）・毒針（少しずつ体力が減り、仲間を呼ばない）／鷹匠＝半弓・投網（半径3mの敵を4秒止め、空の敵を落とす）・鏑矢（音で敵を呼ぶ。見張りも持ち場を離れる）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 1.03</p></div>
+</div><p id="ver">Ver 1.04</p></div>
 <script>try{['save','core','mode','char','look','eco','raid','gfx'].forEach(k=>{const o=localStorage.getItem('senku-'+k);if(o!==null&&localStorage.getItem('senjin-'+k)===null)localStorage.setItem('senjin-'+k,o)})}catch(e){}</script>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
@@ -125,6 +125,20 @@ body.hawk #joy .jh{display:block}body.hawk #knob{background:rgba(255,220,140,.75
 body.hiding #lpad,body.peeking #lpad,body.donning #lpad{display:none}
 #pad{position:absolute;right:calc(6px + env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom));width:262px;height:250px}
 .btn{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:radial-gradient(circle at 50% 30%,rgba(52,44,58,.78),rgba(12,10,16,.82) 70%);border:1.5px solid rgba(226,190,120,.62);box-shadow:0 2px 8px rgba(0,0,0,.35),inset 0 0 0 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.14);color:#fff7ea;font:900 25px/1 "Hiragino Mincho ProN","Yu Mincho",serif;text-shadow:0 1px 3px rgba(0,0,0,.8);display:grid;place-items:center;pointer-events:auto;touch-action:none;overflow:hidden;transition:transform .06s}
+.btn small{display:none!important}.btn.gone{display:none!important}
+.btn svg.ic{width:62%;height:62%;pointer-events:none;overflow:visible}.btn.big svg.ic{width:58%;height:58%}.btn .wi{width:74%;height:74%;display:block;pointer-events:none}.btn .wi .wic{width:100%;height:100%;transform:rotate(-30deg)}
+#chg{position:absolute;left:178px;top:168px;width:0;height:0;pointer-events:none;z-index:5}
+#chg .cr{position:absolute;left:-52px;top:-52px;width:104px;height:104px;border-radius:50%;background:conic-gradient(#ffd27a calc(var(--p,0)*360deg),rgba(255,255,255,.18) 0);-webkit-mask:radial-gradient(circle,transparent 47px,#000 48px);mask:radial-gradient(circle,transparent 47px,#000 48px)}
+#chg .cr.full{background:#ffd27a;box-shadow:0 0 14px #ffb040}
+#chg .gi{position:absolute;width:50px;height:50px;margin:-25px;border-radius:50%;background:radial-gradient(circle at 50% 30%,rgba(60,52,70,.95),rgba(16,12,20,.95) 70%);border:2px solid rgba(255,226,150,.85);box-shadow:0 0 10px rgba(0,0,0,.6);display:grid;place-items:center;transition:transform .08s}
+#chg .gi b{width:30px;height:30px;display:block}#chg .gi b svg{width:100%;height:100%}
+#chg .gi span{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font:700 11px/1 var(--kaku,sans-serif);color:#ffe9b0;text-shadow:0 0 3px #000,0 0 5px #000;white-space:nowrap}
+#chg .gi::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(0,0,0,.65) calc(var(--c,0)*360deg),transparent 0)}
+#chg .gi.u{left:0;top:-82px}#chg .gi.l{left:-84px;top:0}#chg .gi.d{left:0;top:66px}
+#chg .gi.on{transform:scale(1.25);border-color:#fff;background:radial-gradient(circle at 50% 30%,rgba(255,130,70,.95),rgba(150,30,20,.95) 70%)}
+#chg .gi.u span{bottom:auto;top:-15px}#chg .gi.d span{bottom:auto;top:50%;left:auto;right:-8px;transform:translate(100%,-50%)}
+body.chg #hud>*:not(#pad){filter:brightness(.3) saturate(.4)}body.chg #pad>*:not(#bAtk):not(#chg){filter:brightness(.22) saturate(.3)}
+body.chg #hud::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 78% 70%,rgba(0,0,0,0),rgba(0,0,0,.45) 60%);pointer-events:none}
 .btn small{position:absolute;bottom:6px;left:0;right:0;text-align:center;font:500 10px "Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;opacity:.7;text-shadow:none}
 .btn.on{background:radial-gradient(circle at 50% 30%,rgba(255,120,70,.8),rgba(150,30,20,.85) 70%);border-color:#ffd08a;transform:scale(.93)}
 .btn.sm{width:50px;height:50px;margin:-25px 0 0 -25px;font-size:19px}
@@ -493,20 +507,21 @@ body.hiding #pad,body.hiding #joy,body.peeking #pad,body.donning #pad,body.donni
   <div id="xh"></div>
   <div id="mks"></div>
   <div id="joy"><i class="jh u">▲昇</i><i class="jh d">▼降</i><i class="jh l">↶</i><i class="jh r">↷</i><div id="knob"></div></div>
-  <div id="lpad"><div class="btn sm" id="bProne" style="left:28px;top:26px">伏</div><div class="btn sm" id="bKakure" style="left:28px;top:86px">隠</div></div>
+  <div id="lpad"><div class="btn sm" id="bProne" style="left:28px;top:26px"></div><div class="btn sm" id="bKakure" style="left:28px;top:86px"></div></div>
   <div id="pad">
-    <div class="btn" id="bJump" style="left:86px;top:212px">跳<small>ジャンプ</small></div>
-    <div class="btn sm" id="bDash" style="left:24px;top:222px">駆</div>
-    <div class="btn" id="bThrow" style="left:82px;top:112px">投<small id="wname">クナイ</small></div>
-    <div class="btn sm" id="bSwap" style="left:22px;top:152px">替</div>
-    <div class="btn sm" id="bBoom" style="left:24px;top:76px" hidden>爆</div>
-    <div class="btn sm" id="bHawk" style="left:238px;top:32px">鷹</div>
-    <div class="btn sm" id="bJutsu" style="left:100px;top:28px">火</div>
-    <div class="btn sm" id="bClone" style="left:178px;top:8px">分</div>
+    <div class="btn" id="bJump" style="left:84px;top:212px"></div>
+    <div class="btn sm gone" id="bDash" style="left:24px;top:222px"></div>
+    <div class="btn" id="bThrow" style="left:82px;top:112px"><span class="wi" id="wIc"></span><small id="wname">クナイ</small></div>
+    <div class="btn sm" id="bSwap" style="left:22px;top:152px"></div>
+    <div class="btn sm" id="bBoom" style="left:24px;top:76px" hidden></div>
+    <div class="btn sm" id="bHawk" style="left:236px;top:88px"></div>
+    <div class="btn sm gone" id="bJutsu" style="left:100px;top:28px"></div>
+    <div class="btn sm gone" id="bClone" style="left:178px;top:8px"></div>
     <div id="pip"><i></i><i></i><i></i></div>
-    <div class="btn" id="bWarp" style="left:162px;top:66px">飛<small>ワープ</small></div>
-    <div class="btn" id="bSkill" style="left:228px;top:104px">技<small>回転/墜</small></div>
-    <div class="btn big" id="bAtk" style="left:178px;top:182px">斬<small>斬る</small></div>
+    <div class="btn" id="bWarp" style="left:162px;top:58px"></div>
+    <div class="btn sm gone" id="bSkill" style="left:228px;top:104px"></div>
+    <div class="btn big" id="bAtk" style="left:178px;top:168px"></div>
+    <div id="chg" hidden><i class="cr"></i><div class="gi u"><b></b><span>術</span></div><div class="gi l"><b></b><span>分身</span></div><div class="gi d"><b></b><span>技</span></div></div>
   </div>
 </div>
 <div id="rotlock"><div><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="4" width="18" height="40" rx="4" fill="none" stroke="#eef2f6" stroke-width="3"/><circle cx="24" cy="38" r="2" fill="#ff5a36"/></svg><p>横向きにしてください</p><small>閃迅は横画面専用です</small></div></div>
@@ -1084,11 +1099,36 @@ let hawkCls=false;function updHawk(dt){{const c=carrying();if(c!==hawkCls){hawkC
  else if(h.ph==='carry'){h.left-=dt;if(shinIs('uq','tsume')){h.pk=(h.pk||0)-dt;if(h.pk<=0){h.pk=.6;const e=enemies.find(e=>!e.dead&&!e.tgt&&e.pos.distanceTo(P.pos)<7);if(e){PH.dmg=1;PH.stun=0;peck(e)}}}hawkM.position.copy(P.pos).add(new V(0,2.62,0));hawkM.rotation.set(-Math.max(-.5,Math.min(.5,P.vel.y*.03)),P.facing,0);if(h.left<=0)releaseHawk()}
  else{hawkM.position.addScaledVector(h.dir,18*dt).y+=10*dt;if(h.t>1.2){P.hawk=null;hawkM.visible=false}}}
 // キャラを替えたとき：鷹に掴まれるのは鷹匠だけ・持てる武器を今のキャラのものに
-function charChanged(k){if(CORE&&save.core.gear&&typeof gearApply==='function')gearApply();if(P.hawk&&k!=='taka'){P.hawk=null;hawkM.visible=false}$('bHawk').hidden=false;$('bHawk').textContent=UQ[k].ic;$('bBoom').hidden=k!=='koga';uqCd=0;if(!AW().includes(wi))setW(0)}
+
+// ---- ボタンの絵（字の代わり。線は生成り色、差し色は朱） ----
+const IC=(()=>{const w=(b,vb='0 0 40 40')=>`<svg class="ic" viewBox="${vb}" fill="none" stroke="#fff2d6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
+ return{
+  atk:w('<path d="M9 31 L30 10" stroke-width="3.4"/><path d="M30 10 L34 6" stroke="#ffd27a"/><path d="M6 28 L12 34" stroke="#ffd27a"/><path d="M5 35 L9 31" stroke-width="4"/><path d="M14 30 Q24 30 32 20" stroke="#ff8a5a" stroke-width="1.6" opacity=".8"/>'),
+  jump:w('<path d="M10 21 L20 11 L30 21"/><path d="M10 30 L20 20 L30 30"/><path d="M8 36 H32" stroke="#ffd27a" stroke-width="2"/>'),
+  warp:w('<path d="M12 28 L28 12" stroke-width="3"/><path d="M28 12 L33 7 L31 15 Z" fill="#fff2d6"/><circle cx="10" cy="30" r="2.6" stroke="#ffd27a"/><path d="M5 22 L11 22 M7 16 L13 16 M18 33 L18 27" stroke="#ff8a5a" stroke-width="2" opacity=".85"/>'),
+  swap:w('<path d="M8 17 A12 12 0 0 1 30 13"/><path d="M31 6 L30 13 L23 12"/><path d="M32 23 A12 12 0 0 1 10 27"/><path d="M9 34 L10 27 L17 28"/>'),
+  boom:w('<path d="M20 4 L23 14 L33 9 L27 18 L36 22 L26 24 L30 34 L21 27 L15 36 L15 26 L5 28 L12 20 L4 13 L14 14 Z" fill="#ff8a3a" stroke="#ffd27a" stroke-width="1.8"/>'),
+  prone:w('<circle cx="9" cy="24" r="3.6"/><path d="M13 26 L33 27" stroke-width="3.4"/><path d="M18 26 L22 21 M27 27 L31 22" stroke-width="2"/><path d="M5 33 H35" stroke="#ffd27a" stroke-width="2"/>'),
+  kakure:w('<path d="M5 20 Q20 8 35 20 Q20 32 5 20 Z"/><circle cx="20" cy="20" r="4" fill="#fff2d6"/><path d="M8 32 L32 8" stroke="#ff8a5a" stroke-width="3"/>'),
+  clone:w('<circle cx="15" cy="13" r="5"/><path d="M5 34 Q5 22 15 21 Q25 22 25 34"/><circle cx="26" cy="15" r="5" opacity=".55"/><path d="M19 22 Q26 22 35 34" opacity=".55"/>'),
+  skill:w('<path d="M20 4 V24"/><path d="M12 17 L20 26 L28 17"/><path d="M6 33 H34" stroke="#ffd27a" stroke-width="3"/><path d="M9 28 L5 24 M31 28 L35 24" stroke="#ff8a5a" stroke-width="2"/>'),
+  hook:w('<path d="M20 5 V20 Q20 30 12 28 Q8 26 10 22"/><path d="M20 20 Q20 30 28 28 Q32 26 30 22"/><circle cx="20" cy="5" r="2.4" stroke="#ffd27a"/>'),
+  jutsu:{iga:w('<path d="M20 4 Q31 15 28 25 Q26 34 20 35 Q12 34 11 26 Q10 19 16 14 Q16 21 20 22 Q24 15 20 4 Z" fill="#ff7a3a" stroke="#ffd27a"/>'),
+   koga:w('<path d="M6 34 L12 12 L17 34 Z M15 34 L22 6 L29 34 Z M26 34 L31 18 L35 34 Z" fill="#c8a060" stroke="#fff2d6" stroke-width="1.8"/>'),
+   kuno:w('<path d="M5 14 Q20 6 35 14" stroke="#9fffd0"/><path d="M5 22 Q22 14 35 22"/><path d="M5 30 Q20 24 33 30" stroke="#9fffd0"/>'),
+   taka:w('<path d="M23 3 L11 22 H19 L15 37 L30 16 H21 Z" fill="#ffe14a" stroke="#fff2d6" stroke-width="1.6"/>')},
+  uq:{iga:w('<circle cx="27" cy="11" r="4"/><path d="M27 16 L24 28 M24 28 L30 35 M24 28 L18 35"/><path d="M5 14 H15 M3 21 H14 M5 28 H13" stroke="#ff8a5a" stroke-width="2"/>'),
+   koga:w('<path d="M13 8 Q20 3 27 8 L29 24 H11 Z" fill="#c8a060" stroke="#fff2d6" stroke-width="2"/><circle cx="20" cy="28" r="3" fill="#fff2d6"/><path d="M5 12 Q3 20 6 27 M35 12 Q37 20 34 27" stroke="#ffd27a" stroke-width="2"/>'),
+   kuno:w('<rect x="11" y="7" width="18" height="27" rx="4" fill="#8a5a32" stroke="#d8b07a" stroke-width="2"/><ellipse cx="20" cy="7" rx="9" ry="3" fill="#d8b07a" stroke="#d8b07a" stroke-width="1"/><path d="M15 16 V28 M24 18 V30" stroke="#5a3a1e" stroke-width="1.6"/>'),
+   taka:w('<path d="M3 16 Q12 10 20 18 Q28 10 37 16 Q30 16 25 22 L22 30 L20 34 L18 30 L15 22 Q10 16 3 16 Z" fill="#c9a26a" stroke="#fff2d6" stroke-width="1.8"/>')}}})();
+function wIco(id){return id==='hook'?IC.hook:UI.wIcon(id)}
+function setIcons(){for(const[k,v]of[['bAtk','atk'],['bJump','jump'],['bWarp','warp'],['bSwap','swap'],['bBoom','boom'],['bProne','prone'],['bKakure','kakure'],['bClone','clone'],['bSkill','skill']])$(k).innerHTML=IC[v];
+ $('wIc').innerHTML=wIco(WEAP[wi].id);const q=document.querySelector.bind(document);q('#chg .u b').innerHTML=IC.jutsu[charKey]||IC.jutsu.iga;q('#chg .l b').innerHTML=IC.clone;q('#chg .d b').innerHTML=IC.skill;q('#chg .u span').textContent=(JUTSU[charKey]||{name:'術'}).name.split('・').pop();$('bHawk').innerHTML=IC.uq[charKey]||IC.uq.iga}
+function charChanged(k){if(CORE&&save.core.gear&&typeof gearApply==='function')gearApply();if(P.hawk&&k!=='taka'){P.hawk=null;hawkM.visible=false}$('bHawk').hidden=false;setIcons();$('bBoom').hidden=k!=='koga';uqCd=0;if(!AW().includes(wi))setW(0)}
 function splash(p){const c=new V(p.x,WY+.05,p.z);ringFX(c,3,0xd8f4ff);burst(c,14,9);sfx('swish')}
 // 武器の持ち主：ch＝'all'（共通）か、キャラの鍵（専用）。他キャラの専用武器は save.weap に残っても、今のキャラでは持っていない扱い
 const wOK=w=>(w.ch==='all'||w.ch===charKey)&&!(w.id==='hook'&&!SK('kagi')),WMAX=4,AW=()=>WEAP.map((w,i)=>i).filter(i=>i===0||wOK(WEAP[i])&&save.weap.includes(WEAP[i].id)),nextW=()=>{const a=AW();return a[(a.indexOf(wi)+1)%a.length]};
-function setW(i){wi=i;$('wname').textContent=WEAP[wi].name;aimLn.material.color.setHex(WEAP[wi].col);sfx('throw')}
+function setW(i){wi=i;$('wname').textContent=WEAP[wi].name;$('wIc').innerHTML=wIco(WEAP[wi].id);aimLn.material.color.setHex(WEAP[wi].col);sfx('throw')}
 function swapW(){setW(nextW())}
 function throwW(fd){const w=WEAP[wi];
  if(w.id==='kunai')throwK(fd);
@@ -1276,7 +1316,7 @@ function updArrows(dt){for(let i=arrows.length-1;i>=0;i--){const a=arrows[i];let
 function arrowDmg(a,e){const d=a.o?a.o.distanceTo(e.pos):0;return Math.max(1,Math.round(a.dmg*(a.mult||1)*(1+.5*Math.min(1,d/80))*(1+ab('yumi','sae'))))}
 // ---- 弓の狙い（半弓・鏑矢）：「投」を押し続けると狙い（ズーム・周りを暗く・照準・視点0.4倍・80m以内の敵に縁取りの光）、離すと射る。
 // 溜め1.2秒で威力1〜3倍、遠いほど+50%まで。跳・ワープ・被弾で解ける（鷹に掴まっている間は解けない）
-let scope=null;const SCOPE_SENS=.4,SCOPE_FOV=25,isBow=()=>{const id=WEAP[wi].id;return id==='yumi'||id==='kabura'};
+let scope=null;const SCOPE_SENS=.6,SCOPE_FOV=25,isBow=()=>{const id=WEAP[wi].id;return id==='yumi'||id==='kabura'};
 const scopeGlowM=new THREE.MeshBasicMaterial({color:new THREE.Color(0xffb44a).convertSRGBToLinear(),side:THREE.BackSide,fog:false});
 scopeGlowM.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','vec4 mvPosition = modelViewMatrix * vec4( transformed, 1.0 );\nvec3 oN = normalize( normalMatrix * normal );\nmvPosition.xyz += oN * clamp( -mvPosition.z, 1.5, 90.0 ) * 0.0035;\ngl_Position = projectionMatrix * mvPosition;')};
 function hullGlow(e,m){if(e._gm===m)return;e._gm=m;const ln=Gfx.Q[Gfx.q].line;e.g.traverse(o=>{if(!o.userData.hull)return;if(!o.userData.om)o.userData.om=o.material;o.material=m||o.userData.om;o.visible=!!m||ln;o.renderOrder=m&&!m.depthTest?20:0})}
@@ -1489,22 +1529,48 @@ function jump(){if(state!=='play')return;if(P.netT>0){netStruggle();return}if(sc
 // ---- input
 const holds={atk:false,jump:false},aim={id:null,x:0,y:0,yaw:0,pitch:0},joy={id:null,x0:0,y0:0,x:0,y:0},cams=new Map(),keys=new Set();
 cv.addEventListener('pointerdown',e=>{if(state!=='play')return;e.preventDefault();
- if(e.clientX<innerWidth*.42&&joy.id===null){joy.id=e.pointerId;joy.x0=e.clientX;joy.y0=e.clientY;joy.x=joy.y=0;const j=$('joy');j.style.display='block';j.style.left=e.clientX+'px';j.style.top=e.clientY+'px';$('knob').style.transform=''}
+ if(e.clientX<innerWidth*.42&&joy.id===null){joy.id=e.pointerId;joy.x0=e.clientX;joy.y0=e.clientY;joy.x=joy.y=0;joy.lowT=performance.now();joy.fl=false;const j=$('joy');j.style.display='block';j.style.left=e.clientX+'px';j.style.top=e.clientY+'px';$('knob').style.transform=''}
  else cams.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now()})});
 addEventListener('pointermove',e=>{if(scope&&e.pointerId===aim.id){yaw-=(e.clientX-aim.x)*.0062*SCOPE_SENS;pitch=Math.max(-1.25,Math.min(1.15,pitch-(e.clientY-aim.y)*.005*SCOPE_SENS));aim.x=e.clientX;aim.y=e.clientY;return}if(e.pointerId===aim.id){aim.mv=true;aim.yaw-=(e.clientX-aim.x)*.008;aim.pitch=Math.max(-1.45,Math.min(1.45,aim.pitch-(e.clientY-aim.y)*.006));aim.x=e.clientX;aim.y=e.clientY;return}if(e.pointerId===joy.id){let dx=e.clientX-joy.x0,dy=e.clientY-joy.y0;const l=Math.hypot(dx,dy),m=52;if(l>m){dx*=m/l;dy*=m/l}
-  joy.x=dx/m;joy.y=dy/m;$('knob').style.transform=`translate(${dx}px,${dy}px)`;return}
+  joy.x=dx/m;joy.y=dy/m;$('knob').style.transform=`translate(${dx}px,${dy}px)`;joyFlick(l/m);return}
  const c=cams.get(e.pointerId);if(!c)return;const cs=scope?SCOPE_SENS:1;yaw-=(e.clientX-c.x)*.0062*cs;pitch=Math.max(-1.25,Math.min(1.15,pitch-(e.clientY-c.y)*.005*cs));c.x=e.clientX;c.y=e.clientY});
 function up(e){if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;$('joy').style.display='none';return}
  const c=cams.get(e.pointerId);if(!c)return;cams.delete(e.pointerId);
 }
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
+
+// スティックを強く弾いたら駆（ダッシュ）。端まで一気に（真ん中付近から FLICK 秒以内に）倒した時だけ。隠密（伏せ・隠れ身・屋敷・気づかれていない）の時はもっと速く弾かないと出ない
+const FLICK=.11,FLICK_S=.065;
+function joyFlick(mag){const n=performance.now();if(mag<.3){joy.lowT=n;joy.fl=false;return}if(mag<.55){joy.fl=false;return}
+ if(mag>=.97&&!joy.fl){const st=P.prone||P.kakure||ysk||!kehai,lim=(st?FLICK_S:FLICK)*1000;if(n-joy.lowT<lim){joy.fl=true;dash()}else joy.fl=true}}
+// ---- 斬のボタン：押す＝斬る。長押し＝構えて溜める（離すと溜め斬り）。長押しのまま 下へ弾く＝技、上へ滑らせて離す＝術、左へ滑らせて離す＝分身 ----
+const CHG_T=.28,CHG_FULL=.9,GDEAD=34;let CH=null;
+function chShow(on){document.body.classList.toggle('chg',!!on);$('chg').hidden=!on}
+function chDir(dx,dy){if(Math.hypot(dx,dy)<GDEAD)return null;return Math.abs(dy)>=Math.abs(dx)?(dy<0?'u':'d'):(dx<0?'l':'r')}
+function chHi(){for(const k of['u','l','d'])document.querySelector('#chg .'+k).classList.toggle('on',!!CH&&CH.dir===k)}
+function chStop(){if(!CH)return;CH=null;chShow(false);chHi();$('bAtk').classList.remove('on');holds.atk=false}
+function chEnd(fire){if(!CH)return;const c=CH;chStop();if(!fire||state!=='play'||c.done)return;
+ if(c.dir==='u'){if(charKey==='koga')atkHold=0;jutsu();return}if(c.dir==='l'){if(charKey==='koga')atkHold=0;bunshin();return}
+ if(charKey==='koga')return;   // 甲賀：溜め＝分銅を回す。離すと鎖鎌を投げる（毎フレームの処理に任せる）
+ if(c.t>=CHG_T)chargeSlash(Math.min(1,(c.t-CHG_T)/CHG_FULL))}
+function chTick(rdt){if(!CH||CH.done)return;CH.t+=rdt;if(!CH.show&&(CH.t>=CHG_T||CH.dir)){CH.show=true;chShow(true)}
+ if(CH.show){const p=Math.min(1,Math.max(0,(CH.t-CHG_T)/CHG_FULL)),cr=document.querySelector('#chg .cr');cr.style.setProperty('--p',p);cr.classList.toggle('full',p>=1);
+  const g=document.querySelectorAll('#chg .gi');g[0].style.setProperty('--c',Math.max(0,jutsuCd/JUTSU_CD));g[1].style.setProperty('--c',Math.max(0,cloneCd/CLONE_CD));g[2].style.setProperty('--c',Math.max(0,skCd/2.2))}}
+// 溜め斬り：一回りの大きな斬り。溜めるほど広く・重い
+function chargeSlash(p){if(state!=='play')return;const S=SL(),R=3.6+2.6*p,dmg=Math.round((S.dmg[S.n-1]||3)*(1.4+1.6*p)),c=P.pos.clone().add(new V(0,.9,0));atkCd=.45;comboT=0;
+ P.facing=yaw;rig.play('spin');ringFX(c,R,0xffd27a);ringFX(c,R*.7,0xffffff);if(p>=1)ringFX(c,R*1.15,0xff5a36);burst(c,10+10*p,8);sfx('swish');shake=Math.max(shake,.12+.15*p);fovKick=Math.max(fovKick,4+6*p);potHit(c,R);
+ for(const e of enemies)if(!e.dead&&e.pos.distanceTo(c)<R+e.r&&clr(c,e)){damage(e,dmg,true);if(p>=1&&!e.dead&&e.foe&&!e.boss&&!e.F.air)stunE(e,.8)}
+ if(!P.onGround)P.vel.y=Math.max(P.vel.y,4)}
 function aimEnd(thr){if(aim.id===null)return;$('bThrow').classList.remove('on');if(scope){endScope(thr&&state==='play');return}aim.id=null;if(SB.on){SB.on=false;return}if(thr&&state==='play')throwW(aimDir())}
 // 指を全部離したら、押しっぱなし扱いの物（投げの狙い・スティック・長押し）を必ず解く（重いときに離した合図を取りこぼして固まるのを防ぐ）
-document.addEventListener('touchend',e=>{if(e.touches.length)return;if(aim.id!==null)aimEnd(true);if(joy.id!==null){joy.id=null;joy.x=joy.y=0;$('joy').style.display='none'}holds.atk=holds.jump=false;cams.clear();document.querySelectorAll('.btn.on').forEach(b=>b.classList.remove('on'))},true);
+document.addEventListener('touchend',e=>{if(e.touches.length)return;if(CH)chEnd(true);if(aim.id!==null)aimEnd(true);if(joy.id!==null){joy.id=null;joy.x=joy.y=0;$('joy').style.display='none'}holds.atk=holds.jump=false;cams.clear();document.querySelectorAll('.btn.on').forEach(b=>b.classList.remove('on'))},true);
 document.addEventListener('touchcancel',e=>{if(!e.touches.length)releaseInputs()},true);
 function bindBtn(id,fn,hk){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}if(hk)holds[hk]=true;fn()});
  const off=()=>{b.classList.remove('on');if(hk)holds[hk]=false};b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off)}
-bindBtn('bAtk',attack,'atk');bindBtn('bDash',dash);bindBtn('bProne',toggleProne);bindBtn('bKakure',toggleKakure);
+{const b=$('bAtk');b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state!=='play')return;if(CH)chStop();b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}holds.atk=true;CH={id:e.pointerId,x:e.clientX,y:e.clientY,t:0,dir:null,show:false,done:false};attack()});
+ b.addEventListener('pointermove',e=>{if(!CH||e.pointerId!==CH.id||CH.done)return;CH.dir=chDir(e.clientX-CH.x,e.clientY-CH.y);chHi();
+  if(CH.dir==='d'){CH.done=true;if(charKey==='koga')atkHold=0;holds.atk=false;skill();setTimeout(()=>{if(CH&&CH.done)chStop()},90)}});
+ b.addEventListener('pointerup',e=>{if(CH&&e.pointerId===CH.id)chEnd(true)});b.addEventListener('pointercancel',e=>{if(CH&&e.pointerId===CH.id){if(charKey==='koga')atkHold=0;chEnd(false)}})}bindBtn('bDash',dash);bindBtn('bProne',toggleProne);bindBtn('bKakure',toggleKakure);
 {const b=$('bSwap'),wh=$('wheel');let sw=null;   // tap = next weapon, press and slide = pick from the wheel
  const hl=i=>[...wh.children].forEach((c,j)=>c.classList.toggle('sel',j===i));
  b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state!=='play')return;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}sw={id:e.pointerId,x:e.clientX,y:e.clientY,sel:-1};
@@ -1628,7 +1694,7 @@ function openPick(advance,note){releaseInputs();const r=makeRng(hashSeed(run.see
  const box=$('pkC');box.textContent='';for(const f of av.slice(0,3)){const L=lv(f.id),b=document.createElement('button');b.type='button';b.className='card';
   b.innerHTML=`<i>${f.ic}</i><b>${f.name}${L?`<em> Lv${L+1}</em>`:''}</b><span>${f.d[L]}</span>`;b.addEventListener('click',()=>{if(state!=='choose')return;if(!L)run.fuda.push(f.id);SC[f.id]=L+1;$('pick').hidden=true;$('hud').hidden=false;
    if(advance)startStage(run.i+1);else $('scr').textContent=fudaTxt();state='play';last=performance.now()});box.appendChild(b)}}
-function releaseInputs(){joy.id=null;joy.x=joy.y=0;$('joy').style.display='none';aim.id=null;holds.atk=holds.jump=false;cams.clear();keys.clear();document.querySelectorAll('.btn.on').forEach(b=>b.classList.remove('on'))}
+function releaseInputs(){if(CH){atkHold=0;chEnd(false)}joy.id=null;joy.x=joy.y=0;$('joy').style.display='none';aim.id=null;holds.atk=holds.jump=false;cams.clear();keys.clear();document.querySelectorAll('.btn.on').forEach(b=>b.classList.remove('on'))}
 function openMenu(){if(state!=='play')return;releaseInputs();state='pause';$('menu').hidden=false;$('mResume').focus();
  $('dLine').textContent='施設の人を並べる：'+(save.lineUp!==false?'オン':'オフ');$('mAbort').hidden=!run;$('mAbort').textContent=CORE&&run&&run.mode==='field'?'里へ帰る（荷は置いていく。隠れ家からなら持ち帰れる）':run&&(run.mode==='field'||run.mode==='sora'||run.shiro)?'里へ帰る（稼ぎは持ち帰る）':run&&run.mode==='yashiki'?'密命をあきらめて里へ':run&&run.mode==='raid'?'乱戦をやめる':'任務をやめて里へ';$('mMap').hidden=!kuni&&!ysk;$('mMaki').hidden=!!run;$('mSeed').textContent=ysk?`${ysk.name}　${YKIND[ysk.kind]}　発見 ${ysk.found}/3　敵 ${enemies.filter(e=>!e.dead).length}　位置 ${P.pos.x.toFixed(0)},${P.pos.y.toFixed(0)},${P.pos.z.toFixed(0)}`:kuni?`${kuni.def.name}　拠点 ${kuni.sites.filter(s=>s.done).length}/${kuni.sites.length}（平定 ${Math.min(3,kuni.sv.done.length)}/3）　敵 ${enemies.filter(e=>!e.dead).length}　位置 ${P.pos.x.toFixed(0)},${P.pos.y.toFixed(0)},${P.pos.z.toFixed(0)}　術符：${fudaNames()||'なし'}`:!run?`閃の里　小判 ${fmtK(save.koban)}　${carryText()}`:`種 ${run.seed}${run.daily?'（今日の任務）':''}　第${run.i+1}の地 ${theme().name}　生成${stageInfo.tries}回目・足場${stageInfo.n}個中${Math.round(stageInfo.frac*100)}%に到達可　術符：${fudaNames()||'なし'}　巻物：${save.maki.eq.map(id=>makiOf(id).name).join('、')||'なし'}`}
 function closeMenu(){if(state!=='pause')return;$('menu').hidden=true;state='play';last=performance.now()}
@@ -3728,10 +3794,10 @@ function fastTo(p){if(carrying())releaseHawk();if(hook)removeHook();Object.assig
 
 function update(dt,rdt){if(P.hide||P.peek||P.don){playT+=rdt;P.inv-=dt;chainT-=dt;P.vel.set(0,0,0);if(P.hide){P.pos.set(...P.hide.p);pl.visible=false}if(P.don)yskDonTick(dt);updEnemies(dt);updK(dt);if(ysk)yskTick(dt,rdt);if(state==='play'&&run){$('hp').style.width=P.hp/P.hpMax*100+'%'}return}
  playT+=rdt;if(P.onGround)airK=0;coreTick(dt);netTick(dt);dashCd-=dt;$('bDash').style.setProperty('--c',Math.max(0,dashCd/dashWait()));atkCd-=dt;skCd-=dt;throwCd-=dt*[1,2,3,5][lv('ren')]*(mk('renda')?1.67:1);comboT-=dt;P.inv-=dt;chainT-=dt;if(chainT<=0)chain=0;
- {const held=holds.atk||keys.has('j');if(charKey==='koga'){if(held){atkHold+=rdt;if(atkHold<KHOLD)attack()}else{if(atkHold>=KHOLD&&!kama){throwCd=0;throwKama()}atkHold=0}}else{atkHold=0;if(holds.atk)attack()}}
+ {const held=holds.atk||keys.has('j');if(charKey==='koga'){if(held){atkHold+=rdt;if(atkHold<KHOLD)attack()}else{if(atkHold>=KHOLD&&!kama){throwCd=0;throwKama()}atkHold=0}}else{atkHold=0;if(keys.has('j'))attack()}}chTick(rdt);
  let jx=joy.x,jy=joy.y;if(joy.id===null){jx=(keys.has('d')?1:0)-(keys.has('a')?1:0);jy=(keys.has('s')?1:0)-(keys.has('w')?1:0)}
  if(keys.has('arrowleft'))yaw+=rdt*2.6;if(keys.has('arrowright'))yaw-=rdt*2.6;if(keys.has('arrowup'))pitch=Math.min(1.15,pitch+rdt*1.8);if(keys.has('arrowdown'))pitch=Math.max(-1.25,pitch-rdt*1.8);
- const w=fwd().multiplyScalar(-jy).add(rgt().multiplyScalar(jx)),wl=Math.min(1,w.length()),sp=14.5*(P.water==='run'?1-P.sink*.45:1)*(scope?.28:1);P.leap-=dt;
+ const w=fwd().multiplyScalar(-jy).add(rgt().multiplyScalar(jx)),wl=Math.min(1,w.length()),sp=14.5*(P.water==='run'?1-P.sink*.45:1)*(scope?.28:1)*(CH&&CH.show&&!CH.done&&charKey!=='koga'?.4:1);P.leap-=dt;
  if(P.kakure&&(wl>.5||!P.onGround||atkCd>0||P.dsh>0))kakureOff();P.offG=P.onGround?0:(P.offG||0)+dt;if(P.prone&&(P.offG>.3||P.water!=='none'||carrying()||P.dsh>0||P.lunge>0||P.slam||atkCd>0))proneOff();
  const upd=SK('kaze')?draftAt(P.pos):0;if(P.onGround||P.cling||P.water==='swim'||carrying()||P.hang>0&&!P.glide)P.kite=false;P.glide=SK('tako')&&P.kite&&!P.onGround&&(P.vel.y<0||upd>0&&P.glide)&&!P.slam&&P.lunge<=0&&P.hang<=0&&!P.cling&&P.water!=='swim'&&!carrying();
  if(hook&&hook.state==='pull'){if(carrying())releaseHawk();P.glide=false;P.cling=null;hook.t+=dt;const tp=hookTarget(),d=tp.sub(P.pos.clone().add(new V(0,.9,0))),l=d.length();
@@ -3788,7 +3854,7 @@ function update(dt,rdt){if(P.hide||P.peek||P.don){playT+=rdt;P.inv-=dt;chainT-=d
   for(const e of enemies)if(!e.dead&&e.pos.distanceTo(c)<7.5+e.r&&clr(c,e))damage(e,2)}}
  oob();pl.position.copy(P.pos);pl.rotation.set(0,P.facing+(P.snork&&P.water==='swim'?Math.PI:0),0);
  {const sw=P.water==='swim'&&P.leap<=0,hs2=Math.hypot(P.vel.x,P.vel.z),mode=animMode(),tx=sw?(P.snork?-1.45:mode==='dash'?Math.max(.4,1.3-Math.atan2(P.dashV.y,Math.max(Math.hypot(P.dashV.x,P.dashV.z),.5))*.9):shallow()?0:Math.max(.1,Math.min(1.45,1.1-Math.atan2(P.vel.y,Math.max(hs2,.5))*.9))):mode==='glide'?1.38:mode==='pull'?.35:mode==='crawl'?1.47:0;
-  rig.update(rdt*(dt/Math.max(rdt,1e-6)),{mode,swim:hs2,spd:P.onGround?hs2:0,vy:P.vel.y,aim:aim.id!==null,bow:charKey==='taka'&&isBow(),aimPitch:aim.pitch,pitch:tx,perch:!P.hawk});rig.chainGroup.visible=pl.visible}
+  rig.update(rdt*(dt/Math.max(rdt,1e-6)),{mode,swim:hs2,spd:P.onGround?hs2:0,vy:P.vel.y,aim:aim.id!==null,bow:charKey==='taka'&&isBow(),aimPitch:aim.pitch,pitch:tx,perch:!P.hawk,charge:CH&&CH.show&&!CH.done&&charKey!=='koga'?Math.min(1,Math.max(.05,(CH.t-CHG_T)/CHG_FULL)):0});rig.chainGroup.visible=pl.visible}
  if(bamboo.visible){const m=rig.mouth();bamboo.position.copy(m);bamboo.rotation.set(0,0,0);bamboo.scale.set(1,Math.max(.3,WY+.45-m.y),1)}pl.visible=!scope&&!(P.inv>0&&P.blink&&Math.floor(P.inv*20)%2);
  tail.rotation.x=Math.min(.9,Math.hypot(P.vel.x,P.vel.z)*.04+Math.max(0,P.vel.y)*.03);
  kiteRoot.visible=P.glide;if(P.glide){kite.rotation.z=Math.sin(playT*3)*.12;tail.rotation.x=1.1}
@@ -3807,7 +3873,7 @@ function update(dt,rdt){if(P.hide||P.peek||P.don){playT+=rdt;P.inv-=dt;chainT-=d
   if(!run.mode)$('wv').textContent=`${run.i+1}/${STAGES} ${theme().name}　`+(exitO?'出口へ':waveT>0&&wave===0?'':`第${wave}/${stageWaves()}波　残り${enemies.filter(e=>!e.dead).length}`)+`　小判${fmtK(run.koban)}`}$('bSkill').style.setProperty('--c',Math.max(0,skCd/2.2))}
 
 const portrait=matchMedia('(orientation: portrait)');
-const onRot=()=>{if(!portrait.matches)return;joy.id=null;joy.x=joy.y=0;$('joy').style.display='none';aim.id=null;holds.atk=holds.jump=false;cams.clear();document.querySelectorAll('.btn.on').forEach(b=>b.classList.remove('on'))};
+const onRot=()=>{if(!portrait.matches)return;if(CH){atkHold=0;chEnd(false)}joy.id=null;joy.x=joy.y=0;$('joy').style.display='none';aim.id=null;holds.atk=holds.jump=false;cams.clear();document.querySelectorAll('.btn.on').forEach(b=>b.classList.remove('on'))};
 try{portrait.addEventListener('change',onRot)}catch(_){portrait.addListener(onRot)}
 let showT=0,showI=0;const SHOW=['throw','slash0','slash1','slash2','spin'];
 function preview(dt){showT+=dt;if(showT>2.1){showT=0;rig.play(SHOW[showI++%SHOW.length])}

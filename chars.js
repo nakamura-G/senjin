@@ -697,6 +697,13 @@
         act.t += dt; if (act.t >= act.dur) this.act = act = null;
         else { ap = sample(ACT[act.name], act.t); w = Math.min(1, act.t / .03 + (act.t < .001 ? 1 : 0), (act.dur - act.t) / .08); }
       }
+      else if (st.charge) {                                         // 溜め：刃を後ろへ引いて低く構える（溜まるほど深く、少し揺れる）
+        const c = st.charge, q = Math.sin(this.t * 40) * .025 * c;
+        ap = { spine: [.28 + .12 * c, -.55, 0], chest: [.12, -.65 - .15 * c, 0], pelvis: [0, -.3, 0], neck: [-.15, .5, 0], head: [-.1, .45, 0],
+          shR: [.55 + .25 * c + q, 0, -.75], elR: [-.55, 0, 0], haR: [0, -1.3, .35], shL: [-1.25, 0, .65], elL: [-1.0, 0, 0], haL: [0, 0, 0],
+          hipL: [-.8, 0, .18], knL: [1.05, 0, 0], anL: [-.25, 0, 0], hipR: [.25, 0, -.22], knR: [.95, 0, 0], anR: [-.1, 0, 0], y: -.22 - .08 * c };
+        w = 1;
+      }
       if (ap && w > 0) for (const k in ap) { const v = ap[k]; if (k === 'y') { out.y = mix(out.y, v, w); continue; } if (!out[k]) continue; for (let i = 0; i < 3; i++) out[k][i] = mix(out[k][i], v[i], w); }
       // apply to joints
       for (const n of JN) J[n].rotation.set(out[n][0], out[n][1], out[n][2]);
@@ -708,7 +715,7 @@
       J.body.rotation.set(this.pitch + fl, sp, 0, 'YXZ');
       J.body.position.y = .95 * d.scale + out.y * d.scale;
       // props
-      const armed = (act && /slash|spin/.test(act.name)) || st.mode === 'slam' || st.mode === 'lunge';
+      const armed = (act && /slash|spin/.test(act.name)) || st.mode === 'slam' || st.mode === 'lunge' || !!st.charge;
       this.items.hand.visible = !!armed; if (this.items.handL) this.items.handL.visible = !!armed;
       this.items.back.visible = !armed;
       const bowOn = !!st.bow && (!!st.aim || !!(act && act.name === 'loose'));

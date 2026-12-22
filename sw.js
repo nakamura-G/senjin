@@ -2,7 +2,7 @@
 // Updates: the page itself is always fetched fresh from the network (bypassing the
 // browser's HTTP cache) when online, and falls back to the cached copy offline.
 // Bump VERSION on every release so the new service worker installs and old caches are cleared.
-const VERSION = 'senjin-v97';
+const VERSION = 'senjin-v98';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './apple-touch-icon.png', './icon-192.png', './icon-512.png',
