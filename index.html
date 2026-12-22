@@ -87,7 +87,7 @@ body{position:fixed;inset:0;width:100%}
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）。共通の武器（クナイ／手裏剣：3枚が敵の方へ少し曲がって飛び貫通／鉤縄：刺さった所へ引っ張られる）と、キャラごとの専用武器から選ぶ。伊賀＝風魔手裏剣（前へ飛んで戻る、行きと帰りで当たる）・千本（「投」を押している間、細い針を連射。3秒撃てて、撃ち切ると2秒待つ）・目潰し（約10m先で割れ、半径4mの敵が5秒目が見えない。仲間を呼べず、どこから斬っても不意打ち。10秒待ち）／甲賀＝爆符（ワープ不可。3枚まで仕掛け、敵に当たるか「起」で爆発）・焙烙玉（転がって待ち、敵が触れるか「起」で爆ぜる）・撒菱（踏んだ敵が転ぶ）／くノ一＝吹き矢（気づかれずに眠らせる）・煙玉（煙の中は敵から見えない）・毒針（少しずつ体力が減り、仲間を呼ばない）／鷹匠＝半弓・投網（半径3mの敵を4秒止め、空の敵を落とす）・鏑矢（音で敵を呼ぶ。見張りも持ち場を離れる）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 1.06</p></div>
+</div><p id="ver">Ver 1.07</p></div>
 <script>try{['save','core','mode','char','look','eco','raid','gfx'].forEach(k=>{const o=localStorage.getItem('senku-'+k);if(o!==null&&localStorage.getItem('senjin-'+k)===null)localStorage.setItem('senjin-'+k,o)})}catch(e){}</script>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
@@ -127,7 +127,7 @@ body.hiding #lpad,body.peeking #lpad,body.donning #lpad{display:none}
 .btn{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:radial-gradient(circle at 50% 30%,rgba(52,44,58,.78),rgba(12,10,16,.82) 70%);border:1.5px solid rgba(226,190,120,.62);box-shadow:0 2px 8px rgba(0,0,0,.35),inset 0 0 0 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.14);color:#fff7ea;font:900 25px/1 "Hiragino Mincho ProN","Yu Mincho",serif;text-shadow:0 1px 3px rgba(0,0,0,.8);display:grid;place-items:center;pointer-events:auto;touch-action:none;overflow:hidden;transition:transform .06s}
 .btn small{display:none!important}.btn.gone{display:none!important}
 .btn svg.ic{width:62%;height:62%;pointer-events:none;overflow:visible}.btn.big svg.ic{width:58%;height:58%}.btn .wi{width:74%;height:74%;display:block;pointer-events:none}.btn .wi .wic{width:100%;height:100%;transform:rotate(-30deg)}
-#chg{position:absolute;left:178px;top:168px;width:0;height:0;pointer-events:none;z-index:5}#bAtk{z-index:1;transition:transform .08s}
+#chg{position:absolute;left:184px;top:150px;width:0;height:0;pointer-events:none;z-index:5}#bAtk{z-index:1;transition:transform .08s}
 #chg .cr{position:absolute;left:-52px;top:-52px;width:104px;height:104px;border-radius:50%;background:conic-gradient(#ffd27a calc(var(--p,0)*360deg),rgba(255,255,255,.18) 0);-webkit-mask:radial-gradient(circle,transparent 47px,#000 48px);mask:radial-gradient(circle,transparent 47px,#000 48px)}
 #chg .cr.full{background:#ffd27a;box-shadow:0 0 14px #ffb040}
 #chg .gi{position:absolute;width:50px;height:50px;margin:-25px;border-radius:50%;background:radial-gradient(circle at 50% 30%,rgba(60,52,70,.95),rgba(16,12,20,.95) 70%);border:2px solid rgba(255,226,150,.85);box-shadow:0 0 10px rgba(0,0,0,.6);display:grid;place-items:center;transition:transform .08s}
@@ -136,7 +136,7 @@ body.hiding #lpad,body.peeking #lpad,body.donning #lpad{display:none}
 #chg .gi::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(0,0,0,.65) calc(var(--c,0)*360deg),transparent 0)}
 #chg .gi.u{left:0;top:-82px}#chg .gi.l{left:-84px;top:0}#chg .gi.d{left:0;top:66px}
 #chg .gi.on{transform:scale(1.25);border-color:#fff;background:radial-gradient(circle at 50% 30%,rgba(255,130,70,.95),rgba(150,30,20,.95) 70%)}
-#chg .gi.u span{bottom:auto;top:-15px}#chg .gi.lk{filter:grayscale(1) brightness(.55);border-style:dashed;border-color:rgba(255,255,255,.45)}#chg .gi.lk::before{content:"溜";position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;background:#3a3f48;color:#fff;font:700 10px/18px var(--kaku,sans-serif);text-align:center;z-index:2}#chg .gi.pop{animation:gpop .35s ease-out}@keyframes gpop{0%{transform:scale(1.5);box-shadow:0 0 22px #ffd27a}100%{transform:scale(1)}}#chg .gi.d{border-color:#7fd0ff}#chg .gi.d span{bottom:auto;top:50%;left:auto;right:-8px;transform:translate(100%,-50%)}
+#chg .gi.u span{bottom:auto;top:-15px}#chg.pre .u,#chg.pre .l,#chg.pre .cr{display:none}#chg .gi.lk{filter:grayscale(1) brightness(.55);border-style:dashed;border-color:rgba(255,255,255,.45)}#chg .gi.lk::before{content:"溜";position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;background:#3a3f48;color:#fff;font:700 10px/18px var(--kaku,sans-serif);text-align:center;z-index:2}#chg .gi.pop{animation:gpop .35s ease-out}@keyframes gpop{0%{transform:scale(1.5);box-shadow:0 0 22px #ffd27a}100%{transform:scale(1)}}#chg .gi.d{border-color:#7fd0ff}#chg .gi.d span{bottom:auto;top:50%;left:auto;right:-8px;transform:translate(100%,-50%)}
 body.chg #pad>*:not(#bAtk):not(#chg),body.chg #lpad{filter:brightness(.25) saturate(.3)}
 .btn small{position:absolute;bottom:6px;left:0;right:0;text-align:center;font:500 10px "Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;opacity:.7;text-shadow:none}
 .btn.on{background:radial-gradient(circle at 50% 30%,rgba(255,120,70,.8),rgba(150,30,20,.85) 70%);border-color:#ffd08a;transform:scale(.93)}
@@ -146,7 +146,7 @@ body.chg #pad>*:not(#bAtk):not(#chg),body.chg #lpad{filter:brightness(.25) satur
 .mk.bomb{border-color:#ffd23a}.mk.bomb.next{border-color:#ffd23a;box-shadow:0 0 12px #ffd23a}
 .btn.big{width:92px;height:92px;margin:-46px 0 0 -46px;font-size:38px;border:2px solid rgba(240,200,120,.8);background:radial-gradient(circle at 50% 30%,rgba(150,40,34,.82),rgba(40,8,10,.86) 72%);box-shadow:0 2px 10px rgba(0,0,0,.4),0 0 14px rgba(255,90,54,.25),inset 0 0 0 4px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.16)}
 .btn::after{content:"";position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.6) calc(var(--c,0)*360deg),transparent 0);pointer-events:none}
-#pip{position:absolute;left:82px;top:62px;transform:translateX(-50%);display:flex;gap:4px}
+#pip{position:absolute;left:106px;top:28px;transform:translateX(-50%);display:flex;gap:4px}
 #pip i{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 6px var(--acc)}
 #pip i.off{background:rgba(255,255,255,.25);box-shadow:none}
 #fl,#hv{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;z-index:4}
@@ -510,18 +510,18 @@ body.hiding #pad,body.hiding #joy,body.peeking #pad,body.donning #pad,body.donni
   <div id="joy"><i class="jh u">▲昇</i><i class="jh d">▼降</i><i class="jh l">↶</i><i class="jh r">↷</i><div id="knob"></div></div>
   <div id="lpad"><div class="btn sm" id="bProne" style="left:28px;top:26px"></div><div class="btn sm" id="bKakure" style="left:28px;top:86px"></div></div>
   <div id="pad">
-    <div class="btn" id="bJump" style="left:84px;top:212px"></div>
+    <div class="btn" id="bJump" style="left:94px;top:222px"></div>
     <div class="btn sm gone" id="bDash" style="left:24px;top:222px"></div>
-    <div class="btn" id="bThrow" style="left:82px;top:112px"><span class="wi" id="wIc"></span><small id="wname">クナイ</small></div>
-    <div class="btn sm" id="bSwap" style="left:22px;top:152px"></div>
-    <div class="btn sm" id="bBoom" style="left:24px;top:76px" hidden></div>
+    <div class="btn" id="bThrow" style="left:106px;top:74px"><span class="wi" id="wIc"></span><small id="wname">クナイ</small></div>
+    <div class="btn sm" id="bSwap" style="left:38px;top:112px"></div>
+    <div class="btn sm" id="bBoom" style="left:36px;top:174px" hidden></div>
     <div class="btn sm gone" id="bHawk" style="left:236px;top:88px"></div>
     <div class="btn sm gone" id="bJutsu" style="left:100px;top:28px"></div>
     <div class="btn sm gone" id="bClone" style="left:178px;top:8px"></div>
     <div id="pip"><i></i><i></i><i></i></div>
-    <div class="btn" id="bWarp" style="left:162px;top:58px"></div>
+    <div class="btn" id="bWarp" style="left:234px;top:38px"></div>
     <div class="btn sm gone" id="bSkill" style="left:228px;top:104px"></div>
-    <div class="btn big" id="bAtk" style="left:178px;top:168px"></div>
+    <div class="btn big" id="bAtk" style="left:184px;top:150px"></div>
     <div id="chg" hidden><i class="cr"></i><div class="gi u"><b></b><span>術</span></div><div class="gi l"><b></b><span>分身</span></div><div class="gi d"><b></b><span>技</span></div></div>
   </div>
 </div>
@@ -1552,7 +1552,7 @@ function joyFlick(mag){const n=performance.now();if(mag<.3){joy.lowT=n;joy.fl=fa
 function joyRel(){const n=performance.now();if(joy.flT&&n-joy.flT<250&&n-joy.t0<450&&state==='play'){joy.x=joy.fx;joy.y=joy.fy;dash(true)}joy.flT=0}
 // ---- 斬のボタン：押す＝斬る。長押し＝構えて溜める（離すと溜め斬り）。長押しのまま 下へ弾く＝技、上へ滑らせて離す＝術、左へ滑らせて離す＝分身 ----
 const CHG_T=.2,CHG_FULL=.45,GDEAD=34;let CH=null;
-function chShow(on){document.body.classList.toggle('chg',!!on);$('chg').hidden=!on;if(on)for(const k of['u','l'])document.querySelector('#chg .'+k).classList.add('lk')}
+function chShow(on){document.body.classList.toggle('chg',!!on);$('chg').hidden=!on;$('chg').classList.remove('pre');if(on)for(const k of['u','l'])document.querySelector('#chg .'+k).classList.add('lk')}
 function chDir(dx,dy){if(Math.hypot(dx,dy)<GDEAD)return null;return Math.abs(dy)>=Math.abs(dx)?(dy<0?'u':'d'):(dx<0?'l':'r')}
 function chHi(){for(const k of['u','l','d'])document.querySelector('#chg .'+k).classList.toggle('on',!!CH&&CH.dir===k)}
 function chStop(){if(!CH)return;CH=null;$('bAtk').style.transform='';chShow(false);chHi();$('bAtk').classList.remove('on');holds.atk=false}
@@ -1564,7 +1564,7 @@ let chgSp=null;function chAura(on,p){if(!chgSp){chgSp=new THREE.Sprite(new THREE
  const t=performance.now()/1000;chgSp.position.copy(P.pos).add(new V(0,1.05,0));chgSp.scale.setScalar(1.6+2.2*p+Math.sin(t*(p>=1?30:12))*.18);chgSp.material.color.setHex(p>=1?0xff5a36:0xffc060);chgSp.material.opacity=.35+.45*p;
  if(Math.random()<.35+.5*p)burst(P.pos.clone().add(new V((Math.random()-.5)*1.4,.2+Math.random()*1.4,(Math.random()-.5)*1.4)),1,2+3*p)}
 // 溜めの間、斬のボタンは小さくなって指の方へ少し動く（最大14px。3つの絵より下に描くので絵は隠れない）
-function chMove(){if(!CH||!CH.show||CH.done)return;const l=Math.hypot(CH.mx||0,CH.my||0),k=l>14?14/l:1;$('bAtk').style.transform=`translate(${((CH.mx||0)*k).toFixed(1)}px,${((CH.my||0)*k).toFixed(1)}px) scale(.68)`}
+function chMove(){if(!CH||CH.done)return;const l=Math.hypot(CH.mx||0,CH.my||0),k=l>14?14/l:1;$('bAtk').style.transform=`translate(${((CH.mx||0)*k).toFixed(1)}px,${((CH.my||0)*k).toFixed(1)}px) scale(.68)`}
 function chTick(rdt){if(!CH||CH.done){if(chgSp&&chgSp.visible)chAura(false);return}CH.t+=rdt;if(!CH.show&&(CH.t>=CHG_T||CH.dir)){CH.show=true;chShow(true);chMove()}
  if(CH.show){const p=Math.min(1,Math.max(0,(CH.t-CHG_T)/CHG_FULL)),cr=document.querySelector('#chg .cr');cr.style.setProperty('--p',p);cr.classList.toggle('full',p>=1);for(const k of['u','l']){const el=document.querySelector('#chg .'+k);if(el.classList.contains('lk')===(p>=1)){el.classList.toggle('lk',p<1);if(p>=1){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}}}if(charKey!=='koga'){chAura(true,p);if(p>=1&&!CH.full){CH.full=true;ringFX(P.pos.clone().add(new V(0,.1,0)),2.4,0xff5a36);sfx('tick')}}
   const g=document.querySelectorAll('#chg .gi');g[0].style.setProperty('--c',spCd());g[1].style.setProperty('--c',Math.max(0,cloneCd/CLONE_CD));g[2].style.setProperty('--c',Math.max(0,skCd/2.2))}}
@@ -1579,7 +1579,7 @@ document.addEventListener('touchend',e=>{if(e.touches.length)return;if(CH)chEnd(
 document.addEventListener('touchcancel',e=>{if(!e.touches.length)releaseInputs()},true);
 function bindBtn(id,fn,hk){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}if(hk)holds[hk]=true;fn()});
  const off=()=>{b.classList.remove('on');if(hk)holds[hk]=false};b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off)}
-{const b=$('bAtk');b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state!=='play')return;if(CH)chStop();b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}holds.atk=true;CH={id:e.pointerId,x:e.clientX,y:e.clientY,t:0,dir:null,show:false,done:false};attack()});
+{const b=$('bAtk');b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state!=='play')return;if(CH)chStop();b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}holds.atk=true;CH={id:e.pointerId,x:e.clientX,y:e.clientY,t:0,dir:null,show:false,done:false,mx:0,my:0};$('chg').hidden=false;$('chg').classList.add('pre');chMove();attack()});
  b.addEventListener('pointermove',e=>{if(!CH||e.pointerId!==CH.id||CH.done)return;const mx=e.clientX-CH.x,my=e.clientY-CH.y;CH.dir=chDir(mx,my);chHi();CH.mx=mx;CH.my=my;chMove();
   if(CH.dir==='d'){CH.done=true;if(charKey==='koga')atkHold=0;holds.atk=false;skill();setTimeout(()=>{if(CH&&CH.done)chStop()},90)}});
  b.addEventListener('pointerup',e=>{if(CH&&e.pointerId===CH.id)chEnd(true)});b.addEventListener('pointercancel',e=>{if(CH&&e.pointerId===CH.id){if(charKey==='koga')atkHold=0;chEnd(false)}})}bindBtn('bDash',dash);bindBtn('bProne',toggleProne);bindBtn('bKakure',toggleKakure);
