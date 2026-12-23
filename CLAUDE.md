@@ -82,6 +82,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `three.min.js` … three.js r128 を同梱（オフライン起動のため。差し替えない）。
 - `sw.js` … オフライン用。ページ本体はネット優先で `cache:'no-store'`、それ以外はキャッシュ優先。扱うのはゲーム本体のファイルだけ（`docs/`・他サイト・Range付きは素通し）。
 - `manifest.webmanifest`、アイコン類 … ホーム画面アプリ（全画面・横向き）。アイコンは作者の絵（元は docs/design/icon-src.png）を縮めただけの物。**作者の絵の色・形は勝手に直さない**（角を塗るなどで絵が変わる）。
+- `godot/` … iOSアプリ化に向けたGodot 4.8版の土台（Web版とは別物。GitHub Pagesに関係しない）。決まり（Godotの版・プロジェクト設定・オートロード・Bundle ID com.nakamurag.senjin は変えない、GDScriptだけ）は godot/README.md。`test/update.pck` は差し替え確認用（Ver 0.02）。Web版の作業では読まない。
 - `docs/` … 資料（一覧は docs/README.md）。`docs/concept-for-ai.md` は他のAIに相談するための説明で、仕様が大きく変わったら更新する。プレイ動画 `docs/media/gameplay.mp4` は `tools/record.py`（1/30秒ずつ時計を進めて撮る。台本はJSON）。
 - `art/kuno-mesh.js` … くノ一の作り込んだ体（`window.KunoMesh`：点・絵の貼り位置・面・骨の重み・関節の位置・色の絵。作者が Meshy で作った原型）。chars.js の `kunoSkin` が骨で動かす。作り直しは tools/blender/meshy/（README.md に順番）。
 - `tools/blender/kuno.py` … Blender（クラウドの `pip install bpy`）でくノ一の試作モデルを作り .glb を書き出す。見るページは docs/design/kuno-blender/（前の試作。ゲームには入れていない）。
