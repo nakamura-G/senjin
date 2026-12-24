@@ -87,7 +87,7 @@ body{position:fixed;inset:0;width:100%}
     <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）。共通の武器（クナイ／手裏剣：3枚が敵の方へ少し曲がって飛び貫通／鉤縄：刺さった所へ引っ張られる）と、キャラごとの専用武器から選ぶ。伊賀＝風魔手裏剣（前へ飛んで戻る、行きと帰りで当たる）・千本（「投」を押している間、細い針を連射。3秒撃てて、撃ち切ると2秒待つ）・目潰し（約10m先で割れ、半径4mの敵が5秒目が見えない。仲間を呼べず、どこから斬っても不意打ち。10秒待ち）／甲賀＝爆符（ワープ不可。3枚まで仕掛け、敵に当たるか「起」で爆発）・焙烙玉（転がって待ち、敵が触れるか「起」で爆ぜる）・撒菱（踏んだ敵が転ぶ）／くノ一＝吹き矢（気づかれずに眠らせる）・煙玉（煙の中は敵から見えない）・毒針（少しずつ体力が減り、仲間を呼ばない）／鷹匠＝半弓・投網（半径3mの敵を4秒止め、空の敵を落とす）・鏑矢（音で敵を呼ぶ。見張りも持ち場を離れる）</li>
     <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
   </ul>
-</div><p id="ver">Ver 1.14</p></div>
+</div><p id="ver">Ver 1.15</p></div>
 <script>try{['save','core','mode','char','look','eco','raid','gfx'].forEach(k=>{const o=localStorage.getItem('senku-'+k);if(o!==null&&localStorage.getItem('senjin-'+k)===null)localStorage.setItem('senjin-'+k,o)})}catch(e){}</script>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
@@ -550,7 +550,7 @@ const V=THREE.Vector3,TAU=Math.PI*2,AX=['x','y','z'],$=id=>document.getElementBy
 const CORE=(()=>{try{return localStorage.getItem('senjin-mode')!=='old'}catch(_){return true}})();
 // 移動の技（奥義の巻で覚える。旧い遊びでは全部使える）：kabe 壁／ni 二の苦無／tengu 天狗／tako 凧／mizu 水蜘蛛／kagi 鉤縄／san 三の苦無／kaze 風読み
 const SK=k=>!CORE||!!(save.core.sk[k]||save.core.all)||!!(run&&run.mode==='raid');
-// 極（Ver 1.14、試作。ideas.md 1zc）：武器ごとの極端に強い効果。save.goku[id] で持っている物（今はデバッグで全部）
+// 極（Ver 1.15、試作。ideas.md 1zc）：武器ごとの極端に強い効果。save.goku[id] で持っている物（今はデバッグで全部）
 const GOKU={kunai:['千刃の帰還','all','飛ぶと残ったクナイが全部戻り途中の敵を貫く。持てる数+9'],shuri:['跳ね千鳥','all','当たると次の敵へ跳ね、跳ねるたび2枚に割れる'],hook:['一本釣り','all','引き寄せた敵を振り回して周りごと吹き飛ばす'],
  katana:['影縫い','iga','瞬身斬りが当たると近くの敵へ次々とワープして斬る'],fuma:['大風魔','iga','当てるたびに大きく強くなる'],senbon:['針の雨','iga','撃つほど速く、針が5本溜まった敵は周りごと爆ぜる'],metsu:['闇の帳','iga','目潰しの敵が近くの敵と同士討ちする'],
  kusari:['大旋風','koga','振り回すほど輪が広がり、巻き込んだ敵を回して投げ飛ばす'],bomb:['連鎖の華','koga','爆発に巻き込まれた敵がまた爆ぜる（上限なし）'],horoku:['転がる火車','koga','敵を追って転がり、当たるほど大きくなる'],maki:['針山地獄','koga','転んだ敵が撒菱を撒き散らす。止まった敵へは2倍'],
@@ -1139,7 +1139,7 @@ function setIcons(){for(const[k,v]of[['bAtk','atk'],['bJump','jump'],['bWarp','w
 function charChanged(k){if(CORE&&save.core.gear&&typeof gearApply==='function')gearApply();if(P.hawk&&k!=='taka'){P.hawk=null;hawkM.visible=false}$('bHawk').hidden=false;setIcons();boomVis();uqCd=0;if(!AW().includes(wi))setW(0)}
 function splash(p){const c=new V(p.x,WY+.05,p.z);ringFX(c,3,0xd8f4ff);burst(c,14,9);sfx('swish')}
 // 武器の持ち主：ch＝'all'（共通）か、キャラの鍵（専用）。他キャラの専用武器は save.weap に残っても、今のキャラでは持っていない扱い
-const wOK=w=>!(w.id==='hook'&&!SK('kagi')),WMAX=4,AW=()=>WEAP.map((w,i)=>i).filter(i=>i===0||wOK(WEAP[i])&&save.weap.includes(WEAP[i].id)),nextW=()=>{const a=AW();return a[(a.indexOf(wi)+1)%a.length]};
+const wOK=w=>(w.ch==='all'||w.ch===charKey)&&!(w.id==='hook'&&!SK('kagi')),WMAX=4,AW=()=>WEAP.map((w,i)=>i).filter(i=>i===0||wOK(WEAP[i])&&save.weap.includes(WEAP[i].id)),nextW=()=>{const a=AW();return a[(a.indexOf(wi)+1)%a.length]};
 function setW(i){wi=i;$('wname').textContent=WEAP[wi].name;$('wIc').innerHTML=wIco(WEAP[wi].id);aimLn.material.color.setHex(WEAP[wi].col);sfx('throw')}
 function swapW(){setW(nextW())}
 function throwW(fd){const w=WEAP[wi];
@@ -2264,7 +2264,7 @@ function panelGear(slot,focus){if(!CORE)return panelPrep('weap');gearApply();par
    <div class="sor"><span class="k">添え</span><span class="sos">${soe.map(p=>partF(p,{sm:1,nw:0})).join('')||'<span class="lbl">なし</span>'}</span></div>
    <div class="soa">${facLv('saiku')?UI.kofuda('細工所',()=>panelSaiku('jutsu')):''}${f===Q.shin?'<span class="hk">付けている</span>':UI.inkan('付ける',equip)}</div>`}
  else{const cur=ti>=0?E.thr[ti]:E[sl],cg=gearOf(cur),others=ti>=0?E.thr.filter((u,j)=>j!==ti).map(u=>(gearOf(u)||{}).w):[];
-  const ok=g=>sl==='blade'?g.w===BLADE[charKey]:sl==='kunai'?g.w==='kunai':!GW[g.w].blade&&g.w!=='kunai';
+  const ok=g=>sl==='blade'?g.w===BLADE[charKey]:sl==='kunai'?g.w==='kunai':!GW[g.w].blade&&g.w!=='kunai'&&(GW[g.w].ch==='all'||GW[g.w].ch===charKey)&&!others.includes(g.w);
   const L=S.gear.filter(ok).sort((a,b)=>(b.u===cur)-(a.u===cur)||(GS.sort==='n'?b.u-a.u:b.s-a.s||gearPow(b)-gearPow(a)));
   let fg=gearOf(GS.f);if(!fg||!ok(fg))fg=cg||L[0];const wasNew=fg&&fg.nw;if(wasNew){delete fg.nw;saveNow()}
   const equip=g=>{if(ti>=0){const j=E.thr.indexOf(g.u);if(j>=0)E.thr.splice(j,1);E.thr[Math.min(ti,E.thr.length)]=g.u;E.thr=E.thr.filter(Boolean)}else E[sl]=g.u;saveNow();gearApply();sfx('hit');re(sl,g.u)};
@@ -2288,23 +2288,23 @@ function panelGear(slot,focus){if(!CORE)return panelPrep('weap');gearApply();par
 let SS={f:null,only:0};
 const scrShort=s=>{const t=abDef(s.w,s.id).f(scrVal(s)),re=/[+−×]\s?\d+(?:\.\d+)?\s?(?:%|秒|m|枚|回|体)?/,m=t.match(re)||t.match(/\d+(?:\.\d+)?\s?(?:%|秒|m|枚|回|体)?/);return m?m[0].replace(/\s/g,''):''};
 function panelScr(g,f){if(!CORE)return panelPrep('maki');uiOpen();const E=eqOf();g=g||gearOf(E.thr[0])||gearOf(E.blade);if(!g)return panelGear();fitSc(g);if(f!==undefined)SS.f=f;
- const usedBy=new Map();for(const x of save.core.gear)for(const u of x.sc)usedBy.set(u,x);
+ const usedBy=new Map();for(const x of save.core.gear)for(const u of x.sc)usedBy.set(u,x);for(const u of g.sc)usedBy.set(u,g);
  const L=save.core.scr.filter(s=>s.w===g.w);let fs=scrOf(SS.f);if(fs&&fs.w!==g.w)fs=null;const wasNew=fs&&fs.nw;if(wasNew){delete fs.nw;saveNow()}
  const tabs=[...E.thr,E.kunai,E.blade].map(gearOf).filter(x=>x&&ABIL[x.w]);if(!tabs.includes(g))tabs.unshift(g);
  const grp=(ABIL[g.w]||[]).map(a=>{let Q=L.filter(s=>s.id===a.id);if(SS.only)Q=Q.filter(s=>usedBy.get(s.u)===g);Q.sort((x,y)=>y.t-x.t||y.r-x.r);const has=g.sc.some(u=>(scrOf(u)||{}).id===a.id);
-  if(SS.only&&!Q.length)return'';return`<div class="soab"><div class="gh">${a.n}${has?'<i class="ck"></i>':''}<small>${Q.length?Q.length+'枚':'まだない'}</small></div>${Q.length?`<div class="frow">${Q.map(s=>{const on=usedBy.get(s.u);return scrF(s,{so:on===g?true:on?'他':0,off:on&&on!==g,sel:s===fs,f:()=>panelScr(g,s.u)})}).join('')}</div>`:''}</div>`}).join('');
+  if(SS.only&&!Q.length)return'';return`<div class="soab"><div class="gh">${a.n}${has?'<i class="ck"></i>':''}<small>${Q.length?Q.length+'枚':'まだない'}</small></div>${Q.length?`<div class="frow">${Q.map(s=>{const on=usedBy.get(s.u);return scrF(s,{so:on===g?true:on?'他':0,off:false,sel:s===fs,f:()=>panelScr(g,s.u)})}).join('')}</div>`:''}</div>`}).join('');
  const left=`<div class="kake gl scrl so3l"><div class="tabs">${tabs.map(x=>UI.kofuda(GW[x.w].n,()=>panelScr(x,null),{on:x===g})).join('')}</div>${grp||`<p class="note">${SS.only?'付けている巻物はない':'この武器の巻物はまだない'}</p>`}</div>`;
  const used=scrUsed(g),cap=scrCap(g),sc=g.sc.map(scrOf).filter(Boolean);
  let rep=null,add=0,act='',why='';
  if(fs){const on=usedBy.get(fs.u);if(on===g){act=UI.inkan('外す',()=>{g.sc.splice(g.sc.indexOf(fs.u),1);saveNow();gearApply();sfx('hit');panelScr(g,fs.u)})}
   else{rep=sc.find(s=>s.id===fs.id)||null;add=scrCost(fs);const over=used-(rep?scrCost(rep):0)+add-cap;why=over>0?`重さが ${over} 越える`:'';
-   act=UI.inkan(rep?'取り替え':on?'付け替え':'付ける',()=>{if(on)on.sc.splice(on.sc.indexOf(fs.u),1);if(rep)g.sc.splice(g.sc.indexOf(rep.u),1);g.sc.push(fs.u);saveNow();gearApply();sfx('hit');panelScr(g,fs.u)},over>0)}}
+   act=UI.inkan(rep?'取り替え':'付ける',()=>{if(rep)g.sc.splice(g.sc.indexOf(rep.u),1);g.sc.push(fs.u);saveNow();gearApply();sfx('hit');panelScr(g,fs.u)},over>0)}}
  const base=used-(rep?scrCost(rep):0),nu=base+add,ov=nu-cap;
  const mid=`<div class="soc"><div class="soci">${UI.wIcon(g.w,{mei:g.mei})}</div><div class="socn">${gearN(g)}</div><div class="socs">${UI.shu(g.s)}</div>${fs?`<div class="socf">${scrF(fs,{nw:0})}</div><div class="socv" style="color:${TIERC[fs.t]}">${scrShort(fs)}</div>`:'<div class="socv dim">―</div>'}</div>`;
  const right=`<div class="kake so3r"><div class="lbl line">付けている巻物</div><div class="scl scrl">${sc.map(s=>`<div class="sr${s===fs?' on':''}"${UI.f(()=>panelScr(g,s.u))}><span class="cst">${scrCost(s)}</span>${scrF(s,{cls:'xs',nw:0,c:null,d:0})}<span class="nm2">${abDef(s.w,s.id).n}・${TIER[s.t]}</span><span class="v">${scrShort(s)}</span></div>`).join('')||'<p class="note">まだない</p>'}</div>
   <div class="sog"><span class="nm2">重さ</span><b>${used}</b>${fs&&usedBy.get(fs.u)!==g?`<span class="arw">▶</span><b class="${ov>0?'ov':''}">${nu}</b>`:''}<small>/ ${cap}</small>${ov>0&&fs&&usedBy.get(fs.u)!==g?`<span class="ovt">+${ov}</span>`:''}</div><div class="sgm">${UI.masu(cap,Math.min(base,cap),fs&&usedBy.get(fs.u)!==g?add:0)}</div>
-  <div class="sod">${fs?`<div class="nm1">${abDef(fs.w,fs.id).n}・${TIER[fs.t]}${wasNew?' '+UI.kaku('新',{style:'position:static;display:inline-block'}):''}</div><div class="sodv"><b style="color:${TIERC[fs.t]}">${scrShort(fs)}</b><span class="lbl">重さ ${scrCost(fs)}</span></div><div class="sdd">${abDef(fs.w,fs.id).f(scrVal(fs))}${rep?`<br><span class="lbl">今の「${TIER[rep.t]}」と取り替える</span>`:usedBy.get(fs.u)&&usedBy.get(fs.u)!==g?`<br><span class="lbl">${gearN(usedBy.get(fs.u))}から外して付ける</span>`:''}</div>`:'<p class="note">札を押すと、効き目と重さが出る。同じ巻物は一つの武器に一つ</p>'}</div></div>`;
- const fill=()=>{const used2=new Set(save.core.gear.flatMap(x=>x.sc)),have=new Set(g.sc.map(u=>(scrOf(u)||{}).id));for(const s of save.core.scr.filter(s=>s.w===g.w&&!used2.has(s.u)).sort((a,b)=>b.t-a.t||scrVal(b)-scrVal(a))){if(have.has(s.id))continue;if(scrUsed(g)+scrCost(s)<=cap){g.sc.push(s.u);have.add(s.id)}}saveNow();gearApply();sfx('hit');panelScr(g,null)};
+  <div class="sod">${fs?`<div class="nm1">${abDef(fs.w,fs.id).n}・${TIER[fs.t]}${wasNew?' '+UI.kaku('新',{style:'position:static;display:inline-block'}):''}</div><div class="sodv"><b style="color:${TIERC[fs.t]}">${scrShort(fs)}</b><span class="lbl">重さ ${scrCost(fs)}</span></div><div class="sdd">${abDef(fs.w,fs.id).f(scrVal(fs))}${rep?`<br><span class="lbl">今の「${TIER[rep.t]}」と取り替える</span>`:usedBy.get(fs.u)&&usedBy.get(fs.u)!==g?`<br><span class="lbl">${gearN(usedBy.get(fs.u))}にも付いたまま使える</span>`:''}</div>`:'<p class="note">札を押すと、効き目と重さが出る。同じ巻物は一つの武器に一つ</p>'}</div></div>`;
+ const fill=()=>{const used2=new Set(g.sc),have=new Set(g.sc.map(u=>(scrOf(u)||{}).id));for(const s of save.core.scr.filter(s=>s.w===g.w&&!used2.has(s.u)).sort((a,b)=>b.t-a.t||scrVal(b)-scrVal(a))){if(have.has(s.id))continue;if(scrUsed(g)+scrCost(s)<=cap){g.sc.push(s.u);have.add(s.id)}}saveNow();gearApply();sfx('hit');panelScr(g,null)};
  UI.screen({title:'巻物をはめる',mark:'巻',...HEAD(),back:['支度',()=>panelGear()],body:left+mid+right,
   foot:UI.kofuda(SS.only?'すべての巻物':'付けた巻物を見る',()=>{SS.only=SS.only?0:1;panelScr(g,null)},{on:!!SS.only})+UI.kofuda('空きを埋める',fill,{off:used>=cap})+UI.kofuda('全部外す',()=>{g.sc=[];saveNow();gearApply();panelScr(g,null)},{off:!sc.length})+`<span class="bw">${act}${why?`<div class="why">${why}</div>`:''}</span>`})}
 
@@ -3606,7 +3606,7 @@ function raidEnd(quit){const R=run.raid,T=R.t;let S={};try{S=JSON.parse(localSto
  openDlg(R.hum?'乱戦・人の結び':'乱戦の結び',quit?'頭領「引き際も腕のうち」':'頭領「よく持ちこたえた」',[
   {name:`第${R.w}波まで${nb?'　（新しい記録）':''}`,desc:`撃破 ${R.kills}体（空中で ${R.air}体）　最大 ${R.best}連　一掃 ${R.sweeps}回　大目玉 ${R.boss}体　${fmtT(T)}<br>これまでの最高：第${S.w||0}波・${S.k||0}体`},
   {name:'もう一度',desc:'',btn:'入る',hot:true,fn:()=>goRaid(R.hum)},{name:'',desc:'',fn:closeDlg}])}
-// ==== 極の効果（Ver 1.14、試作。ideas.md 1zc）。連鎖の数を大きく出す（gkPop）
+// ==== 極の効果（Ver 1.15、試作。ideas.md 1zc）。連鎖の数を大きく出す（gkPop）
 let gkC={n:0,t:0};const gkLive=()=>state==='play'||state==='pause';
 function gkPop(p,txt,col){gkC.n++;gkC.t=1.4;popText(p.clone().add(new V(0,1.8,0)),txt+(gkC.n>1?'　'+gkC.n+'連':''),col||0xffd24a,true);if(gkC.n%5===0){flash('fl',.25);hitStop=Math.max(hitStop,.07);shake=Math.max(shake,.35)}}
 function gkTick(dt){if(gkC.t>0){gkC.t-=dt;if(gkC.t<=0)gkC.n=0}}
@@ -3657,7 +3657,7 @@ function gkGhost(e){if(clones.filter(c=>!c.gone).length>=8)return;const p=(e.fee
  const c={g,rig:rg,pos:p,vel:new V(),life:18,haze:false,otori:false,kage:false,cd:.3,combo:0,face:P.facing,side:clones.length%2?2:-2,gone:false};g.position.copy(p);clones.push(c);burst(p.clone().add(new V(0,1,0)),10,6);ringFX(p.clone().add(new V(0,1,0)),2,0xffffff);gkPop(p,'幻の煙',0xdddddd)}
 // 鏑矢：音で集まった所が少し後に爆ぜる
 function gkTrap(p){const c=p.clone();ringFX(c,9,0xff5a36);popText(c.clone().add(new V(0,1,0)),'罠',0xff5a36,true);setTimeout(()=>{if(!gkLive()||!run)return;ringFX(c,9,0xff5a36);explode(c,9,4);gkPop(c,'呼び込みの罠',0xff5a36)},4200)}
-// ==== 乱戦・人（Ver 1.14、試作）：硬い人の敵の大群。ワープ一回（瞬身斬り）では倒れない体力。極を試す場
+// ==== 乱戦・人（Ver 1.15、試作）：硬い人の敵の大群。ワープ一回（瞬身斬り）では倒れない体力。極を試す場
 // 種類：n＝体力の倍率（もとの FOE の体力×）、w＝出やすさ、from＝出始める波。凧忍（空）を半分近く混ぜる
 const HRK={ashi:{m:6,w:4,from:1,pts:100},samu:{m:5,w:3,from:1,pts:200},tate:{m:4,w:1.5,from:2,pts:300},teppo:{m:5,w:1.5,from:2,pts:200},shino:{m:5,w:2,from:3,pts:300},horo:{m:4,w:1,from:3,pts:250},
  tako:{m:5,w:6,from:1,pts:200,air:1},jonin:{m:5,boss:1,pts:3000}};
