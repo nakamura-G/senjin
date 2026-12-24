@@ -82,6 +82,8 @@ const KUNAI=F=>`<circle cx="13" cy="50" r="9" fill="none" stroke="${K}" stroke-w
  <path d="M42 44.6 L56 37 L97 50 L56 63 L42 55.4 Z" fill="${F}" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>
  <path d="M44 50 L95 50" stroke="${K}" stroke-opacity=".5" stroke-width="1.3"/><path d="M45 47 L56 40.6 L92 49.2 L56 48.6 Z" fill="#fff" fill-opacity=".45"/>`;
 const ART={
+ hook:(F)=>`<g transform="rotate(-28 50 50)"><path d="M50 20 C38 12 44 4 30 -2" stroke="#8a5a2a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="50" cy="20" r="5" fill="none" stroke="${K}" stroke-width="3"/>
+  <path d="M50 25 V80 M50 62 C50 80 32 84 26 68 M50 62 C50 80 68 84 74 68" stroke="${K}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M50 25 V80 M50 62 C50 80 32 84 26 68 M50 62 C50 80 68 84 74 68" stroke="#c9d1da" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M26 68 l-4 -7 M74 68 l4 -7 M50 80 l0 8" stroke="${K}" stroke-width="4" stroke-linecap="round"/></g>`,
  katana:(F)=>`<g transform="rotate(-38 50 50)">${ito(6,30,50,9)}<rect x="3" y="45.5" width="4" height="9" rx="1" fill="url(#uGo)" stroke="${K}"/>
   <rect x="30" y="41" width="4.5" height="18" rx="1" fill="url(#uGo)" stroke="${K}" stroke-width="1.2"/><rect x="34.5" y="46.5" width="4" height="7" fill="url(#uGo)" stroke="${K}" stroke-width=".8"/>${blade(F,38.5,97,8,9)}</g>`,
  kodachi:(F)=>`<g transform="rotate(-50 50 50) translate(6 -6) scale(.86)">${ito(8,26,50,8)}<rect x="26" y="43" width="4" height="14" rx="1" fill="url(#uGo)" stroke="${K}"/>${blade(F,30,92,7,8)}</g>
