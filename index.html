@@ -48,11 +48,16 @@ body{position:fixed;inset:0;width:100%}
 #stats b{color:var(--acc);font-weight:900}#stats small{display:block;font-size:13px;opacity:.8;margin-top:2px}
 #note{font-size:12px;opacity:.6;margin-top:12px}
 #stats{font-size:18px;margin:0 0 14px}
+body:not(.dbg) .dbgOnly{display:none!important}
+#demo{display:inline-block;font:700 13px var(--kaku,sans-serif);letter-spacing:.12em;color:#fff;background:var(--acc);border-radius:3px;padding:2px 9px;margin:0 0 6px;vertical-align:middle}
+#tut{position:absolute;left:50%;transform:translateX(-50%);top:calc(60px + env(safe-area-inset-top));max-width:min(62vw,520px);background:var(--kami,#f4ead2);color:var(--sumi,#1c1814);border-left:5px solid var(--shu,#b8321f);border-radius:2px;padding:6px 12px 6px 10px;font:14px/1.5 var(--fude,serif);box-shadow:0 4px 12px rgba(0,0,0,.45);pointer-events:auto}
+#tut b{color:var(--shu,#b8321f)}#tut small{display:block;font:11px var(--kaku,sans-serif);opacity:.6;margin-top:2px}
 #ver{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));font-size:12px;opacity:.6;margin:0}
 #err{background:#3a0d0d;border:1px solid #ff5a36;border-radius:8px;padding:8px 12px;font-size:13px;margin:0 0 12px;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
 </style>
 <div id="ov"><div class="in">
  <div class="lead">
+  <p id="demo" hidden>体験版</p>
   <h1>閃<span>迅</span></h1>
   <p class="sub" id="sub">投げて、飛んで、斬る。里から任務の旅へ</p>
   <p id="stats" hidden></p>
@@ -63,31 +68,21 @@ body{position:fixed;inset:0;width:100%}
   <p id="note">ホーム画面から開くと全画面。一度オンラインで開けば機内モードでも遊べます。</p>
  </div>
   <ul id="howto" hidden>
-    <li><b>里</b>「はじめる」で閃の里へ。近くで「話す」：任務所（天下絵図から国へ出陣・腕試しの旅）、道具屋・茶屋（次の任務の持ち物）、鍛冶屋（小判で永続強化）、呉服屋（着替え）、道場（的当て）、頭領の屋敷（記録）、社（おみくじ）。温泉や隠し小判（12枚）もある</li>
-    <li><b>国</b>任務所の天下絵図から国へ出陣（山→竹→湖→霧→雪→都）。南の隠れ家から始まり、拠点（砦・関所・村・陣・寺・物見）の目標（密書を盗む・標的を討つ・牢の村人を逃がす・兵糧を焼く・全員倒す）を果たして拠点から離れると落とせる。見つからずに落とすと「隠密」で小判1.5倍。拠点を3つ落とすと北の城の結界が解け、城主を討てば平定。上の方位の帯をタップすると地図（隠れ家や落とした拠点へ早駆け）。隠れ家で「話す」と里へ帰る</li>
-    <li><b>気</b>敵の足元の輪：白＝気づいていない／黄＝怪しんでいる（「？」）／赤＝気づいた。夜・後ろ・高い所からは見つかりにくく、篝火の近くは見つかりやすい（篝火は斬るかクナイで消せる）。見張りが法螺貝を吹くと増援が来る。侍は正面からの攻撃を弾く（3回で崩れる。背後か上から）。空中で敵を倒すと跳が1回分戻る</li>
-    <li><b>旅</b>5つの地を順に抜ける。各地で敵を全滅させると出口（光の柱）が開く。敵の波を退けるたび、出口に触れるたびに「術符」（その旅だけの強化）を1つ選べる。同じ術符をもう一度選ぶとLvが上がる（最大Lv3）。最後の地で城主を倒せば任務達成。倒れたら最初から。地形は毎回ちがう</li>
-    <li><b>左</b>画面左側をドラッグで移動</li>
-    <li><b>右</b>画面右側をドラッグで視点</li>
-    <li><b>投</b>押したままドラッグで線の向きを変え、離すと線のとおりに飛ぶ。飛んでいる途中でもう一度押すと、その場で空中に止まる（最大3本）。鷹匠の半弓・鏑矢は押し続けると狙い（ズームして周りが暗くなる。ドラッグで細かく狙い、離すと射る。溜め1.2秒で威力最大、遠いほど強い。狙い中はゆっくり歩ける。跳・ワープ・被弾で解ける。鷹に掴まったままでも狙える）</li>
-    <li><b>飛</b>最後に投げたクナイへ瞬間移動（着いた直後は一瞬静止）</li>
-    <li><b>斬</b>近くの敵へ踏み込み斬り（長押しで連撃）。武器はキャラごと：伊賀＝忍刀（3段）／甲賀＝鎖鎌（横に薙ぎ、広く何体にも当たるが遅い。長押しで分銅を頭上で振り回し、離すと分銅を投げて巻きつけ・引き寄せて斬る）／くノ一＝小太刀の二刀（速い4連、締めは交差斬り。気づいていない敵へは遠くから踏み込める）／鷹匠＝山刀（短く弱い）</li>
-    <li><b>跳</b>ジャンプ。空中でもう一度押すと凧を開いて滑空、また押すとしまう</li>
-    <li><b>駆</b>小さな爆風とともに一瞬で前へ踏み込むダッシュ（空中でも可）。スティックを倒した方向へ、倒していなければ向いている方向へ。ダッシュ中は敵の弾が当たらない</li>
-    <li><b>水</b>勢いよく走り込めば池の上を走れるが、だんだん沈む（ゆっくりだとすぐ沈む）。沈むと泳ぎになる。ふだんは水面すぐ下で仰向けに浮かび、竹筒で息をする（敵に見つからない）。視点を真下近くまで下に向けて前進すると潜り、潜ったあとは視点の向きへ自由に泳げる。跳を押し続けると浮上、浅い所で跳なら水から飛び出す。技で水中突進（敵を貫く）。深い所や攻撃中は息が減る（約14秒）。池の底には水中の敵がいる</li>
-    <li><b>壁</b>空中で壁に触れると張り付く。跳で反対側へ壁蹴り、スティックを壁と逆に倒すと離れる</li>
-    <li><b>固</b>右上のボタンはキャラごとの固有の技。影（伊賀）＝連影：30m以内の見えている敵（最大5体）へ順にワープして斬る（20秒待ち）／寄（甲賀）＝寄せ：大きな音で25m以内の敵を自分の所へ呼び寄せる（気づかせずに調べに来させる。18秒待ち）／身（くノ一）＝変わり身：攻撃が当たる直前に押すと丸太と入れ替わって敵の背後へ、見つかっていない状態になる。丸太は1本（体力の横のアイコン）。空振りでも失い、暗殺か不意打ちを決めると戻る／鷹（鷹匠）＝押すと鷹に掴まって空を飛ぶ（約7秒、視点の向きへ進む。もう一度押すか跳で離す。15秒待ち）。掴まったまま弓を構えると時間がゆっくりになる</li>
-    <li><b>起</b>甲賀だけ：爆符と焙烙玉は敵に当たるか、「爆」ボタンを押すまで爆発しない（仕掛けて待てる）</li>
-    <li><b>技</b>地上で回転斬り／空中で急降下</li>
-    <li><b>流</b>キャラごとに得をする遊び方（ルール）がある。伊賀＝飛び込み（ワープしてから1秒以内の斬りは2倍、侍の正面の弾きも崩す。刀の軌跡が桃色になる）／甲賀＝誘爆（爆符・焙烙玉・拠点の火薬樽の「火」は、8m以内どうしが地面の黒い導火線でつながる。1つ爆ぜると火花が走って次々に爆ぜ、1つ進むごとに威力2倍、最大16倍）／くノ一＝気配（どの敵にも見つかっていない間は攻撃がすべて2倍。見つかっても、煙玉や隠れ身で3秒見えなくなれば戻る。体力の横に表示）／鷹匠＝挟み撃ち（野では鷹が上空を飛んで近くの敵をつつく。つつかれてから3秒以内の敵には弓と斬が2倍）</li>
-    <li><b>巻</b>巻物はずっと使える能力。メニューか任務所の「支度」で、長さの合計が帯の長さまで持っていける（任務を達成するたびに帯が伸びる）。ふつうの巻物は道具屋で買える。強い「秘伝」の巻物は2つの方法でしか手に入らない：①旅のどこかにある封印巻物（紫の光の柱）を拾い、開封の条件を満たす　②「巻」の印と光る巻物を背負った敵を、暗殺か不意打ち（背後・眠り・気絶中）で斬って奪う（ほかの倒し方だと巻物は燃える）</li>
-    <li><b>術</b>キャラごとの属性忍術（ボタンの字が属性）。伊賀＝火遁・豪火球（当たると爆発）／甲賀＝土遁・岩槍（前へ岩の槍が走り、敵を打ち上げる）／くノ一＝風遁・鎌鼬（前方へ風の刃）／鷹匠＝雷遁・雷鳥（近くの敵4体に落雷、しびれる）。11秒待ち</li>
-    <li><b>分</b>影分身の術。分身が2体出て9秒間いっしょに戦い、敵の弾を引きつける（当たると消える）。18秒待ち</li>
-    <li><b>数</b>攻撃が当たると与えたダメージの数字が出る。赤く大きい数字は暗殺、金色は不意打ち</li>
-    <li><b>替</b>押してすぐ離すと次の武器、押したまま滑らせると武器の輪から選べる。使える武器はメニューか任務所の「支度」で選んだ4つ（クナイは必ず）。共通の武器（クナイ／手裏剣：3枚が敵の方へ少し曲がって飛び貫通／鉤縄：刺さった所へ引っ張られる）と、キャラごとの専用武器から選ぶ。伊賀＝風魔手裏剣（前へ飛んで戻る、行きと帰りで当たる）・千本（「投」を押している間、細い針を連射。3秒撃てて、撃ち切ると2秒待つ）・目潰し（約10m先で割れ、半径4mの敵が5秒目が見えない。仲間を呼べず、どこから斬っても不意打ち。10秒待ち）／甲賀＝爆符（ワープ不可。3枚まで仕掛け、敵に当たるか「起」で爆発）・焙烙玉（転がって待ち、敵が触れるか「起」で爆ぜる）・撒菱（踏んだ敵が転ぶ）／くノ一＝吹き矢（気づかれずに眠らせる）・煙玉（煙の中は敵から見えない）・毒針（少しずつ体力が減り、仲間を呼ばない）／鷹匠＝半弓・投網（半径3mの敵を4秒止め、空の敵を落とす）・鏑矢（音で敵を呼ぶ。見張りも持ち場を離れる）</li>
-    <li><b>忍</b>白い輪の敵はまだ気づいていない。前方や近くに入ると「！」で気づき、赤い輪になってこちらへ向き直ってから撃つ。気づいていない敵にクナイを刺すと「印」が付き、飛ぶと背後に出て暗殺（一撃）。気づかれていても背後や眠り・ひるみ中に斬れば不意打ち（2倍）</li>
+    <li><b>左</b>画面の左半分をなぞって移動。素早く弾いて離すと<em>駆</em>（一瞬で前へ踏み込む。その間は弾が当たらない）</li>
+    <li><b>右</b>画面の右半分をなぞって見回す</li>
+    <li><b>投</b>クナイを投げる。押したまま指を動かすと狙いの線、離すと投げる。線が敵に触れると赤くなる。崖・地面・木などに刺さる</li>
+    <li><b>飛</b>最後に投げたクナイの所へ瞬間移動。飛んだ直後だけ、空中でもう一度跳べる。敵に刺さったクナイへ飛ぶと、そのまま斬る</li>
+    <li><b>跳</b>ジャンプ。空中で投げて「飛」を繰り返せば、高い所へも行ける</li>
+    <li><b>斬</b>近くの敵へ踏み込んで斬る。長押しで溜め、離すと溜め斬り（回りの敵をまとめて）</li>
+    <li><b>技</b>「斬」を押して下へ滑らせて離す：地上は回転斬り、空中は急降下</li>
+    <li><b>術</b>溜め切ってから上へ滑らせて離す：スペシャル（術か固有の技。メニューで選ぶ）。左へ滑らせると影分身</li>
+    <li><b>替</b>投げる武器を替える。すぐ離すと次、押したまま滑らせると武器の輪から選ぶ</li>
+    <li><b>忍</b>敵の足元の輪：白＝気づいていない／黄＝怪しんでいる／赤＝気づいた。気づかれる前や後ろからの斬りは大きく効く</li>
+    <li><b>巻</b>金の光の柱は奥義の巻。触れると新しい動きを覚え、届かなかった所へ行けるようになる</li>
+    <li><b>荷</b>宝箱の珍品は「荷」。焚き火の隠れ家で預けるか、無事に帰るまで自分の物にならない（倒れると落とす）</li>
+    <li><b>支</b>本陣かメニューの「支度」で、持っていく武器と巻物を選ぶ</li>
   </ul>
-</div><p id="ver">Ver 1.18</p></div>
+</div><p id="ver">Ver 1.19</p></div>
 <script>try{['save','core','mode','char','look','eco','raid','gfx'].forEach(k=>{const o=localStorage.getItem('senku-'+k);if(o!==null&&localStorage.getItem('senjin-'+k)===null)localStorage.setItem('senjin-'+k,o)})}catch(e){}</script>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
@@ -488,14 +483,14 @@ body.hiding #pad,body.hiding #joy,body.peeking #pad,body.donning #pad,body.donni
   <div class="grp" id="mChars" role="radiogroup" aria-label="キャラクター"></div>
   <h3>スペシャル（斬を長押しして上へ）</h3>
   <div class="grp" id="mSp" role="radiogroup" aria-label="スペシャル"></div>
-  <div class="main"><button id="mResume" type="button">ゲームに戻る</button><button id="mAbort" type="button">任務をやめて里へ</button><button id="mMaki" type="button">支度（巻物・武器）</button><button id="mMap" type="button">地図</button><button id="mTitle" type="button">タイトルへ</button></div>
+  <div class="main"><button id="mResume" type="button">ゲームに戻る</button><button id="mAbort" type="button">任務をやめて里へ</button><button id="mMaki" type="button">支度（巻物・武器）</button><button id="mMap" type="button">地図</button><button id="mTitle" type="button">タイトルへ</button><button id="mNew" type="button">最初から遊ぶ</button></div>
   <h3>画質（重いと感じたら下げる）</h3>
   <div class="grp" id="mGfx" role="radiogroup" aria-label="画質"><button type="button" role="radio" data-q="hi">高</button><button type="button" role="radio" data-q="mid">中</button><button type="button" role="radio" data-q="lo">低（軽い）</button></div>
   <h3>省電力（熱くなるときに）</h3>
   <div class="grp" id="mEco" role="radiogroup" aria-label="省電力"><button type="button" role="radio" data-e="0">60fps</button><button type="button" role="radio" data-e="1">30fps（熱くなりにくい）</button></div>
-  <h3>デバッグ</h3>
-  <div class="grp"><button id="dGod" type="button" aria-pressed="false">無敵</button><button id="dHeal" type="button">体力全回復</button><button id="dWave" type="button">敵を全滅（次の波へ）</button><button id="dSkip" type="button">ステージを飛ばす</button><button id="dPick" type="button">術符の3択を出す</button><button id="dSeal" type="button">封印巻物を得る</button><button id="dCarry" type="button">巻物持ちを出す</button><button id="dKoban" type="button">小判+1000</button><button id="dMode" type="button">旧い遊びへ切り替え</button><button id="dSkAll" type="button">移動の奥義を全部覚える</button><button id="dLv" type="button">位+5</button><button id="dGearAll" type="button">全部の武器を得る</button><button id="dGoku" type="button">全部の極を得る</button><button id="dMugen" type="button">無間城：次の区画へ</button><button id="dMugen2" type="button">城の層：次の階へ</button><button id="dLine" type="button">施設の人を並べる</button><button id="dChars" type="button">全キャラを使えるように</button><button id="dFps" type="button" aria-pressed="false">fps表示</button><button id="dReset" type="button">セーブを消す</button></div>
-  <p id="mSeed" style="margin:0;font-size:12px;opacity:.75;user-select:text;-webkit-user-select:text"></p>
+  <h3 class="dbgOnly">デバッグ</h3>
+  <div class="grp dbgOnly"><button id="dGod" type="button" aria-pressed="false">無敵</button><button id="dHeal" type="button">体力全回復</button><button id="dWave" type="button">敵を全滅（次の波へ）</button><button id="dSkip" type="button">ステージを飛ばす</button><button id="dPick" type="button">術符の3択を出す</button><button id="dSeal" type="button">封印巻物を得る</button><button id="dCarry" type="button">巻物持ちを出す</button><button id="dKoban" type="button">小判+1000</button><button id="dMode" type="button">旧い遊びへ切り替え</button><button id="dSkAll" type="button">移動の奥義を全部覚える</button><button id="dLv" type="button">位+5</button><button id="dGearAll" type="button">全部の武器を得る</button><button id="dGoku" type="button">全部の極を得る</button><button id="dMugen" type="button">無間城：次の区画へ</button><button id="dMugen2" type="button">城の層：次の階へ</button><button id="dLine" type="button">施設の人を並べる</button><button id="dChars" type="button">全キャラを使えるように</button><button id="dFps" type="button" aria-pressed="false">fps表示</button><button id="dReset" type="button">セーブを消す</button></div>
+  <p id="mSeed" class="dbgOnly" style="margin:0;font-size:12px;opacity:.75;user-select:text;-webkit-user-select:text"></p>
 </div></div>
 <div id="uw"></div><div id="fl"></div><div id="hv"></div>
 <div id="hud" hidden>
@@ -504,7 +499,7 @@ body.hiding #pad,body.hiding #joy,body.peeking #pad,body.donning #pad,body.donni
   <div id="peekV" hidden><span id="peekT"></span></div>
   <button id="menuBtn" type="button" aria-label="メニューを開く"><span></span></button>
   <div id="top"><div class="bar"><i id="hp"></i></div><span id="clv" hidden></span><span id="khi" hidden></span><span id="logI" hidden><svg viewBox="0 0 32 16" aria-hidden="true"><rect x="3" y="3" width="25" height="10" rx="5" fill="#8a5a32"/><ellipse cx="27" cy="8" rx="4" ry="5" fill="#d8b07a"/><ellipse cx="27" cy="8" rx="1.6" ry="2" fill="#8a5a32"/><path d="M7 6h12M9 10h10" stroke="#5a3a1e" stroke-width="1.2"/></svg></span><div class="bar" id="brw" hidden style="width:min(22vw,120px)"><i id="br" style="background:linear-gradient(90deg,#5ec8f0,#c8f3ff)"></i></div><span id="sc">0</span><span id="ch"></span><span id="wv"></span><span id="scr"></span><div class="bar" id="bbw" hidden><i id="bb"></i></div></div>
-  <div id="wheel" hidden></div><div id="banner"></div><button id="bTalk" type="button" hidden></button><button id="bTalk2" type="button" hidden></button><div id="say"></div><div id="trT" hidden></div><div id="exk" hidden>出<b></b></div><div id="cmp" hidden></div>
+  <div id="wheel" hidden></div><div id="banner"></div><button id="bTalk" type="button" hidden></button><button id="bTalk2" type="button" hidden></button><div id="say"></div><div id="tut" hidden></div><div id="trT" hidden></div><div id="exk" hidden>出<b></b></div><div id="cmp" hidden></div>
   <div id="xh"></div>
   <div id="mks"></div>
   <div id="joy"><i class="jh u">▲昇</i><i class="jh d">▼降</i><i class="jh l">↶</i><i class="jh r">↷</i><div id="knob"></div></div>
@@ -547,10 +542,12 @@ if(!window.THREE)__err('3Dライブラリを読み込めませんでした。ネ
 try{
 const V=THREE.Vector3,TAU=Math.PI*2,AX=['x','y','z'],$=id=>document.getElementById(id);
 // 遊びの切り替え：メイン（新しいセーブ senjin-core。焼けた里から霞野へ）／旧い遊び（今までのセーブ senjin-save。メニューのデバッグから）
-const CORE=(()=>{try{return localStorage.getItem('senjin-mode')!=='old'}catch(_){return true}})();
+// 体験版（人に見せる版）。DBG＝作者のデバッグ（タイトル右下の版の表示を5回たたくと切り替え、senjin-dbg）
+const DEMO=true,DBG=(()=>{try{return localStorage.getItem('senjin-dbg')==='1'}catch(_){return false}})();document.body.classList.toggle('dbg',DBG||!DEMO);
+const CORE=(DEMO&&!DBG)||(()=>{try{return localStorage.getItem('senjin-mode')!=='old'}catch(_){return true}})();
 // 移動の技（奥義の巻で覚える。旧い遊びでは全部使える）：kabe 壁／ni 二の苦無／tengu 天狗／tako 凧／mizu 水蜘蛛／kagi 鉤縄／san 三の苦無／kaze 風読み
 const SK=k=>!CORE||!!(save.core.sk[k]||save.core.all)||!!(run&&run.mode==='raid');
-// 極（Ver 1.18、試作。ideas.md 1zc）：武器ごとの極端に強い効果。save.goku[id] で持っている物（今はデバッグで全部）
+// 極（Ver 1.13、試作。ideas.md 1zc）：武器ごとの極端に強い効果。save.goku[id] で持っている物（今はデバッグで全部）
 const GOKU={kunai:['千刃の帰還','all','飛ぶと残ったクナイが全部戻り途中の敵を貫く。持てる数+9'],shuri:['跳ね千鳥','all','当たると次の敵へ跳ね、跳ねるたび2枚に割れる'],hook:['一本釣り','all','引き寄せた敵を振り回して周りごと吹き飛ばす'],
  katana:['影縫い','iga','瞬身斬りが当たると近くの敵へ次々とワープして斬る'],fuma:['大風魔','iga','当てるたびに大きく強くなる'],senbon:['針の雨','iga','撃つほど速く、針が5本溜まった敵は周りごと爆ぜる'],metsu:['闇の帳','iga','目潰しの敵が近くの敵と同士討ちする'],
  kama:['大旋風','koga','振り回すほど輪が広がり、巻き込んだ敵を回して投げ飛ばす'],bomb:['連鎖の華','koga','爆発に巻き込まれた敵がまた爆ぜる（上限なし）'],horoku:['転がる火車','koga','敵を追って転がり、当たるほど大きくなる'],maki:['針山地獄','koga','転んだ敵が撒菱を撒き散らす。止まった敵へは2倍'],
@@ -896,7 +893,7 @@ function damage(e,n,melee,col,kind){if(e.dead)return;let dc=col||0xffffff,big=fa
  if(melee&&!e.tgt){if(!e.aware&&!e.boss){n=Math.max(n,e.hp);popText(e.pos,'暗殺',0xff3a2a,true);sil=true;renzT=playT;logBack();hitStop=Math.max(hitStop,.16);flash('fl',.6);score+=300;dc=0xff3a2a;big=true;if(e.carry)steal(e);sealEv('ansatsu')}
   else if(behind(e)||e.stun>0||e.blind>0){n*=2;popText(e.pos,'不意打ち',0xffd24a,true);logBack();hitStop=Math.max(hitStop,.11);score+=100;dc=0xffd24a;big=true;if(e.carry)steal(e);sealEv('fui')}}
  const pz=kind==='poison',pn=kind==='pin';if(e.foe&&!sil&&!pz)noiseAt(e.pos,13);n=gkDmg(e,n,melee,kind);dmgNum(e.pos,n,dc,big);e.hp-=n;e.lm=melee;e.lk=kind;e.fl=1;if(!pz&&!pn){hitStop=Math.max(hitStop,.055);shake=Math.max(shake,.22)}sfx(pn?'pinhit':kind==='peck'?'pinhit':'hit');burst(e.pos,pz||pn?3:6,pz?4:pn?5:9);if(e.hp<=0)kill(e);else{if(!pz){if(e.sleep){e.stun=0;e.sleep=false}alertE(e)}try{gkHit(e,melee,kind)}catch(err){console.error(err)}}}
-function kill(e){e.dead=true;lastKill=(e.pos||e.feet).clone();if(e.foe)foeGone(e);try{gkKill(e)}catch(err){console.error(err)}if(e.F&&e.F.shield){shake=Math.max(shake,.5);sfx('boom');popText(e.pos.clone().add(new V(0,.6,0)),'盾が倒れた！',0xffd24a,true);for(const o of enemies)if(o!==e&&!o.dead&&o.foe&&!o.boss&&o.pos.distanceTo(e.pos)<10){stunE(o,1.1);popText(o.pos,'すくみ',0xbfd0e0)}}if(e.lord){e.rig.fall();corpses.push({e,t:-3.2,vy:0})}else if(e.foe)foeDie(e);else scene.remove(e.g);if(e.carry){popText(e.pos,'巻物が燃えた…',0xff8a3a,true);e.carry=null}if(run&&!e.tgt&&!P.onGround){airK++;sealEv('air')}burst(e.pos,e.boss?60:22,e.boss?30:18);ringFX(e.pos,e.boss?12:4);chain=chainT>0?chain+1:1;chainT=3;if(chain===4)sealEv('chain');score+=(e.boss?3000:100)*chain;
+function kill(e){e.dead=true;if(TUT&&e.foe)tutEv('kill');lastKill=(e.pos||e.feet).clone();if(e.foe)foeGone(e);try{gkKill(e)}catch(err){console.error(err)}if(e.F&&e.F.shield){shake=Math.max(shake,.5);sfx('boom');popText(e.pos.clone().add(new V(0,.6,0)),'盾が倒れた！',0xffd24a,true);for(const o of enemies)if(o!==e&&!o.dead&&o.foe&&!o.boss&&o.pos.distanceTo(e.pos)<10){stunE(o,1.1);popText(o.pos,'すくみ',0xbfd0e0)}}if(e.lord){e.rig.fall();corpses.push({e,t:-3.2,vy:0})}else if(e.foe)foeDie(e);else scene.remove(e.g);if(e.carry){popText(e.pos,'巻物が燃えた…',0xff8a3a,true);e.carry=null}if(run&&!e.tgt&&!P.onGround){airK++;sealEv('air')}burst(e.pos,e.boss?60:22,e.boss?30:18);ringFX(e.pos,e.boss?12:4);chain=chainT>0?chain+1:1;chainT=3;if(chain===4)sealEv('chain');score+=(e.boss?3000:100)*chain;
  if(run&&!e.tgt&&!e.lord)run.koban+=e.boss?150:e.foe?3+(kuni?kuni.lv:0):3+run.star;
  if(CORE&&run&&!e.tgt&&!e.rd&&!e.hr)coreKill(e);if((e.rd||e.hr)&&run&&run.mode==='raid')rdKill(e);
  if(SC.kyu&&run&&++run.kc%[3,3,2,1][lv('kyu')]===0&&P.hp<P.hpMax){P.hp++;ringFX(P.pos.clone().add(new V(0,1,0)),1.8,0x7dff9a)}
@@ -1069,7 +1066,7 @@ const KICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 15.2 1
 function kTrail(a,b){const d=b.clone().sub(a),l=d.length();if(l<.05)return;const m=new THREE.Mesh(lnG,bm(0xffb07a,.9));m.position.copy(a);m.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize());m.scale.set(2.4,l,2.4);
  addFx(m,.3,(o,k)=>{o.material.opacity=.9*(1-k);o.scale.x=o.scale.z=2.4*(1-k);if(k>=1)o.material.dispose()})}
 let throwCd=0;
-function throwK(fd,bomb,opt){opt=opt||{};if(throwCd>0)return;throwCd=.16;{const same=kunais.filter(k=>!!k.bomb===!!bomb);if(same.length>=(opt.cap||(bomb?3+ab('bomb','kazu'):kCap())))removeK(same[0])}
+function throwK(fd,bomb,opt){opt=opt||{};if(throwCd>0)return;if(TUT&&!bomb)tutEv('throw');throwCd=.16;{const same=kunais.filter(k=>!!k.bomb===!!bomb);if(same.length>=(opt.cap||(bomb?3+ab('bomb','kazu'):kCap())))removeK(same[0])}
  const o=handPos();
  const dir=fd?fd.clone().normalize():aimTarget().sub(o).normalize(),g=new THREE.Group(),b=new THREE.Mesh(kBlade,mMetal),hd=new THREE.Mesh(kHand,mDark),rg=new THREE.Mesh(kRing,mMetal),gl=new THREE.Mesh(kGlow,glowM);
  b.position.y=.25;hd.position.y=-.14;rg.position.y=-.32;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:bomb?0xffd23a:0xff8a5a,blending:add,depthWrite:false,transparent:true}));sp.scale.setScalar(.75);if(bomb){const tag=new THREE.Mesh(tagG,tagM);tag.position.set(0,-.12,.05);g.add(tag)}g.add(b,hd,rg,gl,sp);g.scale.setScalar(.8);g.position.copy(o);g.quaternion.setFromUnitVectors(new V(0,1,0),dir);scene.add(g);
@@ -1499,7 +1496,7 @@ function updMarkers(){const W=innerWidth,Hh=innerHeight;kunais.forEach((k,i)=>{c
  k.sx=(v.x+1)/2*W;k.sy=(1-v.y)/2*Hh;k.mk.style.transform=`translate(${k.sx}px,${k.sy}px)`;k.mk.classList.toggle('edge',edge);const nx=k===lastWarp();k.mk.classList.toggle('next',nx);k.mk.lastChild.textContent=k.state==='fly'?Math.round(k.dist)+'m':k.bomb?'爆':nx?'飛':'';
  const v2=k.pos.clone().addScaledVector(k.dir,1).project(camera);let ang=Math.atan2(-(v2.y-v.y)*Hh,(v2.x-v.x)*W)*180/Math.PI+90;if(edge&&v.z<=1)ang=Math.atan2(-v.y*Hh,v.x*W)*180/Math.PI+90;k.mk.firstChild.style.setProperty('--r',ang+'deg')});
  {const isB=WEAP[wi].id==='bomb',cap=isB?3+ab('bomb','kazu'):kCap(),used=isB?bombsOut().length:kunais.filter(k=>!k.bomb).length;[...$('pip').children].forEach((p,i)=>{p.style.display=i<cap?'':'none';p.classList.toggle('off',i>=cap-used)});$('wname').textContent=wLabel();$('bThrow').style.setProperty('--c',WEAP[wi].id==='senbon'?(SB.cd>0?SB.cd/SB_WAIT:SB.use/SB_MAX):WEAP[wi].id==='metsu'?metsuCd/METSU_CD:0);if(charKey==='koga'){const bb=$('bBoom');bb.classList.toggle('lit',bombsOut().length+horos.length>0)}}}
-function warpTo(k){if(!k||k.bomb||state!=='play'||k.state==='drop')return;if(P.netT>0){netStruggle();return}if(k.state==='fly'&&!SK('ni')){k.auto=true;popText(k.pos.clone(),'着いたら飛ぶ',0xffd0a0);return}if(scope&&!carrying())endScope(false);warpT=playT;const from=P.pos.clone(),p=k.pos.clone();P.slam=false;P.lunge=0;let tgt=null;
+function warpTo(k){if(!k||k.bomb||state!=='play'||k.state==='drop')return;if(P.netT>0){netStruggle();return}if(k.state==='fly'&&!SK('ni')){k.auto=true;popText(k.pos.clone(),'着いたら飛ぶ',0xffd0a0);return}if(scope&&!carrying())endScope(false);warpT=playT;if(TUT)tutEv(P.onGround?'warp':'airwarp');const from=P.pos.clone(),p=k.pos.clone();P.slam=false;P.lunge=0;let tgt=null;
  if(k.state==='enemy'){tgt=k.enemy;const hz=tgt.tgt?from.clone().sub(tgt.pos):efwd(tgt).negate();hz.y=0;if(hz.lengthSq()<1e-4)hz.set(0,0,1);hz.normalize();
   P.pos.copy(tgt.pos).addScaledVector(hz,tgt.r+.6);P.pos.y=tgt.pos.y-.9;P.vel.set(0,6,0)}
  else if(k.state==='box'){const n=k.n;if(n.y>.5){P.pos.copy(p);P.vel.set(k.dir.x*6,2,k.dir.z*6)}else if(n.y<-.5){P.pos.copy(p).add(new V(0,-H-.05,0));P.vel.set(0,-2,0)}
@@ -1717,9 +1714,9 @@ function releaseInputs(){if(CH){atkHold=0;chEnd(false)}joy.id=null;joy.x=joy.y=0
 function openMenu(){if(state!=='play')return;releaseInputs();state='pause';$('menu').hidden=false;$('mResume').focus();
  $('dGoku').textContent=gokuHas()?'極を外す':'全部の極を得る';$('dLine').textContent='施設の人を並べる：'+(save.lineUp!==false?'オン':'オフ');$('mAbort').hidden=!run;$('mAbort').textContent=CORE&&run&&run.mode==='field'?'里へ帰る（荷は置いていく。隠れ家からなら持ち帰れる）':run&&(run.mode==='field'||run.mode==='sora'||run.shiro)?'里へ帰る（稼ぎは持ち帰る）':run&&run.mode==='yashiki'?'密命をあきらめて里へ':run&&run.mode==='raid'?'乱戦をやめる':'任務をやめて里へ';$('mMap').hidden=!kuni&&!ysk;$('mMaki').hidden=!!run;$('mSeed').textContent=ysk?`${ysk.name}　${YKIND[ysk.kind]}　発見 ${ysk.found}/3　敵 ${enemies.filter(e=>!e.dead).length}　位置 ${P.pos.x.toFixed(0)},${P.pos.y.toFixed(0)},${P.pos.z.toFixed(0)}`:kuni?`${kuni.def.name}　拠点 ${kuni.sites.filter(s=>s.done).length}/${kuni.sites.length}（平定 ${Math.min(3,kuni.sv.done.length)}/3）　敵 ${enemies.filter(e=>!e.dead).length}　位置 ${P.pos.x.toFixed(0)},${P.pos.y.toFixed(0)},${P.pos.z.toFixed(0)}　術符：${fudaNames()||'なし'}`:!run?`閃の里　小判 ${fmtK(save.koban)}　${carryText()}`:`種 ${run.seed}${run.daily?'（今日の任務）':''}　第${run.i+1}の地 ${theme().name}　生成${stageInfo.tries}回目・足場${stageInfo.n}個中${Math.round(stageInfo.frac*100)}%に到達可　術符：${fudaNames()||'なし'}　巻物：${save.maki.eq.map(id=>makiOf(id).name).join('、')||'なし'}`}
 function closeMenu(){if(state!=='pause')return;$('menu').hidden=true;state='play';last=performance.now()}
-function titleTexts(){$('go').textContent='はじめる';if(CORE)$('sub').textContent='焼けた里を建て直し、霞野を取り戻す';
+function titleTexts(){$('go').textContent='はじめる';$('demo').hidden=!DEMO;if(CORE)$('sub').textContent='投げて、飛んで、斬る。焼かれた里から霞野へ';
  document.querySelectorAll('#chars button,#mChars button').forEach(b=>{const L=CORE&&!save.core.chars.includes(b.dataset.k);b.textContent=L?'？？？':NinjaRig.DEFS[b.dataset.k].name;b.style.opacity=L?.45:''})}
-function toTitle(){$('menu').hidden=true;$('pick').hidden=true;$('dlg').hidden=true;$('hud').hidden=true;enterHub(false);state='title';$('sub').textContent='投げて、飛んで、斬る。里から任務の旅へ';$('stats').hidden=true;$('note').hidden=false;titleTexts();$('ov').hidden=false}
+function toTitle(){$('menu').hidden=true;$('pick').hidden=true;$('dlg').hidden=true;$('hud').hidden=true;enterHub(false);state='title';$('sub').textContent=CORE?'投げて、飛んで、斬る。焼かれた里から霞野へ':'投げて、飛んで、斬る。里から任務の旅へ';$('stats').hidden=true;$('note').hidden=false;titleTexts();$('ov').hidden=false}
 function runEnd(win){const R=run,k=Math.round((R.koban+(win?100:0))*R.mult);save.koban+=k;save.st.earned+=k;save.st.best=Math.max(save.st.best||0,win?STAGES:R.i+1);if(win){save.st.clears++;if(Math.random()<.4)sealGet()}save.board++;saveNow();
  const sc=fudaNames()||'なし',where=win?'全5地を踏破':`第${R.i+1}の地（${THEMES[R.stages[R.i]].name}）まで`,t=fmtT(playT),pts=score;
  $('pick').hidden=true;enterHub();openDlg(win?'任務達成！ 城主を討ち取った':'倒れた… 里に戻ってきた',`${stars(R.star)} ${R.name}`,[
@@ -1806,10 +1803,10 @@ const MICHI=['michi1','michi2','michi3','michi4','kasumi'],STAGE_D={michi1:'谷�
  michi2:'崖を登って進む。関所と赤柵砦（侍大将・赤熊と甲賀の牢）。滝の上に水蜘蛛の巻',michi3:'湖を泳いで進む。岩の幕は潜ってくぐる。船着き場と別邸の島（鈴蘭・くノ一）。水の中の洞に二の苦無、岬に天狗の巻',
  michi4:'谷底の上の柱の島を渡る。強風の帯ではクナイが流される。凧・風読み・三の苦無の巻。天狗の陣の鷹を放ち、鷹の巣の牢の鷹匠を救え',
  kasumi:'鬼灯城のある広い野。拠点・任務・宝。天守で鬼灯玄蕃が待つ'};
-function stageLock(k){const c=save.core;if(k==='michi2'&&!SK('kabe'))return'壁の巻が要る（霞野の崖の祠）';if(k==='michi3'&&!(SK('mizu')&&c.chars.includes('koga')))return'水蜘蛛の巻と甲賀が要る（赤柵の谷）';if(k==='michi4'&&!(c.chars.includes('kuno')&&SK('ni')&&SK('tengu')))return'くノ一と、二の苦無・天狗の巻が要る（鬼灯の湖）';if(k==='kasumi'&&!c.chars.includes('kuno'))return'くノ一を助けてから（鬼灯の湖）';return null}
+function stageLock(k){const c=save.core;if(DEMO&&!DBG&&k!=='michi1'&&k!=='michi2')return'体験版はここまで。この先は作っているところ';if(k==='michi2'&&!SK('kabe'))return'壁の巻が要る（霞野の崖の祠）';if(k==='michi3'&&!(SK('mizu')&&c.chars.includes('koga')))return'水蜘蛛の巻と甲賀が要る（赤柵の谷）';if(k==='michi4'&&!(c.chars.includes('kuno')&&SK('ni')&&SK('tengu')))return'くノ一と、二の苦無・天狗の巻が要る（鬼灯の湖）';if(k==='kasumi'&&!c.chars.includes('kuno'))return'くノ一を助けてから（鬼灯の湖）';return null}
 const stageNext=()=>MICHI.find(k=>!stageLock(k)&&!(save.core.stage||{})[k])||'kasumi';
 const panelStages=navW('stages',function(){const c=save.core,cl=c.stage||{};
- openDlg('出陣','頭領「どこへ行く」',[...MICHI.map((k,i)=>{const D=KuniMap.DEFS[k],lk=stageLock(k);return{name:`${['一','二','三','四','五'][i]}　${D.name}${cl[k]?'（抜けた）':''}`,desc:lk?`<span style="color:#b8321f">${lk}</span>`:STAGE_D[k],btn:lk?'封':'出陣',hot:!lk&&k===stageNext(),off:!!lk,fn:()=>{if(lk)return;closeDlg();goKuni(k)}}}),{name:'無間城【試作】',desc:'吹き抜けを囲む城を上へ上へ。五階ごとに形の変わる区画、十階ごとに将。最高の階をキャラごとに記録',btn:'入る',fn:panelMugen},{name:'無間城・城の層【試作】',desc:'吹き抜けの無い城。一つの階ごとに場面が変わる。錠口・隠し戸・石落とし。四階ごとに将',btn:'入る',fn:panelMugen2},{name:'乱戦【試作】',desc:'人ではない敵の大群を空と地上で一気に倒す。一つ目・膨れ魚・空鱏・大玉・跳ね達磨・首長・砲亀（どれも大きい）、五波ごとに大目玉。移動の奥義はすべて使える',btn:'入る',fn:goRaid},{name:'乱戦・人【試作】',desc:'硬い人の敵の大群（足軽・侍・大盾・鉄砲・忍・凧忍）。ワープ一回では倒れぬ。五波ごとに上忍の頭。極を試す場',btn:'入る',fn:()=>goRaid(true)},{name:'',desc:'',fn:panelHonjin}])});
+ openDlg('出陣','頭領「どこへ行く」',[...MICHI.map((k,i)=>{const D=KuniMap.DEFS[k],lk=stageLock(k);return{name:`${['一','二','三','四','五'][i]}　${D.name}${cl[k]?'（抜けた）':''}`,desc:lk?`<span style="color:#b8321f">${lk}</span>`:STAGE_D[k],btn:lk?'封':'出陣',hot:!lk&&k===stageNext(),off:!!lk,fn:()=>{if(lk)return;closeDlg();goKuni(k)}}}),...(DEMO&&!DBG?[]:[{name:'無間城【試作】',desc:'吹き抜けを囲む城を上へ上へ。五階ごとに形の変わる区画、十階ごとに将。最高の階をキャラごとに記録',btn:'入る',fn:panelMugen},{name:'無間城・城の層【試作】',desc:'吹き抜けの無い城。一つの階ごとに場面が変わる。錠口・隠し戸・石落とし。四階ごとに将',btn:'入る',fn:panelMugen2},{name:'乱戦【試作】',desc:'人ではない敵の大群を空と地上で一気に倒す。一つ目・膨れ魚・空鱏・大玉・跳ね達磨・首長・砲亀（どれも大きい）、五波ごとに大目玉。移動の奥義はすべて使える',btn:'入る',fn:goRaid},{name:'乱戦・人【試作】',desc:'硬い人の敵の大群（足軽・侍・大盾・鉄砲・忍・凧忍）。ワープ一回では倒れぬ。五波ごとに上忍の頭。極を試す場',btn:'入る',fn:()=>goRaid(true)}]),{name:'',desc:'',fn:panelHonjin}])});
 const rtM={};
 function rtSetup(K){const R=K.info.rt;if(!R)return;if(!rtM.bam){rtM.bam=MSM(0x8fae4a,{roughness:.6});rtM.door=MSM(0x5a3a22,{roughness:.8})}const F={fences:[],pads:[],gates:[]};K.rtf=F;
  const wall=(x,z,ax,w,y0,h,t)=>{const hw=w/2,b=ax==='x'?{min:new V(x-hw,y0,z-t),max:new V(x+hw,y0+h,z+t),s:false}:{min:new V(x-t,y0,z-hw),max:new V(x+t,y0+h,z+hw),s:false};boxes.push(b);bGen++;return b};
@@ -2462,7 +2459,10 @@ function coreResult(how,R,K,k,haul,lost){uiOpen();const KD=K.def,mats=R.mats||{}
   <div class="rr"><span class="k">小判</span><span class="nn2">${UI.mat('koban')}+${fmtK(k)}</span><span class="k">位</span><span class="nn2">${save.core.lv}<small>　経験 +${R.xp||0}</small></span><span class="k">${K.mugen?'到達':'拠点'}</span><span class="nn2">${K.mugen?K.mugen.top+'階':R.sites}</span></div>
   <div class="rr"><span class="k">素材</span>${MATK.filter(m=>mats[m]).map(m=>`${UI.mat(m)}<b>${mats[m]}</b>`).join('')||'<span class="lbl">なし</span>'}</div>
   <div class="rr"><span class="k">荷</span>${haul.length?(lost?`<span class="dn">${how==='down'?'落とした':'置いてきた'}</span>`:'<span class="up">蔵に入った</span>'):'<span class="lbl">なし</span>'}</div><div class="rit">${items}</div>
-  <div class="lbl">小判・素材・経験は倒れても持ち帰れる。荷は隠れ家で預けるか、無事に帰ると自分の物</div></div>${how==='win'?'<div class="hanin">平定</div>':''}</div>`,foot:UI.sumib('承知',how==='win'&&R.heitei?()=>storyDlg('頭領',STORY.heitei.map(t=>'頭領「'+t+'」'),closeDlg):closeDlg)})}
+  <div class="lbl">小判・素材・経験は倒れても持ち帰れる。荷は隠れ家で預けるか、無事に帰ると自分の物</div></div>${how==='win'?'<div class="hanin">平定</div>':''}</div>`,foot:UI.sumib('承知',how==='win'&&R.heitei?()=>storyDlg('頭領',STORY.heitei.map(t=>'頭領「'+t+'」'),closeDlg):DEMO&&how==='goal'&&K.key==='michi2'&&!save.core.demoEnd?demoEnd:closeDlg)})}
+// 体験版の終わり：赤柵の谷を初めて抜けたとき
+function demoEnd(){save.core.demoEnd=1;saveNow();const kg=save.core.chars.includes('koga');
+ storyDlg('頭領',(kg?STORY.demo.koga:STORY.demo.nokoga).concat(STORY.demo.rest).map(t=>'頭領「'+t+'」'),()=>{uiOpen();UI.notice({head:'体験版',title:'体験版はここまで',icon:'閃',seal:'感謝',text:'遊んでくれてありがとう。鬼灯の湖・天狗の峰・鬼灯城と、くノ一・鷹匠は作っているところ。',note:'霞野と赤柵の谷は何度でも遊べる。取り残した宝箱・古地図の試しの門・強い武器を探してみよう',fn:closeDlg})})}
 // ---- お知らせ ----
 function noticeLater(o,ms=700){setTimeout(()=>{if(state!=='play')return;uiOpen();UI.notice(Object.assign({fn:closeDlg},o))},ms)}
 if(CORE){gearInit();gearApply()}
@@ -2593,7 +2593,7 @@ function oob(){const L=TER?KuniMap.PLAY+3:sora?SoraMap.L:run?ARENA:170,p=P.pos;
 function leaveKuni(){clearFuses();if(kogaNpc){scene.remove(kogaNpc.g);kogaNpc=null}if(kunoNpc){scene.remove(kunoNpc.g);kunoNpc=null}if(takaNpc){scene.remove(takaNpc.g);takaNpc=null}esmokes.forEach(c=>c.sp.forEach(o=>scene.remove(o)));esmokes.length=0;P.netT=0;leaveYashiki();kuni=null;sora=null;if(fgrass)fgrass.forEach(m=>m.visible=false);setWeather(null);$('cmp').hidden=true;corpses.length=0}
 function enterHub(show=true){leaveKuni();run=null;SC={};clearActors();applyTheme(THEMES.sato);const info=buildHub();resetPlayer();P.pos.set(...info.spawn);yaw=info.spawnYaw;
  applyUpgrades();P.hp=P.hpMax;$('scr').textContent='';$('bbw').hidden=true;$('exk').hidden=true;
- if(show){initAudio();try{ac&&ac.resume()}catch(e){}state='play';$('ov').hidden=true;$('howto').hidden=true;$('ov').classList.remove('help');$('helpBtn').textContent='操作説明';$('hud').hidden=false;last=performance.now();banner('閃の里');if(save.pend>0){const k=save.pend;save.pend=0;save.koban+=k;save.st.earned+=k;saveNow();setTimeout(()=>say(`前回、国で稼いだ小判 ${fmtK(k)} を受け取った`),1800)}if(CORE&&save.core.haul.length){const n=haulBank();setTimeout(()=>say(`前回の荷（${n}つ）を蔵に納めた`),2600)}if(!save.story.pro){save.story.pro=1;saveNow();setTimeout(()=>{if(state==='play'&&!run)storyDlg('頭領',(CORE?STORY.core:STORY.pro).map(t=>'頭領「'+t+'」'))},1400)}}}
+ if(show){initAudio();try{ac&&ac.resume()}catch(e){}state='play';$('ov').hidden=true;$('howto').hidden=true;$('ov').classList.remove('help');$('helpBtn').textContent='操作説明';$('hud').hidden=false;last=performance.now();banner('閃の里');if(save.pend>0){const k=save.pend;save.pend=0;save.koban+=k;save.st.earned+=k;saveNow();setTimeout(()=>say(`前回、国で稼いだ小判 ${fmtK(k)} を受け取った`),1800)}if(CORE&&save.core.haul.length){const n=haulBank();setTimeout(()=>say(`前回の荷（${n}つ）を蔵に納めた`),2600)}if(!save.story.pro){save.story.pro=1;saveNow();setTimeout(()=>{if(state==='play'&&!run)storyDlg('頭領',(CORE?STORY.core:STORY.pro).map(t=>'頭領「'+t+'」'),()=>{closeDlg();hubGuide()})},1400)}else if(CORE)setTimeout(hubGuide,1600)}}
 function say(t){const e=$('say');e.textContent=t;e.style.opacity=1;clearTimeout(sayT);sayT=setTimeout(()=>e.style.opacity=0,4200)}
 function hubTick(dt,rdt){const h=hub;if(!h)return;h.t+=rdt;
  for(const w of h.walkers){const g=w.g;if(w.wait>0){w.wait-=dt;continue}const p=w.pts[w.k],tx=p[0],tz=p[1],dx=tx-g.position.x,dz=tz-g.position.z,d=Math.hypot(dx,dz);
@@ -2963,7 +2963,7 @@ const draftColM=new THREE.MeshBasicMaterial({map:draftTex,vertexColors:true,tran
 function draftAt(p){if(!kuni||!kuni.drafts)return 0;for(const d of kuni.drafts){if(Math.hypot(p.x-d.x,p.z-d.z)<d.r+1.5&&p.y>d.y-3&&p.y<d.y+d.h)return Math.max(.35,1-(p.y-d.y)/d.h)}return 0}
 function updDrafts(dt){draftTex.offset.y-=dt*.45;draftTex.offset.x+=dt*.05;for(const d of kuni.drafts){const near=Math.hypot(P.pos.x-d.x,P.pos.z-d.z)<240;d.pts.visible=near;d.ring.visible=near;d.col.visible=near;if(!near)continue;const a=d.pts.geometry.attributes.position;for(let i=0;i<d.ph.length;i++){d.ph[i]=(d.ph[i]+dt*.35)%1;a.array[i*3+1]=d.ph[i]*d.h}a.needsUpdate=true;d.ring.rotation.z+=dt*.8}}
 // a short loading screen with the chief's order while the land is built (it takes a moment on the phone)
-function goKuni(k){const D=KuniMap.DEFS[k],sv=save.kuni[k]||{};$('dlg').hidden=true;$('hud').hidden=true;state='load';$('loadT').textContent=D.name;$('loadP').textContent=sv.boss?`${D.bossName}はもう討った。拠点にはまた敵が戻っている`:`頭領「${STORY.order[k]}」`+(CORE||sv.mm||sv.boss?'':`\n（任務所の天下絵図に、この国の密命「${YNAME[k]}」もある）`);$('load').hidden=false;
+function goKuni(k){const D=KuniMap.DEFS[k],sv=save.kuni[k]||{};tutSet(null);$('dlg').hidden=true;$('hud').hidden=true;state='load';$('loadT').textContent=D.name;$('loadP').textContent=sv.boss?`${D.bossName}はもう討った。拠点にはまた敵が戻っている`:`頭領「${STORY.order[k]}」`+(CORE||sv.mm||sv.boss?'':`\n（任務所の天下絵図に、この国の密命「${YNAME[k]}」もある）`);$('load').hidden=false;
  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{try{state='play';enterKuni(k)}finally{state='load';setTimeout(()=>{$('load').hidden=true;$('hud').hidden=false;state='play';last=performance.now()},sv.boss?300:1800)}},30)))}
 function enterKuni(key){initAudio();if(!AW().includes(wi))setW(0);try{ac&&ac.resume()}catch(e){}
  const KD=KuniMap.DEFS[key],lvl=Math.max(0,KuniMap.ORDER.indexOf(key)),I=save.items,seed=hashSeed(todaySeed(),save.board,lvl+1);
@@ -3007,7 +3007,7 @@ function enterKuni(key){initAudio();if(!AW().includes(wi))setW(0);try{ac&&ac.res
   const cs=enemies.filter(e=>e.foe&&!e.F.air&&e.site&&!e.target&&!e.post);if(rarePool().length&&cs.length&&sr()<.5){const pool=rarePool();makeCarrier(cs[Math.floor(sr()*cs.length)],pool[Math.floor(sr()*pool.length)].id)}}
  setWeather(KD.time==='rain'?'rain':KD.snow?'snow':null);if(KD.time==='mist'){scene.fog.near=12}
  state='play';$('ov').hidden=true;$('dlg').hidden=true;$('howto').hidden=true;$('ov').classList.remove('help');$('helpBtn').textContent='操作説明';$('hud').hidden=false;$('cmp').hidden=false;last=performance.now();
- $('scr').textContent='';fieldGrass(true);if(KD.core)coreField(kuni);banner(`${KD.name}　隠れ家に着いた`);setTimeout(()=>{if(kuni&&kuni.key===key&&state==='play')say(KD.stage?`${KD.name}：${info.sky?'柱の島を渡り':'谷の道を進み'}、${KD.sub}を目指せ（上の帯の「終」）`:KD.core?(kuni.sv.boss?`${KD.name}は取り戻した。巻物と宝箱を探し、腕を磨け`:`拠点を落とし、奪われた奥義の巻（上の「奥」）を取り戻せ。北の${KD.sub}にはいつでも挑める`):kuni.sv.boss?`${KD.name}はもう平定した。拠点を落として小判や術符を集められる。`:kuni.sv.done.length>=3?`結界は解けている。北の${KD.sub}で${KD.bossName}が待つ。`:`拠点を3つ落とすと、北の${KD.sub}を覆う結界が解ける（拠点 ${kuni.sv.done.length}/3）。地図はメニューか上の方位から`)},2600);
+ $('scr').textContent='';fieldGrass(true);if(KD.core)coreField(kuni);tutSet(null);if(CORE&&key==='michi1'&&!save.core.tut)setTimeout(tutStart,2600);banner(`${KD.name}　隠れ家に着いた`);setTimeout(()=>{if(kuni&&kuni.key===key&&state==='play')say(KD.stage?`${KD.name}：${info.sky?'柱の島を渡り':'谷の道を進み'}、${KD.sub}を目指せ（上の帯の「終」）`:KD.core?(kuni.sv.boss?`${KD.name}は取り戻した。巻物と宝箱を探し、腕を磨け`:`拠点を落とし、奪われた奥義の巻（上の「奥」）を取り戻せ。北の${KD.sub}にはいつでも挑める`):kuni.sv.boss?`${KD.name}はもう平定した。拠点を落として小判や術符を集められる。`:kuni.sv.done.length>=3?`結界は解けている。北の${KD.sub}で${KD.bossName}が待つ。`:`拠点を3つ落とすと、北の${KD.sub}を覆う結界が解ける（拠点 ${kuni.sv.done.length}/3）。地図はメニューか上の方位から`)},2600);
  if(run.copy)openPick(false,'術符の写し：最初の術符を1つ選ぶ')}
 function siteOf(p,m=0){if(!kuni)return null;let best=null,bd=1e9;for(const s of kuni.sites){const d=Math.hypot(p.x-s.si.x,p.z-s.si.z)-s.si.r;if(d<m&&d<bd){bd=d;best=s}}return best}
 function siteObjMark(s){const si=s.si;if(s.objDone)return null;if(si.obj==='hawk'&&s.hcage)return[s.hcage.p.clone().add(new V(0,1,0)),'鷹'];if(si.obj==='taka'){if(s.tcage)return[s.tcage.p.clone().add(new V(0,1.4,0)),'牢'];return null}if(si.obj==='kuno'){if(s.ksc)return[s.ksc.p,'密'];return null}if(si.obj==='ansatsu'&&si.kunoS){const b=s.foes.find(e=>e.mid&&!e.dead);if(b)return[b.pos.clone().add(new V(0,1.5,0)),'将']}if(si.obj==='koga'){if(run.kogaKey&&s.kcage)return[s.kcage.p.clone().add(new V(0,1.4,0)),'牢'];const b=s.foes.find(e=>e.mid&&!e.dead);if(b)return[b.pos.clone().add(new V(0,1.5,0)),'将'];return null}if(si.obj==='ansatsu'&&si.koga){const b=s.foes.find(e=>e.mid&&!e.dead);if(b)return[b.pos.clone().add(new V(0,1.5,0)),'将']}if(si.obj==='mitsu'&&s.scroll)return[s.scroll.p,'密'];if(si.obj==='kyushutsu'&&s.cage)return[s.cage.p.clone().add(new V(0,1.4,0)),'牢'];
@@ -3021,7 +3021,21 @@ function siteDone(s){if(s.done)return;s.done=true;s.escape=false;const first=s.f
  burst(P.pos.clone().add(new V(0,1,0)),30,14);flash('fl',.6);if(!s.alarm)sealEv('nohit');if(CORE&&kuni.def.core)coreSiteDone(s);if(CORE){gainXP(first?60:30);setTimeout(()=>dropItem('chest',P.pos.clone()),900);for(let i=0;i<3;i++)gainMat(MATK[(Math.random()*MATK.length)|0],1,P.pos.clone().add(new V(0,i*.5,0)))}P.hp=Math.min(P.hpMax,P.hp+3);
  {const f=fwd().setY(0).normalize();dropFuda(P.pos.clone().addScaledVector(f,3.5),`${s.si.name}の札箱`)}banner(`${s.si.name}を落とした${stealth?'（隠密）':''}　小判+${k}${first?'（初）':''}　札箱を開けると術符を選べる`)}
 // the story: only a few short lines (頭領's orders, the lords' words, the ending)
+// ---- 手ほどき（体験版：一 霞野を初めて歩くとき）と、里の道案内 ----
+let TUT=null;
+function tutSet(h){const e=$('tut');if(!h){e.hidden=true;e.onclick=null;return}e.innerHTML=h;e.hidden=false}
+const TUTS=[{t:'左半分をなぞって<b>歩く</b>。右半分をなぞって<b>見回す</b>',ok:'move'},{t:'「<b>投</b>」でクナイを投げる。押したまま指を動かすと狙いを変えられる',ok:'throw'},
+ {t:'「<b>飛</b>」で、刺さったクナイの所へ飛ぶ',ok:'warp'},{t:'跳んで、空中で投げて「飛」。<b>空中からでも飛べる</b>。高い所へはこうして行く',ok:'airwarp'},
+ {t:'敵に近づいて「<b>斬</b>」。気づかれる前や、後ろからなら大きく効く',ok:'kill'}];
+function tutShow(){const S=TUTS[TUT.i];tutSet(`${S.t}<small>手ほどき ${TUT.i+1}/${TUTS.length}　たたくと飛ばす</small>`);$('tut').onclick=()=>tutDone(true)}
+function tutStart(){if(!kuni||kuni.key!=='michi1'||state!=='play'||save.core.tut)return;TUT={i:0,p0:P.pos.clone()};tutShow()}
+function tutEv(k){if(!TUT)return;const S=TUTS[TUT.i];if(S.ok===k||(k==='airwarp'&&S.ok==='warp')){TUT.i++;sfx('tick');if(TUT.i>=TUTS.length)tutDone(false);else tutShow()}}
+function tutTick(){if(TUT&&TUTS[TUT.i].ok==='move'&&P.pos.distanceTo(TUT.p0)>6)tutEv('move')}
+function tutDone(skip){TUT=null;tutSet(null);save.core.tut=1;saveNow();say(skip?'手ほどきを飛ばした。谷の果ての崖の祠を目指せ（上の帯の「終」）':'基本はこれで全部。谷の果ての崖の祠を目指せ（上の帯の「終」）')}
+function hubGuide(){if(state!=='play'||run||!CORE)return;const c=save.core.stage||{};const t=!c.michi1?'大門の内側の<b>本陣</b>（旗の所）で「話す」→「<b>出陣</b>」→「一　霞野」':!c.michi2&&SK('kabe')?'本陣の「出陣」から「<b>二　赤柵の谷</b>」へ。砦の牢に甲賀が捕らわれている':null;
+ if(!t)return;tutSet(t+'<small>たたくと消す</small>');$('tut').onclick=()=>tutSet(null);setTimeout(()=>{if(!run&&!TUT)tutSet(null)},14000)}
 const STORY={
+ demo:{koga:['甲賀を連れ戻したか。よくやった。あやつの鎖鎌と火薬は、これから先きっと要る。'],nokoga:['赤柵の谷を抜けたか。だが砦の牢には、まだ甲賀が捕らわれておる。鍵は侍大将の赤熊が持つ。'],rest:['くノ一と鷹匠も、まだ鬼灯の手の中だ。そして城では鬼灯玄蕃が待っておる。','今は腕を磨け。抜けた谷にも、取り残した宝がまだ眠っている。']},
  heitei:['鬼灯玄蕃を討ったか……よくやった。霞野は鬼灯の手から離れた。','だが鬼灯の旗は、まだ他の国にも立っている。散った仲間も、全員は戻っておらぬ。','里を建て直し、腕を磨け。霞野の残党は落とした拠点にまた戻ってくる。巻物と宝は、何度でも取りに行ける。'],
  core:['……目が覚めたか。昨夜、霞野の鬼灯家が夜討ちをかけてきた。里は焼かれ、仲間は散り散りになり、何人かは連れ去られた。','残ったのは、わしとおぬしと、この本陣だけだ。忍の奥義を記した巻物も、霞野のあちこちに持ち去られた。','まずは霞野へ。巻物を取り戻せば、届かなかった所へ届くようになる。宝箱の荷は、隠れ家に預けるか無事に帰るまで、おぬしの物ではない。倒れれば落とす。','出陣は本陣のわしに言え。'],
  pro:['六つの国に城主を置き、民から米も刀も取り上げている者がいる。自らを「天下人」と名乗る魔王だ。','閃の里の忍よ。国々に忍び込み、拠点を落として城の結界を解け。そして城主を討て。','まずは山の国。任務所の天下絵図から出陣せよ。'],
@@ -3092,14 +3106,14 @@ function lordDown(e){const K=kuni||run.K,KD=K.def,first=!K.sv.boss;K.lordDone=tr
  else if(Math.random()<.4)setTimeout(()=>sealGet(),2500);
  if(CORE){if(K.def.core&&save.core.fallen.length){save.core.fallen=[];setTimeout(()=>say('頭領「城主は討った。だが鬼灯の残党が、落とした拠点にまた戻ってくるだろう」'),5200)}gainXP(first?200:80);for(let i=0;i<4;i++)setTimeout(()=>gainMat(MATK[(Math.random()*MATK.length)|0],1,P.pos.clone().add(new V(0,1,0))),400+i*200);if(first){haulAdd('urushi',P.pos);haulAdd('urushi',P.pos)}for(let i=0;i<3;i++)setTimeout(()=>dropItem('lord',P.pos.clone().add(new V(0,i*.6,0))),1200+i*500)}
  run.done=true;run.endT=6.5}
-function fieldEnd(how){const R=run,K=kuni||R.K,k=Math.round(R.koban*R.mult),hv=CORE?R.haul.slice():[];let hl='',hlist='';if(CORE){hlist=haulList(R.haul);if(how==='down'||how==='quit'){const n=R.haul.length;hl=n?`荷（${haulText(R.haul)}）を${how==='down'?'落とした':'置いてきた'}`:'';haulLose()}else{hl=R.haul.length?`荷（${haulText(R.haul)}）を持ち帰った`:'';haulBank()}}R.ended=true;save.pend=0;save.koban+=k;save.st.earned+=k;save.board++;if(how==='win')save.st.clears++;saveNow();
+function fieldEnd(how){TUT=null;tutSet(null);const R=run,K=kuni||R.K,k=Math.round(R.koban*R.mult),hv=CORE?R.haul.slice():[];let hl='',hlist='';if(CORE){hlist=haulList(R.haul);if(how==='down'||how==='quit'){const n=R.haul.length;hl=n?`荷（${haulText(R.haul)}）を${how==='down'?'落とした':'置いてきた'}`:'';haulLose()}else{hl=R.haul.length?`荷（${haulText(R.haul)}）を持ち帰った`:'';haulBank()}}R.ended=true;save.pend=0;save.koban+=k;save.st.earned+=k;save.board++;if(how==='win')save.st.clears++;saveNow();
  const sc=fudaNames()||'なし',t=fmtT(playT),KD=K.def;setWeather(null);
  $('pick').hidden=true;enterHub();if(CORE){coreResult(how,R,K,k,hv,how==='down'||how==='quit');return}openDlg(how==='win'?`${KD.name}を平定した！`:how==='down'?'倒れた… 里に運ばれた':'里に帰ってきた',KD.name,[
   {name:`落とした拠点 ${R.sites}`,desc:`時間 ${t}　得点 ${score.toLocaleString()}　平定までの拠点 ${Math.min(3,K.sv.done.length)}/3${K.sv.boss?'（平定済み）':''}`},{name:`小判 +${fmtK(k)}`,desc:CORE?'小判・素材・経験は倒れても持ち帰れる':`稼ぎ ${fmtK(R.koban)}　×${+R.mult.toFixed(2)}`},...(CORE?[{name:`位 ${save.core.lv}　経験 +${R.xp||0}`,desc:`素材：${matText(R.mats)}`},...(hl?[{name:how==='down'||how==='quit'?'荷を失った':'荷（蔵に入った）',desc:hl+(hlist?'<br>'+hlist:'')}]:[])]:[]),{name:'取った術符',desc:sc},
   ...(how==='win'&&K.key==='miyako'&&!save.story.end?[{name:'天下泰平',desc:'六つの国すべてを平定した',btn:'見る',hot:true,fn:showEnding}]:[]),
   ...(!CORE&&how==='win'&&KuniMap.ORDER[K.lv+1]?[{name:`新しい国が開いた：${KuniMap.DEFS[KuniMap.ORDER[K.lv+1]].name}`,desc:'任務所の天下絵図から行ける。帯が伸び、鍛冶屋で一段上まで鍛えられるようになった'}]:[])],'')}
 // every frame in a land
-function fieldTick(dt,rdt){const K=kuni;if(!K)return;if(skyCl)skyCl.forEach((t,i)=>{t.offset.x+=rdt*(i?.004:.0025)});for(const t of wfT)t.offset.y-=rdt*1.6;K.t+=dt;fieldGrass();updCorpses(dt);
+function fieldTick(dt,rdt){const K=kuni;if(!K)return;if(TUT)tutTick();if(skyCl)skyCl.forEach((t,i)=>{t.offset.x+=rdt*(i?.004:.0025)});for(const t of wfT)t.offset.y-=rdt*1.6;K.t+=dt;fieldGrass();updCorpses(dt);
  if(run.done||run.over){run.endT-=rdt;if(run.endT<=0){fieldEnd(run.over?'down':'win');return}}
  const pc=P.pos.clone().add(new V(0,.9,0));
  // the castle barrier pushes you back; the lord appears in the courtyard
@@ -3609,7 +3623,7 @@ function raidEnd(quit){const R=run.raid,T=R.t;let S={};try{S=JSON.parse(localSto
  openDlg(R.hum?'乱戦・人の結び':'乱戦の結び',quit?'頭領「引き際も腕のうち」':'頭領「よく持ちこたえた」',[
   {name:`第${R.w}波まで${nb?'　（新しい記録）':''}`,desc:`撃破 ${R.kills}体（空中で ${R.air}体）　最大 ${R.best}連　一掃 ${R.sweeps}回　大目玉 ${R.boss}体　${fmtT(T)}<br>これまでの最高：第${S.w||0}波・${S.k||0}体`},
   {name:'もう一度',desc:'',btn:'入る',hot:true,fn:()=>goRaid(R.hum)},{name:'',desc:'',fn:closeDlg}])}
-// ==== 極の効果（Ver 1.18、試作。ideas.md 1zc）。連鎖の数を大きく出す（gkPop）
+// ==== 極の効果（Ver 1.13、試作。ideas.md 1zc）。連鎖の数を大きく出す（gkPop）
 let gkC={n:0,t:0};const gkLive=()=>state==='play'||state==='pause';
 function gkPop(p,txt,col){gkC.n++;gkC.t=1.4;popText(p.clone().add(new V(0,1.8,0)),txt+(gkC.n>1?'　'+gkC.n+'連':''),col||0xffd24a,true);if(gkC.n%5===0){flash('fl',.25);hitStop=Math.max(hitStop,.07);shake=Math.max(shake,.35)}}
 function gkTick(dt){if(gkC.t>0){gkC.t-=dt;if(gkC.t<=0)gkC.n=0}}
@@ -3660,7 +3674,7 @@ function gkGhost(e){if(clones.filter(c=>!c.gone).length>=8)return;const p=(e.fee
  const c={g,rig:rg,pos:p,vel:new V(),life:18,haze:false,otori:false,kage:false,cd:.3,combo:0,face:P.facing,side:clones.length%2?2:-2,gone:false};g.position.copy(p);clones.push(c);burst(p.clone().add(new V(0,1,0)),10,6);ringFX(p.clone().add(new V(0,1,0)),2,0xffffff);gkPop(p,'幻の煙',0xdddddd)}
 // 鏑矢：音で集まった所が少し後に爆ぜる
 function gkTrap(p){const c=p.clone();ringFX(c,9,0xff5a36);popText(c.clone().add(new V(0,1,0)),'罠',0xff5a36,true);setTimeout(()=>{if(!gkLive()||!run)return;ringFX(c,9,0xff5a36);explode(c,9,4);gkPop(c,'呼び込みの罠',0xff5a36)},4200)}
-// ==== 乱戦・人（Ver 1.18、試作）：硬い人の敵の大群。ワープ一回（瞬身斬り）では倒れない体力。極を試す場
+// ==== 乱戦・人（Ver 1.13、試作）：硬い人の敵の大群。ワープ一回（瞬身斬り）では倒れない体力。極を試す場
 // 種類：n＝体力の倍率（もとの FOE の体力×）、w＝出やすさ、from＝出始める波。凧忍（空）を半分近く混ぜる
 const HRK={ashi:{m:6,w:4,from:1,pts:100},samu:{m:5,w:3,from:1,pts:200},tate:{m:4,w:1.5,from:2,pts:300},teppo:{m:5,w:1.5,from:2,pts:200},shino:{m:5,w:2,from:3,pts:300},horo:{m:4,w:1,from:3,pts:250},
  tako:{m:5,w:6,from:1,pts:200,air:1},jonin:{m:5,boss:1,pts:3000}};
@@ -3981,7 +3995,8 @@ function ecoUI(){Gfx.capped=eco;for(const b of $('mEco').children)b.setAttribute
 for(const b of $('mEco').children)b.addEventListener('click',()=>{eco=b.dataset.e==='1';try{localStorage.setItem('senjin-eco',eco?'1':'0')}catch(e){}ecoUI()});
 // 影は1フレームおきに描き直す（静かな物が多いので見た目はほぼ同じで、描く量が減る）
 renderer.shadowMap.autoUpdate=false;let shN=0,ecoLast=0;
-let fpsOn=true,fpsT=0;$('fps').hidden=false;$('dFps').setAttribute('aria-pressed','true');$('dFps').addEventListener('click',()=>{fpsOn=!fpsOn;$('dFps').setAttribute('aria-pressed',fpsOn);$('fps').hidden=!fpsOn});
+{let n=0,t0=0;$('ver').addEventListener('click',()=>{const t=Date.now();if(t-t0>2500)n=0;t0=t;if(++n>=5){n=0;try{localStorage.setItem('senjin-dbg',DBG?'0':'1')}catch(_){}location.reload()}})}
+let fpsOn=DBG||!DEMO,fpsT=0;$('fps').hidden=!fpsOn;$('dFps').setAttribute('aria-pressed',String(fpsOn));$('dFps').addEventListener('click',()=>{fpsOn=!fpsOn;$('dFps').setAttribute('aria-pressed',fpsOn);$('fps').hidden=!fpsOn});
 $('dHeal').addEventListener('click',()=>{P.hp=P.hpMax});
 $('dWave').addEventListener('click',()=>{for(const e of enemies)if(!e.dead&&(!kuni||e.pos.distanceTo(P.pos)<90))kill(e)});
 $('dSkip').addEventListener('click',()=>{if(!run||kuni)return;$('menu').hidden=true;state='play';last=performance.now();stageClear()});
@@ -4000,6 +4015,7 @@ $('dLv').addEventListener('click',()=>{if(!CORE)return;save.core.lv=Math.min(30,
 $('dKoban').addEventListener('click',()=>{save.koban+=1000;saveNow();$('mSeed').textContent=`小判 ${fmtK(save.koban)}`});
 $('dChars').addEventListener('click',()=>{if(CORE){for(const k of NinjaRig.KEYS)if(!save.core.chars.includes(k))save.core.chars.push(k);saveNow()}document.querySelectorAll('#chars button,#mChars button').forEach(b=>{b.textContent=NinjaRig.DEFS[b.dataset.k].name;b.style.opacity=''});$('dChars').textContent='全キャラを使えるように：済'});
 $('dLine').addEventListener('click',()=>{save.lineUp=save.lineUp===false;saveNow();$('dLine').textContent='施設の人を並べる：'+(save.lineUp?'オン':'オフ');if(!run){$('menu').hidden=true;enterHub()}});
+$('mNew').addEventListener('click',()=>{if(!confirm('記録を消して、最初から遊びますか？（位・武器・覚えた奥義・仲間がすべて消えます）'))return;try{localStorage.removeItem(SAVE_KEY)}catch(_){}location.reload()});
 $('dReset').addEventListener('click',()=>{if(!confirm('小判・鍛冶・隠し小判などの記録をすべて消しますか？'))return;try{localStorage.removeItem(SAVE_KEY)}catch(_){}location.reload()});
 $('mMaki').addEventListener('click',()=>{if(run)return;$('menu').hidden=true;state='play';CORE?panelGear():panelPrep()});
 $('dSeal').addEventListener('click',()=>{sealGet();$('mSeed').textContent='封印巻物：'+save.maki.seal.map(x=>SEAL_C.find(c=>c.k===x.k).t).join('／')});

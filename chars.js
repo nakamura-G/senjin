@@ -339,7 +339,7 @@
       M(box(.05, .022, .01), mm, J.head, 0, .135, .118);                                                         // metal plate
       M(sph(.115, 22, 10, 0, TAU, PI * .55, PI * .4), mc2, J.head, 0, .1, 0, { s: [.96, 1.05, 1.03] });          // half mask
     }
-    if (d.head === 'hair') {
+    if (d.head === 'hair' && !MESH) {
       M(sph(.122, 24, 14, 0, TAU, 0, PI * .36), mhair, J.head, 0, .098, -.004, { s: [.98, 1.08, 1.05] });       // cap
       M(sph(.122, 24, 14, PI * .95, PI * 1.1, PI * .3, PI * .55), mhair, J.head, 0, .1, -.006, { s: [.98, 1.05, 1.05] });  // back and sides
       // 頭の面の点（θ＝てっぺんからの角、φ＝正面から +x へ）
