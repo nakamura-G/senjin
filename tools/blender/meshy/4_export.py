@@ -14,7 +14,12 @@ ukey,first,inv=np.unique(key,return_index=True,return_inverse=True)
 vid=f.reshape(-1)[first];uv=fuv.reshape(-1,2)[first];nf=inv.reshape(-1,3)
 # 頭（頭の骨だけで動く所）の三角形を後ろへまとめる：ゲームでは影を弱くする材質にする
 hv=(o[:,0]==4)&(w[:,0]>0.999)
-hd=hv[f].all(1);order=np.argsort(hd,kind='stable');nf=nf[order];hs=int((~hd).sum())*3
+hd=hv[f].all(1)
+# 粗い原型では顎の面が頭と首にまたがり、そこだけ影の濃い体の材質になる → 顔まわりの肌色の面は頭の材質に入れる
+tx=np.asarray(Image.open(tex).convert('RGB')).astype(int);TH,TW=tx.shape[:2];cu=fuv.mean(1);g=v[f].mean(1)
+tc=tx[np.clip(((1-cu[:,1])*TH).astype(int),0,TH-1),np.clip((cu[:,0]*TW).astype(int),0,TW-1)]
+hd|=(tc[:,0]>150)&(tc.min(1)>90)&(tc[:,0]-tc[:,2]<110)&(g[:,1]>1.36)&(np.abs(g[:,0]-.01)<.11)
+order=np.argsort(hd,kind='stable');nf=nf[order];hs=int((~hd).sum())*3
 print('verts',len(v),'->',len(vid),'faces',len(nf))
 b=lambda arr:base64.b64encode(np.ascontiguousarray(arr).tobytes()).decode()
 im=Image.open(tex).convert('RGB');buf=io.BytesIO();im.save(buf,'JPEG',quality=88)

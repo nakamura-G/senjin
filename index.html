@@ -82,7 +82,7 @@ body:not(.dbg) .dbgOnly{display:none!important}
     <li><b>荷</b>宝箱の珍品は「荷」。焚き火の隠れ家で預けるか、無事に帰るまで自分の物にならない（倒れると落とす）</li>
     <li><b>支</b>本陣かメニューの「支度」で、持っていく武器と巻物を選ぶ</li>
   </ul>
-</div><p id="ver">Ver 1.19</p></div>
+</div><p id="ver">Ver 1.21</p></div>
 <script>try{['save','core','mode','char','look','eco','raid','gfx'].forEach(k=>{const o=localStorage.getItem('senku-'+k);if(o!==null&&localStorage.getItem('senjin-'+k)===null)localStorage.setItem('senjin-'+k,o)})}catch(e){}</script>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
@@ -548,7 +548,7 @@ const CORE=(DEMO&&!DBG)||(()=>{try{return localStorage.getItem('senjin-mode')!==
 // 移動の技（奥義の巻で覚える。旧い遊びでは全部使える）：kabe 壁／ni 二の苦無／tengu 天狗／tako 凧／mizu 水蜘蛛／kagi 鉤縄／san 三の苦無／kaze 風読み
 const SK=k=>!CORE||!!(save.core.sk[k]||save.core.all)||!!(run&&run.mode==='raid');
 // 極（Ver 1.13、試作。ideas.md 1zc）：武器ごとの極端に強い効果。save.goku[id] で持っている物（今はデバッグで全部）
-const GOKU={kunai:['千刃の帰還','all','飛ぶと残ったクナイが全部戻り途中の敵を貫く。持てる数+9'],shuri:['跳ね千鳥','all','当たると次の敵へ跳ね、跳ねるたび2枚に割れる'],hook:['一本釣り','all','引き寄せた敵を振り回して周りごと吹き飛ばす'],
+const GOKU={kunai:['千刃の帰還','all','飛ぶたび残ったクナイから刃が飛んで戻り途中の敵を貫く。クナイは残り、続けて飛べる。持てる数+9'],shuri:['跳ね千鳥','all','当たると次の敵へ跳ね、跳ねるたび2枚に割れる'],hook:['一本釣り','all','引き寄せた敵を振り回して周りごと吹き飛ばす'],
  katana:['影縫い','iga','瞬身斬りが当たると近くの敵へ次々とワープして斬る'],fuma:['大風魔','iga','当てるたびに大きく強くなる'],senbon:['針の雨','iga','撃つほど速く、針が5本溜まった敵は周りごと爆ぜる'],metsu:['闇の帳','iga','目潰しの敵が近くの敵と同士討ちする'],
  kama:['大旋風','koga','振り回すほど輪が広がり、巻き込んだ敵を回して投げ飛ばす'],bomb:['連鎖の華','koga','爆発に巻き込まれた敵がまた爆ぜる（上限なし）'],horoku:['転がる火車','koga','敵を追って転がり、当たるほど大きくなる'],maki:['針山地獄','koga','転んだ敵が撒菱を撒き散らす。止まった敵へは2倍'],
  kodachi:['乱れ桜','kuno','斬って倒すたび次の敵の背後へ踏み込んで斬る'],fuki:['眠りの伝染','kuno','眠りが周りの敵へうつる'],smoke:['幻の煙','kuno','煙の中で倒すと分身が生まれる'],doku:['毒の花','kuno','毒で倒れた敵から毒が広がり、毒は重なる'],
@@ -3634,9 +3634,9 @@ function gkKill(e){if(e.tgt||!run)return;const p=(e.pos||e.feet).clone();
  if(charKey==='kuno'&&e.lm&&GK('kodachi'))gkChainStart(e,'kuno');
  if(GK('smoke')&&inSmoke(p))gkGhost(e);
  if(GK('doku')&&e.poison>0){ringFX(p,5,0x9ad04a);burst(p,12,6);let n=0;for(const o of enemies)if(!o.dead&&!o.tgt&&o!==e&&o.pos.distanceTo(p)<5.5){o.poison=6;o.pT=.4;o.pn=(o.pn||0)+1+(e.pn||0)*.5;o.fl=.6;n++}if(n)gkPop(p,'毒の花',0x9ad04a)}}
-// クナイ：飛ぶと残ったクナイが全部戻り、途中の敵を貫く
+// クナイ：飛ぶたび、残ったクナイから刃が飛んで戻り、途中の敵を貫く。クナイそのものは残す（消すと1回しか飛べない）
 function gkReturn(){const ks=kunais.filter(k=>!k.bomb&&k.state!=='drop');if(!ks.length)return;const to=P.pos.clone().add(new V(0,1,0));const sv=homeTg;homeTg=null;
- for(const k of ks){const d=to.clone().sub(k.pos);if(d.lengthSq()<1){removeK(k);continue}spawnBlade(k.pos.clone(),d,0xff9a5a,{dmg:3});shuris[shuris.length-1].life=d.length()/70+.05;removeK(k)}homeTg=sv;gkPop(to,'千刃の帰還 '+ks.length,0xff9a5a);sfx('swish')}
+ for(const k of ks){const d=to.clone().sub(k.pos);if(d.lengthSq()<1)continue;spawnBlade(k.pos.clone(),d,0xff9a5a,{dmg:3});shuris[shuris.length-1].life=d.length()/70+.05}homeTg=sv;gkPop(to,'千刃の帰還 '+ks.length,0xff9a5a);sfx('swish')}
 // 手裏剣：次の敵へ跳ね、2枚に割れる
 function gkShuri(s,e){if(s.bn>=8)return;const ex=new Set(s.hit);const sv=homeTg;homeTg=null;for(let i=0;i<2;i++){const t=gkNear(e.pos,26,ex);if(!t)break;ex.add(t);spawnBlade(e.pos.clone(),t.pos.clone().sub(e.pos),0x9ad8ff,{dmg:s.dmg,sh:1,bn:s.bn+1});const n=shuris[shuris.length-1];for(const h of s.hit)n.hit.add(h);n.hm=t}homeTg=sv;gkPop(e.pos,'跳ね千鳥',0x9ad8ff)}
 // 鉤縄：引き寄せた敵を振り回し、周りごと吹き飛ばす。大きな敵には自分が背後へ
