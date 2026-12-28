@@ -17,6 +17,7 @@ srv = serve(site, 8792)
 with sync_playwright() as p:
     b = launch(p); pg = b.new_page(viewport={'width': W, 'height': H}, service_workers='block')
     pg.on('pageerror', lambda e: print('PAGEERROR:', e))
+    pg.on('console', lambda m: print('CONSOLE:', m.text[:1500]) if m.type in ('error', 'warning') and 'GPU stall' not in m.text and '404' not in m.text else None)
     pg.goto('http://127.0.0.1:8792/index.html'); pg.wait_for_timeout(2000)
     for st in steps:
         k = st[0]

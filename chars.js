@@ -673,7 +673,7 @@
     update(dt, st) {
       this.t += dt; const J = this.J, d = this.def;
       // stride phase from distance travelled
-      this.ph += st.spd / (2.2 + st.spd * .3) * TAU * dt;
+      this.ph += st.spd / (2.2 + st.spd * .3) * TAU * dt * (d.step || 1);
       // landing impact
       if (st.mode === 'ground' && this.prevMode === 'air' && this.prevVy < -6) { this.landAmt = cl(-this.prevVy / 24, .25, 1); this.land = .24; }
       this.prevMode = st.mode; this.prevVy = st.vy;
@@ -705,6 +705,7 @@
         w = 1;
       }
       if (ap && w > 0) for (const k in ap) { const v = ap[k]; if (k === 'y') { out.y = mix(out.y, v, w); continue; } if (!out[k]) continue; for (let i = 0; i < 3; i++) out[k][i] = mix(out[k][i], v[i], w); }
+      if (d.tune) d.tune(out, st, act, this);   // 体つきの違うキャラ（kumo.js の主人公）の手直し
       // apply to joints
       for (const n of JN) J[n].rotation.set(out[n][0], out[n][1], out[n][2]);
       // whole-body motion: posture pitch (swimming), flips, spins
@@ -713,7 +714,7 @@
       if (act && act.name === 'flip') fl = TAU * sm(act.t / .4);
       if (act && act.name === 'spin') sp = TAU * sm(act.t / .34);
       J.body.rotation.set(this.pitch + fl, sp, 0, 'YXZ');
-      J.body.position.y = .95 * d.scale + out.y * d.scale;
+      J.body.position.y = ((d.hipY || .95) + out.y * (d.legK || 1)) * d.scale;
       // props
       const armed = (act && /slash|spin/.test(act.name)) || st.mode === 'slam' || st.mode === 'lunge' || !!st.charge;
       this.items.hand.visible = !!armed; if (this.items.handL) this.items.handL.visible = !!armed;
@@ -730,5 +731,5 @@
     dispose(scene) { if (this.root.parent) this.root.parent.remove(this.root); if (this.chainGroup.parent) this.chainGroup.parent.remove(this.chainGroup); }
   }
 
-  window.NinjaRig = { DEFS, KEYS: Object.keys(DEFS), build };
+  window.NinjaRig = { DEFS, KEYS: Object.keys(DEFS), build, Rig, pose, JN };
 })();
