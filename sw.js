@@ -2,12 +2,12 @@
 // 画面（index.html）はいつもネットから新しい物を取り、部品（.js・.bin）は ?v=番号 つきの名前で取る。
 // 番号が同じ物だけを渡すので、新しい画面と古い部品が混ざらない（Ver 1.23 で起きた：城内の処理が無い古い kumo.js が使われた）。
 // 版を上げるときは tools/bump.py を使う（VERSION と index.html の ?v= を同じ番号にする）。
-const VERSION = 'senjin-v120';
+const VERSION = 'senjin-v121';
 const Q = '?v=' + VERSION.split('-v')[1], num = k => +(/^senjin-v(\d+)$/.exec(k) || [0, 0])[1];
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './apple-touch-icon.png', './icon-192.png', './icon-512.png',
-  './three.min.js', './gfx.js', './art/kit.js', './art/nature.js', './art/arch.js', './art/ninja.js', './art/kuno-mesh.js', './chars.js', './sato.js', './kuni.js', './foes.js', './yashiki.js', './sora.js', './ui.js', './nuno.js', './kumo.js', './jonai.js', './art/kumo-chars.bin', './art/kumo-stage.bin', './art/kumo-jonai.bin',
+  './three.min.js', './gfx.js', './art/kit.js', './art/nature.js', './art/arch.js', './art/ninja.js', './art/kuno-mesh.js', './art/koga-mesh.js', './chars.js', './sato.js', './kuni.js', './foes.js', './yashiki.js', './sora.js', './ui.js', './nuno.js', './kumo.js', './jonai.js', './art/kumo-chars.bin', './art/kumo-stage.bin', './art/kumo-jonai.bin',
   './fonts/KaiseiTokumin-ExtraBold.woff2', './fonts/ShipporiMincho-Bold.woff2', './fonts/YujiSyuku-Regular.woff2', './fonts/ZenKakuGothicNew-Medium.woff2', './fonts/ZenKakuGothicNew-Bold.woff2'
 ];
 const NAMES = FILES.map(u => /\.(js|bin)$/.test(u) ? u + Q : u);

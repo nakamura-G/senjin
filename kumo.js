@@ -179,7 +179,7 @@
     const it = rig.items && rig.items.kunai; if (it) { const am = !!st.aim; it.rotation.x = am ? PI : PI / 2; it.position.set(0, am ? -.075 : -.06, am ? .01 : .02);
       if (am) { const p = st.aimPitch || 0, set = (n, x, y, z) => { out[n][0] = x; out[n][1] = y; out[n][2] = z; }; set('chest', .06, .20, 0); set('spine', .12 - p * .3, .06, 0); set('pelvis', .08, .05, 0); set('neck', -.06, -.14, 0); set('head', -.10 - p * .4, -.14, 0); set('shR', -(1.60 + p), 0, -.40); set('elR', -.06, 0, 0); set('haR', 0, 0, 0); set('shL', .75, 0, .62); set('elL', -.55, 0, 0); } }
     // 瞬き
-    const e = rig.eyes; if (e) { rig.bk = (rig.bk == null ? 2 : rig.bk) - (rig.t - (rig.bt || rig.t)); rig.bt = rig.t; if (rig.bk < 0) rig.bk = 1.8 + Math.random() * 3.2; const c = rig.bk < .13 ? .08 : act && act.name === 'hurt' ? .3 : st.mode === 'kakure' && st.peek > .6 ? .08 : 1; for (const g of e) g.scale.y = c; }
+    const e = rig.eyes; if (e) { rig.bk = (rig.bk == null ? 2 : rig.bk) - (rig.t - (rig.bt || rig.t)); rig.bt = rig.t; if (rig.bk < 0) rig.bk = 1.8 + Math.random() * 3.2; const c = rig.bk < .13 ? .08 : act && act.name === 'hurt' ? .3 : 1; for (const g of e) g.scale.y = c; }
   }
   function hero() {
     const b = body('hero'), J = b.J, d = Object.assign({}, NinjaRig.DEFS.iga, { scale: HS, hipY: CH.H.pelvis, legK: .40, step: 1.45, tune: heroTune }); J.body.scale.setScalar(HS);

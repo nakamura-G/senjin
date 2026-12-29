@@ -91,6 +91,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `godot/` … iOSアプリ化に向けたGodot 4.8版の土台（Web版とは別物。GitHub Pagesに関係しない）。決まり（Godotの版・プロジェクト設定・オートロード・Bundle ID com.nakamurag.senjin は変えない、GDScriptだけ）は godot/README.md。`test/update.pck` は差し替え確認用（Ver 0.02）。Web版の作業では読まない。
 - `docs/` … 資料（一覧は docs/README.md）。`docs/concept-for-ai.md` は他のAIに相談するための説明で、仕様が大きく変わったら更新する。プレイ動画 `docs/media/gameplay.mp4` は `tools/record.py`（1/30秒ずつ時計を進めて撮る。台本はJSON）。
 - `art/kuno-mesh.js` … くノ一の作り込んだ体（`window.KunoMesh`：点・絵の貼り位置・面・骨の重み・関節の位置・色の絵。作者が Meshy で作った原型）。chars.js の `kunoSkin` が骨で動かす。作り直しは tools/blender/meshy/（README.md に順番）。
+- `art/koga-mesh.js` … 甲賀のゆるキャラの体（`window.KogaMesh`：点・色・骨の重み・表情。**作者が Blender で作ったモデル**。形と色は勝手に直さない）。元は tools/blender/koga/ の `Senjin_Koga.blend`・`.glb`、変換は `python3 tools/blender/koga/export.py`。chars.js の `kogaBuild`・`kogaTune`（動きの手直し・表情・鉢巻のなびき）。
 - `tools/blender/kuno.py` … Blender（クラウドの `pip install bpy`）でくノ一の試作モデルを作り .glb を書き出す。見るページは docs/design/kuno-blender/（前の試作。ゲームには入れていない）。
 - `tools/` … チェック用スクリプト（Playwright＋ヘッドレスChrome。`/usr/bin/google-chrome` がなければPlaywright同梱のChromium）。`No module named playwright` と出たら `pip install playwright`（ブラウザは入れ直さない）。
 

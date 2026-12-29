@@ -18,10 +18,10 @@
         { look: '紅蓮', gacha: true, tag: '紅蓮（福引き）。焦げ茶の装束に金の襟巻き', cloth: 0x2a1416, cloth2: 0x4a201e, accent: 0xffb02e, wrap: 0x6b3a2a }]
     },
     koga: {
-      name: '甲賀流', tag: 'からくり。額にゴーグル、道具入れの帯と鎖鎌の大柄な職人',
+      name: '甲賀流', tag: 'からくり。丸い頭巾に橙の鉢巻、縄の帯に道具袋。鎖鎌を使う職人',
       scale: 1.04, build: 1.16, cloth: 0x4f5a2e, cloth2: 0x68763d, accent: 0xf0a830, skin: 0xe6b994,
       wrap: 0x9aa58a, metal: 0xb9c0c7, glove: 0x2a2530, head: 'band', blade: 'kama', chain: 'band', male: true,
-      looks: [{ look: 'からくり', tag: 'からくり。額にゴーグル、道具入れの帯と鎖鎌の大柄な職人' },
+      looks: [{ look: 'からくり', tag: 'からくり。丸い頭巾に橙の鉢巻、縄の帯に道具袋。鎖鎌を使う職人' },
         { look: '鋼', gacha: true, tag: '鋼（福引き）。鉄色の作業着に橙の鉢巻', cloth: 0x4a5058, cloth2: 0x626a74, accent: 0xff7a1a, wrap: 0x8a9098 }]
     },
     kuno: {
@@ -203,8 +203,59 @@
     return sm;
   }
 
+  // ---------- 甲賀のゆるキャラ（art/koga-mesh.js、作者の Blender のモデル）----------
+  // 形・色・表情はモデルのまま。骨はゲームの物に結び、動きは他のキャラと同じ型を頭の大きい体に合わせて手直しする（kogaTune）
+  let GM = null; const KS = .86;   // 高さ約1.75m
+  function kogaGeo() {
+    if (GM) return GM; const K = window.KogaMesh, n = K.n, f = (A, k, c = 1) => { const q = b64(k, A), o = new Float32Array(q.length); for (let i = 0; i < q.length; i++) o[i] = q[i] * c; return o; };
+    const g = new T.BufferGeometry(), col = b64(K.col, Uint8Array), cl2 = new Float32Array(col.length), at = (k, a, m) => g.setAttribute(k, new T.BufferAttribute(a, m)); for (let i = 0; i < col.length; i++) { const v = col[i] / 255; cl2[i] = v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }
+    at('position', f(Int16Array, K.pos, K.ps), 3); at('normal', f(Int8Array, K.nor, 1 / 127), 3); at('color', cl2, 3); at('skinIndex', b64(K.bi, Uint8Array), 4); g.setAttribute('skinWeight', new T.BufferAttribute(b64(K.bw, Uint8Array), 4, true)); g.setIndex(new T.BufferAttribute(b64(K.idx, Uint16Array), 1));
+    g.morphTargetsRelative = true; g.morphAttributes.position = Object.keys(K.mo).map(k => { const o = new Float32Array(n * 3), ix = b64(K.mo[k].i, Uint16Array), d = b64(K.mo[k].d, Int16Array); for (let i = 0; i < ix.length; i++) for (let c = 0; c < 3; c++) o[ix[i] * 3 + c] = d[i * 3 + c] * K.ps; const a = new T.BufferAttribute(o, 3); a.name = k; return a; });
+    g.boundingSphere = new T.Sphere(new V(0, 1, 0), 1.5); return GM = g;
+  }
+  function kogaTune(out, st, act, rig) {
+    const t = rig.t, dt = Math.min(.05, Math.max(0, t - (rig.kt == null ? t : rig.kt))); rig.kt = t;
+    // 腕：頭と胴に入らないよう外へ。前へ倒れる走りは浅くして顔を起こす（頭が大きいので）
+    for (const [k, s] of [['shL', 1], ['shR', -1]]) { const up = cl(-out[k][0] / 1.4, 0, 1); out[k][2] += s * (.30 * (1 - up) + .12 * up); }
+    out.pelvis[0] *= .62; out.spine[0] *= .72; out.chest[0] *= .8; if (/glide|crawl|swim|dive/.test(st.mode)) { out.neck[0] = -.42; out.head[0] = -.62; } else { out.neck[0] *= .55; out.head[0] *= .6; }
+    for (const [k, s] of [['hipL', 1], ['hipR', -1]]) out[k][2] += s * .05;
+    if ((st.mode === 'ground' || st.mode === 'run') && st.spd < .5 && !act && !st.aim) {   // 待ち姿：腕を下ろして、のんびり左右にゆれる
+      const s = Math.sin(t * 1.7), set = (n, x, y, z) => { out[n][0] = x; out[n][1] = y; out[n][2] = z; };
+      set('shL', .06 - .04 * s, 0, .42 + .05 * s); set('shR', .06 + .04 * s, 0, -.42 + .05 * s); set('elL', -.32, 0, 0); set('elR', -.32, 0, 0); out.pelvis[2] += .035 * s; out.chest[2] -= .03 * s; out.head[2] += .05 * Math.sin(t * 1.7 - .5); out.head[1] += .16 * Math.sin(t * .6); out.y += .012 * Math.cos(t * 3.4);
+    }
+    // 表情：戦うときは眉をつり上げ、ときどきまばたき、のんびりしているとにっこり
+    const m = rig.face, hot = !!(act && /slash|spin|throw/.test(act.name)) || !!st.aim || !!st.charge || /slam|lunge|pull|cling/.test(st.mode), hurt = act && act.name === 'hurt';
+    rig.bk = (rig.bk == null ? 2.2 : rig.bk) - dt; if (rig.bk < 0) rig.bk = 1.8 + Math.random() * 3.2; rig.idle = st.mode === 'ground' && st.spd < .5 && !act && !hot ? (rig.idle || 0) + dt : 0; rig.hotT = hot ? 1.2 : Math.max(0, (rig.hotT || 0) - dt);
+    const joy = rig.idle > 5 && rig.idle % 9 > 5.5 && rig.idle % 9 < 8 ? 1 : 0, open = /glide|cling|hang|swim|carry/.test(st.mode) || (act && act.name === 'throw' && act.t > .07) ? 1 : 0;
+    const want = [rig.hotT > 0 && !hurt ? 1 : 0, hurt || rig.bk < .12 && !joy ? 1 : 0, joy, open, /glide|cling|hang|swim|carry/.test(st.mode) ? 1 : 0]; if (want[1]) want[0] = 0;
+    for (let i = 0; i < 5; i++) m[i] += (want[i] - m[i]) * (1 - Math.exp(-dt * (i === 1 ? 45 : 18)));
+    // 鉢巻の結び目の端：頭の動きに遅れてなびく（ばね）
+    const J = rig.J, w = rig.tw, hp = J.head.getWorldPosition(w.a); if (!w.ok || hp.distanceTo(w.p) > 3) { w.p.copy(hp); w.s.set(0, 0, 0); w.v.set(0, 0, 0); w.ok = true; }
+    if (dt > 0) { w.b.copy(w.p).sub(hp).multiplyScalar(1 / dt); w.p.copy(hp); w.b.multiplyScalar(.085); w.b.y += .10 * Math.sin(t * 2.3); w.b.x += .06 * Math.sin(t * 1.7); if (w.b.length() > 1.6) w.b.setLength(1.6); w.v.addScaledVector(w.b.sub(w.s), 90 * dt).multiplyScalar(Math.exp(-9 * dt)); w.s.addScaledVector(w.v, dt); }
+    J.head.getWorldQuaternion(w.q).invert(); w.b.copy(w.s).applyQuaternion(w.q);
+    for (const e of w.L) { const k = e.k; w.a.copy(w.b).applyQuaternion(e.pq).multiplyScalar(k).add(e.d).normalize(); e.j.quaternion.setFromUnitVectors(e.d, w.a).multiply(e.q); }
+  }
+  function kogaBuild(d0) {
+    const K = window.KogaMesh, d = Object.assign({}, d0, { scale: KS, hipY: K.P[0][1], legK: .45, step: 1.5, tune: kogaTune, big: true }), root = new T.Group(), body = new T.Group(), J = { body }; root.add(body);
+    const par = { spine: 'pelvis', chest: 'spine', neck: 'chest', head: 'neck', shL: 'chest', elL: 'shL', haL: 'elL', shR: 'chest', elR: 'shR', haR: 'elR', hipL: 'pelvis', knL: 'hipL', anL: 'knL', hipR: 'pelvis', knR: 'hipR', anR: 'knR', Tie1_1: 'head', Tie1_2: 'Tie1_1', Tie1_3: 'Tie1_2', Tie2_1: 'head', Tie2_2: 'Tie2_1', Tie2_3: 'Tie2_2' };
+    // 作った時の姿勢（腕は斜め下）に関節を置いて結び、そのあと「腕はまっすぐ下」を 0 とする型へ戻す
+    body.position.y = d.hipY; K.J.forEach((n, i) => { const j = J[n] = new T.Group(); (par[n] ? J[par[n]] : body).add(j); j.parent.updateWorldMatrix(true, false); j.position.copy(j.parent.worldToLocal(new V().fromArray(K.P[i]))); const c = KCH[n];
+      if (c || n === 'haL' || n === 'haR') { const to = c ? new V().fromArray(K.P[K.J.indexOf(c)]) : new V().fromArray(K.P[i]).multiplyScalar(2).sub(new V().fromArray(K.P[K.J.indexOf(n === 'haL' ? 'elL' : 'elR')])); j.updateWorldMatrix(true, false); j.quaternion.setFromUnitVectors(new V(0, -1, 0), j.worldToLocal(to).normalize()); }
+      if (i >= 17) { const e = K.tie[i - 17], q = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new V(e[0], e[1], e[2]), new V(e[3], e[4], e[5]), new V(e[6], e[7], e[8]))); j.quaternion.copy(j.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(q)); } });
+    root.updateMatrixWorld(true);
+    const mt = new T.MeshStandardMaterial({ vertexColors: true, roughness: .78, metalness: 0, skinning: true, morphTargets: true }), sm = new T.SkinnedMesh(kogaGeo(), mt); sm.frustumCulled = false; sm.castShadow = true; sm.userData.noLine = true; root.add(sm); sm.bind(new T.Skeleton(K.J.map(k => J[k])), new T.Matrix4());
+    const L = []; for (const a of ['Tie1_', 'Tie2_']) { const pq = new T.Quaternion(); for (let i = 1; i < 4; i++) { const j = J[a + i], q = j.quaternion.clone(); L.push({ j, q, d: new V(0, 1, 0).applyQuaternion(q), pq: pq.clone().invert(), k: .35 + i * .15 }); pq.multiply(q); } }
+    for (const n of JN) J[n].rotation.set(0, 0, 0); body.scale.setScalar(KS);
+    const items = {}, mm = std(d.metal, .28, .85), mdk = std(0x111318, .55), hold = n => { const g = G(J[n], 0, -.085, .01); return g; };
+    items.back = new T.Group(); items.hand = hold('haR'); items.hand.rotation.set(PI / 2 - .45, 0, 0); items.hand.add(blade(d.blade, mm, mdk, d.accent, false)); items.hand.scale.setScalar(1.12); items.kunai = hold('haR'); items.kunai.rotation.set(PI / 2, 0, 0); items.kunai.add(kunaiMesh(mm, mdk)); items.kunai.scale.setScalar(1.25); items.hand.visible = items.kunai.visible = false;
+    root.traverse(o => { if (o.isMesh) o.receiveShadow = false; }); const cg = new T.Group(); if (window.Gfx) { root.traverse(o => { if (o.isMesh) Gfx.toonize(o.material); }); Gfx.outline(root); }
+    const rig = new Rig('koga', d, root, J, items, [], cg); rig.face = sm.morphTargetInfluences; rig.tw = { L, p: new V(), s: new V(), v: new V(), a: new V(), b: new V(), q: new T.Quaternion(), ok: false }; rig.big = true; rig.kakH = [.55, 1.56, .66]; rig.mouth = function () { return this.J.head.localToWorld(new V(0, .12, .5)); };
+    const tp = rig.teleport; rig.teleport = function () { this.tw.ok = false; tp.call(this); }; const dp = rig.dispose; rig.dispose = function () { dp.call(this); mt.dispose(); if (sm.skeleton.dispose) sm.skeleton.dispose(); }; return rig;
+  }
+
   // ---------- body ----------
   function build(key, look) {
+    if (key === 'koga' && window.KogaMesh && !(look | 0)) return kogaBuild(DEFS.koga);
     let d = DEFS[key] || DEFS.iga;
     if (d.looks) d = Object.assign({}, d, d.looks[look | 0] || d.looks[0]);
     const S = d.scale, B = d.build;
@@ -623,12 +674,10 @@
         set('shL', .55, 0, 1.3); set('elL', -.1, 0, 0); set('haL', .4, 0, .2); set('shR', .55, 0, -1.3); set('elR', -.1, 0, 0); set('haR', .4, 0, -.2);
         set('hipL', .45 + .05 * sw, 0, .45); set('knL', .15, 0, 0); set('anL', .7, 0, 0); set('hipR', .45 - .05 * sw, 0, -.45); set('knR', .15, 0, 0); set('anR', .7, 0, 0);
         set('spine', .05, 0, 0); set('chest', 0, 0, .04 * sw); set('neck', -.25, 0, 0); set('head', -.1, 0, 0); set('pelvis', 0, 0, -.04 * sw);
-      } else if (m === 'kakure') {                                      // 隠れ身：両手で布の端をつまんで顔の前に持つ。st.peek 0＝目だけのぞかせる／1＝顔まで隠す
-        const h = st.peek || 0, b = Math.sin(t * 1.7) * .02, big = this.kumo ? 1 : 0;
-        const sx = big ? mix(-2.15, -2.6, h) : mix(-1.66, -2.2, h), ex = big ? -.5 : -1.1, sz = big ? .85 : .80;
-        set('shL', sx + b, 0, sz); set('elL', ex, 0, big ? 0 : -.1); set('haL', -.25, 0, 0); set('shR', sx + b, 0, -sz); set('elR', ex, 0, big ? 0 : .1); set('haR', -.25, 0, 0);
-        set('hipL', -.34 - .1 * h, 0, .1); set('knL', .62 + .16 * h, 0, 0); set('anL', -.28 - .06 * h, 0, 0); set('hipR', -.34 - .1 * h, 0, -.1); set('knR', .62 + .16 * h, 0, 0); set('anR', -.28 - .06 * h, 0, 0);
-        set('spine', .06 + .08 * h, 0, 0); set('chest', 0, 0, 0); set('neck', .02 + .1 * h, 0, 0); set('head', .04, Math.sin(t * .8) * .22 * (1 - h), 0); p.y = -.05 - .03 * h;
+      } else if (m === 'kakure') {                                      // 隠れ身：両手を頭の上へ上げて布の端を持つ（布は顔の上から垂れる）
+        const b = Math.sin(t * 1.7) * .02;   // 腕の向きは kakArm が手の置き場所から決める
+        set('hipL', -.3, 0, .1); set('knL', .55, 0, 0); set('anL', -.25, 0, 0); set('hipR', -.3, 0, -.1); set('knR', .55, 0, 0); set('anR', -.25, 0, 0);
+        set('shL', -2.4 + b, 0, .4); set('shR', -2.4 + b, 0, -.4); set('spine', .03, 0, 0); set('neck', .06, 0, 0); set('head', .08, Math.sin(t * .8) * .12, 0); p.y = -.05;
       } else if (m === 'cling') {
         set('hipL', -1.25, 0, .3); set('knL', 2.0, 0, 0); set('anL', .55, 0, 0); set('hipR', -1.0, 0, -.18); set('knR', 1.7, 0, 0); set('anR', .4, 0, 0);
         set('spine', .35, 0, 0); set('chest', .12, 0, 0); set('shR', -2.35, 0, -.35); set('elR', -.55, 0, 0); set('shL', -1.25, 0, .5); set('elL', -1.15, 0, 0); set('head', -.4, .25, 0);
@@ -714,8 +763,11 @@
       if (d.tune) d.tune(out, st, act, this);   // 体つきの違うキャラ（kumo.js の主人公）の手直し
       // apply to joints
       for (const n of JN) J[n].rotation.set(out[n][0], out[n][1], out[n][2]);
+      this.kakArm(dt, st);
       // whole-body motion: posture pitch (swimming), flips, spins
-      this.pitch += ((st.pitch || 0) - this.pitch) * (1 - Math.exp(-dt * 10));
+      const big = d.big || this.kumo, low = st.mode === 'crawl' && big;   // 頭の大きいキャラの「伏」：べったり寝ると頭が床に埋まるので、はいはいの形
+      if (low) { const y = (.22 / d.scale - (d.hipY || .95)) / (d.legK || 1); this.lowY = (this.lowY == null ? out.y : this.lowY) + (y - (this.lowY == null ? out.y : this.lowY)) * (1 - Math.exp(-dt * 14)); out.y = this.lowY; } else this.lowY = null;
+      this.pitch += ((low ? 1.08 : st.pitch || 0) - this.pitch) * (1 - Math.exp(-dt * 10));
       let fl = 0, sp = 0;
       if (act && act.name === 'flip') fl = TAU * sm(act.t / .4);
       if (act && act.name === 'spin') sp = TAU * sm(act.t / .34);
@@ -732,6 +784,15 @@
       // secondary motion
       let top = this.root; for (let i = 0; i < 6 && top.parent && !top.parent.isScene; i++) top = top.parent; top.updateMatrixWorld(true);
       for (const c of this.chains) c.update(Math.min(dt, .033));
+    }
+    // 隠れ身：両手を頭の上の決まった所へ。頭の大きいキャラは腕が短いので、布の後ろで少し伸ばす
+    kakArm(dt, st) {
+      const on = st.mode === 'kakure'; this.kk = (this.kk || 0) + ((on ? 1 : 0) - (this.kk || 0)) * (1 - Math.exp(-dt * 14)); if (this.kk < .004 && !on) { if (this.ks) { for (const e of this.ks) e[0].position.y = e[1]; this.ks = null; } return; }
+      const J = this.J, d = this.def, H = this.kakH || (this.kumo ? [.44, 1.42, .48] : [.42 * d.scale, 1.80 * d.scale, .28 * d.scale]), k = this.kk;
+      if (!this.ks) this.ks = ['elL', 'haL', 'elR', 'haR'].map(n => [J[n], J[n].position.y]);
+      this.root.updateMatrixWorld(true); const q = this.kq || (this.kq = new T.Quaternion()), v = this.kv || (this.kv = new V()), eu = this.ke || (this.ke = new T.Euler());
+      for (const [s, g, i] of [['L', 1, 0], ['R', -1, 2]]) { const sh = J['sh' + s]; v.set(H[0] * g, H[1] + Math.sin(this.t * 1.7) * .012, H[2]); this.root.localToWorld(v); sh.parent.worldToLocal(v).sub(sh.position); const l = v.length(), L = -this.ks[i][1] - this.ks[i + 1][1], x = Math.max(1, l / L); v.multiplyScalar(1 / l);
+        eu.set(Math.atan2(-v.z, -v.y), 0, Math.asin(cl(v.x, -1, 1))); q.setFromEuler(eu); sh.quaternion.slerp(q, k); q.identity(); J['el' + s].quaternion.slerp(q, k); for (const e of [this.ks[i], this.ks[i + 1]]) e[0].position.y = e[1] * (1 + (x - 1) * k); }
     }
     mouth() { return this.J.head.localToWorld(new V(0, .07, .12)); }
     dispose(scene) { if (this.root.parent) this.root.parent.remove(this.root); if (this.chainGroup.parent) this.chainGroup.parent.remove(this.chainGroup); }
