@@ -82,7 +82,7 @@ body:not(.dbg) .dbgOnly{display:none!important}
     <li><b>荷</b>宝箱の珍品は「荷」。焚き火の隠れ家で預けるか、無事に帰るまで自分の物にならない（倒れると落とす）</li>
     <li><b>支</b>本陣かメニューの「支度」で、持っていく武器と巻物を選ぶ</li>
   </ul>
-</div><p id="ver">Ver 1.22</p></div>
+</div><p id="ver">Ver 1.23</p></div>
 <script>try{['save','core','mode','char','look','eco','raid','gfx'].forEach(k=>{const o=localStorage.getItem('senku-'+k);if(o!==null&&localStorage.getItem('senjin-'+k)===null)localStorage.setItem('senjin-'+k,o)})}catch(e){}</script>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
@@ -489,7 +489,7 @@ body.hiding #pad,body.hiding #joy,body.peeking #pad,body.donning #pad,body.donni
   <h3>省電力（熱くなるときに）</h3>
   <div class="grp" id="mEco" role="radiogroup" aria-label="省電力"><button type="button" role="radio" data-e="0">60fps</button><button type="button" role="radio" data-e="1">30fps（熱くなりにくい）</button></div>
   <h3 class="dbgOnly">デバッグ</h3>
-  <div class="grp dbgOnly"><button id="dGod" type="button" aria-pressed="false">無敵</button><button id="dHeal" type="button">体力全回復</button><button id="dWave" type="button">敵を全滅（次の波へ）</button><button id="dSkip" type="button">ステージを飛ばす</button><button id="dPick" type="button">術符の3択を出す</button><button id="dSeal" type="button">封印巻物を得る</button><button id="dCarry" type="button">巻物持ちを出す</button><button id="dKoban" type="button">小判+1000</button><button id="dMode" type="button">旧い遊びへ切り替え</button><button id="dSkAll" type="button">移動の奥義を全部覚える</button><button id="dLv" type="button">位+5</button><button id="dGearAll" type="button">全部の武器を得る</button><button id="dGoku" type="button">全部の極を得る</button><button id="dMugen" type="button">無間城：次の区画へ</button><button id="dMugen2" type="button">城の層：次の階へ</button><button id="dLine" type="button">施設の人を並べる</button><button id="dChars" type="button">全キャラを使えるように</button><button id="dFps" type="button" aria-pressed="false">fps表示</button><button id="dReset" type="button">セーブを消す</button></div>
+  <div class="grp dbgOnly"><button id="dGod" type="button" aria-pressed="false">無敵</button><button id="dHeal" type="button">体力全回復</button><button id="dWave" type="button">敵を全滅（次の波へ）</button><button id="dSkip" type="button">ステージを飛ばす</button><button id="dPick" type="button">術符の3択を出す</button><button id="dSeal" type="button">封印巻物を得る</button><button id="dCarry" type="button">巻物持ちを出す</button><button id="dKoban" type="button">小判+1000</button><button id="dMode" type="button">旧い遊びへ切り替え</button><button id="dSkAll" type="button">移動の奥義を全部覚える</button><button id="dLv" type="button">位+5</button><button id="dGearAll" type="button">全部の武器を得る</button><button id="dGoku" type="button">全部の極を得る</button><button id="dMugen" type="button">無間城：次の区画へ</button><button id="dJo" type="button">雲城の城内へ</button><button id="dJoW" type="button" aria-pressed="false">城内を白箱で見る</button><button id="dMugen2" type="button">城の層：次の階へ</button><button id="dLine" type="button">施設の人を並べる</button><button id="dChars" type="button">全キャラを使えるように</button><button id="dFps" type="button" aria-pressed="false">fps表示</button><button id="dReset" type="button">セーブを消す</button></div>
   <p id="mSeed" class="dbgOnly" style="margin:0;font-size:12px;opacity:.75;user-select:text;-webkit-user-select:text"></p>
 </div></div>
 <div id="uw"></div><div id="fl"></div><div id="hv"></div>
@@ -537,6 +537,7 @@ body.hiding #pad,body.hiding #joy,body.peeking #pad,body.donning #pad,body.donni
 <script src="yashiki.js"></script>
 <script src="sora.js"></script>
 <script src="kumo.js"></script>
+<script src="jonai.js"></script>
 <script src="ui.js"></script>
 <script>
 if(!window.THREE)__err('3Dライブラリを読み込めませんでした。ネット接続を確認して再読み込みしてください。');
@@ -544,7 +545,7 @@ try{
 const V=THREE.Vector3,TAU=Math.PI*2,AX=['x','y','z'],$=id=>document.getElementById(id);
 // 遊びの切り替え：メイン（新しいセーブ senjin-core。焼けた里から霞野へ）／旧い遊び（今までのセーブ senjin-save。メニューのデバッグから）
 // 体験版（人に見せる版）。DBG＝作者のデバッグ（タイトル右下の版の表示を5回たたくと切り替え、senjin-dbg）
-const DEMO=true,DBG=(()=>{try{return localStorage.getItem('senjin-dbg')==='1'}catch(_){return false}})();document.body.classList.toggle('dbg',DBG||!DEMO);
+const DEMO=false,DBG=(()=>{try{return localStorage.getItem('senjin-dbg')==='1'}catch(_){return false}})();document.body.classList.toggle('dbg',DBG||!DEMO);
 const CORE=(DEMO&&!DBG)||(()=>{try{return localStorage.getItem('senjin-mode')!=='old'}catch(_){return true}})();
 // 移動の技（奥義の巻で覚える。旧い遊びでは全部使える）：kabe 壁／ni 二の苦無／tengu 天狗／tako 凧／mizu 水蜘蛛／kagi 鉤縄／san 三の苦無／kaze 風読み
 const SK=k=>!CORE||!!(save.core.sk[k]||save.core.all)||!!(run&&(run.mode==='raid'||run.kumo));
@@ -758,7 +759,7 @@ const pl=new THREE.Group(),tail={rotation:{x:0}};
 let charKey='iga',charLook=0;try{const k=localStorage.getItem('senjin-char');if(NinjaRig.DEFS[k])charKey=k;charLook=+(localStorage.getItem('senjin-look')||0)||0}catch(_){}
 const charTag=k=>{const d=NinjaRig.DEFS[k];return d.looks?(d.looks[charLook]||d.looks[0]).tag:d.tag};
 const lookOwned=(k,i)=>{const L=NinjaRig.DEFS[k].looks;return !L||!L[i]||!L[i].gacha||(save.looks.includes(k+':'+i))};
-const mkRig=()=>sora&&sora.kumo?Kumo.hero():NinjaRig.build(charKey,charLook);let rig=NinjaRig.build(charKey,charLook);pl.add(rig.root);scene.add(rig.chainGroup);
+const KUM=()=>!!(sora&&sora.kumo||ysk&&ysk.jo),mkRig=()=>KUM()?Kumo.hero():NinjaRig.build(charKey,charLook);let rig=NinjaRig.build(charKey,charLook);pl.add(rig.root);scene.add(rig.chainGroup);
 function setChar(k,look){if(!NinjaRig.DEFS[k])return;if(CORE&&!save.core.chars.includes(k)){if(k===charKey)k='iga';else{$('ctag').textContent='まだ助け出していない仲間。霞野のどこかに捕らわれている';return}}if(look!=null)charLook=look;else if(k!==charKey)charLook=0;charKey=k;rig.dispose();rig=NinjaRig.build(k,charLook);pl.add(rig.root);scene.add(rig.chainGroup);try{localStorage.setItem('senjin-char',k);localStorage.setItem('senjin-look',charLook)}catch(_){}
  document.querySelectorAll('#chars button,#mChars button').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===k));$('ctag').textContent=charTag(k);showT=0;const J=JUTSU[k];if(J)$('bJutsu').textContent=J.ic;charChanged(k)}
 const kite=new THREE.Group(),kiteRoot=new THREE.Group();
@@ -791,7 +792,7 @@ function depen(){if(TER){const g=TH(P.pos.x,P.pos.z);if(P.pos.y<g)P.pos.y=g}for(
  p[o[0][1]]+=o[0][2]*(o[0][0]+1e-3)}if(!any)break}}
 
 // ---- rays
-function rayBox(o,d,b,tm){let t0=0,t1=tm,na=null,ns=0;for(const a of AX){if(Math.abs(d[a])<1e-9){if(o[a]<b.min[a]||o[a]>b.max[a])return null;continue}
+function rayBox(o,d,b,tm){if(b.rail)return null;let t0=0,t1=tm,na=null,ns=0;for(const a of AX){if(Math.abs(d[a])<1e-9){if(o[a]<b.min[a]||o[a]>b.max[a])return null;continue}
  let ta=(b.min[a]-o[a])/d[a],tb=(b.max[a]-o[a])/d[a],s=-1;if(ta>tb){const q=ta;ta=tb;tb=q;s=1}if(ta>t0){t0=ta;na=a;ns=s}if(tb<t1)t1=tb;if(t0>t1)return null}
  return na?{t:t0,ax:na,s:ns}:null}
 // nothing solid (wall, closed 襖, floor/ceiling, hill) between o and the enemy? — melee, area attacks and 術 need it
@@ -808,14 +809,14 @@ const fwd=()=>new V(Math.sin(yaw),0,Math.cos(yaw)),rgt=()=>new V(-Math.cos(yaw),
 let camLook=null,camDist=5.4;
 // 床・天井だけに当たる線（屋敷の中のカメラ：壁はくり抜くので、床と天井だけでカメラを寄せる）
 function lookToward(p){const h=P.pos.clone().add(new V(0,1.55,0)),d=p.clone().sub(h),hd=Math.hypot(d.x,d.z);camLook={yaw:Math.atan2(d.x,d.z),pitch:Math.max(-.75,Math.min(.6,Math.atan2(d.y,hd)*.8)),t:.32}}
-function updateCamera(dt){const KU=!!(sora&&sora.kumo);if(P.don){const D=P.don,sd=D.t<.35+DON_T*.5?1:-1,cp=D.piv.clone().addScaledVector(D.n,sd*2.7).add(new V(0,(sd>0?D.y0:D.y1)+2.3,0));camLook=null;
+function updateCamera(dt){const KU=KUM();if(P.don){const D=P.don,sd=D.t<.35+DON_T*.5?1:-1,cp=D.piv.clone().addScaledVector(D.n,sd*2.7).add(new V(0,(sd>0?D.y0:D.y1)+2.3,0));camLook=null;
   camPos.copy(cp);camera.position.copy(cp);camera.lookAt(D.piv.x,(sd>0?D.y0:D.y1)+1.2,D.piv.z);camera.fov+=(72-camera.fov)*(1-Math.exp(-8*dt));camera.updateProjectionMatrix();return}
  if(P.peek){const pk=P.peek;let d=yaw-pk.yaw0;d=Math.atan2(Math.sin(d),Math.cos(d));d=Math.max(-pk.lim,Math.min(pk.lim,d));yaw=pk.yaw0+d;pitch=Math.max(pk.pmin||-.7,Math.min(.55,pitch));camLook=null;
   camPos.copy(pk.eye);camera.position.copy(pk.eye);if(shake>0){camera.position.add(new V(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(shake*.3));shake=Math.max(0,shake-dt*2.5)}camera.lookAt(pk.eye.clone().add(camDir()));camera.fov+=(72-camera.fov)*(1-Math.exp(-8*dt));camera.updateProjectionMatrix();return}
  if(scope&&state==='play'){scopeCam(dt);return}
  if(camLook){camLook.t-=dt;let dy=camLook.yaw-yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));const a=1-Math.exp(-16*dt);yaw+=dy*a;pitch+=(camLook.pitch-pitch)*(1-Math.exp(-10*dt));if(camLook.t<=0)camLook=null}
-const tg=P.pos.clone().add(new V(0,P.prone?.8:KU?1.5:1.55,0)),d=camDir(),back=d.clone().negate(),IN=!!ysk&&state==='play',o=tg.addScaledVector(rgt(),IN?.45:.65);
- let dist=IN?4.6:KU?4.5:5.4;const h=cast(o,back,dist+.3,false);if(h)dist=Math.max(.5,h.t-.3);if(IN&&dist>camDist)dist=camDist+(dist-camDist)*(1-Math.exp(-4*dt));camDist=dist;
+const tg=P.pos.clone().add(new V(0,P.prone?.8:KU?1.5:1.55,0)),d=camDir(),back=d.clone().negate(),IN=!!ysk&&state==='play',sw=ysk&&ysk.jo?cast(tg,rgt(),.75,false):null,o=tg.addScaledVector(rgt(),sw?Math.max(0,Math.min(.45,sw.t-.3)):IN?.45:.65);
+ let dist=IN?4.6:KU?4.5:5.4;const h=cast(o,back,dist+.3,false);if(h)dist=Math.max(ysk&&ysk.jo?.12:.5,h.t-.3);if(IN&&dist>camDist)dist=camDist+(dist-camDist)*(1-Math.exp(-4*dt));camDist=dist;
  camPos.lerp(o.clone().addScaledVector(back,dist),1-Math.exp(-22*dt));
  camera.position.copy(camPos);if(shake>0){camera.position.add(new V(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(shake));shake=Math.max(0,shake-dt*2.5)}
  camera.lookAt(camera.position.clone().add(d));
@@ -841,7 +842,7 @@ function slashFX(c,at,face,o){o=o||{};const g=new THREE.Group(),pv=new THREE.Gro
  m.rotation.x=w.rotation.x=-Math.PI/2;m.scale.set(1.08,1.08,1);w.position.y=.01;pv.rotation.z=[.5,-.5,0][c];pv.add(m,w);g.add(pv);if(c===2)g.scale.setScalar(1.2);if(o.s)g.scale.multiplyScalar(o.s);
  g.position.copy(at||P.pos).add(new V(0,1.05,0));g.rotation.y=face!=null?face:P.facing;const s0=g.scale.x;addFx(g,.2,(o,k)=>{o.scale.setScalar(s0*(.85+Math.sqrt(k)*.45));m.material.opacity=.9*(1-k);w.material.opacity=.8*(1-k)*(1-k)})}
 function ringFX(p,r,col=0xff7a4a){const m=new THREE.Mesh(torG,bm(col));m.rotation.x=Math.PI/2;m.position.copy(p);addFx(m,.35,(o,k)=>{o.scale.setScalar(.3+k*r);o.material.opacity=1-k})}
-function trailFX(a,b){if(sora&&sora.kumo){Kumo.streak(scene,a,b,addFx);hitFlash(b,0xb48cff,6);return}const d=b.clone().sub(a),l=d.length();if(l<.5)return;const m=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,l,6,1,true),bm(0xff8a5a));
+function trailFX(a,b){if(KUM()){Kumo.streak(scene,a,b,addFx);hitFlash(b,0xb48cff,6);return}const d=b.clone().sub(a),l=d.length();if(l<.5)return;const m=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,l,6,1,true),bm(0xff8a5a));
  m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize());addFx(m,.3,(o,k)=>{o.material.opacity=1-k;o.scale.x=o.scale.z=1-k*.8;if(k>=1)o.geometry.dispose()})}
 const partM=bm(0xffc070),_pv=new V();
 function burst(p,n=14,s=14){for(let i=0;i<n;i++){const m=new THREE.Mesh(partG,partM),v=new V(Math.random()-.5,Math.random()-.2,Math.random()-.5).normalize().multiplyScalar(s*(.5+Math.random()*.7));
@@ -1070,9 +1071,9 @@ let throwCd=0;
 function throwK(fd,bomb,opt){opt=opt||{};if(throwCd>0)return;if(TUT&&!bomb)tutEv('throw');throwCd=.16;{const same=kunais.filter(k=>!!k.bomb===!!bomb);if(same.length>=(opt.cap||(bomb?3+ab('bomb','kazu'):kCap())))removeK(same[0])}
  const o=handPos();
  const dir=fd?fd.clone().normalize():aimTarget().sub(o).normalize(),g=new THREE.Group(),b=new THREE.Mesh(kBlade,mMetal),hd=new THREE.Mesh(kHand,mDark),rg=new THREE.Mesh(kRing,mMetal),gl=new THREE.Mesh(kGlow,glowM);
- b.position.y=.25;hd.position.y=-.14;rg.position.y=-.32;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:bomb?0xffd23a:0xff8a5a,blending:add,depthWrite:false,transparent:true}));sp.scale.setScalar(.75);if(bomb){const tag=new THREE.Mesh(tagG,tagM);tag.position.set(0,-.12,.05);g.add(tag)}if(sora&&sora.kumo&&!bomb){const kp=Kumo.kunaiProp(1.5);kp.position.y=-.1;g.add(kp,sp);sp.material.color.setHex(0x9a5cff);sp.scale.setScalar(1.5)}else g.add(b,hd,rg,gl,sp);g.scale.setScalar(.8);g.position.copy(o);g.quaternion.setFromUnitVectors(new V(0,1,0),dir);scene.add(g);
+ b.position.y=.25;hd.position.y=-.14;rg.position.y=-.32;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:bomb?0xffd23a:0xff8a5a,blending:add,depthWrite:false,transparent:true}));sp.scale.setScalar(.75);if(bomb){const tag=new THREE.Mesh(tagG,tagM);tag.position.set(0,-.12,.05);g.add(tag)}if(KUM()&&!bomb){const kp=Kumo.kunaiProp(1.5);kp.position.y=-.1;g.add(kp,sp);sp.material.color.setHex(0x9a5cff);sp.scale.setScalar(1.5)}else g.add(b,hd,rg,gl,sp);g.scale.setScalar(.8);g.position.copy(o);g.quaternion.setFromUnitVectors(new V(0,1,0),dir);scene.add(g);
  const mk=document.createElement('div');mk.className=bomb?'mk bomb':'mk';mk.innerHTML=KICON;$('mks').appendChild(mk);
- const drop=new THREE.Mesh(lnG,bm(bomb?0xffd23a:sora&&sora.kumo?0xb48cff:0xffb07a,.35)),shd=new THREE.Mesh(dropRingG,bm(bomb?0xffd23a:sora&&sora.kumo?0xb48cff:0xffb07a,.7));drop.frustumCulled=false;drop.visible=shd.visible=false;scene.add(drop,shd);
+ const drop=new THREE.Mesh(lnG,bm(bomb?0xffd23a:KUM()?0xb48cff:0xffb07a,.35)),shd=new THREE.Mesh(dropRingG,bm(bomb?0xffd23a:KUM()?0xb48cff:0xffb07a,.7));drop.frustumCulled=false;drop.visible=shd.visible=false;scene.add(drop,shd);
  kunais.push({drop,shd,g,sp,mk,bomb:!!bomb,hm:homeTg,pos:o,dir,state:'fly',spd:K_V0*(1+ab('kunai','hayate')),dist:0,n:null,enemy:null,off:null,sx:-999,sy:-999});if(SC.kage&&!bomb&&!opt.noKage){const n=[0,2,4,6][lv('kage')];for(let j=0;j<n;j++){const a=(Math.floor(j/2)+1)*.09*(j%2?1:-1);spawnBlade(o,dir.clone().applyAxisAngle(new V(0,1,0),a),0xb48cff,{dmg:lv('kage')>=3?3:2,home:true})}};P.facing=Math.atan2(dir.x,dir.z);rig.play('throw',.02);sfx('throw')}
 const dropRingG=new THREE.RingGeometry(.35,.55,20).rotateX(-Math.PI/2),tagG=new THREE.PlaneGeometry(.16,.3),tagM=new THREE.MeshBasicMaterial({color:0xffe3a0,side:THREE.DoubleSide});
 const WEAP=[{id:'kunai',ch:'all',d:'投げた所へ「飛」でワープできる。必ず持つ',name:'クナイ',ic:'苦',range:50,col:0xff7a4a},{id:'bomb',ch:'koga',d:'3枚まで仕掛け、敵に当たるか「爆」ボタンで爆発。ワープ不可',name:'爆符',ic:'爆',range:50,col:0xffd23a},{id:'hook',ch:'all',d:'刺さった所へ高速で引っ張られる。敵なら引き寄せて斬る',name:'鉤縄',ic:'鉤',range:45,col:0xd9c39a},{id:'shuri',ch:'all',d:'3枚が敵の方へ曲がって飛び、貫通する',name:'手裏剣',ic:'手',range:58,col:0xbfe3ff},
@@ -1713,7 +1714,7 @@ function openPick(advance,note){releaseInputs();const r=makeRng(hashSeed(run.see
    if(advance)startStage(run.i+1);else $('scr').textContent=fudaTxt();state='play';last=performance.now()});box.appendChild(b)}}
 function releaseInputs(){if(CH){atkHold=0;chEnd(false)}joy.id=null;joy.x=joy.y=0;$('joy').style.display='none';aim.id=null;holds.atk=holds.jump=false;cams.clear();keys.clear();document.querySelectorAll('.btn.on').forEach(b=>b.classList.remove('on'))}
 function openMenu(){if(state!=='play')return;releaseInputs();state='pause';$('menu').hidden=false;$('mResume').focus();
- $('dGoku').textContent=gokuHas()?'極を外す':'全部の極を得る';$('dLine').textContent='施設の人を並べる：'+(save.lineUp!==false?'オン':'オフ');$('mAbort').hidden=!run;$('mAbort').textContent=CORE&&run&&run.mode==='field'?'里へ帰る（荷は置いていく。隠れ家からなら持ち帰れる）':run&&(run.mode==='field'||run.mode==='sora'||run.shiro)?'里へ帰る（稼ぎは持ち帰る）':run&&run.mode==='yashiki'?'密命をあきらめて里へ':run&&run.mode==='raid'?'乱戦をやめる':'任務をやめて里へ';$('mMap').hidden=!kuni&&!ysk;$('mMaki').hidden=!!run;$('mSeed').textContent=ysk?`${ysk.name}　${YKIND[ysk.kind]}　発見 ${ysk.found}/3　敵 ${enemies.filter(e=>!e.dead).length}　位置 ${P.pos.x.toFixed(0)},${P.pos.y.toFixed(0)},${P.pos.z.toFixed(0)}`:run&&run.kumo?`雲城の谷　敵 ${enemies.filter(e=>!e.dead).length}　位置 ${P.pos.x.toFixed(0)},${P.pos.y.toFixed(0)},${P.pos.z.toFixed(0)}`:kuni?`${kuni.def.name}　拠点 ${kuni.sites.filter(s=>s.done).length}/${kuni.sites.length}（平定 ${Math.min(3,kuni.sv.done.length)}/3）　敵 ${enemies.filter(e=>!e.dead).length}　位置 ${P.pos.x.toFixed(0)},${P.pos.y.toFixed(0)},${P.pos.z.toFixed(0)}　術符：${fudaNames()||'なし'}`:!run?`閃の里　小判 ${fmtK(save.koban)}　${carryText()}`:`種 ${run.seed}${run.daily?'（今日の任務）':''}　第${run.i+1}の地 ${theme().name}　生成${stageInfo.tries}回目・足場${stageInfo.n}個中${Math.round(stageInfo.frac*100)}%に到達可　術符：${fudaNames()||'なし'}　巻物：${save.maki.eq.map(id=>makiOf(id).name).join('、')||'なし'}`}
+ $('dGoku').textContent=gokuHas()?'極を外す':'全部の極を得る';$('dLine').textContent='施設の人を並べる：'+(save.lineUp!==false?'オン':'オフ');$('mAbort').hidden=!run;$('mAbort').textContent=CORE&&run&&run.mode==='field'?'里へ帰る（荷は置いていく。隠れ家からなら持ち帰れる）':run&&(run.mode==='field'||run.mode==='sora'||run.shiro||run.jo)?'里へ帰る（稼ぎは持ち帰る）':run&&run.mode==='yashiki'?'密命をあきらめて里へ':run&&run.mode==='raid'?'乱戦をやめる':'任務をやめて里へ';$('mMap').hidden=!kuni&&!ysk;$('mMaki').hidden=!!run;$('mSeed').textContent=ysk&&!ysk.jo?`${ysk.name}　${YKIND[ysk.kind]}　発見 ${ysk.found}/3　敵 ${enemies.filter(e=>!e.dead).length}　位置 ${P.pos.x.toFixed(0)},${P.pos.y.toFixed(0)},${P.pos.z.toFixed(0)}`:run&&run.jo?`雲城の城内　${ysk?ysk.info.FL[ysk.info.floorOf(P.pos.y+.5)]:''}　位置 ${ysk?[ysk.info.u.ux(P.pos.x),(P.pos.y-ysk.st.y0)/ysk.st.sc,ysk.info.u.uz(P.pos.z)].map(v=>v.toFixed(1)).join(','):''}（設計図の座標）`:run&&run.kumo?`雲城の谷　敵 ${enemies.filter(e=>!e.dead).length}　位置 ${P.pos.x.toFixed(0)},${P.pos.y.toFixed(0)},${P.pos.z.toFixed(0)}`:kuni?`${kuni.def.name}　拠点 ${kuni.sites.filter(s=>s.done).length}/${kuni.sites.length}（平定 ${Math.min(3,kuni.sv.done.length)}/3）　敵 ${enemies.filter(e=>!e.dead).length}　位置 ${P.pos.x.toFixed(0)},${P.pos.y.toFixed(0)},${P.pos.z.toFixed(0)}　術符：${fudaNames()||'なし'}`:!run?`閃の里　小判 ${fmtK(save.koban)}　${carryText()}`:`種 ${run.seed}${run.daily?'（今日の任務）':''}　第${run.i+1}の地 ${theme().name}　生成${stageInfo.tries}回目・足場${stageInfo.n}個中${Math.round(stageInfo.frac*100)}%に到達可　術符：${fudaNames()||'なし'}　巻物：${save.maki.eq.map(id=>makiOf(id).name).join('、')||'なし'}`}
 function closeMenu(){if(state!=='pause')return;$('menu').hidden=true;state='play';last=performance.now()}
 function titleTexts(){$('go').textContent='はじめる';$('demo').hidden=!DEMO;if(CORE)$('sub').textContent='投げて、飛んで、斬る。焼かれた里から霞野へ';
  document.querySelectorAll('#chars button,#mChars button').forEach(b=>{const L=CORE&&!save.core.chars.includes(b.dataset.k);b.textContent=L?'？？？':NinjaRig.DEFS[b.dataset.k].name;b.style.opacity=L?.45:''})}
@@ -1807,7 +1808,7 @@ const MICHI=['michi1','michi2','michi3','michi4','kasumi'],STAGE_D={michi1:'谷�
 function stageLock(k){const c=save.core;if(DEMO&&!DBG&&k!=='michi1'&&k!=='michi2')return'体験版はここまで。この先は作っているところ';if(k==='michi2'&&!SK('kabe'))return'壁の巻が要る（霞野の崖の祠）';if(k==='michi3'&&!(SK('mizu')&&c.chars.includes('koga')))return'水蜘蛛の巻と甲賀が要る（赤柵の谷）';if(k==='michi4'&&!(c.chars.includes('kuno')&&SK('ni')&&SK('tengu')))return'くノ一と、二の苦無・天狗の巻が要る（鬼灯の湖）';if(k==='kasumi'&&!c.chars.includes('kuno'))return'くノ一を助けてから（鬼灯の湖）';return null}
 const stageNext=()=>MICHI.find(k=>!stageLock(k)&&!(save.core.stage||{})[k])||'kasumi';
 const panelStages=navW('stages',function(){const c=save.core,cl=c.stage||{};
- openDlg('出陣','頭領「どこへ行く」',[{name:'雲城の谷',desc:'雲の上の谷を、クナイで飛んで城へ向かう。笠の忍びが守る',btn:'出陣',fn:()=>{closeDlg();goKumo()}},...MICHI.map((k,i)=>{const D=KuniMap.DEFS[k],lk=stageLock(k);return{name:`${['一','二','三','四','五'][i]}　${D.name}${cl[k]?'（抜けた）':''}`,desc:lk?`<span style="color:#b8321f">${lk}</span>`:STAGE_D[k],btn:lk?'封':'出陣',hot:!lk&&k===stageNext(),off:!!lk,fn:()=>{if(lk)return;closeDlg();goKuni(k)}}}),...(DEMO&&!DBG?[]:[{name:'無間城【試作】',desc:'吹き抜けを囲む城を上へ上へ。五階ごとに形の変わる区画、十階ごとに将。最高の階をキャラごとに記録',btn:'入る',fn:panelMugen},{name:'無間城・城の層【試作】',desc:'吹き抜けの無い城。一つの階ごとに場面が変わる。錠口・隠し戸・石落とし。四階ごとに将',btn:'入る',fn:panelMugen2},{name:'乱戦【試作】',desc:'人ではない敵の大群を空と地上で一気に倒す。一つ目・膨れ魚・空鱏・大玉・跳ね達磨・首長・砲亀（どれも大きい）、五波ごとに大目玉。移動の奥義はすべて使える',btn:'入る',fn:goRaid},{name:'乱戦・人【試作】',desc:'硬い人の敵の大群（足軽・侍・大盾・鉄砲・忍・凧忍）。ワープ一回では倒れぬ。五波ごとに上忍の頭。極を試す場',btn:'入る',fn:()=>goRaid(true)}]),{name:'',desc:'',fn:panelHonjin}])});
+ openDlg('出陣','頭領「どこへ行く」',[{name:'雲城の谷',desc:'雲の上の谷を、クナイで飛んで城へ向かう。城に着けば、三階の城主を討つ忍び込みが始まる',btn:'出陣',fn:()=>{closeDlg();goKumo()}},...MICHI.map((k,i)=>{const D=KuniMap.DEFS[k],lk=stageLock(k);return{name:`${['一','二','三','四','五'][i]}　${D.name}${cl[k]?'（抜けた）':''}`,desc:lk?`<span style="color:#b8321f">${lk}</span>`:STAGE_D[k],btn:lk?'封':'出陣',hot:!lk&&k===stageNext(),off:!!lk,fn:()=>{if(lk)return;closeDlg();goKuni(k)}}}),...(DEMO&&!DBG?[]:[{name:'無間城【試作】',desc:'吹き抜けを囲む城を上へ上へ。五階ごとに形の変わる区画、十階ごとに将。最高の階をキャラごとに記録',btn:'入る',fn:panelMugen},{name:'無間城・城の層【試作】',desc:'吹き抜けの無い城。一つの階ごとに場面が変わる。錠口・隠し戸・石落とし。四階ごとに将',btn:'入る',fn:panelMugen2},{name:'乱戦【試作】',desc:'人ではない敵の大群を空と地上で一気に倒す。一つ目・膨れ魚・空鱏・大玉・跳ね達磨・首長・砲亀（どれも大きい）、五波ごとに大目玉。移動の奥義はすべて使える',btn:'入る',fn:goRaid},{name:'乱戦・人【試作】',desc:'硬い人の敵の大群（足軽・侍・大盾・鉄砲・忍・凧忍）。ワープ一回では倒れぬ。五波ごとに上忍の頭。極を試す場',btn:'入る',fn:()=>goRaid(true)}]),{name:'',desc:'',fn:panelHonjin}])});
 const rtM={};
 function rtSetup(K){const R=K.info.rt;if(!R)return;if(!rtM.bam){rtM.bam=MSM(0x8fae4a,{roughness:.6});rtM.door=MSM(0x5a3a22,{roughness:.8})}const F={fences:[],pads:[],gates:[]};K.rtf=F;
  const wall=(x,z,ax,w,y0,h,t)=>{const hw=w/2,b=ax==='x'?{min:new V(x-hw,y0,z-t),max:new V(x+hw,y0+h,z+t),s:false}:{min:new V(x-t,y0,z-hw),max:new V(x+t,y0+h,z+hw),s:false};boxes.push(b);bGen++;return b};
@@ -2777,7 +2778,7 @@ function spawnFoe(type,x,y,z,o={}){const F=FOE[type],rig=F.kumo?Kumo.foe(type):F
  e.yaw0=o.yaw;g.position.copy(e.feet);g.rotation.y=e.yaw;enemies.push(e);return e}
 const eyeOf=e=>e.pos.clone().add(new V(0,.65,0));
 function foeGround(x,z,y){let g=TER?TH(x,z):ysk||sora?-60:0;for(const b of nearB(x,z,x,z))if(x>b.min.x&&x<b.max.x&&z>b.min.z&&z<b.max.z&&b.max.y<=y+.7&&b.max.y>g)g=b.max.y;return g}
-function foeBlk(x,z,y,wet){if(ysk&&ysk.mugen&&foeGround(x,z,y)<y-1.3)return true;if(sora&&foeGround(x,z,y)<y-1.3)return true;if(TER){const g=TH(x,z);if(g>y+.9)return true;if(!wet&&g<WY-1.2)return true;if(Math.abs(x)>KuniMap.PLAY||Math.abs(z)>KuniMap.PLAY)return true}
+function foeBlk(x,z,y,wet){if(ysk&&(ysk.mugen||ysk.jo)&&foeGround(x,z,y)<y-1.3)return true;if(sora&&foeGround(x,z,y)<y-1.3)return true;if(TER){const g=TH(x,z);if(g>y+.9)return true;if(!wet&&g<WY-1.2)return true;if(Math.abs(x)>KuniMap.PLAY||Math.abs(z)>KuniMap.PLAY)return true}
  for(const b of nearB(x-.5,z-.5,x+.5,z+.5))if(b.max.y>y+.7&&b.min.y<y+1.7&&x+.35>b.min.x&&x-.35<b.max.x&&z+.35>b.min.z&&z-.35<b.max.z)return true;return false}
 function foeMove(e,dx,dz){const f=e.feet,wet=TER&&TH(f.x,f.z)<WY-1.2,Y=(x,z)=>ysk?Math.max(f.y,foeGround(x,z,f.y)):f.y,kb=e.keepY!=null?(x,z)=>foeGround(x,z,f.y+.5)<e.keepY-.6:null,foeBlocked=kb?(x,z,y,w)=>kb(x,z)||foeBlk(x,z,y,w):foeBlk;if(!foeBlocked(f.x+dx,f.z+dz,Y(f.x+dx,f.z+dz),wet)){f.x+=dx;f.z+=dz;return true}if(dx&&!foeBlocked(f.x+dx,f.z,Y(f.x+dx,f.z),wet)){f.x+=dx;return false}if(dz&&!foeBlocked(f.x,f.z+dz,Y(f.x,f.z+dz),wet)){f.z+=dz;return false}return false}
 function nearFire(p){if(ysk){for(const l of ysk.lamps)if(!l.out&&Math.abs(l.v.x-p.x)<5.5&&Math.abs(l.v.z-p.z)<5.5&&Math.abs(l.v.y-p.y)<3)return true;return false}if(!kuni)return false;for(const f of kuni.info.fires)if(!f.out&&Math.abs(f[0]-p.x)<9&&Math.abs(f[2]-p.z)<9&&Math.abs(f[1]-p.y)<6)return true;return false}
@@ -3254,12 +3255,42 @@ function kumoTick(dt,rdt){const S=sora,I=S.info;S.t+=dt;updCorpses(dt);S.st.tick
  if(run.done||run.over){run.endT-=rdt;if(run.endT<=0){kumoEnd(run.over?'down':'win');return}}
  const G=new V(...I.goal),L=S.lord,near=P.pos.distanceTo(G)<4.2;
  if(L&&L.dead&&!S.open){S.open=true;P.hp=Math.min(P.hpMax,P.hp+4);sfx('warp');flash('fl',.5);banner('城門の頭を討った！　天守の扉へ')}
- if(near&&!run.done){if(S.open){run.done=true;run.endT=2.6;P.inv=9;run.koban+=300;sfx('warp');flash('fl',.6);banner('城へ着いた！')}else if(S.t>S.say){S.say=S.t+6;banner('扉は閉じている。城門の頭を討て')}}
+ if(near&&!run.done){if(S.open){S.open=2;run.koban+=300;sfx('warp');flash('fl',.6);goJonai();return}else if(S.t>S.say){S.say=S.t+6;banner('扉は閉じている。城門の頭を討て')}}
  talkSpot=null;$('bTalk').hidden=true;
  if(S.open||P.pos.z>-196||!L){if(!near)markAt(G.clone().add(new V(0,3,0)),'城');else $('exk').hidden=true}else markAt(L.pos.clone().add(new V(0,2,0)),'頭');
  $('wv').textContent=`雲城の谷　敵 ${S.foes.filter(e=>!e.dead).length}　小判${fmtK(run.koban)}`}
 function kumoEnd(how){const R=run,win=how==='win';R.ended=true;const k=Math.round(R.koban),hl=CORE&&R.haul.length?(how==='down'?`荷（${haulText(R.haul)}）を落とした`:`荷（${haulText(R.haul)}）を蔵に納めた`):'';if(CORE){if(how==='down')haulLose();else haulBank()}save.koban+=k;save.st.earned+=k;if(win){save.st.clears++;save.kumo=(save.kumo||0)+1}saveNow();const t=fmtT(playT),sc=score;leaveKuni();$('pick').hidden=true;enterHub();
- openDlg(win?'雲城の谷を越えた':how==='down'?'倒れた… 里に運ばれた':'里に帰ってきた','雲城の谷',[{name:win?'城へ着いた':'城は遠い',desc:`時間 ${t}　得点 ${sc.toLocaleString()}`},{name:`小判 +${fmtK(k)}`,desc:win?'城へ着いたほうび 300':''},...(hl?[{name:'荷',desc:hl}]:[])],'')}
+ openDlg(win?'雲城を落とした':how==='down'?'倒れた… 里に運ばれた':'里に帰ってきた',R.jo?'雲城の城内':'雲城の谷',[{name:win?(R.joFound?`城主を討った　見つかった ${R.joFound}`:'城主を討った　誰にも見つからず'):R.jo?'城主はまだ奥の間にいる':'城は遠い',desc:`時間 ${t}　得点 ${sc.toLocaleString()}`},{name:`小判 +${fmtK(k)}`,desc:win?`城へ着いた 300　城主 500${R.joFound?'':'　見つからず 300'}`:R.jo?'城へ着いた 300':''},...(hl?[{name:'荷',desc:hl}]:[])],'')}
+
+// ==== 雲城の城内（Ver 1.23〜）：谷の天守の扉から続く、3階の隠密。作者の設計図（tools/kumo/castle_geometry.json）どおりの間取り ====
+// 当たり・部屋・敵の道は jonai.js、見た目と焼き込んだ灯りは kumo.js の Kumo.jonai。屋敷の仕組み（ysk）を借りる：ysk.jo が印
+THEMES.jo={name:'雲城の城内',grass:0,gc:0x335522,exp:1.02,fog:0x1a1626,hi:0x1a1626,far:160,tint:[0xffffff,0xffffff,0xffffff],ground:0xffffff,light:'day'};
+function goJonai(){const go0=$('hud');tutSet(null);$('dlg').hidden=true;go0.hidden=true;state='load';$('loadT').textContent='雲城　城内';$('loadP').textContent='三階の奥の間にいる城主を討て。\n箱や屏風の陰に入れば見張りの目は届かない。「伏」で身を低くするとさらに見つかりにくい。気づかれずに近づけば一太刀で討てる。\n行灯は斬ると消える。吹き抜けは苦無で上の階へ飛べる。どこかに隠し扉がある。';$('load').hidden=false;
+ const back=e=>{$('load').hidden=true;leaveKuni();enterHub();banner('城内を開けなかった。もう一度、出陣から試してほしい');console.warn(e)};
+ Kumo.load().then(()=>Kumo.textures()).then(()=>Kumo.loadJo()).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{try{state='play';enterJonai()}catch(e){back(e);return}state='load';setTimeout(()=>{$('load').hidden=true;$('hud').hidden=false;state='play';P.facing=yaw;last=performance.now()},1500)},30)))).catch(back)}
+function enterJonai(){initAudio();try{ac&&ac.resume()}catch(e){}const cont=!!(run&&run.kumo&&!run.ended),prev=sora&&sora.prev||[charKey,charLook];leaveKuni();
+ if(!cont){run={mode:'yashiki',kumo:true,seed:1,star:1,mult:1,stages:['jo'],i:0,fuda:[],busy:[],fushi:false,hitStage:false,picks:0,kc:0,done:false,over:false,endT:0,koban:0,doll:false,copy:false,onsen:false,sites:0,t0:0,haul:[],mats:{},xp:0};save.st.runs++;SC={}}
+ run.mode='yashiki';run.jo=true;run.done=run.over=false;clearActors();applyTheme(THEMES.jo);scatterGrass(THEMES.sora,0);sky.visible=false;farM.visible=false;clearLevel();hasPool=false;TER=null;water.visible=false;artList.length=0;yFaces.length=0;
+ const st=Kumo.jonai(addDyn),info=Jonai.build(st.geo,st.sc,st.y0,st.lamps);for(const q of info.boxes){const b=q.b;boxes.push({min:new V(b[0],b[2],b[4]),max:new V(b[1],b[3],b[5]),s:false,m:HM.wood,rail:q.rail})}
+ const Y=ysk={jo:true,st,sun:st.sun,prev,key:null,def:null,info,lv:0,kind:'jo',shiro:false,mugen:null,mu:null,sv:null,found:0,alertOn:false,calm:0,t:0,fus:[],dons:[],lamps:[],coins:[],objDone:false,hasKey:false,target:null,seen:new Set(),name:'雲城の城内',ugT:0,ugHint:true,lord:null,ph2:false,hz:[],beams:[],fl:0};
+ for(const d of info.hid){const g=addDyn(new THREE.Group()),ps=[];g.position.set(...d.p);st.hid.forEach((m,i)=>{const s=i?1:-1,p=new THREE.Group();m.position.set(0,0,0);p.add(m);p.position.x=s*d.w/4;g.add(p);ps.push({p,s})});
+  const bx={min:new V(d.p[0]-d.w/2,d.p[1],d.p[2]-d.t/2),max:new V(d.p[0]+d.w/2,d.p[1]+d.h,d.p[2]+d.t/2),s:false,m:HM.wood};boxes.push(bx);Y.fus.push({...d,hid:true,m:'yitado',c:new V(...d.p),g,ps,box:bx,o:0,open:false,hold:0})}
+ bGen++;for(const l of info.lamps){const sp=addDyn(new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffb060,blending:add,depthWrite:false,transparent:true,opacity:.5})));sp.position.set(...l.p);sp.scale.setScalar(1.7);Y.lamps.push({...l,v:new V(...l.p),sp,out:false})}
+ setChar('iga',0);try{localStorage.setItem('senjin-char',prev[0]);localStorage.setItem('senjin-look',prev[1])}catch(_){}rig.dispose();rig=mkRig();pl.add(rig.root);scene.add(rig.chainGroup);if(!AW().includes(wi))setW(0);
+ {const sc0=score,pt=playT;resetPlayer();P.hp=10;chain=0;score=cont?sc0:0;playT=cont?pt:0}applyUpgrades();P.hp=P.hpMax;P.hide=null;P.peek=null;P.don=null;sky.visible=false;farM.visible=false;
+ P.pos.set(...info.spawn);lastSafe.copy(P.pos);yaw=info.spawnYaw;pitch=0;P.facing=yaw;camPos.copy(P.pos).add(new V(0,2,.5));camDist=1;
+ for(const g of info.guards){const e=spawnFoe(g.type,g.x,g.y,g.z,{yaw:g.yaw,post:g.post,path:g.path});e.pi=g.path?1:0}
+ {const l=info.lord,e=spawnFoe('kasaO',l[0],l[1],l[2],{yaw:l[3],post:true});e.F=Object.assign({},FOE.kasaO,{name:'雲城の城主'});e.hp=e.max=18;e.r=1.15;e.keepY=l[1];Y.lord=Y.target=e}
+ Y.exit=new V(...info.exit);state='play';$('ov').hidden=true;$('dlg').hidden=true;$('howto').hidden=true;$('ov').classList.remove('help');$('helpBtn').textContent='操作説明';$('hud').hidden=false;$('cmp').hidden=true;last=performance.now();$('scr').textContent='';
+ banner('雲城の城内に忍び込んだ');setTimeout(()=>{if(ysk===Y&&state==='play')say('「上」の印が上り階段。奥の間の城主を討て。見つかっても終わりではないが、見つからずに果たせばほうびが増える。')},2600)}
+function joTick(Y,dt,rdt,fl,here){Y.st.tick(rdt,P.pos,fl);sky.visible=false;farM.visible=false;const l=Y.lord,U=Y.info;
+ if(fl!==Y.fl){Y.fl=fl;for(const e of enemies)if(e.foe)e.g.visible=true}
+ for(const e of enemies)if(e.foe&&!e.dead)e.g.visible=Math.abs(U.floorOf(e.feet.y+.5)-fl)<2;for(const q of Y.lamps)q.sp.visible=!q.out&&Math.abs(U.floorOf(q.v.y)-fl)<2;
+ for(const d of Y.fus)if(d.hid&&d.open&&!d.known){d.known=true;run.koban+=50;sfx('warp');popText(d.c.clone().add(new V(0,2.2,0)),'隠し扉を見つけた　+50',0xffd24a,true)}
+ if(l&&l.dead&&!run.done&&!run.over){run.done=true;run.endT=3.6;P.inv=9;Y.objDone=false;run.joFound=Y.found;run.koban+=500+(Y.found?0:300);sfx('warp');flash('fl',.6);banner(Y.found?'城主を討ち取った！':'誰にも気づかれずに城主を討った！')}
+ let m=null;if(l&&!l.dead){if(U.floorOf(l.feet.y+.5)===fl)m=[l.pos.clone().add(new V(0,1.4,0)),'主'];else{const s=U.nav.stairs.find(q=>q.lo===fl);if(s)m=[new V(s.foot[0],s.foot[1]+1.4,s.foot[2]),'上']}}
+ if(m&&!P.peek)markAt(m[0],m[1]);else $('exk').hidden=true;
+ $('wv').textContent=`雲城 ${U.FL[fl]||''}・${here&&here.name||''}　見つかった ${Y.found}　小判${fmtK(run.koban)}`}
 // where in the keep are you? → floor index (0 = 穴蔵 … 4 = 四階) or -1 outside
 function soraFloor(p){if(sora.kumo)return -1;const K=sora.K,[lx,lz]=K.local(p.x,p.z);if(Math.abs(lx)>K.inside.hx||Math.abs(lz)>K.inside.hz)return -1;const y=p.y+.3;if(y<K.y-.5||y>K.y+24.6)return -1;
  let f=0;for(let i=0;i<K.floors.length;i++)if(y>=K.floors[i].y-.05)f=i;if(f===0&&(Math.abs(lx)>11||Math.abs(lz)>9))return -1;return f}
@@ -3392,7 +3423,7 @@ function enterYashiki(key,SH,MG,MO){initAudio();if(!AW().includes(wi))setW(0);tr
  if(SH){banner('天守に入った　五階の城主を討て');setTimeout(()=>{if(ysk===Y&&state==='play')say('天守は5階。各階の階段（「上」の印）を探して上へ。見つかっても失敗にはならないが、囲まれると危ない。隠れ場所・襖・どんでん返しは屋敷と同じ。')},2500);return}
  banner(`${Y.name}に忍び込んだ`);setTimeout(()=>{if(ysk===Y&&state==='play')say(`${YKIND[kind]}（目標の印は壁越しに見える）。敵に見つかると「発見」。3回で失敗。隠れ場所は近づくと「隠れる」が出る。`)},3000);
  if(run.copy)openPick(false,'術符の写し：最初の術符を1つ選ぶ')}
-function leaveYashiki(){if(!ysk&&!yLights.length)return;ysk=null;for(const L of yLights)scene.remove(L);yLights.length=0;farM.visible=true;P.hide=null;P.peek=null;P.don=null;$('peekV').hidden=true;$('bTalk2').hidden=true;document.body.classList.remove('hiding','peeking','donning');pl.visible=true}
+function leaveYashiki(){if(!ysk&&!yLights.length)return;const jo=ysk&&ysk.jo?ysk:null;ysk=null;if(jo)kumoOut(jo);for(const L of yLights)scene.remove(L);yLights.length=0;farM.visible=true;P.hide=null;P.peek=null;P.don=null;$('peekV').hidden=true;$('bTalk2').hidden=true;document.body.classList.remove('hiding','peeking','donning');pl.visible=true}
 // nav: the next point toward the goal through the rooms (doorways first, then across the next room)
 function yskNav(e,goal){const r=ysk.info.nav.step(e,e.feet.x,e.feet.y,e.feet.z,goal.x,goal.y,goal.z);return r?new V(r[0],r[1],r[2]):goal}
 // where you are: the room (or garden) under your feet; on top of a roof when far above its ceiling
@@ -3430,9 +3461,9 @@ function yskTalk(s){const Y=ysk;if(!Y)return;if(s.mu){mugenTalk(s);return}
  else if(s.kind==='unlock'){s.d.lock=false;s.d.hold=7;sfx('warp');banner('御錠口の錠を外した')}
  else if(s.kind==='cage'){if(!Y.hasKey){say('牢には錠が下りている。鍵はこの屋敷のどこか（「鍵」の印）');return}const c=Y.cage;c.open=true;c.box.min.y-=1000;c.box.max.y-=1000;c.dr.rotation.y=1.6;sfx('warp');
   say('捕らわれ人「かたじけない！ 先に裏から抜けます。お気をつけて」');setTimeout(()=>{if(ysk===Y){burst(c.p.clone().add(new V(0,1,0)),16,8);scene.remove(c.g)}},1400);Y.objDone=true;banner('救い出した！　勝手口（「出」の印）へ戻って脱出せよ')}}
-function yLampOut(l){l.out=true;l.sp.visible=false;burst(l.v,8,3);popText(l.v,'消',0xbfd0e0);sfx('swish');noiseAt(l.v,6)}
+function yLampOut(l){l.out=true;if(ysk&&ysk.jo)ysk.st.out(l.i);l.sp.visible=false;burst(l.v,8,3);popText(l.v,'消',0xbfd0e0);sfx('swish');noiseAt(l.v,6)}
 function yskTick(dt,rdt){const Y=ysk;if(!Y)return;Y.t+=dt;updCorpses(dt);
- if(run.done||run.over){run.endT-=rdt;if(run.endT<=0){if(Y.mugen)mugenEnd(run.over?'down':'home');else if(run.coreKeep)fieldEnd(run.over?'down':'win');else if(Y.shiro)skyEnd(run.over?'down':'win');else yskEnd(run.over?(Y.failed?'fail':'down'):'win');return}}
+ if(run.done||run.over){run.endT-=rdt;if(run.endT<=0){if(Y.jo)kumoEnd(run.over?'down':'win');else if(Y.mugen)mugenEnd(run.over?'down':'home');else if(run.coreKeep)fieldEnd(run.over?'down':'win');else if(Y.shiro)skyEnd(run.over?'down':'win');else yskEnd(run.over?(Y.failed?'fail':'down'):'win');return}}
  const pc=P.pos.clone().add(new V(0,.9,0)),here=yskWhere(P.pos),fl=Y.info.floorOf(P.pos.y+.5);if(here&&here.id)Y.seen.add(here.id);
  // 鶯張り: the corridor floors sing when you run on them (walk slowly and they keep quiet)
  if(P.onGround&&!P.hide&&!P.peek){Y.ugT-=dt;const sp=Math.hypot(P.vel.x,P.vel.z);const on=Y.info.uguisu.find(u=>P.pos.x>u.x0&&P.pos.x<u.x1&&P.pos.z>u.z0&&P.pos.z<u.z1&&Math.abs(P.pos.y-u.y)<.35);
@@ -3441,7 +3472,7 @@ function yskTick(dt,rdt){const Y=ysk;if(!Y)return;Y.t+=dt;updCorpses(dt);
  for(const d of Y.fus){let want=false,busy=false;const dy=P.pos.y-d.c.y;
   if(!P.hide&&!P.peek&&Math.abs(dy)<2.5){const across=d.ax==='x'?P.pos.x-d.c.x:P.pos.z-d.c.z,along=d.ax==='x'?P.pos.z-d.c.z:P.pos.x-d.c.x;
    if(Math.abs(along)<d.w/2+.2&&Math.abs(across)<.8)busy=d.open}
-  for(const e of enemies)if(!e.dead&&e.foe&&!e.F.air&&Math.abs(e.feet.y-d.c.y)<2&&Math.hypot(e.feet.x-d.c.x,e.feet.z-d.c.z)<2.4){want=true;busy=true}
+  if(!d.hid)for(const e of enemies)if(!e.dead&&e.foe&&!e.F.air&&Math.abs(e.feet.y-d.c.y)<2&&Math.hypot(e.feet.x-d.c.x,e.feet.z-d.c.z)<2.4){want=true;busy=true}
   if(want||busy)d.hold=Math.max(d.hold,want?2.2:.5);d.hold-=dt;
   if(d.hold>0&&!d.open){d.open=true;d.box.min.y-=1000;d.box.max.y-=1000;sfx('swish');if(Math.abs(dy)<2.5&&P.pos.distanceTo(d.c)<3)noiseAt(d.c,4.5)}
   else if(d.hold<=0&&d.open&&!busy){d.open=false;d.box.min.y+=1000;d.box.max.y+=1000}
@@ -3458,8 +3489,8 @@ function yskTick(dt,rdt){const Y=ysk;if(!Y)return;Y.t+=dt;updCorpses(dt);
  else if(P.peek){if(stickDir().lengthSq()>.1||enemies.some(e=>!e.dead&&e.foe&&e.aware&&e.pos.distanceTo(P.pos)<7))yskEndPeek()}
  // found: a guard that knows where you are. Three times and the house is roused (failure).
  if(!Y.shiro&&!Y.mugen){const any=enemies.some(e=>!e.dead&&e.foe&&e.aware);if(any){Y.calm=0;if(!Y.alertOn&&!run.done&&!run.over){Y.alertOn=true;Y.found++;sfx('boom');
-   if(Y.found>=3){Y.failed=true;run.over=true;run.endT=3.2;banner('密命失敗…屋敷中が騒ぎになった');popText(P.pos.clone().add(new V(0,1.6,0)),'密命失敗',0xff4a2a,true);for(const e of enemies)if(!e.dead&&e.foe){e.aware=true;e.sus=1}}
-   else banner(`見つかった！（${Y.found}/3）　隠れるか、物陰へ逃げろ`)}}
+   if(!Y.jo&&Y.found>=3){Y.failed=true;run.over=true;run.endT=3.2;banner('密命失敗…屋敷中が騒ぎになった');popText(P.pos.clone().add(new V(0,1.6,0)),'密命失敗',0xff4a2a,true);for(const e of enemies)if(!e.dead&&e.foe){e.aware=true;e.sus=1}}
+   else banner(Y.jo?'見つかった！　物陰へ逃げ込め':`見つかった！（${Y.found}/3）　隠れるか、物陰へ逃げろ`)}}
   else{Y.calm+=dt;if(Y.alertOn&&Y.calm>2.5){Y.alertOn=false;banner('追っ手をまいた')}}}
  // objectives
  if(Y.kind==='mitsu'&&Y.scroll&&!Y.objDone){Y.scroll.g.rotation.y+=dt*1.5;if(pc.distanceTo(Y.scroll.p)<2.2&&!P.hide){scene.remove(Y.scroll.g);Y.objDone=true;sfx('warp');ringFX(Y.scroll.p,4,0xffd24a);banner('密書を手に入れた！　勝手口（「出」の印）へ戻って脱出せよ')}}
@@ -3477,12 +3508,13 @@ function yskTick(dt,rdt){const Y=ysk;if(!Y)return;Y.t+=dt;updCorpses(dt);
  {let best=null,bd=1e9;const cand=(d,s)=>{if(d<bd){bd=d;best=s}};
   if(P.hide)best={ysk:1,kind:'unhide',label:'出る'};else if(P.peek)best={ysk:1,kind:'unpeek',label:'戻る',alt:P.peek.hatch&&muDropT(P.peek.hatch)};
   else if(P.onGround){for(const h of Y.info.hides){if(Math.abs(P.pos.y-h.out[1])>1.2)continue;const d=Math.min(Math.hypot(P.pos.x-h.out[0],P.pos.z-h.out[2]),Math.hypot(P.pos.x-h.p[0],P.pos.z-h.p[2])+.4);if(d<1.7&&yReach(h.out[0],h.out[2]))cand(d,{ysk:1,kind:'hide',h,label:`隠れる（${h.name}）`})}
-   for(const d of Y.fus){if(Math.abs(P.pos.y-d.c.y)>1.5)continue;const across=d.ax==='x'?P.pos.x-d.c.x:P.pos.z-d.c.z,along=d.ax==='x'?P.pos.z-d.c.z:P.pos.x-d.c.x,nm=DOORN[d.m]||'襖';
+   for(const d of Y.fus){if(Math.abs(P.pos.y-d.c.y)>1.5)continue;const across=d.ax==='x'?P.pos.x-d.c.x:P.pos.z-d.c.z,along=d.ax==='x'?P.pos.z-d.c.z:P.pos.x-d.c.x,nm=d.hid?'隠し扉':DOORN[d.m]||'襖';
     if(Math.abs(along)<d.w/2+.15&&Math.abs(across)<1.9&&(!d.open||Math.abs(across)>.85)){if(d.open){if(!enemies.some(e=>!e.dead&&e.foe&&Math.hypot(e.feet.x-d.c.x,e.feet.z-d.c.z)<2.4))cand(Math.abs(across)+.4,{ysk:1,kind:'fclose',d,label:`${nm}を閉める`})}else if(d.lock)cand(Math.abs(across)+.2,Y.mu&&Y.mu.key?{ysk:1,kind:'unlock',d,label:'鍵で御錠口を開ける'}:{ysk:1,kind:'locked',d,label:'御錠口（錠が下りている）'});else cand(Math.abs(across)+.2,{ysk:1,kind:'fopen',d,label:`${nm}を開ける`,alt:d.m==='yitado'?null:{ysk:1,kind:'peek',d,label:'隙間から覗く'}})}}
    if(Y.cage&&!Y.cage.open&&P.pos.distanceTo(Y.cage.door)<2.2)cand(0,{ysk:1,kind:'cage',label:Y.hasKey?'牢を開ける':'牢（錠が下りている）'});if(Y.mugen)mugenCand(Y,cand)}
   talkSpot=best;const tb=$('bTalk');tb.hidden=!best;if(best&&tb.textContent!==best.label)tb.textContent=best.label;
   Y.alt=P.hide?null:best&&best.alt||null;const t2=$('bTalk2');t2.hidden=!Y.alt;if(Y.alt&&t2.textContent!==Y.alt.label)t2.textContent=Y.alt.label}
  // the mark: the objective, then the way out
+ if(Y.jo){joTick(Y,dt,rdt,fl,here);return}
  if(Y.mugen){mugenHud(Y,fl,here);return}
  if(Y.shiro){const l=Y.lord;let m=null;if(l&&!l.dead){if(Y.info.floorOf(l.feet.y+.5)===fl)m=[l.pos.clone().add(new V(0,.8,0)),'主'];else{const st=Y.info.nav.stairs.find(t=>Y.info.floorOf(t.foot[1]+.5)===fl);if(st)m=[new V(st.foot[0],st.foot[1]+1,st.foot[2]),'上']}}
   if(m&&!P.peek)markAt(m[0],m[1]);else $('exk').hidden=true;
@@ -3876,21 +3908,22 @@ const panelMugen2=navW('mugen2',function(){const S=muSave('mugen2'),b=S.best[cha
  openDlg('無間城・城の層【試作】','頭領「奥ほど守りが堅い」',[
   {name:`${NinjaRig.DEFS[charKey].name}の最高　${b?b+'階':'まだ無い'}`,desc:'一つの階が一つの城。外を巡る武者走り、表・中奥・奥の部屋、錠の下りた御錠口、隠し戸とどんでん返し、石落とし、偽の襖。階の目標（標的か封じ札三枚）で上り階段の結界が解ける。四階で一区画、四階ごとに将と焚き火'},
   ...starts.map(ku=>({name:`${4*ku+1}階から`,desc:ku?`討った将の先から（${4*ku}階まで抜けた）`:'はじめから',btn:'入る',hot:ku===starts[starts.length-1],fn:()=>{closeDlg();goMugen2(ku,1)}})),{name:'',desc:'',fn:panelStages}])});
-function panelYMap(){const Y=ysk;if(!Y)return;const I=Y.info,b=I.bounds,here=yskWhere(P.pos),cur=Y.mu&&Y.mu.sh?1:here?here.lv:1,S=4.6,W=(b.x1-b.x0)*S+10,Hh=(b.z1-b.z0)*S+10,s2=1.15,w2=(b.x1-b.x0)*s2,h2=(b.z1-b.z0)*s2;
+function panelYMap(){const Y=ysk;if(!Y)return;const I=Y.info,b=I.bounds,here=yskWhere(P.pos),cur=Y.mu&&Y.mu.sh?1:here?here.lv:1,S=4.6,W=(b.x1-b.x0)*S+10,Hh=(b.z1-b.z0)*S+10,s2=Y.jo?2.2:1.15,w2=(b.x1-b.x0)*s2,h2=(b.z1-b.z0)*s2;
  const c=document.createElement('canvas'),CW=W+(I.floors.length>1?w2+16:0);c.width=CW*2;c.height=Math.max(Hh,(h2+16)*(I.floors.length-1))*2;const g=c.getContext('2d');g.scale(2,2);g.fillStyle='#efe4c8';g.fillRect(0,0,CW,Math.max(Hh,(h2+16)*(I.floors.length-1)));
  const col=r=>/牢|穴蔵/.test(r.name)?'#7a7a80':/隠し/.test(r.name)?'#8a5ac0':/廊下|入側|縁側/.test(r.name)?'#c8a878':/土間/.test(r.name)?'#9a8a78':/蔵|納戸|厨子/.test(r.name)?'#a8987a':/上段|御座敷|書院/.test(r.name)?'#e0c060':'#d0c890';
  // one floor of the house: rooms you have been in are drawn with their names; the rest is only an outline
  const plan=(lv,ox,oy,sc,big)=>{const X=x=>ox+(x-b.x0)*sc,Z=z=>oy+(z-b.z0)*sc;g.strokeStyle='#8a7a5a';g.lineWidth=1;g.strokeRect(X(b.x0)+.5,Z(b.z0)+.5,(b.x1-b.x0)*sc,(b.z1-b.z0)*sc);
   if(lv===1)for(const z of I.zones){g.fillStyle='rgba(90,120,70,.10)';g.fillRect(X(z.x0),Z(z.z0),(z.x1-z.x0)*sc,(z.z1-z.z0)*sc)}
-  for(const r of I.rooms){if(r.lv!==lv||Y.mugen&&/隠し/.test(r.name)&&!Y.seen.has(r.id))continue;const x=X(r.x0),y=Z(r.z0),w=(r.x1-r.x0)*sc,h=(r.z1-r.z0)*sc;g.strokeStyle='rgba(70,50,30,.35)';g.strokeRect(x+.5,y+.5,w-1,h-1);
+  for(const r of I.rooms){if(r.lv!==lv||(Y.mugen||Y.jo)&&/隠し/.test(r.name)&&!Y.seen.has(r.id))continue;const x=X(r.x0),y=Z(r.z0),w=(r.x1-r.x0)*sc,h=(r.z1-r.z0)*sc;g.strokeStyle='rgba(70,50,30,.35)';g.strokeRect(x+.5,y+.5,w-1,h-1);
    if(!Y.seen.has(r.id))continue;g.fillStyle=col(r);g.fillRect(x+1,y+1,w-2,h-2);if(big&&w>24&&h>10){g.fillStyle='#3a2a18';g.font=`bold ${Math.min(12,Math.max(8,w/r.name.length*.9))}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(r.name,x+w/2,y+h/2)}}
   for(const s of I.stairsMap)if(s.lv===lv||s.lv===lv-1){g.strokeStyle='#5a4028';for(let k=0;k<5;k++){const t=k/4;if(s.x1-s.x0>s.z1-s.z0){const x=X(s.x0+(s.x1-s.x0)*t);g.beginPath();g.moveTo(x,Z(s.z0));g.lineTo(x,Z(s.z1));g.stroke()}else{const z=Z(s.z0+(s.z1-s.z0)*t);g.beginPath();g.moveTo(X(s.x0),z);g.lineTo(X(s.x1),z);g.stroke()}}}
   const dot=(p,cl,r)=>{g.fillStyle=cl;g.beginPath();g.arc(X(p.x),Z(p.z),r,0,7);g.fill()};
   if(lv===1&&!Y.mugen)dot(Y.exit,'#3a7ad8',big?5:2.5);if(Y.mu){const M=Y.mugen;if(Y.objDone&&lv===(Y.mu.sh?1:4))dot(new V(M.gate.foot[0],0,M.gate.foot[2]),'#9a5aff',big?5:3);if(!Y.objDone){if(M.kind==='ansatsu'&&Y.target&&!Y.target.dead&&I.floorOf(Y.target.feet.y+.5)===lv)dot(Y.target.pos,'#d0a000',big?5:3);for(const q of Y.mu.seals)if(!q.got&&I.floorOf(q.p.y-.4)===lv)dot(q.p,'#d0a000',big?4:2.5)}}if(cur===lv)dot(P.pos,'#ff3a1a',big?5:3);
+  if(Y.jo&&Y.lord&&!Y.lord.dead&&lv===3)dot(Y.lord.pos,'#d0a000',big?5:3);
   const ob=!Y.objDone?(Y.kind==='mitsu'&&Y.scroll?Y.scroll.p:Y.kind==='ansatsu'&&Y.target?Y.target.pos:Y.kind==='kyushutsu'?(Y.hasKey?Y.cage.p:Y.keyO.p):null):null;if(ob&&I.floorOf(ob.y+.3)===lv)dot(ob,'#d0a000',big?5:3);
-  g.fillStyle='#4a3a28';g.font=`bold ${big?14:10}px sans-serif`;g.textAlign='left';g.textBaseline='top';g.fillText(I.FL[lv],ox+4,oy+3)};
+  g.fillStyle='#4a3a28';g.font=`bold ${big?14:10}px sans-serif`;g.textAlign='left';g.textBaseline='top';if(Y.jo&&big)g.font='bold 11px sans-serif';g.fillText(I.FL[lv],ox+4,oy+3)};
  plan(cur,5,5,S,true);let k=0;for(const lv of I.floors){if(lv===cur)continue;plan(lv,W+10,8+k*(h2+16),s2,false);k++}
- openDlg(`${Y.name}の見取り図`,Y.mu&&Y.mu.sh?'通った部屋だけ色と名前がつく。赤＝自分　金＝目標　紫の点＝上り階段　紫＝隠し部屋（見つけたものだけ）':Y.mugen?'いる階を大きく描く。通った部屋だけ色と名前がつく。赤＝自分　金＝目標　紫の点＝五階への門　紫＝隠し部屋（見つけたものだけ）。真ん中の空きは吹き抜け':`いる階を大きく描く。通った部屋だけ色と名前がつく。赤＝自分　金＝目標　青＝勝手口（出口）　紫＝隠し部屋`,[],'');c.style.cssText='width:100%;max-width:760px;border-radius:8px;border:1.5px solid #c9b58a';$('dlgB').prepend(c)}
+ openDlg(`${Y.name}の見取り図`,Y.mu&&Y.mu.sh?'通った部屋だけ色と名前がつく。赤＝自分　金＝目標　紫の点＝上り階段　紫＝隠し部屋（見つけたものだけ）':Y.mugen?'いる階を大きく描く。通った部屋だけ色と名前がつく。赤＝自分　金＝目標　紫の点＝五階への門　紫＝隠し部屋（見つけたものだけ）。真ん中の空きは吹き抜け':Y.jo?'通った部屋だけ色と名前がつく。赤＝自分　金＝城主　青＝入口　線＝階段　紫＝隠し部屋（見つけたら出る）':`いる階を大きく描く。通った部屋だけ色と名前がつく。赤＝自分　金＝目標　青＝勝手口（出口）　紫＝隠し部屋`,[],'');c.style.cssText='width:100%;max-width:'+(Y.jo?'min(760px,96vh)':'760px')+';border-radius:8px;border:1.5px solid #c9b58a';$('dlgB').prepend(c)}
 // compass across the top: directions, bases (red = still held, gold = fallen), the castle
 function updCompass(){const box=$('cmp');if(!kuni){box.hidden=true;return}const W=box.clientWidth||300;const yw=yaw,its=[];
  // items: [angle, text, class, priority(lower first), distance]; overlapping labels give way to closer/more important ones
@@ -3972,6 +4005,7 @@ function update(dt,rdt){if(P.hide||P.peek||P.don){playT+=rdt;P.inv-=dt;chainT-=d
  // walking down a slope: stay on the ground instead of hopping off it
  if(TER&&was&&!P.onGround&&P.vel.y<=.5&&!P.slam&&P.water==='none'&&!(hook&&hook.state==='pull')&&!(P.dsh>0)&&P.lunge<=0&&!P.cling&&!carrying()){const g=TH(P.pos.x,P.pos.z),dy=P.pos.y-g;
   if(dy>0&&dy<.8){const y0=P.pos.y;P.pos.y=g;if(nearB(P.pos.x-1,P.pos.z-1,P.pos.x+1,P.pos.z+1).some(b=>ovl(b,P.pos)))P.pos.y=y0;else{P.onGround=true;P.vel.y=0}}}
+ if(ysk&&ysk.jo&&was&&!P.onGround&&P.vel.y<=.5&&!P.slam&&!(hook&&hook.state==='pull')&&P.lunge<=0&&!P.cling&&!carrying()){const y0=P.pos.y;if(moveAxis('y',-.42)){P.onGround=true;P.vel.y=0}else P.pos.y=y0}   // 城の階段（段の高さ0.31m）を下りるとき、跳ねずに段を踏む
  if(wn&&SK('kabe')&&!windAt(P.pos)&&!P.onGround&&!P.cling&&!carrying()&&clingCd<=0&&P.water!=='swim'&&P.lunge<=0&&!P.slam&&P.hang<=0&&!(hook&&hook.state==='pull')&&P.vel.y<7){P.cling={n:wn,t:0};P.air=0;P.vel.set(0,0,0);P.glide=false;burst(P.pos.clone().add(new V(0,1,0)).addScaledVector(wn,-.3),5,4);sfx('throw')}
  {let st='none';const hs=Math.hypot(P.vel.x,P.vel.z),ft=P.pos.y;
   if(inPool(P.pos)&&!P.cling&&!carrying()){
@@ -4034,6 +4068,7 @@ let fpsOn=DBG||!DEMO,fpsT=0;$('fps').hidden=!fpsOn;$('dFps').setAttribute('aria-
 $('dHeal').addEventListener('click',()=>{P.hp=P.hpMax});
 $('dWave').addEventListener('click',()=>{for(const e of enemies)if(!e.dead&&(!kuni||e.pos.distanceTo(P.pos)<90))kill(e)});
 $('dSkip').addEventListener('click',()=>{if(!run||kuni)return;$('menu').hidden=true;state='play';last=performance.now();stageClear()});
+$('dJo').addEventListener('click',()=>{$('menu').hidden=true;if(run&&run.kumo)run.ended=true;goJonai()});$('dJoW').addEventListener('click',()=>{const v=Kumo.U.wb.value=Kumo.U.wb.value?0:1;$('dJoW').setAttribute('aria-pressed',String(!!v))});
 $('mAbort').addEventListener('click',()=>{if(!run)return;$('menu').hidden=true;state='play';if(run.mode==='raid')raidEnd(true);else if(run.kumo)kumoEnd('home');else if(run.mugen)mugenEnd('quit');else if(run.coreKeep)fieldEnd('quit');else if(run.mode==='field')fieldEnd(CORE?'quit':'home');else if(run.mode==='sora'||run.shiro)skyEnd('home');else if(run.mode==='yashiki')yskEnd('quit');else runEnd(false)});
 $('dMode').textContent=CORE?'旧い遊び（前の国々）へ切り替え':'メイン（焼けた里）へ切り替え';
 $('dMode').addEventListener('click',()=>{try{localStorage.setItem('senjin-mode',CORE?'old':'core')}catch(_){}location.reload()});
@@ -4063,7 +4098,7 @@ function frame(now){requestAnimationFrame(frame);if(eco&&now-ecoLast<30)return;e
  if(portrait.matches||state==='pause'||state==='choose'||state==='shop'){}else if(state==='play')update(dt,rdt);else preview(rdt);
  if(state==='play')updateCamera(rdt);updAim();updFx(dt);if(TER){const cx=camera.position.x,cz=camera.position.z,L=fogFar+10;for(const m of levelObjs){const c=m.userData.cc;if(c)m.visible=Math.hypot(c[0]-cx,c[1]-cz)<L+c[2]}}updWeather(rdt);waterTex.offset.x+=rdt*.015;waterTex.offset.y+=rdt*.008;
  {const cu=inPool(camera.position)&&camera.position.y<WY;if(cu!==uwOn){uwOn=cu;scene.fog.color.setHex(cu?0x1d5670:FOG);scene.fog.near=cu?1:45;scene.fog.far=cu?38:fogFar;sky.visible=!cu;farM.visible=!cu&&!TER;$('uw').style.opacity=cu?1:0}}sky.position.copy(camera.position);farM.position.set(camera.position.x,0,camera.position.z);sky.material.uniforms.t.value+=rdt;
- if(sora&&sora.kumo)sun.position.copy(P.pos).addScaledVector(sora.sun,82);else sun.position.copy(P.pos).add(new V(35,70,22));sun.target.position.copy(P.pos);sun.target.updateMatrixWorld();
+ if(KUM())sun.position.copy(P.pos).addScaledVector((sora||ysk).sun,82);else sun.position.copy(P.pos).add(new V(35,70,22));sun.target.position.copy(P.pos);sun.target.updateMatrixWorld();
  if(state==='play'){const dq=Gfx.perf(rdt);if(dq){gfxUI();banner(`動きが重いので画質を「${dq==='mid'?'中':'低'}」にしました（メニューで変更可）`)}}if(fpsOn&&(fpsT-=rdt)<=0){fpsT=.5;$('fps').textContent=`${Gfx.fps.toFixed(0)}fps（最低${Gfx.fpsMin.toFixed(0)}） 画質:${Gfx.q} ${Gfx.calls}描画`}
  renderer.shadowMap.needsUpdate=eco||(shN++&1)===0;Gfx.render(renderer,scene,camera);if(state==='play')updMarkers();updPops(rdt)}
 requestAnimationFrame(frame);

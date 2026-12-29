@@ -50,6 +50,7 @@ md だけの変更は 1〜4 不要。
 `window.__P`＝プレイヤー、`window.__cam([yaw,pitch])`＝視点、`window.__G`＝中身（試験用コピーにだけ付く）。`__G.ev('式')` でメインスクリプトの中の何でも読める・呼べる（例 `__G.ev("setChar('taka')")`）。主なもの：
 `enterHub()`、`startRun(任務)`、`talk()`、`hurt()`、`save`、`hub`、`talkSpot`、`renderer`、`stageClear()`、`openPick()`、`kill(e)`、`runEnd(win)`、`run`、`stageInfo`、`enemies`、`SC`（術符のLv）、`sealGet()`、`makeCarrier(e,id)`、`panelMaki()`、`panelShop()`、`damage`、`stunE`、`sealO`、`sealEv`、
 国：`enterKuni(key)`、`kuni`、`step(n,dt)`（更新だけをn回）、`spawnFoe`、`spawnLord`、`siteDone`、`objDone`、`panelMap`、`panelBoard`、`fieldEnd`、`TH`、
+雲城の城内：`goJonai()`（読み込みから）、`ysk.info.u.X(設計図のx)`。
 天梯：`enterSora(種)`、`sora`（`.K`＝天守の外の情報、`.door`＝門）、`enterYashiki(null,true)`＝天守の中（`ysk.lord`＝城主）、`skyEnd(how)`、`pl`・`rig`（撮影でプレイヤーを隠すとき）。
 無間城：`enterYashiki(null,false,区画)`、`goMugen(区画)`、`ysk.mu`（区画の状態）・`ysk.mugen`（生成の情報）、`mugenObj()`、`mugenNext()`、`mugenEnd(how)`、`mugenFire()`、`panelMugen()`。
 屋敷：`enterYashiki(key)`、`ysk`、`yskHide(h)`、`yskUnhide()`、`yskPeekDoor(d)`、`yskTalk`、`yskEnd`、`panelYMap`、`yskDon`、`wallNear`、`kakureOn`、`toggleProne`、`cast`、`fbox`、`yFaces`、`Pk`（＝P.kakure）。
@@ -74,7 +75,9 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `foes.js` … 人型の敵（足軽・侍・役人・弓兵・見張り・鐘番（光る鐘と撞木）・大盾（大きな木の盾）・焙烙担ぎ（背中の壺）・鉄砲足軽（火縄銃）・伝令（母衣）・煙使い（腰の壺）・鎖網使い（回す鎖網）・犬使い（引き綱）・火矢櫓の弓兵（矢筒）・敵の忍・上忍）、猟犬（`dog()`、四つ足）、空の敵（凧忍・式神・鬼火）、城主（6種）・侍大将の赤熊（`akakuma`）・鈴蘭（`suzuran`）・城主の鬼灯玄蕃（`genba`）。部位ごとに頂点色で1メッシュ。`Foes.build(type)`。
 - `chars.js` … 4キャラの関節つき3Dモデルと手続き的アニメーション。`window.NinjaRig.build(key, look)` → `rig.update(dt, state)` / `rig.play(action)`。
 - `kumo.js` … 「雲城の谷」（作者の絵のイメージのステージ）。`Kumo.load()`→`textures()`→`stage(add)`、主人公 `Kumo.hero()`（NinjaRig と同じ使い方）、敵 `Kumo.foe('kasa'|'kasaY'|'kasaO')`、専用シェーダー（画面の色をそのまま出す）、紫の軌跡 `streak`。index.html 側は `goKumo`・`enterKumo`・`kumoTick`・`kumoEnd`（天梯の仕組みを借り、`sora.kumo`・`run.kumo` が印）。
+  城内（`Kumo.jonai`、`Kumo.loadJo`）の見た目もここ。
   形・色・当たり・敵の場所は `tools/kumo/` で作る：`chibi.py`（体 → art/kumo-chars.bin）、`tex.py`（筆あと・葉・雲・空の絵）→ `stage.py`（谷 → art/kumo-stage.bin、約30秒）。要るもの：numpy scipy scikit-image fast-simplification shapely mapbox_earcut opencv と gcc。体だけ見るのは `view.py`。
+- `jonai.js` … 雲城の城内（3階の隠密、Ver 1.23〜）の当たり・部屋・見張り・敵の道。元は作者の設計図 `tools/kumo/castle_geometry.json`（**形はこの座標だけを元にする**。全体を同じ1.55倍）→ `tools/kumo/jonai.py` → `art/kumo-jonai.bin`。index.html 側は `goJonai`・`enterJonai`・`joTick`（屋敷の仕組みを借り、`ysk.jo`・`run.jo` が印）。
 - `gfx.js` … 見た目の仕上げ（`three.min.js` の直後に読む）。`Gfx.toonize(mat)`（キャラ・敵の2段の陰影＋縁の光、`SENJIN_TOON`）、`Gfx.outline(root)`（輪郭線＝裏返しの殻）、`Gfx.render`（後処理：ブルーム・色調整・周辺減光、MSAA）、画質 `Gfx.q`／`Gfx.setQ`（`senjin-gfx`）、`Gfx.perf`（自動で画質を下げる）。
   **今は全部止めている**（`PLAIN = true`、作者の指示 Ver 1.00）。戻すと背景の陰影も `lights_physical_pars_fragment` の差し替えで全体に効く。計画は docs/plan-graphics.md。
 - `art/` … 手続き的モデリング（画像なし・頂点色）。`kit.js`＝道具（`ArtKit`：rbox・lathe・tube・blob・roof（寄棟 `hip`）・`builder`）、`nature.js`＝木・岩・植え込み（`ArtNature`）、`arch.js`＝建物・小物（`ArtArch`：`house`・`hipRoof`・`gate`・`torii`・`stall`・`bridge` など）、`ninja.js`＝キャラの服と村人・鷹（`ArtNinja`、鷹は `hawk({fold})`・羽ばたき `hawkFlap`）。方針は docs/art-direction.md。
@@ -104,9 +107,9 @@ spec.md の中の、守る決まり：
 - 屋敷は本当の迷路にしない（部屋どうしをよくつなぎ、同じ形の部屋を並べない）。天梯の島の並びは決まった1つ。無間城は毎回ちがう並び・天井裏なし。乱戦の敵は虫・小さい敵なし、空の敵を半分以上。
 - キャラの顔：目の光は両目とも同じ側、キラキラ目にしない、口布の上端に線や部品を付けない、男性はつり目にせず太い眉で鋭さを出す。新しいキャラデザは案を見せて選んでもらってから 3D（chars.js）に入れる。
 
-## 体験版（Ver 1.21〜）
+## 体験版（Ver 1.21〜、今は切ってある）
 
-- `index.html` の `DEMO=true`。体験版では一 霞野・二 赤柵の谷だけ、デバッグ・fps・旧い遊び・無間城・乱戦は隠れる。**作者のデバッグはタイトル右下の版の表示を5回たたく**（`senjin-dbg`、もう一度5回で閉じる）。試験用の `__G` はいつも使える。仕様は docs/spec.md の「体験版」。
+- Ver 1.23 から `index.html` の `DEMO=false`（作者の指示でデバッグモード）。`true` に戻すと体験版：一 霞野・二 赤柵の谷だけ、デバッグ・fps・旧い遊び・無間城・乱戦は隠れ、タイトル右下の版の表示を5回たたくとデバッグが開く（`senjin-dbg`）。仕様は docs/spec.md の「体験版」。
 
 ## はまりどころ（守ること）
 

@@ -17,7 +17,7 @@
   // ---- 光：どの材質もこの値を共有する
   const U = {
     sun: { value: new V(.55, .62, .38).normalize() }, sunC: { value: C(0xfff0d8) }, shC: { value: C(0x8f86d6) },
-    fogA: { value: C(0xa9c4f0) }, fogB: { value: C(0xc9d6fb) }, fogN: { value: 60 }, fogF: { value: 420 }, t: { value: 0 }, pp: { value: new V() }
+    fogA: { value: C(0xa9c4f0) }, fogB: { value: C(0xc9d6fb) }, fogN: { value: 60 }, fogF: { value: 420 }, t: { value: 0 }, pp: { value: new V() }, ct: { value: C(0xffffff) }, wb: { value: 0 }
   };
   const FOG = `uniform vec3 fogA; uniform vec3 fogB; uniform float fogN; uniform float fogF;
     vec3 haze(vec3 c, vec3 wp, float d){ float f = 1. - exp(-pow(max(0., d - fogN) / fogF, 1.15) * 1.7); float lo = smoothstep(34., -6., wp.y) * smoothstep(18., 90., d) * .55; f = clamp(f + lo * (1. - f), 0., .94); return mix(c, mix(fogB, fogA, clamp(wp.y / 90., 0., 1.)), f); }`;
@@ -39,7 +39,7 @@
       #endif
       gl_Position = projectionMatrix * mv;
     }`.replace('attribute vec4 col;', 'attribute vec4 col; attribute float metal;');
-  const FSC = `uniform vec3 sun; uniform vec3 emissive; uniform float lit; varying vec4 vC; varying vec3 vN; varying vec3 vW; varying float vM; ${FOG}
+  const FSC = `uniform vec3 sun; uniform vec3 ct; uniform vec3 emissive; uniform float lit; varying vec4 vC; varying vec3 vN; varying vec3 vW; varying float vM; ${FOG}
     void main(){
       #ifdef HULL
         vec3 h = vC.rgb * .16 + vec3(.035, .025, .075); gl_FragColor = vec4(haze(h + emissive * .5, vW, distance(vW, cameraPosition)), 1.); return;
@@ -53,11 +53,11 @@
       float fr = 1. - max(0., dot(N, E)); float rim = smoothstep(.62, .80, fr) * smoothstep(-.35, .55, N.y + nl * .6) * smoothstep(.3, .8, ao);
       col += (c * .55 + vec3(.20, .17, .34)) * rim * .62;
       if (vM > .5) { vec3 hv = normalize(sun + E); float s = pow(max(0., dot(N, hv)), 18.); col += vec3(1., .95, .85) * smoothstep(.25, .55, s) * .55; col += c * smoothstep(.2, .9, N.y) * .25; }
-      gl_FragColor = vec4(haze(col, vW, distance(vW, cameraPosition)) + emissive * vec3(.9, .8, .8), 1.);
+      gl_FragColor = vec4(haze(col * ct, vW, distance(vW, cameraPosition)) + emissive * vec3(.9, .8, .8), 1.);
     }`;
   function charMat(skin, hull, w = .0030) {
     const m = new T.ShaderMaterial({ vertexShader: VSC, fragmentShader: FSC, defines: hull ? { HULL: '' } : {}, skinning: skin, side: hull ? T.BackSide : T.FrontSide,
-      uniforms: { sun: U.sun, fogA: U.fogA, fogB: U.fogB, fogN: U.fogN, fogF: U.fogF, emissive: { value: new T.Color(0, 0, 0) }, lit: { value: 1 }, ow: { value: w } } });
+      uniforms: { sun: U.sun, ct: U.ct, fogA: U.fogA, fogB: U.fogB, fogN: U.fogN, fogF: U.fogF, emissive: { value: new T.Color(0, 0, 0) }, lit: { value: 1 }, ow: { value: w } } });
     m.emissive = m.uniforms.emissive.value; m.toneMapped = false; return m;
   }
   const geoC = {};
@@ -298,7 +298,7 @@
   }
   // シーンに置く。add(o) は後で片付く物として足す関数
   function stage(add) {
-    const H = ST.H, m = mats(), root = new T.Group(); U.sun.value.fromArray(H.sun); U.fogN.value = 45; U.fogF.value = 400; const near = [];
+    const H = ST.H, m = mats(), root = new T.Group(); U.sun.value.fromArray(H.sun); U.ct.value.setHex(0xffffff); U.fogN.value = 45; U.fogF.value = 400; const near = [];
     for (const c of H.solid) { const o = new T.Mesh(geoOf(c, false), m.solid); o.position.fromArray(c.o); o.castShadow = o.receiveShadow = true; o.matrixAutoUpdate = false; o.updateMatrix(); near.push(o); root.add(o); }
     for (const c of H.leaf) { const o = new T.Mesh(geoOf(c, true), m.leaf); o.position.fromArray(c.o); o.castShadow = o.receiveShadow = true; o.customDepthMaterial = m.leafD; o.matrixAutoUpdate = false; o.updateMatrix(); near.push(o); root.add(o); }
     // 空：ぐるり一周の絵
@@ -325,11 +325,40 @@
           for (const o of near) { const s = o.geometry.boundingSphere; v.copy(s.center).add(o.position); o.castShadow = v.distanceTo(p) < s.radius + 62; } }
       } };
   }
+  // ================= 城内（art/kumo-jonai.bin、tools/kumo/jonai.py）=================
+  // 灯りは作る時に壁や箱の影まで計算して点に焼き込んである。lon[番号] を 0 にするとその灯りの明るさだけ消える
+  let JO = null, joL = null, MJ = null; const NL = 48;
+  const loadJo = () => joL || (joL = getBin('art/kumo-jonai.bin').then(r => { JO = r; }).catch(e => { joL = null; throw e; }));
+  function matJo() {
+    if (MJ) return MJ; const V0 = VSS.replace('attribute float sv;', `attribute vec4 lm; attribute vec4 li; uniform float lon[${NL}]; varying vec2 vL;`).replace('varying float vS;', '').replace('vS = sv;', 'vL = vec2(lm.y * lon[int(li.x + .5)] + lm.z * lon[int(li.y + .5)] + lm.w * lon[int(li.z + .5)], lm.x);');
+    let F0 = FSS.replace('varying float vS;', 'varying vec2 vL; uniform float wb;'); const a = F0.indexOf('if (K == 5.)'), b = F0.indexOf('vec2 side ='), c = F0.indexOf('float nl = dot(N, sun), s = sunAt(vS)');
+    if (a < 0 || b < 0 || c < 0) throw new Error('城内の材質');
+    F0 = F0.slice(0, a) + `if (K == 5.) { float f = .94 + .06 * sin(t * 7. + W.x * 3. + W.z * 5.), on = clamp(max(vL.x, vL.y), 0., 1.); gl_FragColor = vec4(mix(c * vec3(.30, .27, .36), mix(c, vec3(1., .95, .80), .35) * 1.04 * f, on), 1.); return; }
+      if (wb > .5) { float g = K == 0. || K == 4. || K == 7. ? .86 : .70; c = vec3(g); K = 4.; }
+      ` + F0.slice(b, c) + `float sh = 1.; if (N.y > .5 && vW.y > pp.y - 1.2 && vW.y < pp.y + 1.2) sh = mix(.52, 1., getShadowMask());
+      float sky = N.y * .5 + .5, o = smoothstep(.02, .92, ao); vec3 amb = mix(vec3(.30, .25, .40), vec3(.40, .36, .52), sky) * mix(.42, 1.08, o);
+      vec3 col = c * (amb + vec3(1.00, .70, .40) * min(vL.x, 1.25) + vec3(.46, .56, .82) * vL.y) * sh; col = mix(col, col * vec3(.86, .80, 1.0), (1. - o) * .6);
+      gl_FragColor = vec4(col, 1.);
+    }`;
+    U.lon = { value: new Float32Array(NL).fill(1) };
+    return MJ = new T.ShaderMaterial({ vertexShader: V0, fragmentShader: F0, lights: true, uniforms: Object.assign(T.UniformsUtils.merge([T.UniformsLib.lights]), { sun: U.sun, pp: U.pp, t: U.t, wb: U.wb, fogA: U.fogA, fogB: U.fogB, fogN: U.fogN, fogF: U.fogF, det: { value: TX.det }, lamp: U.lamp || { value: Array.from({ length: 6 }, () => new T.Vector4(0, -999, 0, 1)) }, lon: U.lon }) });
+  }
+  function geoJo(c) {
+    const g = new T.BufferGeometry(), q = JO.arr(Int16Array, c.p), n = q.length / 4, pos = new Float32Array(n * 3), k = new Float32Array(n), nn = JO.arr(Int8Array, c.n), nor = new Float32Array(n * 3); for (let i = 0; i < n; i++) { for (let a = 0; a < 3; a++) { pos[i * 3 + a] = q[i * 4 + a] / 1000; nor[i * 3 + a] = nn[i * 4 + a] / 127; } k[i] = nn[i * 4 + 3]; }
+    g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('kind', new T.BufferAttribute(k, 1)); g.setAttribute('col', new T.BufferAttribute(JO.arr(Uint8Array, c.c), 4, true)); g.setAttribute('lm', new T.BufferAttribute(JO.arr(Uint8Array, c.lm), 4, true)); g.setAttribute('li', new T.BufferAttribute(JO.arr(Uint8Array, c.li), 4)); g.setIndex(new T.BufferAttribute(JO.arr(Uint16Array, c.t), 1)); g.computeBoundingSphere(); return g;
+  }
+  function jonai(add) {
+    const H = JO.H, m = matJo(), root = new T.Group(), ch = []; U.lon.value.fill(1); U.sun.value.set(.22, .92, .32).normalize(); U.ct.value.setRGB(.88, .80, .90); U.fogN.value = 900;
+    const mk = c => { const o = new T.Mesh(geoJo(c), m); o.position.fromArray(c.o); o.receiveShadow = true; return o; };
+    for (const c of H.solid) { const o = mk(c); o.matrixAutoUpdate = false; o.updateMatrix(); root.add(o); ch.push({ o, fl: c.fl }); } add(root);
+    return { root, geo: H.geo, sc: H.sc, y0: H.y0, lamps: H.lamps, sun: U.sun.value.clone(), hid: H.hid.map(mk), out(i) { U.lon.value[i] = 0; },
+      tick(dt, p, fl) { U.t.value = (U.t.value + dt) % 3600; U.pp.value.copy(p); for (const c of ch) c.o.visible = Math.abs(c.fl - fl) < 2; } };
+  }
   // 紫の閃光（ワープの軌跡）：太い芯＋外の光＋火花の筋
   function streak(scene, a, b, addFx) {
     const d = b.clone().sub(a), l = d.length(); if (l < .5) return; const mk = (w, c, o) => { const g = new T.BufferGeometry(), n = 16, P = [], I = [], C2 = []; for (let i = 0; i <= n; i++) { const u = i / n, k = Math.pow(Math.sin(PI * Math.min(1, .06 + u * .97)), .6) * (.18 + .82 * u); P.push(u, k * w, 0, u, -k * w, 0, u, 0, k * w, u, 0, -k * w); if (i < n) { const q = i * 4; I.push(q, q + 4, q + 1, q + 1, q + 4, q + 5, q + 2, q + 6, q + 3, q + 3, q + 6, q + 7); } } g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); return new T.Mesh(g, new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false, toneMapped: false })); };
     const grp = new T.Group(), A = mk(.34, 0x6a2cff, .55), M = mk(.17, 0xb48cff, .85), W = mk(.07, 0xffffff, 1); grp.add(A, M, W); grp.position.copy(a); grp.quaternion.setFromUnitVectors(new V(1, 0, 0), d.clone().normalize()); grp.scale.set(l, 1, 1);
     addFx(grp, .38, (o, k) => { const s = 1 - k; o.scale.set(l, .3 + s * .9, .3 + s * .9); A.material.opacity = .55 * s; M.material.opacity = .85 * s; W.material.opacity = s * s; if (k >= 1) for (const m of [A, M, W]) m.geometry.dispose(); });
   }
-  window.Kumo = { load, hero, foe, stage, textures, streak, U, FOG, C, parse, get CH() { return CH; }, get ST() { return ST; }, set CH(v) { CH = v; }, set ST(v) { ST = v; }, getBin, kunaiProp, charMat };
+  window.Kumo = { load, loadJo, jonai, get JO() { return JO; }, hero, foe, stage, textures, streak, U, FOG, C, parse, get CH() { return CH; }, get ST() { return ST; }, set CH(v) { CH = v; }, set ST(v) { ST = v; }, getBin, kunaiProp, charMat };
 })();
