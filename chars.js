@@ -18,10 +18,10 @@
         { look: '紅蓮', gacha: true, tag: '紅蓮（福引き）。焦げ茶の装束に金の襟巻き', cloth: 0x2a1416, cloth2: 0x4a201e, accent: 0xffb02e, wrap: 0x6b3a2a }]
     },
     koga: {
-      name: '甲賀流', tag: 'からくり。深緑の頭巾に金の額当てと山吹の鉢巻、革の帯に道具袋。鎖鎌を使う職人',
+      name: '甲賀流', tag: 'からくり。深い色の頭巾に金の額当てと山吹の鉢巻、革の帯に道具袋。鎖鎌を使う職人',
       scale: 1.04, build: 1.16, cloth: 0x4f5a2e, cloth2: 0x68763d, accent: 0xf0a830, skin: 0xe6b994,
       wrap: 0x9aa58a, metal: 0xb9c0c7, glove: 0x2a2530, head: 'band', blade: 'kama', chain: 'band', male: true,
-      looks: [{ look: 'からくり', tag: 'からくり。深緑の頭巾に金の額当てと山吹の鉢巻、革の帯に道具袋。鎖鎌を使う職人' },
+      looks: [{ look: 'からくり', tag: 'からくり。深い色の頭巾に金の額当てと山吹の鉢巻、革の帯に道具袋。鎖鎌を使う職人' },
         { look: '鋼', gacha: true, tag: '鋼（福引き）。鉄色の作業着に橙の鉢巻', cloth: 0x4a5058, cloth2: 0x626a74, accent: 0xff7a1a, wrap: 0x8a9098 }]
     },
     kuno: {
