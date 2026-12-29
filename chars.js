@@ -623,6 +623,12 @@
         set('shL', .55, 0, 1.3); set('elL', -.1, 0, 0); set('haL', .4, 0, .2); set('shR', .55, 0, -1.3); set('elR', -.1, 0, 0); set('haR', .4, 0, -.2);
         set('hipL', .45 + .05 * sw, 0, .45); set('knL', .15, 0, 0); set('anL', .7, 0, 0); set('hipR', .45 - .05 * sw, 0, -.45); set('knR', .15, 0, 0); set('anR', .7, 0, 0);
         set('spine', .05, 0, 0); set('chest', 0, 0, .04 * sw); set('neck', -.25, 0, 0); set('head', -.1, 0, 0); set('pelvis', 0, 0, -.04 * sw);
+      } else if (m === 'kakure') {                                      // 隠れ身：両手で布の端をつまんで顔の前に持つ。st.peek 0＝目だけのぞかせる／1＝顔まで隠す
+        const h = st.peek || 0, b = Math.sin(t * 1.7) * .02, big = this.kumo ? 1 : 0;
+        const sx = big ? mix(-2.15, -2.6, h) : mix(-1.66, -2.2, h), ex = big ? -.5 : -1.1, sz = big ? .85 : .80;
+        set('shL', sx + b, 0, sz); set('elL', ex, 0, big ? 0 : -.1); set('haL', -.25, 0, 0); set('shR', sx + b, 0, -sz); set('elR', ex, 0, big ? 0 : .1); set('haR', -.25, 0, 0);
+        set('hipL', -.34 - .1 * h, 0, .1); set('knL', .62 + .16 * h, 0, 0); set('anL', -.28 - .06 * h, 0, 0); set('hipR', -.34 - .1 * h, 0, -.1); set('knR', .62 + .16 * h, 0, 0); set('anR', -.28 - .06 * h, 0, 0);
+        set('spine', .06 + .08 * h, 0, 0); set('chest', 0, 0, 0); set('neck', .02 + .1 * h, 0, 0); set('head', .04, Math.sin(t * .8) * .22 * (1 - h), 0); p.y = -.05 - .03 * h;
       } else if (m === 'cling') {
         set('hipL', -1.25, 0, .3); set('knL', 2.0, 0, 0); set('anL', .55, 0, 0); set('hipR', -1.0, 0, -.18); set('knR', 1.7, 0, 0); set('anR', .4, 0, 0);
         set('spine', .35, 0, 0); set('chest', .12, 0, 0); set('shR', -2.35, 0, -.35); set('elR', -.55, 0, 0); set('shL', -1.25, 0, .5); set('elL', -1.15, 0, 0); set('head', -.4, .25, 0);
@@ -717,11 +723,11 @@
       J.body.position.y = ((d.hipY || .95) + out.y * (d.legK || 1)) * d.scale;
       // props
       const armed = (act && /slash|spin/.test(act.name)) || st.mode === 'slam' || st.mode === 'lunge' || !!st.charge;
-      this.items.hand.visible = !!armed; if (this.items.handL) this.items.handL.visible = !!armed;
+      this.items.hand.visible = !!armed && st.mode !== 'kakure'; if (this.items.handL) this.items.handL.visible = !!armed && st.mode !== 'kakure';
       this.items.back.visible = !armed;
       const bowOn = !!st.bow && (!!st.aim || !!(act && act.name === 'loose'));
       this.items.kunai.visible = !bowOn && (!!st.aim || !!(act && act.name === 'throw' && act.t < .07));
-      if (this.items.bow) this.items.bow.visible = bowOn;
+      if (this.items.bow) this.items.bow.visible = bowOn && st.mode !== 'kakure';
       if (this.items.perch) this.items.perch.visible = st.perch !== false && !armed && st.mode !== 'carry';
       // secondary motion
       let top = this.root; for (let i = 0; i < 6 && top.parent && !top.parent.isScene; i++) top = top.parent; top.updateMatrixWorld(true);

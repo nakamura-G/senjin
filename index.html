@@ -82,7 +82,7 @@ body:not(.dbg) .dbgOnly{display:none!important}
     <li><b>荷</b>宝箱の珍品は「荷」。焚き火の隠れ家で預けるか、無事に帰るまで自分の物にならない（倒れると落とす）</li>
     <li><b>支</b>本陣かメニューの「支度」で、持っていく武器と巻物を選ぶ</li>
   </ul>
-</div><p id="ver">Ver 1.25</p></div>
+</div><p id="ver">Ver 1.26</p></div>
 <script>try{['save','core','mode','char','look','eco','raid','gfx'].forEach(k=>{const o=localStorage.getItem('senku-'+k);if(o!==null&&localStorage.getItem('senjin-'+k)===null)localStorage.setItem('senjin-'+k,o)})}catch(e){}</script>
 <script>window.__err=m=>{const e=document.getElementById('err');e.hidden=false;e.textContent+=(e.textContent?'\n':'')+'エラー: '+m};addEventListener('error',e=>__err((e.message||'不明なエラー')+(e.lineno?'（'+e.lineno+'行目）':'')));</script>
 
@@ -524,23 +524,23 @@ body.hiding #pad,body.hiding #joy,body.peeking #pad,body.donning #pad,body.donni
 <div id="rotlock"><div><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="4" width="18" height="40" rx="4" fill="none" stroke="#eef2f6" stroke-width="3"/><circle cx="24" cy="38" r="2" fill="#ff5a36"/></svg><p>横向きにしてください</p><small>閃迅は横画面専用です</small></div></div>
 <canvas id="cv"></canvas>
 
-<script src="three.min.js?v=119"></script>
-<script src="gfx.js?v=119"></script>
-<script src="art/kit.js?v=119"></script>
-<script src="art/nature.js?v=119"></script>
-<script src="art/arch.js?v=119"></script>
-<script src="art/ninja.js?v=119"></script>
-<script src="art/kuno-mesh.js?v=119"></script>
-<script src="chars.js?v=119"></script>
-<script src="sato.js?v=119"></script>
-<script src="kuni.js?v=119"></script>
-<script src="foes.js?v=119"></script>
-<script src="yashiki.js?v=119"></script>
-<script src="sora.js?v=119"></script>
-<script src="kumo.js?v=119"></script>
-<script src="jonai.js?v=119"></script>
-<script src="nuno.js?v=119"></script>
-<script src="ui.js?v=119"></script>
+<script src="three.min.js?v=120"></script>
+<script src="gfx.js?v=120"></script>
+<script src="art/kit.js?v=120"></script>
+<script src="art/nature.js?v=120"></script>
+<script src="art/arch.js?v=120"></script>
+<script src="art/ninja.js?v=120"></script>
+<script src="art/kuno-mesh.js?v=120"></script>
+<script src="chars.js?v=120"></script>
+<script src="sato.js?v=120"></script>
+<script src="kuni.js?v=120"></script>
+<script src="foes.js?v=120"></script>
+<script src="yashiki.js?v=120"></script>
+<script src="sora.js?v=120"></script>
+<script src="kumo.js?v=120"></script>
+<script src="jonai.js?v=120"></script>
+<script src="nuno.js?v=120"></script>
+<script src="ui.js?v=120"></script>
 <script>
 if(!window.THREE)__err('3Dライブラリを読み込めませんでした。ネット接続を確認して再読み込みしてください。');
 try{
@@ -1025,7 +1025,7 @@ function dash(free){if(P.netT>0){netStruggle();return}if(state!=='play'||(!free&
  const c=P.pos.clone().add(new V(0,.5,0));ringFX(c,2.2,0xffffff);ringFX(c,1.4,0xffb07a);burst(c.addScaledVector(d,-.4),10,7);
  trailFX(P.pos.clone().add(new V(0,1,0)),P.pos.clone().add(new V(0,1,0)).addScaledVector(d,6.2));fovKick=Math.max(fovKick,9);shake=Math.max(shake,.12);sfx('swish')}
 function animMode(){if(P.dsh>0)return 'dodge';if(carrying())return 'carry';if(hook&&hook.state==='pull')return 'pull';if(P.hang>0)return 'hang';if(P.cling)return 'cling';if(P.prone&&P.onGround)return 'crawl';
- if(P.water==='swim'&&P.leap<=0)return P.dash>0?'dash':P.snork?'snork':'swim';if(P.slam)return 'slam';if(P.lunge>0)return 'lunge';if(P.glide)return 'glide';if(P.onGround)return 'ground';return 'air'}
+ if(P.water==='swim'&&P.leap<=0)return P.dash>0?'dash':P.snork?'snork':'swim';if(P.slam)return 'slam';if(P.lunge>0)return 'lunge';if(P.glide)return 'glide';if(P.kakure)return 'kakure';if(P.onGround)return 'ground';return 'air'}
 // stealth stances: walk (quiet, slow), lie flat and crawl (a little harder to see), 隠れ身の術 (a cloth the colour of the wall: unseen from in front, seen from the side)
 function proneOff(){if(!P.prone)return;H=1.7;if(TER||run){const y0=P.pos.y;if(nearB(P.pos.x-1.2,P.pos.z-1.2,P.pos.x+1.2,P.pos.z+1.2).some(b=>ovl(b,P.pos))){H=.95;if(!P.lowT||playT-P.lowT>2){P.lowT=playT;popText(P.pos.clone().add(new V(0,1.2,0)),'狭くて立てない',0xbfd0e0)}return}P.pos.y=y0}P.prone=false;$('bProne').classList.remove('lit')}
 function toggleProne(){if(state!=='play'||P.hide||P.don||P.peek)return;if(P.prone){proneOff();return}if(!P.onGround||P.water!=='none'||carrying())return;kakureOff();P.prone=true;H=.95;P.vel.x*=.2;P.vel.z*=.2;$('bProne').classList.add('lit');sfx('throw')}
@@ -1036,23 +1036,26 @@ function wallNear(){let best=null;const o=P.pos.clone().add(new V(0,1.1,0)),o2=P
   const h2=cast(o2,d,1.4);if(!h2)continue;if(!best||h.t<best.t)best={t:h.t,n,d,b:h.b}}return best}
 const nunoL=[];   // 解いて落ちていく布
 function kakureOff(){if(!P.kakure)return;const c=P.kakure.cloth;c.drop((Math.random()-.5)*1.5,1);nunoL.push(c);P.kakure=null;$('bKakure').classList.remove('lit')}
-function nunoTick(dt){if(P.kakure)P.kakure.cloth.tick(dt);for(let i=nunoL.length-1;i>=0;i--){const c=nunoL[i];c.tick(dt);if(c.dead){scene.remove(c.mesh);c.dispose();nunoL.splice(i,1)}}}
+// 近くの敵がこちらを向いていると、布を上げて顔まで隠す。いなければ目だけのぞかせる
+function nunoTick(dt){if(P.kakure){const K=P.kakure;let w=K.t<.9?1:0;K.t=(K.t||0)+dt;for(const e of enemies)if(!w&&!e.dead&&e.foe&&!e.tgt){const d=e.pos.distanceTo(P.pos);if(d<11&&e.los&&efwd(e).dot(P.pos.clone().sub(e.pos).setY(0).normalize())>.35)w=1}K.pk+=(w-K.pk)*(1-Math.exp(-7*dt));K.cloth.tick(dt)}for(let i=nunoL.length-1;i>=0;i--){const c=nunoL[i];c.tick(dt);if(c.dead){scene.remove(c.mesh);c.dispose();nunoL.splice(i,1)}}}
 // 布の色：忍を隠して壁を正面から写し、その絵をそのまま布に貼る（どのステージの壁でも灯りごと同じ色になる）
 const nunoCam=new THREE.OrthographicCamera(-1,1,1,-1,.5,3);
-function wallShot(wp,n,L,R0,h,m){const rt=new THREE.WebGLRenderTarget(256,400,{depthBuffer:true});rt.texture.encoding=renderer.outputEncoding;const c=nunoCam;c.left=-L;c.right=R0;c.top=h/2;c.bottom=-h/2;c.updateProjectionMatrix();c.position.copy(wp).addScaledVector(n,.85);c.position.y=wp.y+h/2;c.up.set(0,1,0);c.lookAt(c.position.clone().sub(n));c.updateMatrixWorld();
+function wallShot(wp,n,L,R0,lo,hi,m){const h=hi-lo;const rt=new THREE.WebGLRenderTarget(256,400,{depthBuffer:true});rt.texture.encoding=renderer.outputEncoding;const c=nunoCam;c.left=-L;c.right=R0;c.top=h/2;c.bottom=-h/2;c.updateProjectionMatrix();c.position.copy(wp).addScaledVector(n,.85);c.position.y=wp.y+(lo+hi)/2;c.up.set(0,1,0);c.lookAt(c.position.clone().sub(n));c.updateMatrixWorld();
  const v=pl.visible,cv=rig.chainGroup.visible,cc=renderer.getClearColor(new THREE.Color()),ca=renderer.getClearAlpha(),bg=scene.background,su=renderer.shadowMap.needsUpdate;pl.visible=false;rig.chainGroup.visible=false;scene.background=null;renderer.shadowMap.needsUpdate=false;const nl=nunoL.map(q=>{q.mesh.visible=false;return q.mesh});
  try{renderer.setRenderTarget(rt);renderer.setClearColor(matAvg(m).clone().convertLinearToSRGB(),1);renderer.clear();renderer.render(scene,c)}finally{renderer.setRenderTarget(null);renderer.setClearColor(cc,ca);scene.background=bg;pl.visible=v;rig.chainGroup.visible=cv;renderer.shadowMap.needsUpdate=su;for(const q of nl)q.visible=true}
  rt.texture.dispose=()=>rt.dispose();return rt.texture}
-// 布がかぶさる体の形（壁ぎわの座標：横・高さ・壁からの離れ・半径）
-const NUNO_B={n:[[0,1.6,.45,.29],[-.27,1.02,.64,.21],[.27,1.02,.64,.21],[0,.14,.6,.2],[-.2,1.32,.4,.17],[.2,1.32,.4,.17],[0,1.2,.42,.25],[-.3,1.05,.42,.12],[.3,1.05,.42,.12],[0,.92,.42,.24],[-.12,.62,.45,.17],[.12,.62,.45,.17],[-.14,.36,.45,.14],[.14,.36,.45,.14],[-.15,.1,.5,.15],[.15,.1,.5,.15]],
- k:[[0,.2,.66,.26],[0,1.12,.5,.52],[-.28,1.52,.48,.2],[.28,1.52,.48,.2],[-.3,.75,.5,.24],[.3,.75,.5,.24],[0,.62,.5,.34],[-.2,.5,.52,.2],[.2,.5,.52,.2],[-.15,.2,.55,.2],[.15,.2,.55,.2]]};
-function kakureOn(){if(state!=='play'||!P.onGround||P.water!=='none'||P.hide||P.don||P.peek||carrying())return;const w=wallNear();if(!w){say('隠れ身の術：壁のすぐそばで使う。壁の色の布をかぶって壁に同化する（正面からは見えないが、横から見られるとばれる）');return}
+// 布の後ろにある体の形（布が体を突き抜けないように）（壁ぎわの座標：横・高さ・壁からの離れ・半径）
+const NUNO_B={n:[[-.2,1.32,.4,.17],[.2,1.32,.4,.17],[0,1.2,.42,.25],[0,.92,.42,.24],[-.12,.62,.5,.17],[.12,.62,.5,.17],[0,.36,.45,.16]],
+ k:[[0,.62,.5,.32],[-.2,.5,.52,.2],[.2,.5,.52,.2],[0,.3,.5,.2]]};
+function kakureOn(){if(state!=='play'||!P.onGround||P.water!=='none'||P.hide||P.don||P.peek||carrying())return;const w=wallNear();if(!w){say('隠れ身の術：壁のすぐそばで使う。壁の色の布を両手で広げて壁に同化する（正面からは見えないが、横から見られるとばれる）');return}
  proneOff();const n=w.n,wp=P.pos.clone().addScaledVector(w.d,w.t);P.pos.copy(wp).addScaledVector(n,KUM()?.5:.4);P.vel.set(0,0,0);P.facing=Math.atan2(n.x,n.z);
  let m=w.b&&w.b.m;if(ysk){const q=wp.clone().addScaledVector(n,.06);q.y=P.pos.y+1.1;let ba=0;for(const f of yFaces){if(q.x<f.min.x-.08||q.x>f.max.x+.08||q.z<f.min.z-.08||q.z>f.max.z+.08||q.y<f.min.y||q.y>f.max.y)continue;const a=Math.max(f.max.x-f.min.x,f.max.z-f.min.z)*(f.max.y-f.min.y);if(a>ba){ba=a;m=f.m}}}
- wp.y=P.pos.y;const cw=1.36,ch=2.12,hit=(x,y)=>{const h=cast(new V(wp.x+n.x*.5+n.z*x,wp.y+y,wp.z+n.z*.5-n.x*x),n.clone().negate(),.85,false);return !!h},ex=[-1,1].map(q=>{let x=0;while(x<cw/2&&hit(q*(x+.06),1.1))x+=.06;return Math.max(.12,Math.min(cw/2,x))});let eh=1.8;while(eh<ch&&hit(0,eh+.08))eh+=.08;   // 柱のように細い物では、その幅だけを写して布全体に貼る
- const cl=Nuno.make({tex:wallShot(wp,n,ex[0],ex[1],Math.min(ch,eh),m),w:cw,h:ch,body:KUM()?NUNO_B.k:NUNO_B.n});
+ // 両手でつまんで前に垂らす：上は目がのぞき、下は足先が出る長さ
+ wp.y=P.pos.y;const K=KUM(),S=K?1:{koga:1.09,kuno:.84}[charKey]||1,cw=1.13*S,ch=(K?.59:1.12)*S,lo=K?.26:.36,hv=new V(),tx=n.z,tz=-n.x,hold=a=>{for(const[i,j]of[[0,'haR'],[3,'haL']]){rig.J[j].getWorldPosition(hv);const x=hv.x-wp.x,z=hv.z-wp.z;a[i]=x*tx+z*tz;a[i+1]=hv.y-wp.y+.05;a[i+2]=x*n.x+z*n.z}if(a[0]>a[3])for(let i=0;i<3;i++){const q=a[i];a[i]=a[i+3];a[i+3]=q}};
+ const hit=(x,y)=>!!cast(new V(wp.x+n.x*.5+tx*x,wp.y+y,wp.z+n.z*.5+tz*x),n.clone().negate(),.85,false),ex=[-1,1].map(q=>{let x=0;while(x<cw/2&&hit(q*(x+.06),1.1))x+=.06;return Math.max(.12,Math.min(cw/2,x))});   // 柱のように細い物では、その幅だけを写して布全体に貼る
+ const cl=Nuno.make({tex:wallShot(wp,n,ex[0],ex[1],lo,lo+ch,m),w:cw,h:ch,sag:K?.05:.075,hold,body:K?NUNO_B.k:charKey==='kuno'?NUNO_B.n.concat([[0,.62,.56,.27],[.12,.42,.6,.25],[-.12,.42,.6,.25]]):NUNO_B.n});
  cl.mesh.position.copy(wp);cl.mesh.rotation.y=Math.atan2(n.x,n.z);scene.add(cl.mesh);
- P.kakure={n,cloth:cl};$('bKakure').classList.add('lit');sfx('swish');popText(P.pos.clone().add(new V(0,2.2,0)),'隠れ身',0xbfd0e0);
+ P.kakure={n,cloth:cl,pk:1};$('bKakure').classList.add('lit');sfx('swish');popText(P.pos.clone().add(new V(0,2.2,0)),'隠れ身',0xbfd0e0);
  if(!save.st.kakure){save.st.kakure=1;say('隠れ身の術：正面からは壁にしか見えない。横から見られるとばれる。動くと解ける。')}}
 function toggleKakure(){if(P.kakure)kakureOff();else kakureOn()}
 let godMode=false,lastKill=null;
@@ -4051,7 +4054,7 @@ function update(dt,rdt){if(P.hide||P.peek||P.don){playT+=rdt;P.inv-=dt;chainT-=d
   for(const e of enemies)if(!e.dead&&e.pos.distanceTo(c)<7.5+e.r&&clr(c,e))damage(e,2)}}
  oob();pl.position.copy(P.pos);pl.rotation.set(0,P.facing+(P.snork&&P.water==='swim'?Math.PI:0),0);
  {const sw=P.water==='swim'&&P.leap<=0,hs2=Math.hypot(P.vel.x,P.vel.z),mode=animMode(),tx=sw?(P.snork?-1.45:mode==='dash'?Math.max(.4,1.3-Math.atan2(P.dashV.y,Math.max(Math.hypot(P.dashV.x,P.dashV.z),.5))*.9):shallow()?0:Math.max(.1,Math.min(1.45,1.1-Math.atan2(P.vel.y,Math.max(hs2,.5))*.9))):mode==='glide'?1.38:mode==='pull'?.35:mode==='crawl'?1.47:0;
-  rig.update(rdt*(dt/Math.max(rdt,1e-6)),{mode,swim:hs2,spd:P.onGround?hs2:0,vy:P.vel.y,aim:aim.id!==null,bow:charKey==='taka'&&isBow(),aimPitch:aim.pitch,pitch:tx,perch:!P.hawk,charge:CH&&CH.show&&!CH.done&&charKey!=='koga'?Math.min(1,Math.max(.05,(CH.t-CHG_T)/CHG_FULL)):0});rig.chainGroup.visible=pl.visible}
+  rig.update(rdt*(dt/Math.max(rdt,1e-6)),{mode,peek:P.kakure?P.kakure.pk:0,swim:hs2,spd:P.onGround?hs2:0,vy:P.vel.y,aim:aim.id!==null,bow:charKey==='taka'&&isBow(),aimPitch:aim.pitch,pitch:tx,perch:!P.hawk,charge:CH&&CH.show&&!CH.done&&charKey!=='koga'?Math.min(1,Math.max(.05,(CH.t-CHG_T)/CHG_FULL)):0});rig.chainGroup.visible=pl.visible}
  if(bamboo.visible){const m=rig.mouth();bamboo.position.copy(m);bamboo.rotation.set(0,0,0);bamboo.scale.set(1,Math.max(.3,WY+.45-m.y),1)}pl.visible=!scope&&!(P.inv>0&&P.blink&&Math.floor(P.inv*20)%2);
  tail.rotation.x=Math.min(.9,Math.hypot(P.vel.x,P.vel.z)*.04+Math.max(0,P.vel.y)*.03);
  kiteRoot.visible=P.glide;if(P.glide){kite.rotation.z=Math.sin(playT*3)*.12;tail.rotation.x=1.1}
