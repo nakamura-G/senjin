@@ -90,7 +90,7 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
 - `manifest.webmanifest`、アイコン類 … ホーム画面アプリ（全画面・横向き）。アイコンは作者の絵（元は docs/design/icon-src.png）を縮めただけの物。**作者の絵の色・形は勝手に直さない**（角を塗るなどで絵が変わる）。
 - `godot/` … iOSアプリ化に向けたGodot 4.8版の土台（Web版とは別物。GitHub Pagesに関係しない）。決まり（Godotの版・プロジェクト設定・オートロード・Bundle ID com.nakamurag.senjin は変えない、GDScriptだけ）は godot/README.md。`test/update.pck` は差し替え確認用（Ver 0.02）。Web版の作業では読まない。
 - `docs/` … 資料（一覧は docs/README.md）。`docs/concept-for-ai.md` は他のAIに相談するための説明で、仕様が大きく変わったら更新する。プレイ動画 `docs/media/gameplay.mp4` は `tools/record.py`（1/30秒ずつ時計を進めて撮る。台本はJSON）。
-- `art/yuru-koga.js`・`art/yuru-kuno.js` … ゆるキャラの体（`window.Yuru.koga`／`.kuno`：点・色・骨の重み・表情。**作者が Blender で作ったモデル**。形と色は勝手に直さない）。元は tools/blender/yuru/ の `.blend`・`.glb`、変換は `python3 tools/blender/yuru/export.py`（新しいキャラは中の `LIST` に足す。骨と表情の名前は同じにしてもらう）。chars.js の `yuruBuild`・`yuruTune`（動きの手直し・表情・髪や鉢巻のなびき）、大きさ `KS`。
+- `art/yuru-koga.js`・`art/yuru-kuno.js` … ゆるキャラの体（`window.Yuru.koga`／`.kuno`：点・色・骨の重み・表情。**作者が Blender で作ったモデル**。形と色は勝手に直さない）。元は tools/blender/yuru/ の `.blend`・`.glb`、変換は `python3 tools/blender/yuru/export.py`（新しいキャラは中の `LIST` に足す。骨と表情の名前は同じにしてもらう）。chars.js の `yuruBuild`・`yuruTune`（動きの手直し・表情・髪や鉢巻のなびき）、大きさなどキャラごとの数字は `YC`。絵を貼ったモデル（甲賀V3）は陰影なしでそのまま出し、場所の明るさは `NinjaRig.env`。
 - `art/kuno-mesh.js` … 前のくノ一の体（作者が Meshy で作った原型）。**Ver 1.29 からゲームでは読み込まない**（docs/design/kuno-blender/rig.html だけが使う）。作り直しは tools/blender/meshy/（README.md に順番）。
 - `tools/blender/kuno.py` … Blender（クラウドの `pip install bpy`）でくノ一の試作モデルを作り .glb を書き出す。見るページは docs/design/kuno-blender/（前の試作。ゲームには入れていない）。
 - `tools/` … チェック用スクリプト（Playwright＋ヘッドレスChrome。`/usr/bin/google-chrome` がなければPlaywright同梱のChromium）。`No module named playwright` と出たら `pip install playwright`（ブラウザは入れ直さない）。

@@ -2,7 +2,7 @@
 // 画面（index.html）はいつもネットから新しい物を取り、部品（.js・.bin）は ?v=番号 つきの名前で取る。
 // 番号が同じ物だけを渡すので、新しい画面と古い部品が混ざらない（Ver 1.23 で起きた：城内の処理が無い古い kumo.js が使われた）。
 // 版を上げるときは tools/bump.py を使う（VERSION と index.html の ?v= を同じ番号にする）。
-const VERSION = 'senjin-v123';
+const VERSION = 'senjin-v124';
 const Q = '?v=' + VERSION.split('-v')[1], num = k => +(/^senjin-v(\d+)$/.exec(k) || [0, 0])[1];
 const FILES = [
   './', './index.html', './manifest.webmanifest',

@@ -1,8 +1,9 @@
 """作者が作ったゆるキャラのモデル（Senjin_Koga.glb・Senjin_Kunoichi.glb）→ art/yuru-koga.js・art/yuru-kuno.js。形・色・表情はそのまま、骨の名前だけゲームの物に合わせる。
-モデルを直したら Blender から glb を書き出して上書きし、python3 tools/blender/yuru/export.py（numpy だけ。1秒）。新しいキャラは下の LIST に足す。
+モデルを直したら Blender から glb を書き出して上書きし、python3 tools/blender/yuru/export.py（numpy と pillow。1秒）。新しいキャラは下の LIST に足す。
 骨の名前（Hips, Spine, Chest, Neck, Head, UpperArm.L …）と表情の名前（Focus Blink Joy OpenHand.R OpenHand.L）は変えないこと。
 頭に付いた揺れる骨（鉢巻の端・髪）は「名前_1, _2, _3」の3つずつ2本。"""
-import json, struct, base64, os, numpy as np
+import json, struct, base64, os, io, numpy as np
+from PIL import Image
 D = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(D, '../../..')
 LIST = [('koga', 'Senjin_Koga.glb'), ('kuno', 'Senjin_Kunoichi.glb')]
 def conv(key, src):
@@ -33,6 +34,10 @@ def conv(key, src):
     for nm, t in zip(names, p['targets']):
         d = acc(t['POSITION']); k = np.where(np.abs(d).max(1) > 1e-6)[0]; mo[nm] = {'i': e(k.astype(np.uint16)), 'd': e(np.round(d[k] / ps).astype(np.int16))}
     out = dict(n=len(P), ps=ps, pos=e(np.round(P / ps).astype(np.int16)), nor=e(np.round(N * 127).astype(np.int8)), col=e(np.round(srgb * 255).astype(np.uint8)), idx=e(F.astype(np.uint16)), bi=e(bi.astype(np.uint8)), bw=e(bw.astype(np.uint8)), J=JN, P=JP, G=GR, tie=tie, mo=mo)
+    if 'baseColorTexture' in j['materials'][p['material']].get('pbrMetallicRoughness', {}):   # 絵を貼ったモデル（塗りと輪郭線が入っている＝陰影を付けずそのまま出す）。使う所だけ切り出す
+        v = j['bufferViews'][j['images'][j['textures'][j['materials'][p['material']]['pbrMetallicRoughness']['baseColorTexture']['index']]['source']]['bufferView']]; im = Image.open(io.BytesIO(B[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']])).convert('RGB'); uv = acc(A['TEXCOORD_0']).astype(float); w, h = im.size
+        x0, y0 = [max(0, int(q) - 6) for q in (uv[:, 0].min() * w, uv[:, 1].min() * h)]; x1, y1 = min(w, int(uv[:, 0].max() * w) + 7), min(h, int(uv[:, 1].max() * h) + 7); u2 = np.stack([(uv[:, 0] * w - x0) / (x1 - x0), (uv[:, 1] * h - y0) / (y1 - y0)], 1)
+        f = io.BytesIO(); im.crop((x0, y0, x1, y1)).save(f, 'WEBP', lossless=True, quality=100, method=6); out['uv'] = e(np.round(u2 * 65535).astype(np.uint16)); out['tex'] = 'data:image/webp;base64,' + base64.b64encode(f.getvalue()).decode(); del out['nor']; print('  絵', x1 - x0, y1 - y0, len(f.getvalue()))
     s = f'// 作者が Blender で作ったゆるキャラの体（{src} を tools/blender/yuru/export.py で変換した物。手で直さない）\n(window.Yuru=window.Yuru||{{}}).{key}=' + json.dumps(out, separators=(',', ':')) + ';\n'
     open(os.path.join(R, f'art/yuru-{key}.js'), 'w').write(s); print(f'art/yuru-{key}.js', len(s), '点', len(P), '三角形', len(F) // 3, JN[17:])
 for k, s in LIST: conv(k, s)
