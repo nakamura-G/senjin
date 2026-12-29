@@ -134,7 +134,16 @@ function notice(o){return render(`<div class="ntc"><div class="makimono"><div cl
  <div class="nv">${o.icon?`<div class="maru big">${o.icon}</div>`:''}${o.from!=null?`<div class="nn"><span class="o">${o.from}</span><span class="arw">▶</span><span class="up">${o.to}</span></div>`:''}${o.text?`<div class="nx">${o.text}</div>`:''}</div>
  ${o.masu?`<div class="nm">${masu(...o.masu)}</div>`:''}${o.note?`<div class="nno">${o.note}</div>`:''}
  <div class="nb">${sumib(o.btn||'承知',o.fn||UI.close)}</div></div><div class="hanin">${esc(o.seal||'会得')}</div></div></div>`,'ntcS')}
-const UI={esc,f,render,screen,paint,fit,bind,shu,mat,fuda,fudaEmpty,masu,inkan,sumib,kofuda,kaku,need,fmt,wIcon,notice,MATI,close:()=>{},tap:null};
+// 気づかれた方角の弧。L＝[{a:向き（上が0、時計回り）,k:0怪しみ/1細い赤/2見つかった,s:満ち具合,o:濃さ,t:見つかってからの残り,h:'上'|'下'|''}]
+let siG=null;
+function sight(L){const box=$('sight');if(!box)return;if(!siG){const A=(r,d)=>{const q=d*Math.PI/180;return `M${(-Math.sin(q)*r).toFixed(1)} ${(-Math.cos(q)*r).toFixed(1)}A${r} ${r} 0 0 1 ${(Math.sin(q)*r).toFixed(1)} ${(-Math.cos(q)*r).toFixed(1)}`};
+ box.innerHTML='<svg viewBox="-150 -150 300 300" aria-hidden="true">'+Array(6).fill(`<g style="display:none"><path d="${A(124,17)}" fill="none" stroke="#140f0a" stroke-opacity=".62" stroke-width="13" stroke-linecap="round"/><path d="${A(124,16)}" pathLength="100" fill="none" stroke-width="7"/><path d="M-13 -134L0 -152L13 -134Q0 -139 -13 -134Z" stroke="#140f0a" stroke-width="2"/><g><rect x="-13" y="-13" width="26" height="26" rx="4" fill="#c3281c" stroke="#fff2d6" stroke-width="1.5"/><text text-anchor="middle" y="6.5" font-size="18" font-weight="900" fill="#fff2d6"></text></g></g>`).join('')+'</svg>';siG=[...box.querySelectorAll('svg>g')].map(g=>({g,bg:g.children[0],fg:g.children[1],tip:g.children[2],st:g.children[3],r:g.children[3].firstChild,tx:g.children[3].lastChild}))}
+ let n=0;const used=[];for(const q of L){if(n>=siG.length)break;if(used.some(a=>Math.abs(Math.atan2(Math.sin(a-q.a),Math.cos(a-q.a)))<.42))continue;used.push(q.a);const e=siG[n++],deg=q.a*180/Math.PI,red=q.k>0,pop=q.k===2?1+Math.max(0,q.t-2.75)*1.6:1;
+  e.g.style.display='';e.g.setAttribute('transform',`rotate(${deg.toFixed(1)}) scale(${pop.toFixed(3)})`);e.g.setAttribute('opacity',q.o.toFixed(2));e.bg.setAttribute('stroke-width',q.k===2?17:q.k?8:13);
+  e.fg.setAttribute('stroke',red?'#ff3a22':q.s>.7?'#ff9a2a':'#ffd84a');e.fg.setAttribute('stroke-width',q.k===2?11:q.k?4:7);const s=red?100:Math.max(4,q.s*100);e.fg.setAttribute('stroke-dasharray',`0 ${((100-s)/2).toFixed(1)} ${s.toFixed(1)} 200`);
+  e.tip.style.display=q.k===1?'none':'';e.tip.setAttribute('fill',q.k===2?'#ff3a22':'#ffd84a');const ch=q.k===2&&q.t>1.2?'見':q.h;e.st.style.display=ch?'':'none';if(ch){e.st.setAttribute('transform',`translate(0 -98) rotate(${(-deg).toFixed(1)}) scale(${ch==='見'?1:.72})`);e.r.setAttribute('fill',ch==='見'?'#c3281c':'#2a2118');if(e.tx.textContent!==ch)e.tx.textContent=ch}}
+ for(;n<siG.length;n++)siG[n].g.style.display='none'}
+const UI={esc,f,render,sight,screen,paint,fit,bind,shu,mat,fuda,fudaEmpty,masu,inkan,sumib,kofuda,kaku,need,fmt,wIcon,notice,MATI,close:()=>{},tap:null};
 window.UI=UI;
 function init(){if(!$('uDefs')){const d=document.createElement('div');d.id='uDefs';d.innerHTML=DEFS;document.body.appendChild(d)}bind()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();

@@ -82,7 +82,8 @@ python3 tools/shot.py '[["click","#go"],["wait",800],["js","__G.stageClear()"],[
   **今は全部止めている**（`PLAIN = true`、作者の指示 Ver 1.00）。戻すと背景の陰影も `lights_physical_pars_fragment` の差し替えで全体に効く。計画は docs/plan-graphics.md。
 - `art/` … 手続き的モデリング（画像なし・頂点色）。`kit.js`＝道具（`ArtKit`：rbox・lathe・tube・blob・roof（寄棟 `hip`）・`builder`）、`nature.js`＝木・岩・植え込み（`ArtNature`）、`arch.js`＝建物・小物（`ArtArch`：`house`・`hipRoof`・`gate`・`torii`・`stall`・`bridge` など）、`ninja.js`＝キャラの服と村人・鷹（`ArtNinja`、鷹は `hawk({fold})`・羽ばたき `hawkFlap`）。方針は docs/art-direction.md。
   里では sato.js が `ctx.art`（`artPut`）で置き、`artBake()` が材質×64m区画ごとに1メッシュへまとめる。当たり判定は見えない箱（`{ghost:true}`、隠れ身用に材質だけ持つ）。天梯の浮島・天守は sora.js が ArtKit で作る。国・屋敷・敵はまだ旧来の見た目。
-- `ui.js` … 画面の部品（`window.UI`）：墨の刷毛・判子の絵（SVG）、舞台の大きさ（`UI.fit`）、押した時の関数（`UI.f(fn)`）、部品（`screen`・`fuda`・`masu`・`inkan`・`sumib`・`kofuda`・`need`・`mat`・`shu`・`notice`）、武器の絵 `UI.wIcon(種類,{mei,bg})`。どの画面を出すかはメインスクリプト。
+- `nuno.js` … 隠れ身の術の布（`Nuno.make`、布の物理）。壁の色を写す `wallShot`・体の形 `NUNO_B`・呼び出しは index.html。
+- `ui.js` … 画面の部品（`window.UI`。気づかれた方角の弧 `UI.sight` もここ）：墨の刷毛・判子の絵（SVG）、舞台の大きさ（`UI.fit`）、押した時の関数（`UI.f(fn)`）、部品（`screen`・`fuda`・`masu`・`inkan`・`sumib`・`kofuda`・`need`・`mat`・`shu`・`notice`）、武器の絵 `UI.wIcon(種類,{mei,bg})`。どの画面を出すかはメインスクリプト。
 - `fonts/` … 同梱の日本語フォント（SIL OFL、`OFL.txt`）。ゲームで使う字だけに絞ってある。**画面に新しい漢字を足したら `python3 tools/fonts.py`**（足りない字を足して作り直す。`--check` で確かめるだけ）。元のフォントは `tools/.fontsrc/`（無ければ GitHub の google/fonts から取る）。
 - `three.min.js` … three.js r128 を同梱（オフライン起動のため。差し替えない）。
 - `sw.js` … オフライン用。ページ本体はネット優先で `cache:'no-store'`、それ以外はキャッシュ優先。扱うのはゲーム本体のファイルだけ（`docs/`・他サイト・Range付きは素通し）。
