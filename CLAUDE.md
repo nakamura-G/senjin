@@ -30,8 +30,8 @@
 
 ## 毎回の手順（ゲームを変えてプッシュする前に必ず）
 
-1. `index.html` の `Ver x.y` を上げる（タイトル画面右下に表示。作者はこれで更新を確認する）。
-2. `sw.js` の `VERSION = 'senjin-vNN'` を1つ上げる（上げ忘れると古い版が残る）。
+1. `python3 tools/bump.py 1.24`（次の版の数字）… `index.html` の `Ver x.y`（タイトル右下。作者はこれで更新を確認する）・`sw.js` の `VERSION = 'senjin-vNN'`・読み込む部品の `?v=NN` を、まとめて同じ番号に上げる。手で1つだけ変えない。
+2. `.js`・`.bin` を足したら `sw.js` の `FILES` にも足す（`?v=` は自動で付く）。
 3. 構文チェック：`node --check chars.js`（ほかの .js も）、`index.html` 内のメインスクリプトも（`python3 -c` で `<script>` を抜き出して `node --check`）。数秒。
 4. 起動の確認：`python3 tools/shot.py '[["click","#go"],["wait",800]]'` で最後に `error box: none`（約15秒。宣言前の `let` など、起動しなくなる誤りを拾う）。見た目や動きを変えたら、同じ shot.py でスクリーンショットを撮って目で確認する（本物の three.js で描画するので THREE の使い方の誤りも見つかる）。
 5. docs/changelog.md に版の項目を足す（何を・なぜ）。新しい案・やめた案は docs/ideas.md へ。仕様が変わった所は docs/spec.md を書き換える（経緯は書かない）。このファイルは決まりやファイル構成が変わった時だけ。
@@ -117,6 +117,7 @@ spec.md の中の、守る決まり：
 - タイトル画面は説明が増えるとボタンがはみ出す。ゲーム用に `touchmove` を止めているのでスクロールもできない。説明は「操作説明」ボタンの右パネル（`#howto`）へ。スクロール可能なのは `#howto` と `#menu .panel` と画面の `.scrl`（`#dlg .scrl`）だけ。
 - `let`/`const` を宣言前に使うと起動しない（例：凧の紐 `kStr`、札箱の材質 `fbM` は `MSM` より前）。スクリプトは上から順に実行される前提で並べる。
 - Service Worker は「ページ本体はネット優先・`no-store`」でないと、GitHub Pagesの10分キャッシュで更新が届かない。新しい版が入ったらタイトル画面のときだけ1回自動で再読み込みする。
+- 画面は新しいのに部品（`kumo.js` など）が古い、という混ざりが起きうる（Ver 1.23 で城内に入れなかった原因）→ 部品は `?v=番号` で取り、`sw.js` は番号が同じ物だけ渡す。画面を fetch のたびに保存しない。`kumo.js` の `.bin` も `VQ` で同じ番号を付ける。消さない。
 - Service Worker はゲーム本体のファイル以外（`docs/`・他サイト・Range付き）に触らない（動画が開けなくなる）。
 - iOSは回転・復帰直後に古い画面の大きさを返す → `fitView` がキャンバスの実際の大きさに合わせる（resize・回転・pageshow・復帰・visualViewport のたびに数回＋0.4秒ごと）。
 - ダブルタップで iOS が拡大・ページをずらす → `touchend` の2回目（350ms以内）の既定の動きを止め（ボタン・スクロールする所は除く）、`dblclick`・`gesture*` を止め、ずれたら `scrollTo(0,0)`。body は `position:fixed`。消さない。

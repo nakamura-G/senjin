@@ -8,8 +8,9 @@
   const C = h => new T.Color(h);   // 画面の色のまま（変換しない）
   let CH = null, ST = null, loading = null;
   const base = (document.currentScript && document.currentScript.src || '').replace(/kumo\.js.*$/, '');
+  const VQ = ((document.currentScript && document.currentScript.src.match(/\?v=\d+/)) || [''])[0];   // 部品は画面と同じ版の番号で取る（sw.js）
   async function getBin(u) {   // 中身は gzip で縮めてある（iOS 16.4〜の標準の展開を使う）
-    const r = await fetch(base + u); if (!r.ok) throw new Error(u + ' ' + r.status); let b = await r.arrayBuffer(); const h = new Uint8Array(b, 0, 2);
+    const r = await fetch(base + u + VQ); if (!r.ok) throw new Error(u + ' ' + r.status); let b = await r.arrayBuffer(); const h = new Uint8Array(b, 0, 2);
     if (h[0] === 0x1f && h[1] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); return parse(b); }
   function parse(b) { const n = new DataView(b).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); return { H, b, o: 4 + n, arr(A, d) { return new A(b, 4 + n + d[0], d[1]); } }; }
   function load() { return loading || (loading = Promise.all([getBin('art/kumo-chars.bin'), getBin('art/kumo-stage.bin')]).then(r => { CH = r[0]; ST = r[1]; }).catch(e => { loading = null; throw e; })); }
